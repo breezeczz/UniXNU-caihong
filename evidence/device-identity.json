@@ -1,0 +1,20 @@
+{
+  "observed_at": "2026-11-17T14:16:57.552199+00:00",
+  "lease_request": "87ac6b54-e3ce-4b4e-ac3d-1b5e29193799",
+  "result": "finished, exit_code=0",
+  "device_key": "unixnupad",
+  "adb_serial": "e04f9d16",
+  "android_properties": {
+    "ro.boot.serialno": "e04f9d16",
+    "ro.product.device": "OP5D77L1",
+    "ro.product.manufacturer": "OnePlus",
+    "ro.product.model": "OPD2404",
+    "ro.soc.model": "SM8650"
+  },
+  "usb_connection": "e04f9d16               device usb:1-8 product:OPD2404 model:OPD2404 device:OP5D77L1 transport_id:2",
+  "battery_percent": 94,
+  "fastboot_serial": null,
+  "reserved_cdc_serial": "UNIXNUPADDBG001",
+  "reserved_cdc_serial_active": false,
+  "source_capture": "/root/unixnuPad/out/identify-01/identity.json"
+}

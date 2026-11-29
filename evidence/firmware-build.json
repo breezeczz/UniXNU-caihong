@@ -1,0 +1,30 @@
+{
+  "device": "OPD2404",
+  "serial": "e04f9d16",
+  "uefi_revision": "fb4efb37b4ac289ce83ad94c7acb73defb87955c",
+  "target": "DEBUG",
+  "command": "python3 sources/UniXNU/unixnu build firmware --os macos-27 --target DEBUG",
+  "build_succeeded": true,
+  "fd_bytes": 4194304,
+  "boot_image": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/firmware-only/boot.img",
+  "boot": {
+    "kernel_sha256": "3086feb197d4e11580629d45c741e4d4ca6d7d295c298681ef92e596a75060e8",
+    "ramdisk_bytes": 0,
+    "header_version": 4,
+    "kernel_address": "0x0",
+    "tags_address": "0x0",
+    "ramdisk_encoding": "none",
+    "ramdisk_decoded_bytes": 0,
+    "image_sha256": "78e0c939be77a10da256db054800e2fa1db4895bcc9c89bb7c201c548b688e1f",
+    "image_bytes": 2465792,
+    "fd_sha256": "9e9ed9ea3cd3de70007eba58f29d0515b5727a878630aa98fe25fffa4525aec7",
+    "dtb_sha256": "4591e1dd6d90df4352d9922837fdf161b9d035e86e20916f524afdf346db1361",
+    "shim_bytes": 112,
+    "hardware_tested": false,
+    "compatibility": {},
+    "selected_fd_sha256": "9e9ed9ea3cd3de70007eba58f29d0515b5727a878630aa98fe25fffa4525aec7"
+  },
+  "log_exporter": "AdvancedLogDxe; DXE AdvancedLogger; 256 reserved UEFI pages; locator disabled",
+  "hardware_boot_verified": false,
+  "contains_macos_payload": false
+}

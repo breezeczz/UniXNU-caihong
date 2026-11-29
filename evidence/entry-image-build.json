@@ -1,0 +1,42 @@
+{
+  "checkpoint": "XNU entry and platform expert",
+  "desktop_ready": false,
+  "root_images_included": false,
+  "data_seed_included": false,
+  "device_writes_performed": false,
+  "hardware_boot_verified": false,
+  "command": "python3 scripts/build_pad_entry.py",
+  "boot_image": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/entry/boot/boot.img",
+  "boot": {
+    "kernel_sha256": "3086feb197d4e11580629d45c741e4d4ca6d7d295c298681ef92e596a75060e8",
+    "ramdisk_bytes": 39601728,
+    "header_version": 4,
+    "kernel_address": "0x0",
+    "tags_address": "0x0",
+    "ramdisk_encoding": "uefi-chunks",
+    "ramdisk_decoded_bytes": 268435456,
+    "image_sha256": "41cf9a452e42c0d90c569970f63c36ca1e98ab0269066d7592b32093240597b9",
+    "image_bytes": 42070016,
+    "fd_sha256": "9e9ed9ea3cd3de70007eba58f29d0515b5727a878630aa98fe25fffa4525aec7",
+    "dtb_sha256": "4591e1dd6d90df4352d9922837fdf161b9d035e86e20916f524afdf346db1361",
+    "shim_bytes": 112,
+    "hardware_tested": false,
+    "compatibility": {},
+    "selected_fd_sha256": "9e9ed9ea3cd3de70007eba58f29d0515b5727a878630aa98fe25fffa4525aec7"
+  },
+  "payload": {
+    "kernel_sha256": "eab139e1a84811e5f5eb0d690f624f30eb6e0728729e994d9c130f0af1c67a33",
+    "payload_kernel_sha256": "eab139e1a84811e5f5eb0d690f624f30eb6e0728729e994d9c130f0af1c67a33",
+    "adt_sha256": "82a7a614373f963530c2e160d1376507cfa0351248f7373aeb9dcaede69721ad",
+    "kernel_args": "-v serial=3 vc-text=1 exec-log=1 armcpu-diagnostics=1 opd2404-page-diag=1 timebase-hz=24000000 apfs-boot-shim=1",
+    "trust_cache_sha256": null,
+    "gpu_addon_sha256": null,
+    "data_ramdisk_sha256": null,
+    "skip_setup": false,
+    "panic_screen": false,
+    "payload_sha256": "b83e67e5c835658b161a16ccbfe2233e04fc052edda8f16351c8ca20f8b0eba9",
+    "payload_bytes": 268435456,
+    "hardware_tested": false
+  },
+  "kernel_build_evidence": "evidence/linux-arm64e-native-build.json"
+}

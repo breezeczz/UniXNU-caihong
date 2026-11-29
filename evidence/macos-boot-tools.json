@@ -1,0 +1,21 @@
+{
+  "systemos_sha256": "14330ed990fe7022114b10718f4defe3049d49b6e5d52fd3ac71a487541cd1f3",
+  "interface_metadata_sha256": "f55e7e3b40807ac318541e63f6a0c2370bce99ed0be52767ef8527d099234510",
+  "link_stub_sha256": "aa8c80c7af88dc7e348502d142bc70893870e17642eff8b6d1b852d1a40eb7ad",
+  "verified_exports": [
+    "_fprintf",
+    "___stderrp"
+  ],
+  "runtime_implementation_in_stub": false,
+  "signer_source": {
+    "repository": "ProcursusTeam/ldid",
+    "commit": "af86971ae72ec3ed3d0a699107c4e882324c941b",
+    "url": "https://codeload.github.com/ProcursusTeam/ldid/tar.gz/af86971ae72ec3ed3d0a699107c4e882324c941b",
+    "sha256": "26be4e97a9c0bf608e1b7b301bf1e51cdb77e6069bf20981f615923cc080b1b1",
+    "directory": "ldid-af86971ae72ec3ed3d0a699107c4e882324c941b"
+  },
+  "signer_patch_sha256": "42a077cc91db744207738af0f7cd12dbc53a61823c7b5b885831b9de4af489d7",
+  "signer_binary_sha256": "507a2e2636ec0e2d861da677000237ebd69aed8a5e3eddf347e5aa87fe0dc2d7",
+  "code_signature_page_size": 16384,
+  "test_suites_run": false
+}

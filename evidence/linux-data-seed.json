@@ -1,0 +1,26 @@
+{
+  "os_profile": "macos-27.3-26C5035r",
+  "source_os_sha256": "40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70",
+  "output": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/runtime/data-linux-candidate.dbr",
+  "volume_uuid": "5EF8F1CA-1B7D-41EB-A385-0400BB00C2CD",
+  "first_install": true,
+  "preserve_for_future_builds": true,
+  "packed": {
+    "bytes": 34359738368,
+    "sha256": "03c523180ec938956692cab9aa77cc5a973cfbaa5ee2bb585fd3f03c23d74b2f",
+    "encoded_bytes": 32125056,
+    "encoded_sha256": "00770662029af3c40fd510d77e01d99e915aea6a1b45bb61ecd0fbbdc89e0ef0",
+    "packed": true
+  },
+  "copied_template_files": 573,
+  "linked_template_files": 6208,
+  "skip_setup": false,
+  "account_created": false,
+  "unchanged_project_template_policy": true,
+  "device_writes_performed": false,
+  "apple_apfs_mount_verified": false,
+  "desktop_verified": false,
+  "metadata_limit": "Linux APFS does not expose every BSD inode flag; native flag preservation remains unqualified.",
+  "host_apfsck_passed": true,
+  "executable_policy_modified": false
+}

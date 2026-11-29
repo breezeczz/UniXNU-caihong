@@ -1,0 +1,1379 @@
+{
+  "serial": "e04f9d16",
+  "soc": "SM8650",
+  "branch": "oneplus/sm8650_b_16.0.0_pad_pro",
+  "modules_revision": "0a4a245d2786bf25a9683cfc3839d6ee5b8562e4",
+  "kernel_revision": "5ae55a3a975b160f547ee790105335d4596ab2f6",
+  "official_file_sha256": {
+    "oplus_hal_sm8450.c": "4cf0f63e3098a96d763c1ca7e26ccfb080b54b0058296c0beecc44a3b1eca571",
+    "oplus_hal_sm8450.h": "a295b2e8a0fb685a9fcd428818c620fb4d87fe01e56333833f5a0a234675e408",
+    "qcom_q6v5_pas.c": "34f44f3e574aafc8199ebd3d44bf2f41066517b9833931f8fd157919240d567a",
+    "qcom_glink_smem.c": "9fec6a165cd729403f7bca9c22523c03b23d2a5bfb897d78fec7779ef2fa4ce3",
+    "oplus_chg_wired.c": "09f7cdc74adf84509b5c261cd8918749c091d4866a81138d6e3e411a76144e4b",
+    "oplus_chg_comm.c": "f0c14039eb854f0ac8cc2bbbd412fe52e0a070c251c9973dd91017662ca8c487"
+  },
+  "android": {
+    "capture": "out/power-caihong/android-baseline.json",
+    "usb_online": true,
+    "usb_v": 4.875,
+    "usb_ma": 450,
+    "usb_limit_ma": 500,
+    "capacity_percent": 64,
+    "charge_counter_uah": 5866000,
+    "battery_temperature_c": 25.1
+  },
+  "default_carrier": {
+    "kernel_sha256": "c4e27034f6631a4dfcd75825af2ad047ba753efe1ea9df48b6b8bd35bcb33616",
+    "samples": 24,
+    "first": {
+      "seq": 4,
+      "uptime_ms": 19921,
+      "state": "map=1 partition=0 items=c slave=-1 fifo=0,0,0,0"
+    },
+    "last": {
+      "seq": 188,
+      "uptime_ms": 157182,
+      "state": "map=1 partition=0 items=c slave=-1 fifo=0,0,0,0"
+    },
+    "distinct_states": [
+      "map=1 partition=0 items=c slave=-1 fifo=0,0,0,0"
+    ],
+    "evidence": "out/power-caihong/handoff/xnu/boot-trace.bin"
+  },
+  "signed_firmware": {
+    "adsp": {
+      "n": "adsp",
+      "sha256": "bb35fb871f9e999f94d14f9160bd99b2f76bd0e72c71e7a61e8d1c2045ccf9db",
+      "bits": 32,
+      "headers": 57,
+      "loadable": 55,
+      "span": 86507520,
+      "relocatable": true
+    },
+    "adsp_dtb": {
+      "n": "adsp_dtb",
+      "sha256": "ea9980efd7c59d0872b79dffabc07d32b05a130dbac5eee716ebba7b3f34e11b",
+      "bits": 32,
+      "headers": 3,
+      "loadable": 1,
+      "span": 57344,
+      "relocatable": true
+    }
+  },
+  "macos_charging_verified": false,
+  "late_firmware_handoff": {
+    "uefi": "out/power-caihong/late-handshake/device/opd2404-uefi.log",
+    "firmware": "out/power-caihong/late-pil.img",
+    "firmware_sha256": "93f023da7b69274035e091e97212cd9da1e666530163cd01b05c56b6847e03a2",
+    "pil_revision": "0x10005",
+    "full_adsp_return": "Success",
+    "partition": "modem_a",
+    "xnu": "out/power-caihong/late-handshake/xnu/boot-trace.json",
+    "kernel_sha256": "9e7d70eb03a7d5837202db457a6b4b9e1a92e8dd11863d1575e75f16966d6858",
+    "usb_input_confirmed": true,
+    "source": "computer USB",
+    "complete_distinct_polls": 20,
+    "stored_samples": 49,
+    "first": {
+      "sample": 5,
+      "uptime_ms": 20431,
+      "stage": 3,
+      "up": 1,
+      "rx": 42,
+      "tx": 32,
+      "cycles": 1,
+      "valid": 4095,
+      "online": 1,
+      "status": 1,
+      "soc": 6120,
+      "batt_uv": 3894157,
+      "batt_ua": 515454,
+      "uah": 5809104,
+      "temp": 2400,
+      "usb_uv": 4890000,
+      "usb_ua": 447000,
+      "icl_ua": 1500000
+    },
+    "last": {
+      "sample": 197,
+      "uptime_ms": 223812,
+      "stage": 3,
+      "up": 1,
+      "rx": 503,
+      "tx": 493,
+      "cycles": 20,
+      "valid": 4095,
+      "online": 1,
+      "status": 1,
+      "soc": 5938,
+      "batt_uv": 3751882,
+      "batt_ua": 2619388,
+      "uah": 5636349,
+      "temp": 3100,
+      "usb_uv": 4836000,
+      "usb_ua": 447000,
+      "icl_ua": 1500000
+    },
+    "net_counter_change_uah": -172755,
+    "desktop": {
+      "WindowServer": 184,
+      "loginwindow": 175,
+      "Finder": 579,
+      "Dock": 577,
+      "SetupAssistant": 0,
+      "UserAccountUpdater": 0
+    },
+    "native_page_bytes": 16384,
+    "online_cpus": 8,
+    "desktop_interval": {
+      "start_ms": 53521,
+      "end_ms": 223812,
+      "first_uah": 5799612,
+      "last_uah": 5636349,
+      "delta_uah": -163263,
+      "min_usb_ua": 447000,
+      "max_usb_ua": 450000
+    }
+  },
+  "daily_desktop_computer_usb": {
+    "xnu": "out/power-caihong/idle-source/xnu/boot-trace.json",
+    "uefi": "out/power-caihong/idle-source/device/opd2404-uefi.log",
+    "kernel_sha256": "0ea43216638334438218abb8c86ad1ca889a78b94278ef537337b70a290f76ed",
+    "first": {
+      "sample": 5,
+      "uptime_ms": 20524,
+      "stage": 3,
+      "up": 1,
+      "rx": 56,
+      "tx": 46,
+      "cycles": 1,
+      "valid": 131071,
+      "online": 1,
+      "status": 1,
+      "soc": 5884,
+      "batt_uv": 3871579,
+      "batt_ua": 487988,
+      "uah": 5585092,
+      "temp": 2500,
+      "usb_uv": 4869000,
+      "usb_ua": 447000,
+      "icl_ua": 1500000,
+      "max_ua": 900000,
+      "enabled": 1,
+      "health": 2,
+      "type": 3,
+      "gauge": 0,
+      "adapter": 1,
+      "published": 1
+    },
+    "last": {
+      "sample": 197,
+      "uptime_ms": 223018,
+      "stage": 3,
+      "up": 1,
+      "rx": 705,
+      "tx": 695,
+      "cycles": 20,
+      "valid": 131071,
+      "online": 1,
+      "status": 1,
+      "soc": 5707,
+      "batt_uv": 3737090,
+      "batt_ua": 2570864,
+      "uah": 5417084,
+      "temp": 3200,
+      "usb_uv": 4869000,
+      "usb_ua": 450000,
+      "icl_ua": 1500000,
+      "max_ua": 900000,
+      "enabled": 1,
+      "health": 2,
+      "type": 3,
+      "gauge": 0,
+      "adapter": 1,
+      "published": 1
+    },
+    "distinct_polls": 20,
+    "oneplus_gauge_init_ack": true,
+    "registered_iokit_power_source": true,
+    "buck_enabled": true,
+    "usb_adapter_type": "SDP",
+    "positive_net_charge": false,
+    "net_counter_change_uah": -168008,
+    "desktop": {
+      "WindowServer": 184,
+      "loginwindow": 175,
+      "Finder": 481,
+      "Dock": 477,
+      "SetupAssistant": 0,
+      "UserAccountUpdater": 0
+    },
+    "panic": null,
+    "desktop_interval": {
+      "start_ms": 53619,
+      "end_ms": 223018,
+      "first_uah": 5576550,
+      "last_uah": 5417084,
+      "delta_uah": -159466,
+      "min_usb_ua": 447000,
+      "max_usb_ua": 450000
+    }
+  },
+  "installed_desktop": {
+    "qualified_xnu": "out/power-caihong/touch-held-reports/xnu/boot-trace.json",
+    "uefi_log": "out/power-caihong/touch-held-reports/device/opd2404-uefi.log",
+    "firmware": "out/power-caihong/late-pil.img",
+    "firmware_sha256": "93f023da7b69274035e091e97212cd9da1e666530163cd01b05c56b6847e03a2",
+    "resident_payload": "out/power-caihong/resident-touch-held-reports/payload-build.json",
+    "install_receipt": "out/power-caihong/resident-touch-held-reports/install.json",
+    "verified_utc": "2026-11-23T02:52:27.748439+00:00",
+    "stock_android_default": true,
+    "readback": {
+      "serial": "e04f9d16",
+      "target": "/dev/block/sda15",
+      "bytes": 1073741824,
+      "readback_verified": true,
+      "sha256": "5cc36c208363bb01209b50cf8ce312fcca5492505ea9d7c5cc534c911298375b",
+      "kernel_sha256": "b218ccb65ead60a35a03da8011d55029bee417c73816846dce8542201e45aaf4",
+      "checkpoint": "graphics-console-trace"
+    },
+    "samples": 49,
+    "distinct_polls": 30,
+    "valid_property_bits": "0x3ffff",
+    "native_power_source_cycles_all_published": true,
+    "usb_supply_type": "SDP",
+    "net_counter_change_uah": -147126,
+    "strong_supply_observation": null,
+    "android_after_install": "out/power-caihong/installed-resident-touch-held-reports-android.json"
+  },
+  "external_supply_check": {
+    "capture": "out/power-caihong/wall-supply/payload-build.json",
+    "duration_seconds": 300,
+    "same_resident_kernel_and_addon": true,
+    "strong_supply_status": "awaiting a physical charger",
+    "measured_desktop_intervals": {
+      "idle-notify": {
+        "trace": "out/power-caihong/idle-notify/xnu/boot-trace.json",
+        "token": "1a4348be9aa08d6c",
+        "intervals": [
+          {
+            "adapter_id": 1,
+            "adapter": "SDP",
+            "first_ms": 55876,
+            "last_ms": 163017,
+            "duration_ms": 107141,
+            "polls": 13,
+            "usb_input_mw_range": [
+              2173,
+              2194
+            ],
+            "battery_current_ua_range": [
+              1289094,
+              3049697
+            ],
+            "charge_counter_delta_uah": -102514,
+            "sustained_net_charge": false
+          }
+        ]
+      },
+      "connected-pmic-control": {
+        "trace": "out/first-device-boot/opd2404-wifi-display-performance/connected-pmic-control/xnu/boot-trace.json",
+        "token": "e05d0c2e3cc725c3",
+        "intervals": [
+          {
+            "adapter_id": 1,
+            "adapter": "SDP",
+            "first_ms": 60059,
+            "last_ms": 351887,
+            "duration_ms": 291828,
+            "polls": 24,
+            "usb_input_mw_range": [
+              2161,
+              2192
+            ],
+            "battery_current_ua_range": [
+              627151,
+              3387535
+            ],
+            "charge_counter_delta_uah": -207875,
+            "sustained_net_charge": false
+          }
+        ]
+      },
+      "connected-pmic-commit": {
+        "trace": "out/first-device-boot/opd2404-wifi-display-performance/connected-pmic-commit/xnu/boot-trace.json",
+        "token": "d7751cbce6cafcd5",
+        "intervals": [
+          {
+            "adapter_id": 1,
+            "adapter": "SDP",
+            "first_ms": 85493,
+            "last_ms": 351423,
+            "duration_ms": 265930,
+            "polls": 22,
+            "usb_input_mw_range": [
+              2167,
+              2195
+            ],
+            "battery_current_ua_range": [
+              671098,
+              3042372
+            ],
+            "charge_counter_delta_uah": -198383,
+            "sustained_net_charge": false
+          }
+        ]
+      },
+      "connected-pmic-runtime": {
+        "trace": "out/first-device-boot/opd2404-wifi-display-performance/connected-pmic-runtime/xnu/boot-trace.json",
+        "token": "9e3ffd8c3346a3b2",
+        "intervals": [
+          {
+            "adapter_id": 1,
+            "adapter": "SDP",
+            "first_ms": 85444,
+            "last_ms": 352142,
+            "duration_ms": 266698,
+            "polls": 22,
+            "usb_input_mw_range": [
+              2169,
+              2192
+            ],
+            "battery_current_ua_range": [
+              601516,
+              3423241
+            ],
+            "charge_counter_delta_uah": -142380,
+            "sustained_net_charge": false
+          }
+        ]
+      }
+    },
+    "acceptance": "At least 60 s on the same observed adapter with the macOS desktop processes running, 3 or more distinct complete PM8550 polls, increasing coulomb-counter charge, and current into the cell throughout. Input voltage multiplied by input current is USB input power. Positive raw OnePlus battery current is discharge.",
+    "last_android_return": {
+      "observation": "out/power-caihong/desktop-runtime-return.json",
+      "android_status": "Charging",
+      "daily_image_readback": "out/first-device-boot/opd2404-wifi-display-performance/connected-pmic-runtime/restore.json"
+    },
+    "animation_windows": {
+      "connected-pmic-control": {
+        "trace": "out/first-device-boot/opd2404-wifi-display-performance/connected-pmic-control/xnu/boot-trace.json",
+        "token": "e05d0c2e3cc725c3",
+        "window_ms": [
+          129795.12182291666,
+          207802.69802083334
+        ],
+        "console": "locked",
+        "authenticated_desktop_rate_qualified": false,
+        "ipv4_before_after": true,
+        "wifi_association_during_animation": true,
+        "pmic_intervals": [
+          {
+            "adapter_id": 1,
+            "adapter": "SDP",
+            "first_ms": 135954,
+            "last_ms": 199305,
+            "duration_ms": 63351,
+            "polls": 6,
+            "usb_input_mw_range": [
+              2170,
+              2191
+            ],
+            "battery_current_ua_range": [
+              1221343,
+              2974621
+            ],
+            "charge_counter_delta_uah": -54104,
+            "sustained_net_charge": false
+          }
+        ]
+      },
+      "connected-pmic-commit": {
+        "trace": "out/first-device-boot/opd2404-wifi-display-performance/connected-pmic-commit/xnu/boot-trace.json",
+        "token": "d7751cbce6cafcd5",
+        "window_ms": [
+          213460.21578124998,
+          291463.65802083333
+        ],
+        "console": "locked",
+        "authenticated_desktop_rate_qualified": false,
+        "ipv4_before_after": true,
+        "wifi_association_during_animation": true,
+        "pmic_intervals": [
+          {
+            "adapter_id": 1,
+            "adapter": "SDP",
+            "first_ms": 224655,
+            "last_ms": 287968,
+            "duration_ms": 63313,
+            "polls": 6,
+            "usb_input_mw_range": [
+              2168,
+              2190
+            ],
+            "battery_current_ua_range": [
+              671098,
+              2700872
+            ],
+            "charge_counter_delta_uah": -41764,
+            "sustained_net_charge": false
+          }
+        ]
+      },
+      "connected-pmic-runtime": {
+        "trace": "out/first-device-boot/opd2404-wifi-display-performance/connected-pmic-runtime/xnu/boot-trace.json",
+        "token": "9e3ffd8c3346a3b2",
+        "window_ms": [
+          134367.23505208336,
+          212376.87692708336
+        ],
+        "console": "locked",
+        "authenticated_desktop_rate_qualified": false,
+        "ipv4_before_after": true,
+        "wifi_association_during_animation": true,
+        "pmic_intervals": [
+          {
+            "adapter_id": 1,
+            "adapter": "SDP",
+            "first_ms": 136057,
+            "last_ms": 212160,
+            "duration_ms": 76103,
+            "polls": 7,
+            "usb_input_mw_range": [
+              2176,
+              2191
+            ],
+            "battery_current_ua_range": [
+              1160917,
+              1851242
+            ],
+            "charge_counter_delta_uah": -55053,
+            "sustained_net_charge": false
+          }
+        ]
+      },
+      "connected-pmic-fence-gate": {
+        "trace": "out/first-device-boot/opd2404-wifi-display-performance/connected-pmic-fence-gate/xnu/boot-trace.json",
+        "token": "3e0ab781a2e35967",
+        "window_ms": [
+          189358.87260416665,
+          267364.32453125
+        ],
+        "console": "locked",
+        "authenticated_desktop_rate_qualified": false,
+        "ipv4_before_after": true,
+        "wifi_association_during_animation": true,
+        "pmic_intervals": [
+          {
+            "adapter_id": 1,
+            "adapter": "SDP",
+            "first_ms": 199367,
+            "last_ms": 262684,
+            "duration_ms": 63317,
+            "polls": 6,
+            "usb_input_mw_range": [
+              2176,
+              2196
+            ],
+            "battery_current_ua_range": [
+              1011682,
+              1878708
+            ],
+            "charge_counter_delta_uah": -40816,
+            "sustained_net_charge": false
+          }
+        ]
+      }
+    },
+    "combined_measurement_image": "out/first-device-boot/opd2404-wifi-display-performance/connected-pmic-fence-gate-unlocked/payload-build.json",
+    "backlight_wall_measurement_manifest": "out/power-caihong/wall-supply-backlight/payload-build.json"
+  },
+  "official_supply_paths": {
+    "references": [
+      {
+        "path": "vendor/oplus/kernel/charger/v2/charger_ic/oplus_hal_sm8450.c",
+        "url": "https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8650/blob/0a4a245d2786bf25a9683cfc3839d6ee5b8562e4/vendor/oplus/kernel/charger/v2/charger_ic/oplus_hal_sm8450.c",
+        "git_blob": "6a203a994b54512f333533cc3d4110fa7fdb0331"
+      },
+      {
+        "path": "vendor/oplus/kernel/charger/v2/oplus_chg_wired.c",
+        "url": "https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8650/blob/0a4a245d2786bf25a9683cfc3839d6ee5b8562e4/vendor/oplus/kernel/charger/v2/oplus_chg_wired.c",
+        "git_blob": "07ab5d3e1eae8c0ad17adb26b8d02e592302fe08"
+      },
+      {
+        "path": "kernel_platform/qcom/proprietary/devicetree/oplus/oplus_chg/oplus-chg-23926.dtsi",
+        "url": "https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8650/blob/0a4a245d2786bf25a9683cfc3839d6ee5b8562e4/kernel_platform/qcom/proprietary/devicetree/oplus/oplus_chg/oplus-chg-23926.dtsi",
+        "git_blob": "31ac4a5a62b5e65c1bb312b89e4a6a568432783c"
+      }
+    ],
+    "stock_fdt_sha256": "9fc87348758b2a617dbcea41d7e58c21fc4c32d896cc3822b03e1087d6829f85",
+    "buck_and_gauge": "PM8550 through the tablet ADSP. The native macOS source reads USB_ADAP_TYPE, input current and the cell charge counter. The tablet FDT also contains separate SC8547 primary and secondary charge pumps.",
+    "fixed_pd": "The official fixed-PDO setter accepts 5 V or 9 V after selection by the wired policy. The bound host port reported SDP on both operating systems. No fixed-PDO or proprietary charge-pump fast-charge session has been measured in macOS.",
+    "sdp_input": "The OnePlus hardware initialization selects 500 mA and its SDP policy table uses 500 mA in normal temperature ranges. The stock Android computer-port capture reports a 500 mA limit. During the native backlight run USB_INPUT_CURR_LIMIT read 1500000 uA and USB_CURR_MAX read 900000 uA, while measured USB current stayed near 450 mA."
+  },
+  "backlight": {
+    "official_led_driver": "https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8650/blob/0a4a245d2786bf25a9683cfc3839d6ee5b8562e4/vendor/qcom/opensource/display-drivers/msm/leds_ktz8866.c#L174-L218",
+    "official_i2c_driver": "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/drivers/i2c/busses/i2c-msm-geni.c",
+    "primary": {
+      "geni_se": 6,
+      "base": "0xa98000",
+      "address": "0x11",
+      "irq": 395,
+      "android_driver": "ktz8866-master",
+      "dt_shared": true
+    },
+    "secondary": {
+      "geni_se": 2,
+      "base": "0xa88000",
+      "address": "0x11",
+      "irq": 387,
+      "android_driver": "ktz8866-salve",
+      "dt_shared": false
+    },
+    "stock_sleep_sequence": "Zero both brightness registers (0x04 and 0x05) and disable the LED sinks (0x08) on both controllers. LCD bias and HW_EN are separate controls.",
+    "transport_gap": "The sheng FIFO transfer facility depends on initialized GENI I2C firmware, a clock and valid SCL timing. GENI mode and branch handoff must be checked independently on both OPD2404 buses.",
+    "xnu_firmware_handoff": {
+      "trace": "out/power-caihong/idle-backlight-handoff/xnu/boot-trace.json",
+      "token": "368eb8fb62776cf7",
+      "kernel": "abe13dff5eee68482c6cf6e06ee09e29ccf77643495344bb9403c555650f2831",
+      "engines": {
+        "6": {
+          "se": "6",
+          "result": "0",
+          "votes": "433c027f/533c027f/433c027f",
+          "branch": "4000",
+          "fw": "304",
+          "if": "0",
+          "clk": "21",
+          "scl": "503018",
+          "status": "0",
+          "dma": "0",
+          "tx": "0",
+          "rx": "0"
+        },
+        "2": {
+          "se": "2",
+          "result": "0",
+          "votes": "433c027f/533c027f/433c027f",
+          "branch": "4000",
+          "fw": "304",
+          "if": "0",
+          "clk": "21",
+          "scl": "503018",
+          "status": "0",
+          "dma": "0",
+          "tx": "0",
+          "rx": "0"
+        }
+      },
+      "first_display_sleep_ms": 82116,
+      "sleep_intervals": [
+        {
+          "adapter_id": 1,
+          "adapter": "SDP",
+          "first_ms": 88160,
+          "last_ms": 184892,
+          "duration_ms": 96732,
+          "polls": 11,
+          "usb_input_mw_range": [
+            2174,
+            2191
+          ],
+          "battery_current_ua_range": [
+            722368,
+            3215411
+          ],
+          "charge_counter_delta_uah": -115802,
+          "sustained_net_charge": false
+        }
+      ]
+    },
+    "sleep_wake_cycle": {
+      "trace": "out/power-caihong/idle-backlight-cycle/xnu/boot-trace.json",
+      "token": "d35d44b50b20969c",
+      "kernel_sha256": "5d498cd636b1d33df2ff6bdf379301075da995ea05e68909b3f87851a3d97aea",
+      "native_display_requests": [
+        {
+          "ms": 83309,
+          "on": false,
+          "rc": "00000000"
+        },
+        {
+          "ms": 178837,
+          "on": true,
+          "rc": "00000000"
+        },
+        {
+          "ms": 211401,
+          "on": false,
+          "rc": "00000000"
+        }
+      ],
+      "registers": [
+        {
+          "sample": 118,
+          "se": "6",
+          "original": "4fb301",
+          "level": "0",
+          "result": "0",
+          "on": "0",
+          "sleeps": "1",
+          "wakes": "0"
+        },
+        {
+          "sample": 118,
+          "se": "2",
+          "original": "4fb301",
+          "level": "0",
+          "result": "0",
+          "on": "0",
+          "sleeps": "1",
+          "wakes": "0"
+        },
+        {
+          "sample": 166,
+          "se": "6",
+          "original": "4fb301",
+          "level": "4fb301",
+          "result": "0",
+          "on": "1",
+          "sleeps": "1",
+          "wakes": "1"
+        },
+        {
+          "sample": 166,
+          "se": "2",
+          "original": "4fb301",
+          "level": "4fb301",
+          "result": "0",
+          "on": "1",
+          "sleeps": "1",
+          "wakes": "1"
+        },
+        {
+          "sample": 182,
+          "se": "6",
+          "original": "4fb301",
+          "level": "0",
+          "result": "0",
+          "on": "0",
+          "sleeps": "2",
+          "wakes": "1"
+        },
+        {
+          "sample": 182,
+          "se": "2",
+          "original": "4fb301",
+          "level": "0",
+          "result": "0",
+          "on": "0",
+          "sleeps": "2",
+          "wakes": "1"
+        }
+      ],
+      "windows": [
+        {
+          "on": false,
+          "sleeps": 1,
+          "wakes": 0,
+          "first_ms": 83309,
+          "last_ms": 170153,
+          "intervals": [
+            {
+              "adapter_id": 1,
+              "adapter": "SDP",
+              "first_ms": 89823,
+              "last_ms": 167982,
+              "duration_ms": 78159,
+              "polls": 8,
+              "usb_input_mw_range": [
+                2171,
+                2190
+              ],
+              "battery_current_ua_range": [
+                1776167,
+                2850107
+              ],
+              "charge_counter_delta_uah": -100615,
+              "sustained_net_charge": false
+            }
+          ]
+        },
+        {
+          "on": true,
+          "sleeps": 1,
+          "wakes": 1,
+          "first_ms": 187526,
+          "last_ms": 204890,
+          "intervals": [
+            {
+              "adapter_id": 1,
+              "adapter": "SDP",
+              "first_ms": 194038,
+              "last_ms": 202720,
+              "duration_ms": 8682,
+              "polls": 2,
+              "usb_input_mw_range": [
+                2190,
+                2194
+              ],
+              "battery_current_ua_range": [
+                2798836,
+                3208087
+              ],
+              "charge_counter_delta_uah": 0,
+              "sustained_net_charge": false
+            }
+          ]
+        },
+        {
+          "on": false,
+          "sleeps": 2,
+          "wakes": 1,
+          "first_ms": 222256,
+          "last_ms": 257020,
+          "intervals": [
+            {
+              "adapter_id": 1,
+              "adapter": "SDP",
+              "first_ms": 228782,
+              "last_ms": 246165,
+              "duration_ms": 17383,
+              "polls": 3,
+              "usb_input_mw_range": [
+                2154,
+                2179
+              ],
+              "battery_current_ua_range": [
+                393686,
+                2494873
+              ],
+              "charge_counter_delta_uah": 0,
+              "sustained_net_charge": false
+            }
+          ]
+        }
+      ],
+      "panic": null,
+      "cpu": 8,
+      "page_bytes": 16384,
+      "android_return": "out/power-caihong/backlight-cycle-return.json"
+    },
+    "previous_installed_desktop": {
+      "qualified_xnu": "out/power-caihong/idle-notify/xnu/boot-trace.json",
+      "uefi_log": "out/power-caihong/idle-notify/device/opd2404-uefi.log",
+      "firmware": "out/power-caihong/late-pil.img",
+      "firmware_sha256": "93f023da7b69274035e091e97212cd9da1e666530163cd01b05c56b6847e03a2",
+      "resident_payload": "out/power-caihong/resident-pmic/payload-build.json",
+      "install_receipt": "out/power-caihong/resident-pmic/install.json",
+      "verified_utc": "2026-11-22T21:01:36.713504+00:00",
+      "stock_android_default": true,
+      "readback": {
+        "serial": "e04f9d16",
+        "target": "/dev/block/sda15",
+        "bytes": 1073741824,
+        "readback_verified": true,
+        "sha256": "ebcc4bd41309545811b1c5f3effdfe50b1a434f09c6500da6633bff1f48ece9b",
+        "kernel_sha256": "cf21d18f57f67c530eb34e5c40774eeb545d97f2e990049cc6d9d56417d4b578",
+        "checkpoint": "graphics-console-trace"
+      },
+      "samples": 48,
+      "distinct_polls": 18,
+      "valid_property_bits": "0x3ffff",
+      "native_power_source_cycles_all_published": true,
+      "usb_supply_type": "SDP",
+      "net_counter_change_uah": -111057,
+      "strong_supply_observation": null,
+      "android_after_install": "out/power-caihong/installed-android.json"
+    },
+    "daily_qualification": {
+      "trace": "out/power-caihong/idle-backlight-final/xnu/boot-trace.json",
+      "token": "54bbe66e9b49c34d",
+      "kernel_sha256": "0c41148fe336cbb41394439382805b3e4700f6834c508c6294b435cd6ec44459",
+      "transitions": [
+        {
+          "sample": 126,
+          "se": "6",
+          "result": "0",
+          "votes": "433c027f/533c027f/433c027f",
+          "branch": "4000",
+          "fw": "304",
+          "if": "0",
+          "clk": "21",
+          "scl": "503018",
+          "status": "0",
+          "dma": "0",
+          "tx": "0",
+          "rx": "0",
+          "gsi": "0",
+          "pins": "7/7",
+          "original": "4fb301",
+          "level": "0",
+          "on": "0",
+          "sleeps": "1",
+          "wakes": "0",
+          "pending": "1",
+          "failure": "0",
+          "irq": "0"
+        },
+        {
+          "sample": 126,
+          "se": "2",
+          "result": "0",
+          "votes": "433c027f/533c027f/433c027f",
+          "branch": "4000",
+          "fw": "304",
+          "if": "0",
+          "clk": "21",
+          "scl": "503018",
+          "status": "0",
+          "dma": "0",
+          "tx": "0",
+          "rx": "0",
+          "gsi": "0",
+          "pins": "2007/2007",
+          "original": "4fb301",
+          "level": "0",
+          "on": "0",
+          "sleeps": "1",
+          "wakes": "0",
+          "pending": "1",
+          "failure": "0",
+          "irq": "0"
+        },
+        {
+          "sample": 158,
+          "se": "6",
+          "result": "0",
+          "votes": "433c027f/533c027f/433c027f",
+          "branch": "4000",
+          "fw": "304",
+          "if": "0",
+          "clk": "21",
+          "scl": "503018",
+          "status": "0",
+          "dma": "0",
+          "tx": "0",
+          "rx": "0",
+          "gsi": "0",
+          "pins": "7/7",
+          "original": "4fb301",
+          "level": "4fb301",
+          "on": "1",
+          "sleeps": "1",
+          "wakes": "1",
+          "pending": "0",
+          "failure": "0",
+          "irq": "0"
+        },
+        {
+          "sample": 158,
+          "se": "2",
+          "result": "0",
+          "votes": "433c027f/533c027f/433c027f",
+          "branch": "4000",
+          "fw": "304",
+          "if": "0",
+          "clk": "21",
+          "scl": "503018",
+          "status": "0",
+          "dma": "0",
+          "tx": "0",
+          "rx": "0",
+          "gsi": "0",
+          "pins": "2007/2007",
+          "original": "4fb301",
+          "level": "4fb301",
+          "on": "1",
+          "sleeps": "1",
+          "wakes": "1",
+          "pending": "0",
+          "failure": "0",
+          "irq": "0"
+        },
+        {
+          "sample": 174,
+          "se": "6",
+          "result": "0",
+          "votes": "433c027f/533c027f/433c027f",
+          "branch": "4000",
+          "fw": "304",
+          "if": "0",
+          "clk": "21",
+          "scl": "503018",
+          "status": "0",
+          "dma": "0",
+          "tx": "0",
+          "rx": "0",
+          "gsi": "0",
+          "pins": "7/7",
+          "original": "4fb301",
+          "level": "0",
+          "on": "0",
+          "sleeps": "2",
+          "wakes": "1",
+          "pending": "1",
+          "failure": "0",
+          "irq": "0"
+        },
+        {
+          "sample": 174,
+          "se": "2",
+          "result": "0",
+          "votes": "433c027f/533c027f/433c027f",
+          "branch": "4000",
+          "fw": "304",
+          "if": "0",
+          "clk": "21",
+          "scl": "503018",
+          "status": "0",
+          "dma": "0",
+          "tx": "0",
+          "rx": "0",
+          "gsi": "0",
+          "pins": "2007/2007",
+          "original": "4fb301",
+          "level": "0",
+          "on": "0",
+          "sleeps": "2",
+          "wakes": "1",
+          "pending": "1",
+          "failure": "0",
+          "irq": "0"
+        }
+      ],
+      "charge_windows": [
+        {
+          "on": false,
+          "sleeps": 1,
+          "wakes": 0,
+          "first_ms": 90928,
+          "last_ms": 134007,
+          "intervals": [
+            {
+              "adapter_id": 1,
+              "adapter": "SDP",
+              "first_ms": 96333,
+              "last_ms": 125035,
+              "duration_ms": 28702,
+              "polls": 4,
+              "usb_input_mw_range": [
+                2164,
+                2191
+              ],
+              "battery_current_ua_range": [
+                2515931,
+                2816231
+              ],
+              "charge_counter_delta_uah": -23730,
+              "sustained_net_charge": false
+            }
+          ]
+        },
+        {
+          "on": true,
+          "sleeps": 1,
+          "wakes": 1,
+          "first_ms": 148365,
+          "last_ms": 162711,
+          "intervals": [
+            {
+              "adapter_id": 1,
+              "adapter": "SDP",
+              "first_ms": 160917,
+              "last_ms": 160917,
+              "duration_ms": 0,
+              "polls": 1,
+              "usb_input_mw_range": [
+                2173,
+                2173
+              ],
+              "battery_current_ua_range": [
+                2882151,
+                2882151
+              ],
+              "charge_counter_delta_uah": 0,
+              "sustained_net_charge": false
+            }
+          ]
+        },
+        {
+          "on": false,
+          "sleeps": 2,
+          "wakes": 1,
+          "first_ms": 177055,
+          "last_ms": 205805,
+          "intervals": [
+            {
+              "adapter_id": 1,
+              "adapter": "SDP",
+              "first_ms": 189633,
+              "last_ms": 196834,
+              "duration_ms": 7201,
+              "polls": 2,
+              "usb_input_mw_range": [
+                2167,
+                2187
+              ],
+              "battery_current_ua_range": [
+                1255219,
+                1751447
+              ],
+              "charge_counter_delta_uah": 0,
+              "sustained_net_charge": false
+            }
+          ]
+        }
+      ],
+      "native_wlan_station": "6",
+      "native_cpu": 8,
+      "native_ram_bytes": 15386345472,
+      "native_page_bytes": 16384,
+      "zero_refused_pages": true,
+      "no_panic": true,
+      "selected_pin_mux": 1,
+      "temporary_wake_job_in_resident": false
+    }
+  },
+  "resident_history": [
+    {
+      "replaced": "2026-11-22T23:15:34.881714+00:00",
+      "installed": {
+        "qualified_xnu": "out/power-caihong/idle-backlight-final/xnu/boot-trace.json",
+        "uefi_log": "out/power-caihong/idle-backlight-final/device/opd2404-uefi.log",
+        "firmware": "out/power-caihong/late-pil.img",
+        "firmware_sha256": "93f023da7b69274035e091e97212cd9da1e666530163cd01b05c56b6847e03a2",
+        "resident_payload": "out/power-caihong/resident-backlight/payload-build.json",
+        "install_receipt": "out/power-caihong/resident-backlight/install.json",
+        "verified_utc": "2026-11-22T22:19:53.366350+00:00",
+        "stock_android_default": true,
+        "readback": {
+          "serial": "e04f9d16",
+          "target": "/dev/block/sda15",
+          "bytes": 1073741824,
+          "readback_verified": true,
+          "sha256": "c982b97b1ceba41055d9f93b56f020f175d6aae04607b5f638aaa64274ca76ea",
+          "kernel_sha256": "0c41148fe336cbb41394439382805b3e4700f6834c508c6294b435cd6ec44459",
+          "checkpoint": "graphics-console-trace"
+        },
+        "samples": 49,
+        "distinct_polls": 22,
+        "valid_property_bits": "0x3ffff",
+        "native_power_source_cycles_all_published": true,
+        "usb_supply_type": "SDP",
+        "net_counter_change_uah": -164211,
+        "strong_supply_observation": null,
+        "android_after_install": "out/power-caihong/installed-backlight-android.json"
+      }
+    },
+    {
+      "replaced": "2026-11-22T23:43:24.197644+00:00",
+      "installed": {
+        "qualified_xnu": "out/power-caihong/bt-native-desktop/xnu/boot-trace.json",
+        "uefi_log": "out/power-caihong/bt-native-desktop/device/opd2404-uefi.log",
+        "firmware": "out/power-caihong/late-pil.img",
+        "firmware_sha256": "93f023da7b69274035e091e97212cd9da1e666530163cd01b05c56b6847e03a2",
+        "resident_payload": "out/power-caihong/resident-bt-system/payload-build.json",
+        "install_receipt": "out/power-caihong/resident-bt-system/install.json",
+        "verified_utc": "2026-11-22T23:15:34.881714+00:00",
+        "stock_android_default": true,
+        "readback": {
+          "serial": "e04f9d16",
+          "target": "/dev/block/sda15",
+          "bytes": 1073741824,
+          "readback_verified": true,
+          "sha256": "21fb02b726055b3a5186bc0131076c41b973f4d264c69d2ec600e10bade3f6ae",
+          "kernel_sha256": "86cf3c5ebf703967728ae00800c0f6867b90bf54a5eb845f682a254b34e9eb52",
+          "checkpoint": "graphics-console-trace"
+        },
+        "samples": 50,
+        "distinct_polls": 28,
+        "valid_property_bits": "0x3ffff",
+        "native_power_source_cycles_all_published": true,
+        "usb_supply_type": "SDP",
+        "net_counter_change_uah": -166110,
+        "strong_supply_observation": null,
+        "android_after_install": "out/power-caihong/installed-resident-bt-system-android.json"
+      }
+    },
+    {
+      "replaced": "2026-11-23T00:19:10.900813+00:00",
+      "installed": {
+        "qualified_xnu": "out/power-caihong/bt-video-repeat/xnu/boot-trace.json",
+        "uefi_log": "out/power-caihong/bt-video-repeat/device/opd2404-uefi.log",
+        "firmware": "out/power-caihong/late-pil.img",
+        "firmware_sha256": "93f023da7b69274035e091e97212cd9da1e666530163cd01b05c56b6847e03a2",
+        "resident_payload": "out/power-caihong/resident-bt-video-reuse/payload-build.json",
+        "install_receipt": "out/power-caihong/resident-bt-video-reuse/install.json",
+        "verified_utc": "2026-11-22T23:43:24.197644+00:00",
+        "stock_android_default": true,
+        "readback": {
+          "serial": "e04f9d16",
+          "target": "/dev/block/sda15",
+          "bytes": 1073741824,
+          "readback_verified": true,
+          "sha256": "a811486f2b52d4c8cf7a249409891fc1827a88fefc0d27d93c0bf2960db2408c",
+          "kernel_sha256": "86cf3c5ebf703967728ae00800c0f6867b90bf54a5eb845f682a254b34e9eb52",
+          "checkpoint": "graphics-console-trace"
+        },
+        "samples": 49,
+        "distinct_polls": 25,
+        "valid_property_bits": "0x3ffff",
+        "native_power_source_cycles_all_published": true,
+        "usb_supply_type": "SDP",
+        "net_counter_change_uah": -152821,
+        "strong_supply_observation": null,
+        "android_after_install": "out/power-caihong/installed-resident-bt-video-reuse-android.json"
+      }
+    },
+    {
+      "replaced": "2026-11-23T01:03:31.999832+00:00",
+      "installed": {
+        "qualified_xnu": "out/power-caihong/bt-smc-early/xnu/boot-trace.json",
+        "uefi_log": "out/power-caihong/bt-smc-early/device/opd2404-uefi.log",
+        "firmware": "out/power-caihong/late-pil.img",
+        "firmware_sha256": "93f023da7b69274035e091e97212cd9da1e666530163cd01b05c56b6847e03a2",
+        "resident_payload": "out/power-caihong/resident-bt-smc-early/payload-build.json",
+        "install_receipt": "out/power-caihong/resident-bt-smc-early/install.json",
+        "verified_utc": "2026-11-23T00:19:10.900813+00:00",
+        "stock_android_default": true,
+        "readback": {
+          "serial": "e04f9d16",
+          "target": "/dev/block/sda15",
+          "bytes": 1073741824,
+          "readback_verified": true,
+          "sha256": "4aab7a3a7ca7c512ad5e2c7f8f6b1e98d7453fddca1200849164ce898619a666",
+          "kernel_sha256": "5cbf0657ec577cfe0f7fc9c0fdfa1ac3c80045b7312dc57952b3c7ee2851e9e3",
+          "checkpoint": "graphics-console-trace"
+        },
+        "samples": 49,
+        "distinct_polls": 28,
+        "valid_property_bits": "0x3ffff",
+        "native_power_source_cycles_all_published": true,
+        "usb_supply_type": "SDP",
+        "net_counter_change_uah": -153770,
+        "strong_supply_observation": null,
+        "android_after_install": "out/power-caihong/installed-resident-bt-smc-early-android.json"
+      }
+    },
+    {
+      "replaced": "2026-11-23T01:35:18.350385+00:00",
+      "installed": {
+        "qualified_xnu": "out/power-caihong/bt-fifo-flow-200/xnu/boot-trace.json",
+        "uefi_log": "out/power-caihong/bt-fifo-flow-200/device/opd2404-uefi.log",
+        "firmware": "out/power-caihong/late-pil.img",
+        "firmware_sha256": "93f023da7b69274035e091e97212cd9da1e666530163cd01b05c56b6847e03a2",
+        "resident_payload": "out/power-caihong/resident-bt-fifo-flow/payload-build.json",
+        "install_receipt": "out/power-caihong/resident-bt-fifo-flow/install.json",
+        "verified_utc": "2026-11-23T01:03:31.999832+00:00",
+        "stock_android_default": true,
+        "readback": {
+          "serial": "e04f9d16",
+          "target": "/dev/block/sda15",
+          "bytes": 1073741824,
+          "readback_verified": true,
+          "sha256": "0d56e9db60063ce1e5e3d630a05391139c7f20d16e3a3fd1418311542999e4ee",
+          "kernel_sha256": "2bfe59dbfb193412dc673d36e47718bd593ba33fac3696dd46eaddf695a082c1",
+          "checkpoint": "graphics-console-trace"
+        },
+        "samples": 50,
+        "distinct_polls": 30,
+        "valid_property_bits": "0x3ffff",
+        "native_power_source_cycles_all_published": true,
+        "usb_supply_type": "SDP",
+        "net_counter_change_uah": -189840,
+        "strong_supply_observation": null,
+        "android_after_install": "out/power-caihong/installed-resident-bt-fifo-flow-android.json"
+      }
+    },
+    {
+      "replaced": "2026-11-23T01:46:07.145442+00:00",
+      "installed": {
+        "qualified_xnu": "out/power-caihong/bt-stock-identity/xnu/boot-trace.json",
+        "uefi_log": "out/power-caihong/bt-stock-identity/device/opd2404-uefi.log",
+        "firmware": "out/power-caihong/late-pil.img",
+        "firmware_sha256": "93f023da7b69274035e091e97212cd9da1e666530163cd01b05c56b6847e03a2",
+        "resident_payload": "out/power-caihong/resident-bt-stock-identity/payload-build.json",
+        "install_receipt": "out/power-caihong/resident-bt-stock-identity/install.json",
+        "verified_utc": "2026-11-23T01:35:18.350385+00:00",
+        "stock_android_default": true,
+        "readback": {
+          "serial": "e04f9d16",
+          "target": "/dev/block/sda15",
+          "bytes": 1073741824,
+          "readback_verified": true,
+          "sha256": "5db9d26ad09979424df900a5be110a0221e8a102ee631d90ff7864546d768dbb",
+          "kernel_sha256": "cb4b2e02e148f19b68d3fa9d18ad05a810c06cf2249784d270349046f9c7c7ac",
+          "checkpoint": "graphics-console-trace"
+        },
+        "samples": 49,
+        "distinct_polls": 23,
+        "valid_property_bits": "0x3ffff",
+        "native_power_source_cycles_all_published": true,
+        "usb_supply_type": "SDP",
+        "net_counter_change_uah": -104412,
+        "strong_supply_observation": null,
+        "android_after_install": "out/power-caihong/installed-resident-bt-stock-identity-android.json"
+      }
+    },
+    {
+      "replaced": "2026-11-23T02:08:04.393181+00:00",
+      "installed": {
+        "qualified_xnu": "out/power-caihong/bt-stock-hid-profile/xnu/boot-trace.json",
+        "uefi_log": "out/power-caihong/bt-stock-hid-profile/device/opd2404-uefi.log",
+        "firmware": "out/power-caihong/late-pil.img",
+        "firmware_sha256": "93f023da7b69274035e091e97212cd9da1e666530163cd01b05c56b6847e03a2",
+        "resident_payload": "out/power-caihong/resident-bt-stock-hid/payload-build.json",
+        "install_receipt": "out/power-caihong/resident-bt-stock-hid/install.json",
+        "verified_utc": "2026-11-23T01:46:07.145442+00:00",
+        "stock_android_default": true,
+        "readback": {
+          "serial": "e04f9d16",
+          "target": "/dev/block/sda15",
+          "bytes": 1073741824,
+          "readback_verified": true,
+          "sha256": "8be0a20022e94b67920ec89271b0242a5d368131092b1ba0c49179e27900a66b",
+          "kernel_sha256": "9d96c7415b39390206aa735fa7f331785669e69d3c2f82c862ea240b16a1be77",
+          "checkpoint": "graphics-console-trace"
+        },
+        "samples": 49,
+        "distinct_polls": 30,
+        "valid_property_bits": "0x3ffff",
+        "native_power_source_cycles_all_published": true,
+        "usb_supply_type": "SDP",
+        "net_counter_change_uah": -149024,
+        "strong_supply_observation": null,
+        "android_after_install": "out/power-caihong/installed-resident-bt-stock-hid-android.json"
+      }
+    },
+    {
+      "replaced": "2026-11-23T02:16:20.469806+00:00",
+      "installed": {
+        "qualified_xnu": "out/power-caihong/pogo-irq-host-link/xnu/boot-trace.json",
+        "uefi_log": "out/power-caihong/pogo-irq-host-link/device/opd2404-uefi.log",
+        "firmware": "out/power-caihong/late-pil.img",
+        "firmware_sha256": "93f023da7b69274035e091e97212cd9da1e666530163cd01b05c56b6847e03a2",
+        "resident_payload": "out/power-caihong/resident-pogo-irq/payload-build.json",
+        "install_receipt": "out/power-caihong/resident-pogo-irq/install.json",
+        "verified_utc": "2026-11-23T02:08:04.393181+00:00",
+        "stock_android_default": true,
+        "readback": {
+          "serial": "e04f9d16",
+          "target": "/dev/block/sda15",
+          "bytes": 1073741824,
+          "readback_verified": true,
+          "sha256": "fe2dd1dc5d568efcdee4913b50d7b3c6c32c563ce2bfba6d0a430d0277a2ae3b",
+          "kernel_sha256": "7b2571b8e6311d4677ad94e8a14b36575e54be06a52392f1fb9bb0faa9491097",
+          "checkpoint": "graphics-console-trace"
+        },
+        "samples": 49,
+        "distinct_polls": 24,
+        "valid_property_bits": "0x3ffff",
+        "native_power_source_cycles_all_published": true,
+        "usb_supply_type": "SDP",
+        "net_counter_change_uah": -74987,
+        "strong_supply_observation": null,
+        "android_after_install": "out/power-caihong/installed-resident-pogo-irq-android.json"
+      }
+    },
+    {
+      "replaced": "2026-11-23T02:52:27.748439+00:00",
+      "installed": {
+        "qualified_xnu": "out/power-caihong/cpu-startup-completion/xnu/boot-trace.json",
+        "uefi_log": "out/power-caihong/cpu-startup-completion/device/opd2404-uefi.log",
+        "firmware": "out/power-caihong/late-pil.img",
+        "firmware_sha256": "93f023da7b69274035e091e97212cd9da1e666530163cd01b05c56b6847e03a2",
+        "resident_payload": "out/power-caihong/resident-cpu-startup-completion/payload-build.json",
+        "install_receipt": "out/power-caihong/resident-cpu-startup-completion/install.json",
+        "verified_utc": "2026-11-23T02:16:20.469806+00:00",
+        "stock_android_default": true,
+        "readback": {
+          "serial": "e04f9d16",
+          "target": "/dev/block/sda15",
+          "bytes": 1073741824,
+          "readback_verified": true,
+          "sha256": "46c4f895c9620e351b4b0b0790d73f9c61dc70ded26c0f659537f45cac7c7cd9",
+          "kernel_sha256": "6ecc1dbea6358501cfc7191bea9114de9624eb94fb8676ae2d1fe337b55fb996",
+          "checkpoint": "graphics-console-trace"
+        },
+        "samples": 49,
+        "distinct_polls": 26,
+        "valid_property_bits": "0x3ffff",
+        "native_power_source_cycles_all_published": true,
+        "usb_supply_type": "SDP",
+        "net_counter_change_uah": -149024,
+        "strong_supply_observation": null,
+        "android_after_install": "out/power-caihong/installed-resident-cpu-startup-completion-android.json"
+      }
+    }
+  ],
+  "edge_locked_usb_supply": {
+    "source": "charge-guard.json",
+    "sample_count": 75,
+    "elapsed_s": 3381.73,
+    "raw_mAh_first": 1599,
+    "raw_mAh_last": 923,
+    "net_mAh": -676,
+    "mean_net_battery_mA": -719.6,
+    "scope": "Locked macOS on the attached USB source. The rate is a net fuel-gauge change and cannot be apportioned to processes or the charger controller.",
+    "android_charge_return": {
+      "android_boot_id": "02417b3c-e8c6-49be-980e-53afce1f0b5e",
+      "status": "Charging",
+      "percent": 20,
+      "charge_counter_uAh": 911000,
+      "charge_full_uAh": 9230000,
+      "gauge_percent": 9.87,
+      "online": 1,
+      "usb_limit_uA": 500000,
+      "transport": "e04f9d16"
+    }
+  },
+  "dpu_build_return": {
+    "source": "out/power-caihong/resident-edge-fence-restart/shutdown-phase.json",
+    "returned_android": "c6d42050-5d06-47a9-bc61-32c8e8bd31ab",
+    "macos": {
+      "boot_uuid": "7B974FD6-F357-435E-A811-906751FC9D47",
+      "ip": "192.168.2.69",
+      "windowserver": 174,
+      "cpus": 8,
+      "ram": 15386345472,
+      "page": 16384
+    },
+    "phase": "Quiescing PM",
+    "clean_restart": false,
+    "runtime_power_tree": {
+      "boot": "752CC2E4-A324-44C0-BC4C-0F5889F88AE7",
+      "snapshots": 3,
+      "nodes": [
+        13,
+        13,
+        13
+      ],
+      "unfinished_machine_states": [
+        0,
+        0,
+        0
+      ],
+      "record": "out/power-caihong/resident-edge-display-flow/native-pm-plane.json",
+      "scope": "Observed at normal runtime. The shutdown-only quiesce request is still unresolved."
+    },
+    "subsequent_restart": {
+      "source": "out/power-caihong/resident-edge-display-flow/shutdown-phase.json",
+      "utc": "2026-11-23T23:30:35.979338+00:00",
+      "boot": "752CC2E4-A324-44C0-BC4C-0F5889F88AE7",
+      "android_boot": "05c76c6b-1c2e-4b89-a34e-1c9652201b80",
+      "phase": "Quiescing PM",
+      "timeout_ms": 30000,
+      "vfs_unmountall_ms": 400,
+      "request": "out/power-caihong/resident-edge-display-flow/restart-for-wifi-install.json",
+      "clean_restart": false,
+      "locked_supply": {
+        "source": "out/power-caihong/resident-edge-display-flow/charge-guard.json",
+        "observations": 58,
+        "duration_s": 2573.79,
+        "net_mAh": -581,
+        "mean_net_mA": -812.7
+      }
+    }
+  }
+}

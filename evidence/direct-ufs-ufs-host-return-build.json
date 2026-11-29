@@ -1,0 +1,36 @@
+{
+  "boot": "/root/unixnuPad/out/ufs-100g/unixnu-boot-ufs-host-return.fat",
+  "root": "/root/unixnuPad/out/ufs-100g/unixnu-root.img",
+  "data": "/root/unixnuPad/out/ufs-100g/unixnu-data.apfs",
+  "memory_window_bytes": 15032385536,
+  "memory_envelope": [
+    2171469824,
+    51539607552
+  ],
+  "cpu_count": 8,
+  "android_ramdisk_included": false,
+  "data_ramdisk_included": false,
+  "device_writes_performed": false,
+  "checkpoint": "ufs-host-return",
+  "bootstrap": {
+    "tcr_el1_boot": "0x800226519a519",
+    "tg0": 2,
+    "tg1": 1,
+    "l2_block_bytes": 33554432
+  },
+  "base_kernel_sha256": "6269a93f52b68ad62c25a1381dc358359bd44dd64310ba369d983d8d7de6690b",
+  "payload": {
+    "kernel_sha256": "cc883786eabc05f4ed1723c7ce2dbedbbd7a403b58ba342782c3282bf6c67e8a",
+    "payload_kernel_sha256": "cc883786eabc05f4ed1723c7ce2dbedbbd7a403b58ba342782c3282bf6c67e8a",
+    "adt_sha256": "42a9d7cb5614ac77abc1de5aa1be062593281062331921bfcdd24b55e91b1dee",
+    "kernel_args": "-v serial=3 exec-log=1 smp=1 armcpu-diagnostics=1 opd2404-page-diag=1 timebase-hz=19200000 vm_compression_limit=524288 apfs-boot-shim=1 native-source-storage=1 native-ufs-root=1 pmgr=2 offline-mobile-graphics-load=1 offline-legacy-phase=4 offline-legacy-register=1 offline-legacy-gop=1 offline-legacy-pm=1 offline-legacy-validate=1 offline-legacy-transfer=1 offline-legacy-cpu-present=1 data-persist=2 opd2404-ufs-poll=1",
+    "trust_cache_sha256": "91a661102c46dc128e9ed21e2230a459769d36264073eb32f9e5075767e478bf",
+    "gpu_addon_sha256": "066f5deb277fba900602be9577fdcca267c4350927b6ba10d12d037d62e0c901",
+    "data_ramdisk_sha256": null,
+    "skip_setup": false,
+    "panic_screen": false,
+    "payload_sha256": "65245914bdc1abf5e12eb699f309445bc156740abbf90624be88e2e49dc0f618",
+    "payload_bytes": 1073741824,
+    "hardware_tested": false
+  }
+}

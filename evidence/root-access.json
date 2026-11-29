@@ -1,0 +1,54 @@
+{
+  "observed_at": "2026-11-17T15:11:53.230130+00:00",
+  "device": "OPD2404",
+  "adb_serial": "e04f9d16",
+  "magisk": "31.1",
+  "root_identity": "uid=0(root) gid=0(root) groups=0(root) context=u:r:magisk:s0",
+  "method": "Magisk user interface: grant superuser permission to Shell / com.android.shell (UID 2000)",
+  "direct_access_authorized": true,
+  "captures": {
+    "stock-fdt": {
+      "exit_code": 0,
+      "bytes": 1131247,
+      "sha256": "9fc87348758b2a617dbcea41d7e58c21fc4c32d896cc3822b03e1087d6829f85",
+      "file": "out/root-diagnosis/stock-fdt.bin",
+      "stderr": ""
+    },
+    "iomem": {
+      "exit_code": 0,
+      "bytes": 13697,
+      "sha256": "13fde80b9301ef0acf9d4e29756a34b67be039b97d868c7791fdd8376e17a0e1",
+      "file": "out/root-diagnosis/iomem.txt",
+      "stderr": ""
+    },
+    "userdata-start": {
+      "exit_code": 0,
+      "bytes": 9,
+      "sha256": "fc283cef0515a42324aaeb3ac6dd916177e451df812c1cdb8e4ebb95b263a3dd",
+      "file": "out/root-diagnosis/userdata-start.txt",
+      "stderr": ""
+    },
+    "userdata-size": {
+      "exit_code": 0,
+      "bytes": 10,
+      "sha256": "64463bea3b995c730e38b7d85e017b9494d317f24e71b00f2c5ac55a1e1c879e",
+      "file": "out/root-diagnosis/userdata-size.txt",
+      "stderr": ""
+    },
+    "logical-block-size": {
+      "exit_code": 0,
+      "bytes": 5,
+      "sha256": "25ac87b7309b7946b51c32e824793ff48b56b735efa16875cf33e4ba67523d91",
+      "file": "out/root-diagnosis/logical-block-size.txt",
+      "stderr": ""
+    },
+    "input-devices": {
+      "exit_code": 0,
+      "bytes": 3482,
+      "sha256": "eadb482e6e4ceadec104b6453dad2968648cc6a0bdfc5da3ea493a7b4438fcbe",
+      "file": "out/root-diagnosis/input-devices.txt",
+      "stderr": ""
+    }
+  },
+  "screen_stay_on_restored": "0"
+}

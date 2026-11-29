@@ -1,0 +1,101 @@
+{
+  "serial": "e04f9d16",
+  "original_reset_mask": "0xff",
+  "corrected_reset_mask": "0xffff",
+  "reset_mask_build": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-eight-core-affinity-boot/secondary-reset-entry.txt",
+  "stock_affinity_evidence": "evidence/hardware.json",
+  "stock_mpidrs": [
+    "0x0",
+    "0x100",
+    "0x200",
+    "0x300",
+    "0x400",
+    "0x500",
+    "0x600",
+    "0x700"
+  ],
+  "kernel_boot_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-eight-core-affinity-boot/boot-trace.json",
+  "firmware_result": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-eight-core-affinity-boot/result.json",
+  "cpu_latest": {
+    "sample": 152,
+    "online": 8,
+    "registered": 8,
+    "stages": [
+      0,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7
+    ],
+    "failures": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "psci_results": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "irq_latest": {
+    "sample": 152,
+    "signals_sent": 1341983,
+    "timer": [
+      136070,
+      140364,
+      315114,
+      315365,
+      292046,
+      257983,
+      245528,
+      347230
+    ],
+    "ipi": [
+      120003,
+      113913,
+      193664,
+      186163,
+      185298,
+      179213,
+      169088,
+      187048
+    ],
+    "gicd_typer": "0x16b001f",
+    "secondary_requested": 1,
+    "secondary_running": 7
+  },
+  "ram_latest": {
+    "sample": 152,
+    "actual_bytes": 14837334016,
+    "max_bytes": 14837334016,
+    "outside_adopted_pages": 0,
+    "outside_refused_pages": 0,
+    "page_bytes": 16384
+  },
+  "desktop_framebuffer_capture": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-eight-core-affinity-boot/scanout.png",
+  "panic": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-eight-core-affinity-boot/xnu-panic.log",
+  "panic_stack_symbols": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-eight-core-affinity-boot/panic-stack-symbols.json",
+  "late_preemption_timeout": {
+    "net_ms": 6.472,
+    "previous_limit_ms": 6.25,
+    "caller": "pmap_tte_remove",
+    "candidate_limit_ms": 12.5
+  },
+  "outside_ram_candidate": "firmware/patches/darwinboot-opd2404-ram-aperture.patch",
+  "hardware_claim": "Eight cores were online and received timers and IPIs. The framebuffer capture contained the desktop before a preemption timeout.",
+  "test_suites_run": false
+}

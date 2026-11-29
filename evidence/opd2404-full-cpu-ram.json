@@ -1,0 +1,299 @@
+{
+  "device": "OnePlus OPD2404",
+  "serial": "e04f9d16",
+  "profile": "macos-27.3-26C5035r",
+  "cpu": {
+    "sample": 225,
+    "online": 8,
+    "registered": 8,
+    "stages": [
+      0,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7
+    ],
+    "failures": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "psci_results": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "user_online": 8
+  },
+  "interrupts": {
+    "sample": 225,
+    "signals_sent": 1233640,
+    "timer": [
+      108412,
+      106778,
+      205706,
+      192985,
+      170812,
+      117710,
+      111847,
+      141746
+    ],
+    "ipi": [
+      135305,
+      112351,
+      199575,
+      189351,
+      175044,
+      146878,
+      133714,
+      135288
+    ],
+    "gicd_typer": "0x16b001f",
+    "secondary_requested": 1,
+    "secondary_running": 7
+  },
+  "ram": {
+    "sample": 225,
+    "actual_bytes": 15386443776,
+    "max_bytes": 15386443776,
+    "outside_adopted_pages": 32490,
+    "outside_refused_pages": 0,
+    "page_bytes": 16384,
+    "outside_eligible_bytes": 532316160,
+    "previous_actual_bytes": 14837334016,
+    "extra_bytes": 549109760,
+    "primary_bytes": 14854127616,
+    "primary_window_physical_base": "0x880000000",
+    "primary_window_virtual_base": "0xfffffff006000000",
+    "reclaimed_prefix_bytes": 16793600,
+    "pre_exit_boot_services_outside_preview": [
+      {
+        "base": "0x81cf8000",
+        "bytes": 32768
+      },
+      {
+        "base": "0x81f20000",
+        "bytes": 5767168
+      },
+      {
+        "base": "0x84a00000",
+        "bytes": 34603008
+      },
+      {
+        "base": "0xa3180000",
+        "bytes": 30932992
+      },
+      {
+        "base": "0xa4f08000",
+        "bytes": 18841600
+      },
+      {
+        "base": "0xb8000000",
+        "bytes": 364429312
+      },
+      {
+        "base": "0xd3a00000",
+        "bytes": 21102592
+      },
+      {
+        "base": "0xd7c00000",
+        "bytes": 4194304
+      },
+      {
+        "base": "0xfc800000",
+        "bytes": 50331648
+      },
+      {
+        "base": "0xffe00000",
+        "bytes": 2097152
+      }
+    ],
+    "pre_exit_boot_services_outside_preview_bytes": 532332544,
+    "firmware_reservations_excluded": true,
+    "android_comparison": {
+      "sources": {
+        "android_meminfo": "out/porting-survey-02/meminfo.stdout",
+        "android_iomem": "out/root-diagnosis/iomem.txt",
+        "stock_fdt": "out/root-diagnosis/stock-fdt.bin",
+        "board_memory_map": "firmware/Platforms/OnePlus/caihongPkg/Library/MemoryMapLib/MemoryMapLib.c",
+        "firmware_handoff": "out/first-device-boot/opd2404-macos-panel-pointer/device/opd2404-uefi.log",
+        "xnu": "out/first-device-boot/opd2404-macos-panel-pointer/xnu/boot-trace.json"
+      },
+      "android_memtotal_bytes": 16275898368,
+      "android_cma_total_bytes": 633339904,
+      "xnu_bytes": 15386443776,
+      "difference_bytes": 889454592,
+      "fdt_high_bank_bytes": 14854127616,
+      "fdt_low_bank_bytes": 1804197888,
+      "xnu_high_bank_bytes": 14854127616,
+      "xnu_low_bank_bytes": 532316160,
+      "stock_ram_overlapping_firmware_reservations": {
+        "Kernel": 268435456,
+        "PIL_Reserved": 255852544,
+        "TZApps_Reserved": 298123264,
+        "Display_Reserved": 45088768
+      },
+      "kernel_staging": {
+        "base": "0xa8000000",
+        "end_exclusive": "0xb8000000",
+        "efi_type": "EfiReservedMemoryType",
+        "stock_fixed_reserved_memory_nodes_in_arena": [],
+        "stock_android_unlabelled_whole_16k_ranges": [
+          {
+            "base": "0xa8000000",
+            "bytes": 65536
+          },
+          {
+            "base": "0xaa3c0000",
+            "bytes": 96714752
+          },
+          {
+            "base": "0xb0000000",
+            "bytes": 111640576
+          },
+          {
+            "base": "0xb6b90000",
+            "bytes": 966656
+          }
+        ],
+        "stock_android_unlabelled_bytes": 209387520,
+        "eligible_for_xnu_reuse_proven": false
+      },
+      "interpretation": "The complete high banks are present in XNU. The OS totals differ in the low bank after reservations and OS accounting. Android MemTotal includes reusable CMA; overlaps of physical banks with firmware reservations are gross figures, not independent explanations for the net difference. Unlabelled Linux staging pages alone do not establish ownership at the XNU handoff.",
+      "next_handoff_capture": {
+        "firmware": "out/first-device-boot/opd2404-macos-boot-input-memory/boot.json",
+        "firmware_sha256": "714b842436ac1332099bdbb979061cb782f0a5936dcec82b805bf04a866314ed",
+        "payload": "out/first-device-boot/opd2404-macos-boot-input-memory/payload-build.json",
+        "payload_sha256": "4014ebcb70eb6ef9bec3ab26a452c20a89cf158b53391e703f573b0fb4d23b11",
+        "kernel_sha256": "6efeed84bbd3bc47520740943d5e3ab7b09ff1225c2acfb6c9c242528e46e291",
+        "token": "39c2453bac834d01",
+        "host_checked": "Read the two empty 32-byte DarwinBoot input records and the resident setting from the FAT device tree. The graphics kernel and boot arguments match the staged fence-poll image. Confirmed the board EFI driver contains the entry-tree and reserve-map log messages.",
+        "fields": "The firmware logs the actual entry FDT address and length, the number of memreserve records and up to 16 record extents. DarwinBoot reports the original ramdisk bounds, EFI descriptor type, location and input-verification flags when available.",
+        "bounds": "The board handoff still offers the same physical banks. Records describe current boot inputs; absence of an input does not authorize reclaim of a reserved descriptor.",
+        "hardware_verified": true,
+        "observed": {
+          "firmware_handoff_log": "out/first-device-boot/opd2404-pogo-trackpad/device/opd2404-uefi.log",
+          "trace": "out/first-device-boot/opd2404-pogo-trackpad/xnu/boot-trace.json",
+          "entry_fdt_pa": "0xb6a7b000",
+          "entry_fdt_bytes": 1131223,
+          "fdt_memreserve_count": 0,
+          "disk_input_present": false,
+          "initrd_input_present": false,
+          "efi_staging_descriptor_remains_reserved": true,
+          "xnu_actual_bytes": 15386443776,
+          "xnu_page_bytes": 16384,
+          "macos_online_cpus": 8
+        }
+      }
+    }
+  },
+  "tcr": {
+    "tcr_el1": "0x800226519a511",
+    "tg0": 2,
+    "tg1": 1
+  },
+  "desktop_processes": {
+    "sample": 103,
+    "pids": {
+      "WindowServer": 178,
+      "loginwindow": 170,
+      "Finder": 379,
+      "Dock": 372,
+      "SetupAssistant": 0,
+      "UserAccountUpdater": 0
+    }
+  },
+  "scanout": {
+    "image": "scanout.ppm",
+    "sample": 217,
+    "frame": 191,
+    "width": 256,
+    "height": 181,
+    "png": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-eight-core-ram-aperture/scanout.png"
+  },
+  "samples": 225,
+  "kernel_panic": null,
+  "desktop_in_framebuffer": true,
+  "physical_desktop_observed": null,
+  "bounded_android_recovery_observed": true,
+  "boot_readback": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-eight-core-ram-aperture/boot-update.json",
+  "boot_result": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-eight-core-ram-aperture/result.json",
+  "boot_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-eight-core-ram-aperture/boot-trace.json",
+  "uefi_log": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-eight-core-ram-aperture/opd2404-uefi.log",
+  "firmware": "/root/unixnuPad/out/ufs-100g/diagnostics/watchdog-dxe-ufs-full-ram/boot.img",
+  "kernel": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-eight-core-ram-aperture/kernel-build.json",
+  "prior_multicore": "evidence/opd2404-multicore-bringup.json",
+  "test_suites_run": false,
+  "resident_scheduler": {
+    "kernel_sha256": "50eccfd5b3c4187ee8266d56ec59f17d976e258544b4549ba83445d1c81fbb9e",
+    "receipt": "out/power-caihong/encode-worker-profile/scheduler-topology.json",
+    "adt_efficiency_cores": 2,
+    "adt_performance_cores": 6,
+    "linked_scheduler": "Clutch",
+    "bootstrap_processor_sets": 1,
+    "causal_fps_effect_verified": false,
+    "native_sysctl_after_recharge": {
+      "boot_uuid": "A0B2DF42-4657-44D0-9F0C-88D67A3A207D",
+      "sysctl": {
+        "kern.sched": "clutch",
+        "hw.nperflevels": "2",
+        "hw.perflevel0.name": "Performance",
+        "hw.perflevel0.logicalcpu": "6",
+        "hw.perflevel1.name": "Efficiency",
+        "hw.perflevel1.logicalcpu": "2"
+      },
+      "receipt": "out/power-caihong/resident-wifi-tx-errno-recharged/boot-readback.json"
+    },
+    "windowserver_cpu_accounting": {
+      "source": "out/power-caihong/resident-wifi-tx-errno-recharged/current-task-qos.json",
+      "api": "macOS powermetrics tasks with --show-process-qos and --show-process-amp",
+      "boot": "A0B2DF42-4657-44D0-9F0C-88D67A3A207D",
+      "windowserver_pid": 172,
+      "console": "locked",
+      "sampled_intervals": 3,
+      "windowserver_cpu_time_ns": 5968800,
+      "qos_time_available": true,
+      "cluster_time_available": false,
+      "reason": "In this Clutch build recount_topo_matches_cpu_kind() returns false for CPU and CPU-kind topologies. Zero ptime cannot establish E-core residence. The Edge candidate compiles topology-aware accounting.",
+      "low_power_mode": false,
+      "thermal_state": 0,
+      "desktop_fps_measured": false
+    }
+  },
+  "edge_scheduler_candidate": {
+    "kernel_sha256": "eba4aa5af700069daceef38b48f2fc6378d62d7d394c5a032bbd33d214e8e06f",
+    "payload_verification": "out/power-caihong/resident-edge-scheduler/host-verification.json",
+    "linked_code": "out/power-caihong/resident-edge-scheduler/scheduler.json",
+    "compile_inputs": "out/power-caihong/live-gpu-timing-build/edge-compile.json",
+    "board_patch": "patches/xnu/opd2404-edge-scheduler.patch",
+    "upstream_board_policy_commits": [
+      "4177b2141baaa8056e8de4a84b6f04bc56e7efff",
+      "b0a6a49b8de73f1959e115b5e3a558006888bc62"
+    ],
+    "physical_cpu_input": "out/porting-survey-02/cpuinfo.stdout",
+    "policy": "Performance through default QoS selects the ADT P cluster as its initial preference. Utility and background prefer the boot E cluster. An idle P core may steal excess E work. Before P registration the boot pset handles all requests.",
+    "linked_bootstrap_calls": [
+      "_ml_get_topology_info",
+      "_psets_create_for_cluster"
+    ],
+    "native_page_shift": 14,
+    "compiled_arch": "arm64e",
+    "native_atomic_instruction": "casp",
+    "installed": false,
+    "on_device_processor_sets_observed": false,
+    "causal_fps_effect_verified": false
+  }
+}

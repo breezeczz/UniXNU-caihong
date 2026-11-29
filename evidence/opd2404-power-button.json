@@ -1,0 +1,126 @@
+{
+  "device": "OPD2404",
+  "serial": "e04f9d16",
+  "android_arbiter": {
+    "version": "0x70010000",
+    "ee": 0,
+    "bus": 0,
+    "hwirq": "0x01370215",
+    "apid": "0x215",
+    "ppid": "0x013",
+    "register": "0x10",
+    "pressed_bit": 7
+  },
+  "vendor_sources": [
+    "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/drivers/spmi/spmi-pmic-arb.c",
+    "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/drivers/input/misc/pm8941-pwrkey.c"
+  ],
+  "payload_readback": "out/first-device-boot/opd2404-macos-power-button-wake/boot-update.json",
+  "kernel_sha256": "c3498996c8d51037cc9ed2263374d8ed31e1fe096a6fe14f60629f8f69a7943c",
+  "image_sha256": "7e17c9d8378273462534468f73e93c938dda5a75c8ac79fda3e8e856abb59e21",
+  "device_trace": "out/first-device-boot/opd2404-macos-power-button-wake/xnu/boot-trace.json",
+  "key_input": {
+    "sample": 112,
+    "stage": 6,
+    "samples": 1656,
+    "errors": 0,
+    "presses": 0,
+    "wake_requests": 0
+  },
+  "physical_wake_verified": false,
+  "last_sample_ms": 43596,
+  "desktop_scanout": {
+    "image": "desktop_scanout.ppm",
+    "sample": 105,
+    "frame": 98,
+    "width": 256,
+    "height": 181,
+    "non_black_pixels": 737,
+    "elapsed_ms": 32685
+  },
+  "copies": 183,
+  "gpu_fences": "328:327",
+  "cpu_online": 8,
+  "page_bytes": 16384,
+  "memory_bytes": 15386443776,
+  "panic": {
+    "component": "APFS compressed-file page-in via ubc_upl_map",
+    "source_log": "out/first-device-boot/opd2404-macos-power-button-wake/xnu/xnu-panic.log",
+    "stack": "out/first-device-boot/opd2404-macos-power-button-wake/xnu/panic-stack-symbols.json",
+    "map_return_code": "not recorded in this build",
+    "native_fs_logs": "out/first-device-boot/opd2404-macos-power-button-wake/fs-logs/pagein-events.json"
+  },
+  "android_return": "beeaa54d-75e4-4ff4-b89f-2e1fb3e720d1",
+  "resident_followup": {
+    "kernel_sha256": "aeeebd3a8e5b9106d8bed17d94f2de5e7407bd022c68f4cd2ceb468b33a08c5e",
+    "manifest": "out/first-device-boot/opd2404-macos-power-ubc-resident/payload-build.json",
+    "boot_readback": "out/first-device-boot/opd2404-macos-power-ubc-resident/boot-update.json",
+    "launch": "out/first-device-boot/opd2404-macos-power-ubc-resident/device/result.json",
+    "status": "Physical panel remained on the boot progress screen. Android became reachable again on the bound serial.",
+    "android_boot_id": "ec3126e3-691b-4718-9b50-04f5c9c64abc",
+    "trace": "out/first-device-boot/opd2404-macos-power-ubc-resident/xnu/boot-trace.json",
+    "panic": null,
+    "last_elapsed_ms": 310112,
+    "latest_key": {
+      "sample": 206,
+      "stage": 6,
+      "samples": 11538,
+      "errors": 0,
+      "presses": 6,
+      "wake_requests": 6
+    },
+    "scanout": {
+      "image": "scanout.ppm",
+      "sample": 205,
+      "frame": 248,
+      "width": 256,
+      "height": 181,
+      "non_black_pixels": 2,
+      "elapsed_ms": 190097
+    },
+    "first_populated_scanout": {
+      "image": "desktop_scanout.ppm",
+      "sample": 105,
+      "frame": 84,
+      "width": 256,
+      "height": 181,
+      "non_black_pixels": 737,
+      "elapsed_ms": 32753
+    },
+    "fences": {
+      "sample": 206,
+      "fields": {
+        "clients": "38:24",
+        "known_fence": "1",
+        "fence": "537:537"
+      }
+    },
+    "gop": {
+      "sample": 206,
+      "fields": {
+        "client_pid": "750",
+        "frames": "1",
+        "copies": "247",
+        "retirements": "248",
+        "swaps": "248",
+        "swap_reason": "5",
+        "prepare": "495",
+        "transfers": "248",
+        "transfer_status": "00000000",
+        "watchdog_refreshes": "39",
+        "watchdog_service": "1",
+        "boot_stage": "254",
+        "timesync_interface": "1"
+      }
+    },
+    "cpu": 8,
+    "ram": 15386443776,
+    "native_display_events": "out/first-device-boot/opd2404-macos-power-ubc-resident/display-logs/display-events.json",
+    "physical_wake_verified": false,
+    "hardware_press_observed": true,
+    "first_press_elapsed_ms": 185378,
+    "finding": "The hardware button and IOKit wake requests reached six. The final GOP copy count was already 247 before the first event. The MDP mixer and two interface signatures changed from startup to the lock-screen capture. These MDP interface signatures precede the two DSI host controllers.",
+    "first_blank_sample_ms": 57916,
+    "last_sample_elapsed_ms_from_trace_start": 310112
+  }
+}

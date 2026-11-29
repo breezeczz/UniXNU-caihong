@@ -1,0 +1,1944 @@
+{
+  "device": "OPD2404",
+  "serial": "e04f9d16",
+  "method": "Repeated bounded cold boots of the daily macOS image; second one-second iostat rows only. HCI diagnostics run after CPU sampling. Screen lock, user processes and cache warm-up affect comparisons.",
+  "runs": {
+    "system-baseline": {
+      "accounting": "out/power-caihong/system-baseline/accounting.json",
+      "physical_trace": "out/power-caihong/system-baseline/xnu/boot-trace.json",
+      "kernel_sha256": "0c41148fe336cbb41394439382805b3e4700f6834c508c6294b435cd6ec44459",
+      "elapsed_final_uptime_ms": 154412,
+      "rtc_first": null,
+      "user_online_cpus": 8,
+      "usable_ram": 15386345472,
+      "cpu_page_bytes": 16384,
+      "desktop_exits": [
+        {
+          "sample": 115,
+          "process": "SecurityAgent",
+          "pid": 333,
+          "status": 0,
+          "namespace": 0,
+          "reason": 0
+        }
+      ],
+      "storage_last": null,
+      "wall_intervals": [
+        23,
+        25,
+        452649
+      ],
+      "idle_pct": [
+        0,
+        0,
+        57,
+        16
+      ],
+      "swap_used": [
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M"
+      ],
+      "panic": null,
+      "wired_pages": [
+        90602,
+        451291,
+        698331,
+        725867
+      ],
+      "bluetooth": {
+        "hci_version": null,
+        "manufacturer": null,
+        "passive_advertising_events": null,
+        "passive_scan_stopped": null,
+        "profiler_controller": null,
+        "profiler_state": null,
+        "framework_power": null,
+        "chipset_match_error": false
+      },
+      "boot_cpu_samples_seconds": [
+        {},
+        {
+          "WindowServer": 20.85,
+          "tccd": 4.91,
+          "NotificationCent": 4.58,
+          "launchd": 4.57,
+          "opendirectoryd": 3.5,
+          "notifyd": 3.01
+        },
+        {
+          "VTDecoderXPCServ": 27.21,
+          "WindowServer": 13.66,
+          "PerfPowerService": 9.96,
+          "ControlCenter": 8.81,
+          "dasd": 5.44,
+          "WallpaperAerials": 2.95
+        },
+        {
+          "PerfPowerService": 15.4,
+          "notifyd": 5.37,
+          "dasd": 5.21,
+          "Siri AI": 4.33,
+          "ControlCenter": 3.84,
+          "CalendarWidgetEx": 3.34
+        }
+      ],
+      "exec_console_enabled": true,
+      "profile_options": {
+        "parent": "resident-tsens-valid-retry",
+        "resident": false,
+        "daily_addon": true,
+        "temporary_system_profile": true
+      }
+    },
+    "bt-clock-fifo": {
+      "accounting": "out/power-caihong/bt-clock-fifo/accounting.json",
+      "physical_trace": "out/power-caihong/bt-clock-fifo/xnu/boot-trace.json",
+      "kernel_sha256": "559db0a76f2efea30f862a38d43729235619a42ad866d826e96ff97bc9f7828d",
+      "elapsed_final_uptime_ms": 163028,
+      "rtc_first": {
+        "sample": 2,
+        "uptime_ms": 19806,
+        "reads": 1,
+        "error": 0,
+        "first_counter": 57784389,
+        "first_utc": 1795387017
+      },
+      "user_online_cpus": 8,
+      "usable_ram": 15386345472,
+      "cpu_page_bytes": 16384,
+      "desktop_exits": [
+        {
+          "sample": 114,
+          "process": "SecurityAgent",
+          "pid": 336,
+          "status": 0,
+          "namespace": 0,
+          "reason": 0
+        },
+        {
+          "sample": 179,
+          "process": "WindowServer",
+          "pid": 171,
+          "status": 9,
+          "namespace": 20,
+          "reason": 1
+        }
+      ],
+      "storage_last": {
+        "sample": 182,
+        "uptime_ms": 148980,
+        "interrupt_mode": 0,
+        "irqs": 0,
+        "sleeps": 0,
+        "timeouts": 0,
+        "frame_writes": 115,
+        "frames": 4
+      },
+      "wall_intervals": [
+        24,
+        22,
+        22
+      ],
+      "idle_pct": [
+        0,
+        0,
+        0,
+        3
+      ],
+      "swap_used": [
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M"
+      ],
+      "panic": null,
+      "wired_pages": [
+        90068,
+        408099,
+        758984,
+        708883
+      ],
+      "bluetooth": {
+        "hci_version": null,
+        "manufacturer": null,
+        "passive_advertising_events": null,
+        "passive_scan_stopped": null,
+        "profiler_controller": null,
+        "profiler_state": null,
+        "framework_power": null,
+        "chipset_match_error": false
+      },
+      "boot_cpu_samples_seconds": [
+        {},
+        {
+          "WindowServer": 17.67,
+          "tccd": 4.65,
+          "launchd": 4.52,
+          "opendirectoryd": 3.52,
+          "cfprefsd": 2.77,
+          "notifyd": 2.61
+        },
+        {
+          "VTDecoderXPCServ": 31.12,
+          "WindowServer": 16.74,
+          "ControlCenter": 9.21,
+          "launchd": 6.45,
+          "opendirectoryd": 2.67,
+          "WallpaperAerials": 2.29
+        },
+        {
+          "launchd": 17.8,
+          "logd": 5.19,
+          "opendirectoryd": 4.17,
+          "notifyd": 1.84,
+          "Siri AI": 1.17,
+          "PerfPowerService": 1.02
+        }
+      ],
+      "exec_console_enabled": true,
+      "profile_options": {
+        "parent": "resident-tsens-valid-retry",
+        "resident": false,
+        "daily_addon": true,
+        "temporary_system_profile": true
+      }
+    },
+    "bt-system-irq": {
+      "accounting": "out/power-caihong/bt-system-irq/accounting.json",
+      "physical_trace": "out/power-caihong/bt-system-irq/xnu/boot-trace.json",
+      "kernel_sha256": "e7df29166497c9bc8a5e5f209bc03ebb4a89d77e450d1e3e75411095249b51c5",
+      "elapsed_final_uptime_ms": 179316,
+      "rtc_first": {
+        "sample": 2,
+        "uptime_ms": 20064,
+        "reads": 1,
+        "error": 0,
+        "first_counter": 57784658,
+        "first_utc": 1795387286
+      },
+      "user_online_cpus": 8,
+      "usable_ram": 15386345472,
+      "cpu_page_bytes": 16384,
+      "desktop_exits": [
+        {
+          "sample": 114,
+          "process": "SecurityAgent",
+          "pid": 331,
+          "status": 0,
+          "namespace": 0,
+          "reason": 0
+        }
+      ],
+      "storage_last": {
+        "sample": 182,
+        "uptime_ms": 160874,
+        "interrupt_mode": 1,
+        "irqs": 202193,
+        "sleeps": 9582,
+        "timeouts": 176,
+        "frame_writes": 5,
+        "frame_blocks": 115,
+        "frames": 4
+      },
+      "wall_intervals": [
+        27,
+        24,
+        20
+      ],
+      "idle_pct": [
+        0,
+        0,
+        44,
+        64
+      ],
+      "swap_used": [
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M"
+      ],
+      "panic": null,
+      "wired_pages": [
+        90441,
+        557451,
+        705886,
+        709142
+      ],
+      "bluetooth": {
+        "hci_version": 13,
+        "manufacturer": 29,
+        "passive_advertising_events": null,
+        "passive_scan_stopped": null,
+        "profiler_controller": null,
+        "profiler_state": null,
+        "framework_power": null,
+        "chipset_match_error": false
+      },
+      "boot_cpu_samples_seconds": [
+        {},
+        {
+          "WindowServer": 26.03,
+          "tccd": 5.15,
+          "launchd": 5.0,
+          "loginwindow": 3.84,
+          "opendirectoryd": 3.43,
+          "cfprefsd": 2.99
+        },
+        {
+          "WindowServer": 10.84,
+          "PerfPowerService": 10.24,
+          "ControlCenter": 7.34,
+          "launchd": 2.75,
+          "WallpaperAerials": 2.35,
+          "Siri AI": 1.97
+        },
+        {
+          "PerfPowerService": 17.78,
+          "systemsettingsag": 7.8,
+          "Siri AI": 5.56,
+          "CalendarWidgetEx": 3.75,
+          "mds_stores": 3.16,
+          "corespotlightd": 2.65
+        }
+      ],
+      "exec_console_enabled": true,
+      "profile_options": {
+        "parent": "resident-tsens-valid-retry",
+        "resident": false,
+        "daily_addon": true,
+        "ufs_completion_irq": 297,
+        "temporary_system_profile": true
+      }
+    },
+    "bt-radio-idle": {
+      "accounting": "out/power-caihong/bt-radio-idle/accounting.json",
+      "physical_trace": "out/power-caihong/bt-radio-idle/xnu/boot-trace.json",
+      "kernel_sha256": "ed795814d0fdf27dc6c52cb4a7028408cbda2a5baef15bccdc400bb8a899fd65",
+      "user_online_cpus": 8,
+      "usable_ram": 15386345472,
+      "cpu_page_bytes": 16384,
+      "rtc_first": {
+        "sample": 2,
+        "uptime_ms": 19734,
+        "reads": 1,
+        "error": 0,
+        "first_counter": 57785101,
+        "first_utc": 1795387729
+      },
+      "panic": null,
+      "desktop_exits": [
+        {
+          "sample": 107,
+          "process": "SecurityAgent",
+          "pid": 333,
+          "status": 0,
+          "namespace": 0,
+          "reason": 0
+        }
+      ],
+      "storage_last": {
+        "sample": 198,
+        "uptime_ms": 271075,
+        "interrupt_mode": 1,
+        "irqs": 144464,
+        "sleeps": 9631,
+        "timeouts": 26,
+        "frame_writes": 7,
+        "frame_blocks": 161,
+        "frames": 6
+      },
+      "wall_intervals": [
+        27,
+        22,
+        22,
+        32,
+        32
+      ],
+      "idle_pct": [
+        0,
+        0,
+        0,
+        3,
+        2,
+        1
+      ],
+      "swap_used": [
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M"
+      ],
+      "wired_pages": [
+        90783,
+        525853,
+        743269,
+        722214,
+        721724,
+        721358
+      ],
+      "bluetooth": {
+        "hci_version": null,
+        "manufacturer": null,
+        "passive_advertising_events": null,
+        "passive_scan_stopped": null,
+        "profiler_controller": null,
+        "profiler_state": null,
+        "framework_power": null,
+        "chipset_match_error": false
+      },
+      "boot_cpu_samples_seconds": [
+        {},
+        {
+          "WindowServer": 23.9,
+          "tccd": 5.29,
+          "launchd": 4.86,
+          "opendirectoryd": 3.37,
+          "cfprefsd": 3.13,
+          "loginwindow": 2.71
+        },
+        {
+          "WindowServer": 11.6,
+          "launchd": 8.97,
+          "ControlCenter": 6.96,
+          "opendirectoryd": 3.49,
+          "logd": 2.84,
+          "notifyd": 1.9
+        },
+        {
+          "launchd": 16.53,
+          "logd": 4.81,
+          "opendirectoryd": 3.48,
+          "notifyd": 1.6,
+          "PerfPowerService": 1.03,
+          "Siri AI": 0.82
+        },
+        {
+          "launchd": 25.15,
+          "logd": 7.2,
+          "opendirectoryd": 5.65,
+          "notifyd": 2.37,
+          "PerfPowerService": 1.58,
+          "mds": 1.26
+        },
+        {
+          "launchd": 24.69,
+          "logd": 7.22,
+          "opendirectoryd": 5.54,
+          "notifyd": 2.77,
+          "PerfPowerService": 1.99,
+          "dasd": 0.51
+        }
+      ],
+      "exec_console_enabled": true,
+      "profile_options": {
+        "parent": "resident-tsens-valid-retry",
+        "resident": false,
+        "daily_addon": true,
+        "ufs_completion_irq": 297,
+        "temporary_system_profile": true
+      }
+    },
+    "bt-surface-budget": {
+      "accounting": "out/power-caihong/bt-surface-budget/accounting.json",
+      "physical_trace": "out/power-caihong/bt-surface-budget/xnu/boot-trace.json",
+      "kernel_sha256": "e7df29166497c9bc8a5e5f209bc03ebb4a89d77e450d1e3e75411095249b51c5",
+      "user_online_cpus": 8,
+      "usable_ram": 15386345472,
+      "cpu_page_bytes": 16384,
+      "rtc_first": {
+        "sample": 2,
+        "uptime_ms": 19766,
+        "reads": 1,
+        "error": 0,
+        "first_counter": 57785820,
+        "first_utc": 1795388448
+      },
+      "panic": null,
+      "desktop_exits": [
+        {
+          "sample": 107,
+          "process": "SecurityAgent",
+          "pid": 333,
+          "status": 0,
+          "namespace": 0,
+          "reason": 0
+        }
+      ],
+      "storage_last": {
+        "sample": 198,
+        "uptime_ms": 271094,
+        "interrupt_mode": 1,
+        "irqs": 254859,
+        "sleeps": 12270,
+        "timeouts": 68,
+        "frame_writes": 7,
+        "frame_blocks": 161,
+        "frames": 6
+      },
+      "wall_intervals": [
+        24,
+        29,
+        21,
+        32,
+        32
+      ],
+      "idle_pct": [
+        0,
+        0,
+        50,
+        71,
+        80,
+        63
+      ],
+      "swap_used": [
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M"
+      ],
+      "wired_pages": [
+        90543,
+        613105,
+        718645,
+        719622,
+        699550,
+        700414
+      ],
+      "bluetooth": {
+        "hci_version": 13,
+        "manufacturer": 29,
+        "passive_advertising_events": 0,
+        "passive_scan_stopped": true,
+        "profiler_controller": null,
+        "profiler_state": null,
+        "framework_power": "0",
+        "chipset_match_error": true
+      },
+      "boot_cpu_samples_seconds": [
+        {},
+        {
+          "WindowServer": 24.02,
+          "tccd": 5.27,
+          "launchd": 4.96,
+          "opendirectoryd": 3.52,
+          "cfprefsd": 3.12,
+          "loginwindow": 2.81
+        },
+        {
+          "WindowServer": 11.0,
+          "ControlCenter": 6.96,
+          "PerfPowerService": 5.51,
+          "launchd": 3.93,
+          "coreaudiod": 2.98,
+          "opendirectoryd": 2.67
+        },
+        {
+          "PerfPowerService": 19.13,
+          "systemsettingsag": 8.6,
+          "Siri AI": 5.48,
+          "mds": 3.85,
+          "corespotlightd": 3.05,
+          "contextstored": 2.81
+        },
+        {
+          "PerfPowerService": 29.03,
+          "launchd": 2.57,
+          "opendirectoryd": 2.56,
+          "coreaudiod": 1.31,
+          "notifyd": 0.91,
+          "mds": 0.88
+        },
+        {
+          "PerfPowerService": 30.66,
+          "ControlCenter": 5.23,
+          "WindowServer": 1.56,
+          "airportd": 1.31,
+          "launchd": 0.85,
+          "opendirectoryd": 0.61
+        }
+      ],
+      "exec_console_enabled": true,
+      "profile_options": {
+        "parent": "resident-tsens-valid-retry",
+        "resident": false,
+        "daily_addon": true,
+        "surface_cache_bytes_per_process": 268435456,
+        "ufs_completion_irq": 297,
+        "temporary_system_profile": true
+      }
+    },
+    "bt-native-desktop": {
+      "accounting": "out/power-caihong/bt-native-desktop/accounting.json",
+      "physical_trace": "out/power-caihong/bt-native-desktop/xnu/boot-trace.json",
+      "kernel_sha256": "86cf3c5ebf703967728ae00800c0f6867b90bf54a5eb845f682a254b34e9eb52",
+      "user_online_cpus": 8,
+      "usable_ram": 15386345472,
+      "cpu_page_bytes": 16384,
+      "rtc_first": {
+        "sample": 2,
+        "uptime_ms": 19751,
+        "reads": 1,
+        "error": 0,
+        "first_counter": 57786344,
+        "first_utc": 1795388972
+      },
+      "panic": null,
+      "desktop_exits": [
+        {
+          "sample": 106,
+          "process": "SecurityAgent",
+          "pid": 344,
+          "status": 0,
+          "namespace": 0,
+          "reason": 0
+        }
+      ],
+      "storage_last": {
+        "sample": 198,
+        "uptime_ms": 275786,
+        "interrupt_mode": 1,
+        "irqs": 267356,
+        "sleeps": 13253,
+        "timeouts": 166,
+        "frame_writes": 11,
+        "frame_blocks": 253,
+        "frames": 11
+      },
+      "wall_intervals": [
+        26,
+        23,
+        23,
+        32,
+        30
+      ],
+      "idle_pct": [
+        0,
+        0,
+        0,
+        23,
+        65,
+        82
+      ],
+      "swap_used": [
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M"
+      ],
+      "wired_pages": [
+        90928,
+        501220,
+        749696,
+        705225,
+        705295,
+        706544
+      ],
+      "bluetooth": {
+        "hci_version": 13,
+        "manufacturer": 29,
+        "passive_advertising_events": 47,
+        "passive_scan_stopped": true,
+        "profiler_controller": true,
+        "profiler_state": "Off",
+        "framework_power": "0",
+        "chipset_match_error": true
+      },
+      "iokit_zprint_kib": {
+        "peak": 11448240,
+        "current": 10418848
+      },
+      "last_graphics_import_owner": {
+        "sample": 186,
+        "uptime_ms": 247415,
+        "owner_pid": 171,
+        "owner_kib": 7816400,
+        "owner_count": 373,
+        "total_imports": 394,
+        "total_kib": 7834304,
+        "created": 459,
+        "windowserver_pid": 171
+      },
+      "boot_cpu_samples_seconds": [
+        {},
+        {
+          "WindowServer": 20.64,
+          "launchd": 5.72,
+          "opendirectoryd": 3.75,
+          "cfprefsd": 3.36,
+          "tccd": 3.15,
+          "loginwindow": 2.74
+        },
+        {
+          "VTDecoderXPCServ": 23.36,
+          "WindowServer": 14.81,
+          "ControlCenter": 8.66,
+          "launchd": 6.28,
+          "opendirectoryd": 3.93,
+          "logd": 2.22
+        },
+        {
+          "launchd": 11.35,
+          "opendirectoryd": 5.0,
+          "PerfPowerService": 4.84,
+          "logd": 3.4,
+          "notifyd": 1.92,
+          "Siri AI": 1.45
+        },
+        {
+          "PerfPowerService": 28.79,
+          "systemsettingsag": 9.17,
+          "Siri AI": 8.79,
+          "mds": 4.28,
+          "mds_stores": 3.73,
+          "corespotlightd": 3.13
+        },
+        {
+          "PerfPowerService": 30.3,
+          "ControlCenter": 3.31,
+          "airportd": 2.91,
+          "spotlightknowled": 1.18,
+          "WindowServer": 1.14,
+          "launchd": 1.08
+        }
+      ],
+      "exec_console_enabled": true,
+      "profile_options": {
+        "parent": "resident-tsens-valid-retry",
+        "resident": false,
+        "daily_addon": true,
+        "ufs_completion_irq": 297,
+        "temporary_system_profile": true
+      }
+    },
+    "bt-compositor-headroom": {
+      "accounting": "out/power-caihong/bt-compositor-headroom/accounting.json",
+      "physical_trace": "out/power-caihong/bt-compositor-headroom/xnu/boot-trace.json",
+      "kernel_sha256": "86cf3c5ebf703967728ae00800c0f6867b90bf54a5eb845f682a254b34e9eb52",
+      "user_online_cpus": 8,
+      "usable_ram": 15386345472,
+      "cpu_page_bytes": 16384,
+      "rtc_first": {
+        "sample": 2,
+        "uptime_ms": 19680,
+        "reads": 1,
+        "error": 0,
+        "first_counter": 57786871,
+        "first_utc": 1795389499
+      },
+      "panic": null,
+      "desktop_exits": [
+        {
+          "sample": 107,
+          "process": "SecurityAgent",
+          "pid": 341,
+          "status": 0,
+          "namespace": 0,
+          "reason": 0
+        },
+        {
+          "sample": 173,
+          "process": "WindowServer",
+          "pid": 170,
+          "status": 9,
+          "namespace": 20,
+          "reason": 1
+        },
+        {
+          "sample": 176,
+          "process": "loginwindow",
+          "pid": 174,
+          "status": 0,
+          "namespace": 0,
+          "reason": 0
+        }
+      ],
+      "storage_last": {
+        "sample": 198,
+        "uptime_ms": 266384,
+        "interrupt_mode": 1,
+        "irqs": 185436,
+        "sleeps": 11843,
+        "timeouts": 49,
+        "frame_writes": 12,
+        "frame_blocks": 276,
+        "frames": 11
+      },
+      "wall_intervals": [
+        33,
+        27,
+        22,
+        33,
+        32
+      ],
+      "idle_pct": [
+        0,
+        0,
+        0,
+        3,
+        2,
+        2
+      ],
+      "swap_used": [
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M"
+      ],
+      "wired_pages": [
+        154425,
+        750745,
+        698991,
+        695647,
+        694142,
+        693806
+      ],
+      "bluetooth": {
+        "hci_version": 13,
+        "manufacturer": 29,
+        "passive_advertising_events": 74,
+        "passive_scan_stopped": true,
+        "profiler_controller": true,
+        "profiler_state": "Off",
+        "framework_power": "0",
+        "chipset_match_error": true
+      },
+      "iokit_zprint_kib": {
+        "peak": 11381856,
+        "current": 10325328
+      },
+      "last_graphics_import_owner": {
+        "sample": 202,
+        "uptime_ms": 275448,
+        "owner_pid": 26300,
+        "owner_kib": 110496,
+        "owner_count": 25,
+        "total_imports": 31,
+        "total_kib": 111600,
+        "created": 662,
+        "windowserver_pid": 26300
+      },
+      "boot_cpu_samples_seconds": [
+        {},
+        {
+          "WindowServer": 33.73,
+          "tccd": 6.23,
+          "launchd": 6.06,
+          "opendirectoryd": 5.23,
+          "loginwindow": 4.34,
+          "cfprefsd": 3.47
+        },
+        {
+          "launchd": 16.49,
+          "logd": 5.04,
+          "opendirectoryd": 4.31,
+          "notifyd": 2.48,
+          "dasd": 1.0,
+          "ControlCenter": 0.95
+        },
+        {
+          "launchd": 18.06,
+          "logd": 5.23,
+          "opendirectoryd": 4.46,
+          "notifyd": 1.82,
+          "PerfPowerService": 1.55,
+          "loginwindow": 0.64
+        },
+        {
+          "launchd": 23.91,
+          "opendirectoryd": 7.71,
+          "logd": 7.13,
+          "notifyd": 3.85,
+          "PerfPowerService": 1.35,
+          "mds": 0.61
+        },
+        {
+          "launchd": 25.77,
+          "logd": 7.53,
+          "opendirectoryd": 6.52,
+          "ControlCenter": 5.75,
+          "notifyd": 2.74,
+          "PerfPowerService": 1.38
+        }
+      ],
+      "exec_console_enabled": true,
+      "profile_options": {
+        "parent": "resident-tsens-valid-retry",
+        "resident": false,
+        "daily_addon": true,
+        "compositor_working_set_advisory": "min(hw.memsize / 32, 512 MiB)",
+        "ufs_completion_irq": 297,
+        "temporary_system_profile": true
+      }
+    },
+    "bt-quiet-services": {
+      "accounting": "out/power-caihong/bt-quiet-services/accounting.json",
+      "physical_trace": "out/power-caihong/bt-quiet-services/xnu/boot-trace.json",
+      "kernel_sha256": "86cf3c5ebf703967728ae00800c0f6867b90bf54a5eb845f682a254b34e9eb52",
+      "user_online_cpus": 8,
+      "usable_ram": 15386345472,
+      "cpu_page_bytes": 16384,
+      "rtc_first": {
+        "sample": 2,
+        "uptime_ms": 19678,
+        "reads": 1,
+        "error": 0,
+        "first_counter": 57787281,
+        "first_utc": 1795389909
+      },
+      "panic": null,
+      "desktop_exits": [
+        {
+          "sample": 107,
+          "process": "SecurityAgent",
+          "pid": 344,
+          "status": 0,
+          "namespace": 0,
+          "reason": 0
+        }
+      ],
+      "storage_last": {
+        "sample": 198,
+        "uptime_ms": 263565,
+        "interrupt_mode": 1,
+        "irqs": 267794,
+        "sleeps": 11390,
+        "timeouts": 201,
+        "frame_writes": 7,
+        "frame_blocks": 161,
+        "frames": 6
+      },
+      "wall_intervals": [
+        23,
+        25,
+        21,
+        31,
+        32
+      ],
+      "idle_pct": [
+        0,
+        0,
+        36,
+        52,
+        56,
+        86
+      ],
+      "swap_used": [
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M"
+      ],
+      "wired_pages": [
+        89035,
+        433349,
+        723053,
+        712137,
+        680200,
+        677871
+      ],
+      "bluetooth": {
+        "hci_version": 13,
+        "manufacturer": 29,
+        "passive_advertising_events": 50,
+        "passive_scan_stopped": true,
+        "profiler_controller": true,
+        "profiler_state": "Off",
+        "framework_power": "0",
+        "chipset_match_error": true
+      },
+      "iokit_zprint_kib": {
+        "peak": 11163616,
+        "current": 10479360
+      },
+      "last_graphics_import_owner": {
+        "sample": 186,
+        "uptime_ms": 236716,
+        "owner_pid": 170,
+        "owner_kib": 7438112,
+        "owner_count": 359,
+        "total_imports": 381,
+        "total_kib": 7462656,
+        "created": 510,
+        "windowserver_pid": 170
+      },
+      "boot_cpu_samples_seconds": [
+        {},
+        {
+          "WindowServer": 15.85,
+          "launchd": 4.75,
+          "opendirectoryd": 3.47,
+          "cfprefsd": 3.11,
+          "tccd": 2.84,
+          "loginwindow": 2.77
+        },
+        {
+          "VTDecoderXPCServ": 29.71,
+          "WindowServer": 18.97,
+          "ControlCenter": 10.9,
+          "PerfPowerService": 7.0,
+          "tccd": 3.28,
+          "WallpaperAerials": 3.1
+        },
+        {
+          "PerfPowerService": 17.99,
+          "systemsettingsag": 8.03,
+          "Siri AI": 6.05,
+          "CalendarWidgetEx": 3.65,
+          "mds": 3.32,
+          "corespotlightd": 2.77
+        },
+        {
+          "PerfPowerService": 30.9,
+          "mobileassetd": 1.41,
+          "runningboardd": 1.25,
+          "cloudd": 1.23,
+          "launchd": 1.16,
+          "systemsettingsag": 1.12
+        },
+        {
+          "PerfPowerService": 30.99,
+          "launchd": 1.15,
+          "apsd": 0.7,
+          "notifyd": 0.66,
+          "opendirectoryd": 0.65,
+          "dasd": 0.54
+        }
+      ],
+      "exec_console_enabled": false,
+      "profile_options": {
+        "parent": "resident-tsens-valid-retry",
+        "resident": false,
+        "daily_addon": true,
+        "ufs_completion_irq": 297,
+        "trace_all_process_exec_exit": false,
+        "temporary_system_profile": true
+      }
+    },
+    "bt-video-profile": {
+      "accounting": "out/power-caihong/bt-video-profile/accounting.json",
+      "physical_trace": "out/power-caihong/bt-video-profile/xnu/boot-trace.json",
+      "kernel_sha256": "86cf3c5ebf703967728ae00800c0f6867b90bf54a5eb845f682a254b34e9eb52",
+      "user_online_cpus": 8,
+      "usable_ram": 15386345472,
+      "cpu_page_bytes": 16384,
+      "rtc_first": {
+        "sample": 2,
+        "uptime_ms": 19645,
+        "reads": 1,
+        "error": 0,
+        "first_counter": 57787651,
+        "first_utc": 1795390279
+      },
+      "panic": null,
+      "desktop_exits": [
+        {
+          "sample": 107,
+          "process": "SecurityAgent",
+          "pid": 344,
+          "status": 0,
+          "namespace": 0,
+          "reason": 0
+        }
+      ],
+      "storage_last": {
+        "sample": 198,
+        "uptime_ms": 272847,
+        "interrupt_mode": 1,
+        "irqs": 192517,
+        "sleeps": 6961,
+        "timeouts": 174,
+        "frame_writes": 7,
+        "frame_blocks": 161,
+        "frames": 6
+      },
+      "wall_intervals": [
+        31,
+        23,
+        21,
+        32,
+        32
+      ],
+      "idle_pct": [
+        0,
+        0,
+        48,
+        72,
+        85,
+        31
+      ],
+      "swap_used": [
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M"
+      ],
+      "wired_pages": [
+        91306,
+        253855,
+        284514,
+        286757,
+        285035,
+        286129
+      ],
+      "bluetooth": {
+        "hci_version": 13,
+        "manufacturer": 29,
+        "passive_advertising_events": 22,
+        "passive_scan_stopped": true,
+        "profiler_controller": true,
+        "profiler_state": "Off",
+        "framework_power": "0",
+        "chipset_match_error": true
+      },
+      "iokit_zprint_kib": {
+        "peak": 4271040,
+        "current": 3628224
+      },
+      "last_graphics_import_owner": {
+        "sample": 186,
+        "uptime_ms": 244841,
+        "owner_pid": 170,
+        "owner_kib": 545840,
+        "owner_count": 103,
+        "total_imports": 126,
+        "total_kib": 655728,
+        "created": 294,
+        "windowserver_pid": 170
+      },
+      "boot_cpu_samples_seconds": [
+        {},
+        {
+          "WindowServer": 26.77,
+          "ControlCenter": 13.07,
+          "tccd": 5.36,
+          "launchd": 4.93,
+          "opendirectoryd": 3.79,
+          "loginwindow": 3.71
+        },
+        {
+          "VTDecoderXPCServ": 15.97,
+          "PerfPowerService": 13.89,
+          "WindowServer": 8.71,
+          "ControlCenter": 6.61,
+          "systemsettingsag": 6.3,
+          "Siri AI": 3.71
+        },
+        {
+          "PerfPowerService": 19.27,
+          "Siri AI": 4.94,
+          "systemsettingsag": 3.32,
+          "ControlCenter": 3.21,
+          "airportd": 2.61,
+          "mds": 1.74
+        },
+        {
+          "PerfPowerService": 31.96,
+          "mobileassetd": 1.4,
+          "spotlightknowled": 1.36,
+          "dasd": 1.32,
+          "notifyd": 1.15,
+          "cfprefsd": 0.85
+        },
+        {
+          "PerfPowerService": 31.51,
+          "STExtractionServ": 4.23,
+          "launchd": 1.57,
+          "nsurlsessiond": 1.52,
+          "modelcatalogd": 1.18,
+          "apsd": 0.95
+        }
+      ],
+      "exec_console_enabled": false,
+      "profile_options": {
+        "parent": "resident-tsens-valid-retry",
+        "resident": false,
+        "daily_addon": true,
+        "video_surface_use_until_gpu_completion": true,
+        "ufs_completion_irq": 297,
+        "trace_all_process_exec_exit": false,
+        "temporary_system_profile": true
+      }
+    },
+    "bt-video-repeat": {
+      "accounting": "out/power-caihong/bt-video-repeat/accounting.json",
+      "physical_trace": "out/power-caihong/bt-video-repeat/xnu/boot-trace.json",
+      "kernel_sha256": "86cf3c5ebf703967728ae00800c0f6867b90bf54a5eb845f682a254b34e9eb52",
+      "user_online_cpus": 8,
+      "usable_ram": 15386345472,
+      "cpu_page_bytes": 16384,
+      "rtc_first": {
+        "sample": 2,
+        "uptime_ms": 19623,
+        "reads": 1,
+        "error": 0,
+        "first_counter": 57788038,
+        "first_utc": 1795390666
+      },
+      "panic": null,
+      "desktop_exits": [
+        {
+          "sample": 106,
+          "process": "SecurityAgent",
+          "pid": 343,
+          "status": 0,
+          "namespace": 0,
+          "reason": 0
+        }
+      ],
+      "storage_last": {
+        "sample": 198,
+        "uptime_ms": 261642,
+        "interrupt_mode": 1,
+        "irqs": 144708,
+        "sleeps": 6156,
+        "timeouts": 98,
+        "frame_writes": 7,
+        "frame_blocks": 161,
+        "frames": 6
+      },
+      "wall_intervals": [
+        27,
+        26,
+        21,
+        32,
+        31
+      ],
+      "idle_pct": [
+        0,
+        0,
+        56,
+        57,
+        58,
+        71
+      ],
+      "swap_used": [
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M",
+        "0.00M"
+      ],
+      "wired_pages": [
+        90594,
+        278235,
+        278657,
+        279350,
+        279521,
+        278961
+      ],
+      "bluetooth": {
+        "hci_version": 13,
+        "manufacturer": 29,
+        "passive_advertising_events": 49,
+        "passive_scan_stopped": true,
+        "profiler_controller": true,
+        "profiler_state": "Off",
+        "framework_power": "0",
+        "chipset_match_error": true
+      },
+      "iokit_zprint_kib": {
+        "peak": 4087216,
+        "current": 3533984
+      },
+      "last_graphics_import_owner": {
+        "sample": 186,
+        "uptime_ms": 235015,
+        "owner_pid": 170,
+        "owner_kib": 546992,
+        "owner_count": 104,
+        "total_imports": 128,
+        "total_kib": 663296,
+        "created": 212,
+        "windowserver_pid": 170
+      },
+      "boot_cpu_samples_seconds": [
+        {},
+        {
+          "WindowServer": 27.83,
+          "tccd": 5.52,
+          "launchd": 5.27,
+          "opendirectoryd": 3.51,
+          "cfprefsd": 3.09,
+          "loginwindow": 3.04
+        },
+        {
+          "PerfPowerService": 16.27,
+          "VTDecoderXPCServ": 16.03,
+          "WindowServer": 7.09,
+          "ControlCenter": 6.3,
+          "systemsettingsag": 5.92,
+          "Siri AI": 3.09
+        },
+        {
+          "PerfPowerService": 20.5,
+          "ControlCenter": 4.63,
+          "systemsettingsag": 3.7,
+          "Siri AI": 3.36,
+          "mds": 2.27,
+          "runningboardd": 2.24
+        },
+        {
+          "PerfPowerService": 31.08,
+          "ControlCenter": 4.46,
+          "airportd": 4.21,
+          "CalendarWidgetEx": 1.4,
+          "WindowServer": 1.35,
+          "dasd": 1.01
+        },
+        {
+          "PerfPowerService": 31.76,
+          "mobileassetd": 1.42,
+          "dasd": 0.71,
+          "notifyd": 0.6,
+          "mds": 0.59,
+          "mds_stores": 0.59
+        }
+      ],
+      "exec_console_enabled": false,
+      "profile_options": {
+        "parent": "resident-tsens-valid-retry",
+        "resident": false,
+        "daily_addon": true,
+        "video_surface_use_until_gpu_completion": true,
+        "ufs_completion_irq": 297,
+        "trace_all_process_exec_exit": false,
+        "temporary_system_profile": true
+      }
+    }
+  },
+  "installed_desktop": {
+    "payload": "out/power-caihong/resident-touch-held-reports/payload-build.json",
+    "kernel_sha256": "b218ccb65ead60a35a03da8011d55029bee417c73816846dce8542201e45aaf4",
+    "readback": "out/power-caihong/resident-touch-held-reports/install.json",
+    "qualified_trace": "out/power-caihong/touch-held-reports/xnu/boot-trace.json"
+  },
+  "observations": {
+    "time": "Board time now starts from the PMK8550 RTC with the offset measured against the bound Android boot and host UTC. Adjacent old wall-time samples once jumped by 452649 s.",
+    "storage": "For four captures of the same 115 4 KiB blocks, 115 individual durable write requests became 5 batched requests. IRQ mode is active on INTID 297, including a 1 ms bounded fallback.",
+    "memory": "The native profiler attributes most of the wired footprint to IOKit. WindowServer owns nearly all reported graphics imports. Mapping lengths can overlap physical pages. Do not sum the IOKit and mapping figures.",
+    "cpu": "Startup activity, an intermittent XPC turnover burst and sustained PerfPowerService activity occurred. The stock power service sample includes SMC key enumeration, with most worker threads asleep. End-of-boot idle percentages are individual one-second samples.",
+    "surface_cache": "The 256 MiB per-process hold-only experiment retained roughly 10.7 GiB wired near the end and was excluded from the verified resident image.",
+    "compositor_budget": "Reducing the Metal working-set advisory alone did not resolve the 10.6 GiB wired footprint. The trial with a WindowServer watchdog restart was not promoted."
+  },
+  "video_surface_fix": {
+    "source": "patches/adreno-metal/opd2404-video-surface-lifetime.patch",
+    "builder": "scripts/build_pad_surface_cache.py --video",
+    "comparison": {
+      "bt-quiet-services": {
+        "wired_gib_last_four": [
+          11.033,
+          10.866,
+          10.379,
+          10.343
+        ],
+        "windowserver_pid": 170,
+        "largest_import_pid": 170,
+        "last_largest_import_kib": 7438112,
+        "last_import_count": 359,
+        "iokit_kib": 10479360,
+        "video_gpu_uses_observed": [],
+        "desktop": {
+          "WindowServer": 170,
+          "loginwindow": 174,
+          "Finder": 502,
+          "Dock": 498,
+          "SetupAssistant": 0,
+          "UserAccountUpdater": 0
+        },
+        "panic": null,
+        "windowserver_exits": [],
+        "profiler_power": "Off",
+        "ble_advertising_events": 50,
+        "first_sample_smc_services_found": false,
+        "process_log": "out/power-caihong/bt-quiet-services/system-profile.log"
+      },
+      "bt-video-profile": {
+        "wired_gib_last_four": [
+          4.341,
+          4.376,
+          4.349,
+          4.366
+        ],
+        "windowserver_pid": 170,
+        "largest_import_pid": 170,
+        "last_largest_import_kib": 545840,
+        "last_import_count": 103,
+        "iokit_kib": 3628224,
+        "video_gpu_uses_observed": [
+          1,
+          64
+        ],
+        "desktop": {
+          "WindowServer": 170,
+          "loginwindow": 175,
+          "Finder": 508,
+          "Dock": 505,
+          "SetupAssistant": 0,
+          "UserAccountUpdater": 0
+        },
+        "panic": null,
+        "windowserver_exits": [],
+        "profiler_power": "Off",
+        "ble_advertising_events": 22,
+        "first_sample_smc_services_found": false,
+        "process_log": "out/power-caihong/bt-video-profile/system-profile.log"
+      },
+      "bt-video-repeat": {
+        "wired_gib_last_four": [
+          4.252,
+          4.263,
+          4.265,
+          4.257
+        ],
+        "windowserver_pid": 170,
+        "largest_import_pid": 170,
+        "last_largest_import_kib": 546992,
+        "last_import_count": 104,
+        "iokit_kib": 3533984,
+        "video_gpu_uses_observed": [
+          1,
+          64
+        ],
+        "desktop": {
+          "WindowServer": 170,
+          "loginwindow": 175,
+          "Finder": 499,
+          "Dock": 492,
+          "SetupAssistant": 0,
+          "UserAccountUpdater": 0
+        },
+        "panic": null,
+        "windowserver_exits": [],
+        "profiler_power": "Off",
+        "ble_advertising_events": 49,
+        "first_sample_smc_services_found": false,
+        "process_log": "out/power-caihong/bt-video-repeat/system-profile.log"
+      }
+    },
+    "rationale": "A decoder pool must hold its surface while GPU work accesses it. WindowServer's cached two-plane video textures retained the extra use count across completed frames. The first command takes over the initial hold, each subsequent command holds independently and releases at actual GPU completion, discard or rejection. Other surface types retain the original lifetime.",
+    "reference": "https://developer.apple.com/videos/play/wwdc2020/10090/?time=1254",
+    "selected_daily": "out/power-caihong/resident-bt-video-reuse/payload-build.json",
+    "installed_partition_readback": "out/power-caihong/resident-bt-video-reuse/install.json"
+  },
+  "remaining_power_cpu": {
+    "real_smc_services": 0,
+    "healthy_run": "bt-video-profile",
+    "observed_thread": "com.apple.powerlog.workqueue.PLSMCMetricsAgent",
+    "observed_method": "getAllKeys / SMCGetKeyFromIndex",
+    "interval_seconds": 32,
+    "process_cpu_seconds": 31.51,
+    "native_board_charger": "PM8550 over PMIC GLINK",
+    "pmic_smc_observations": {
+      "bt-smc-sensors": {
+        "profile": "out/power-caihong/bt-smc-sensors/accounting.json",
+        "token": "db60e5948dec6d69",
+        "libsmc_sha256": "452902f6d53bbcaa2adf62907f01c1fea17c5f8140e97efb7c4de621e891600a",
+        "libsmc_build": "26C5035r",
+        "reads": {
+          "readings": {
+            "#KEY": 3,
+            "B0AV": 3594,
+            "CHCE": 1
+          },
+          "ordered_keys": true,
+          "end_status": -4
+        },
+        "last_intervals": [
+          {
+            "wall_seconds": 31,
+            "cpu_seconds": 31.65
+          },
+          {
+            "wall_seconds": 32,
+            "cpu_seconds": 31.44
+          }
+        ],
+        "wireless_scan_events": 58,
+        "restored_verified": true,
+        "assessment": "The public PMIC read interface and end-of-enumeration work. The power agent still consumed about one CPU core."
+      },
+      "bt-smc-early": {
+        "profile": "out/power-caihong/bt-smc-early/accounting.json",
+        "process_log": "out/power-caihong/bt-smc-early/system-profile.log",
+        "token": "c987654e6ecf028b",
+        "libsmc_sha256": "452902f6d53bbcaa2adf62907f01c1fea17c5f8140e97efb7c4de621e891600a",
+        "libsmc_build": "26C5035r",
+        "reads": {
+          "readings": {
+            "#KEY": 3,
+            "B0AV": 3630,
+            "CHCE": 1
+          },
+          "ordered_keys": true,
+          "end_status": -4
+        },
+        "power_agent_uid": 0,
+        "power_agent_open_clients_in_ioreg": 0,
+        "last_intervals": [
+          {
+            "wall_seconds": 32,
+            "cpu_seconds": 31.44
+          },
+          {
+            "wall_seconds": 31,
+            "cpu_seconds": 31.27
+          }
+        ],
+        "process_entitlement": "com.apple.private.applesmc.user-access",
+        "startup": "Published before the board starts the PMIC worker. The consumer opens the default service on object initialization and stops iterating when libSMC returns -4.",
+        "assessment": "The signed macOS service tried to open the custom board user client twice. Its sandbox denied both opens. Its metrics agent cached the failed connection and kept asking for the next key. A normal libSMC reader obtained all three real gauge keys and the documented end of enumeration.",
+        "system_log": "out/power-caihong/bt-smc-early/smc-client-observation.json",
+        "denied_opens": 2,
+        "original_arm64_provider": {
+          "driver": "com.apple.driver.AppleSMC",
+          "key_service": "AppleSMCKeysEndpoint",
+          "provider": "RTBuddyEndpointService",
+          "endpoint": "SMCEndpoint1",
+          "board_transport": "OnePlus PMIC GLINK (LPASS)"
+        }
+      }
+    },
+    "installed_smc_services": 1,
+    "flow_control_daily_measurement": {
+      "bt-fifo-flow-200": {
+        "accounting": "out/power-caihong/bt-fifo-flow-200/accounting.json",
+        "last_interval_seconds": 31,
+        "process_cpu_seconds": 31.53,
+        "wired_gib": 4.249,
+        "swap_used": "0.00M"
+      },
+      "bt-fifo-flow-40": {
+        "accounting": "out/power-caihong/bt-fifo-flow-40/accounting.json",
+        "last_interval_seconds": 32,
+        "process_cpu_seconds": 31.59,
+        "wired_gib": 4.286,
+        "swap_used": "0.00M"
+      }
+    },
+    "native_components": {
+      "resident": {
+        "collection": "out/power-caihong/resident-bt-fifo-flow/kernel.macho",
+        "membership": {
+          "com.apple.driver.AppleSMC": false,
+          "com.apple.driver.RTBuddy": false
+        }
+      },
+      "physical_reference": {
+        "collection": "out/build/ipsw/26C5035r/kernelcache.decompressed",
+        "membership": {
+          "com.apple.driver.AppleSMC": true,
+          "com.apple.driver.RTBuddy": true
+        }
+      }
+    },
+    "original_smc_family": {
+      "build": "26C5035r",
+      "input": "out/build/ipsw/26C5035r/kernelcache.decompressed",
+      "strict_link": "out/power-caihong/native-family-link/smc-family/kernel.json",
+      "collection_members_added": [
+        "com.apple.driver.AppleA7IOP",
+        "com.apple.driver.AppleARMPMU",
+        "com.apple.driver.AppleEmbeddedTempSensor",
+        "com.apple.driver.AppleSMC",
+        "com.apple.driver.RTBuddy"
+      ],
+      "missing_references": {},
+      "stubbed_functions": {},
+      "source_observation": "The original AppleSMCClient::start calls its superclass and then casts the IOService provider against AppleSMCFamily::metaClass. The stock AppleSMCKeysEndpoint implements the key-index, metadata and read methods. This provides a concrete driver-level integration point for the PM8550 gauge. The original AppleSMC binary and its dependencies can be retained by the strict prelink. The shadow AppleSMC and its custom user client in the current resident must be replaced by a compatible real provider before a device trial.",
+      "native_driver_started_on_device": false,
+      "cpu_reduction_verified": false,
+      "provider_evidence": "out/power-caihong/native-family-link/smc-family/provider.json"
+    },
+    "stock_hid_measurement": {
+      "accounting": "out/power-caihong/bt-stock-hid-profile/accounting.json",
+      "last_interval_seconds": 21,
+      "process_cpu_seconds": 19.56,
+      "wired_gib": 4.133,
+      "swap_used": "0.00M",
+      "cpu_user_system_idle_percent": [
+        26,
+        8,
+        66
+      ]
+    },
+    "scheduler_complete_measurement": {
+      "accounting": "out/power-caihong/cpu-startup-completion/accounting.json",
+      "process_cpu_seconds": 19.75,
+      "wall_seconds": 20,
+      "wired_gib": 4.196,
+      "swap_used": "0.00M"
+    },
+    "matched_kernel_debug_kit": "out/power-caihong/kdk-26C5035r/component-reference.json",
+    "edge_live_stack": {
+      "runtime": "out/power-caihong/resident-edge-bt-session/verified-runtime.json",
+      "sample": "out/power-caihong/resident-edge-bt-session/perfpower-stack.txt",
+      "boot_uuid": "9D68F9C7-5073-468A-A94F-6650A11C2451",
+      "samples_under_smc_enumeration": 140,
+      "rtc_candidate_installed": false
+    }
+  },
+  "ufs_completion_wait": {
+    "comparison": "out/power-caihong/bt-fifo-flow-40/comparison.json",
+    "same_kernel": "2bfe59dbfb193412dc673d36e47718bd593ba33fac3696dd46eaddf695a082c1",
+    "same_scoped_observer": true,
+    "boot_workload": "Saved desktop with stock OS process sampling and bounded Bluetooth scan. Separate boots.",
+    "selected_spin_us": 200,
+    "profiles": {
+      "200": {
+        "completed_waits": 148034,
+        "total_wfe_ms": 1003,
+        "sub100us_pct": 54.67,
+        "sleep_calls": 6476,
+        "first_observed_desktop_ms": 88533
+      },
+      "40": {
+        "completed_waits": 150829,
+        "total_wfe_ms": 439,
+        "sub100us_pct": 20.9,
+        "sleep_calls": 147420,
+        "first_observed_desktop_ms": 75453
+      }
+    },
+    "interpretation": "At about 299 seconds, shortening the spin window from 200 to 40 us saved 564 ms of aggregate WFE time across all slots. The sub-100 us completion share fell from 54.67% to 20.90%. Desktop appearance varied across boots. The resident keeps the default spin window.",
+    "selected_resident": "out/power-caihong/resident-bt-fifo-flow/payload-build.json"
+  },
+  "cpu_health": {
+    "qualified_trace": "out/power-caihong/bt-stock-hid-profile/xnu/boot-trace.json",
+    "stock_board_fdt": "out/root-diagnosis/stock-fdt.bin",
+    "timer_interrupts": [
+      66600,
+      73869,
+      83803,
+      83161,
+      72981,
+      61836,
+      53612,
+      50801
+    ],
+    "interprocessor_interrupts": [
+      119025,
+      103518,
+      168731,
+      160626,
+      150358,
+      136551,
+      127632,
+      141147
+    ],
+    "frequency_samples": 25,
+    "epss_domains": [
+      {
+        "domain": 0,
+        "cpus": [
+          0,
+          1
+        ],
+        "domain_state_khz_range": [
+          672000,
+          1689600
+        ],
+        "requested_khz": [
+          1689600
+        ]
+      },
+      {
+        "domain": 1,
+        "cpus": [
+          5,
+          6
+        ],
+        "domain_state_khz_range": [
+          499200,
+          2956800
+        ],
+        "requested_khz": [
+          2956800
+        ]
+      },
+      {
+        "domain": 2,
+        "cpus": [
+          7
+        ],
+        "domain_state_khz_range": [
+          480000,
+          3052800
+        ],
+        "requested_khz": [
+          3302400
+        ]
+      },
+      {
+        "domain": 3,
+        "cpus": [
+          2,
+          3,
+          4
+        ],
+        "domain_state_khz_range": [
+          499200,
+          3148800
+        ],
+        "requested_khz": [
+          3148800
+        ]
+      }
+    ],
+    "register_interpretation": "EPSS domain state at 0x20 is the hardware frequency reading also used for LMh throttling in the OnePlus driver. The LUT index at 0x320 is the performance request. Neither is a CPU time-in-state counter. All four domains changed state during the capture.",
+    "android_clock_driver": "qcom-cpufreq-hw",
+    "android_reference_driver": ".cache/pad-stock-source/qcom-cpufreq-hw.c",
+    "startup_completion": {
+      "driver_option": "armcpu-edge=1",
+      "scheduler": "clutch",
+      "kernel": true,
+      "armcpu": true,
+      "online": 8,
+      "physical_profile": "out/power-caihong/cpu-startup-completion/accounting.json",
+      "build_inputs": "out/power-caihong/cpu-startup-completion/scheduler-inputs.json",
+      "readback": "out/power-caihong/resident-cpu-startup-completion/install.json",
+      "bug": "The board CPUs were online but ArmCpu defaulted to skipping the final ml_cpu_init_completed notification. The new option enables the existing callback after the last secondary starts."
+    }
+  },
+  "pogo_wakeups": {
+    "capture": "out/power-caihong/pogo-irq-host-link/pogo-irq.json",
+    "baseline_sleep_ms": 2,
+    "actual_waits_per_second": 10.05,
+    "post_attach_fallback_polls": 0,
+    "per_process_cpu_reduction_measured": false
+  },
+  "video_decode_cpu": {
+    "trace": "out/power-caihong/touch-summary-irq/accounting.json",
+    "sample_seconds": 21,
+    "vtdecoder_cpu_seconds": 48.42,
+    "windowserver_cpu_seconds": 31.83,
+    "other_run": "out/power-caihong/bluetooth-tx-idle/accounting.json",
+    "bound_device_tree": {
+      "node": "/soc/qcom,vidc@aa00000",
+      "compatible": "qcom,sm8650-vidc-v2",
+      "register_base": "0xaa00000",
+      "spi": 174,
+      "firmware_carveout_start": "0x9bb00000",
+      "firmware_carveout_bytes": 8388608
+    },
+    "oneplus_platform_source": "https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8650/blob/0a4a245d2786bf25a9683cfc3839d6ee5b8562e4/vendor/qcom/opensource/video-driver/driver/platform/pineapple/src/msm_vidc_pineapple.c",
+    "official_firmware": "vpu33_4v",
+    "official_variant": "VPU_VERSION_IRIS33",
+    "donor_firmware": "vpu30_4v",
+    "caihong_hardware_decode_verified": false,
+    "bound_stock_firmware": {
+      "android_path": "/vendor/firmware/vpu33_4v.mbn",
+      "size": 2339528,
+      "sha256": "87d9f9eb6b0ec74815f89aba9050b4be33de713416e8ce136e733e17b2cc18c6",
+      "local_copy": "out/power-caihong/oneplus/vpu33_4v.mbn",
+      "format": "ELF32"
+    }
+  },
+  "touch_interrupt_and_bluetooth_idle": {
+    "previous_fixed_touch_poll_ms": 5,
+    "gic_intid": 240,
+    "gpio": 162,
+    "gpio_irq_source": "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/drivers/pinctrl/qcom/pinctrl-pineapple.c",
+    "unchanged_contact_refresh_ms": 100,
+    "runs": {
+      "touch-summary-irq": {
+        "profile": "out/power-caihong/touch-summary-irq/accounting.json",
+        "trace": "out/power-caihong/touch-summary-irq/xnu/boot-trace.json",
+        "host_record": "out/power-caihong/touch-summary-irq/host-bluetooth.json",
+        "touch": {
+          "panel_irqs": 9355,
+          "waits": 11124,
+          "timeouts": 1880,
+          "polls": 0,
+          "packets": 9346,
+          "contacts": 18195,
+          "bad": 2,
+          "accepted": 9256,
+          "rejected": 0,
+          "ptr_reports": 45,
+          "ptr_down": 15,
+          "ptr_up": 15
+        },
+        "idle": {
+          "duration_ms": 97455,
+          "waits": 960,
+          "waits_per_second": 9.85
+        },
+        "bluetooth": {
+          "baud": 3000000,
+          "error": 0,
+          "opens": 1,
+          "rx_pauses": 1,
+          "rx_resumes": 1
+        },
+        "advertising_events": 437,
+        "host_connected_att_disconnected": true,
+        "profiler_state": "Off",
+        "framework_power": "0",
+        "last_sample_cpu": {
+          "wall_interval_seconds": 21,
+          "perf_power_cpu_seconds": 3.57,
+          "cpu_user_system_idle_pct": [
+            55,
+            31,
+            14
+          ]
+        },
+        "panic": null
+      },
+      "bluetooth-tx-idle": {
+        "profile": "out/power-caihong/bluetooth-tx-idle/accounting.json",
+        "trace": "out/power-caihong/bluetooth-tx-idle/xnu/boot-trace.json",
+        "host_record": "out/power-caihong/bluetooth-tx-idle/host-bluetooth.json",
+        "touch": {
+          "panel_irqs": 582,
+          "waits": 2696,
+          "timeouts": 2113,
+          "polls": 0,
+          "packets": 582,
+          "contacts": 0,
+          "bad": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "ptr_reports": 0,
+          "ptr_down": 0,
+          "ptr_up": 0
+        },
+        "idle": {
+          "duration_ms": 85276,
+          "waits": 838,
+          "waits_per_second": 9.83
+        },
+        "bluetooth": {
+          "tx_sleeps": 36,
+          "tx_wakes": 35,
+          "baud": 3000000,
+          "error": 0,
+          "opens": 1,
+          "rx_pauses": 1,
+          "rx_resumes": 1
+        },
+        "advertising_events": 429,
+        "host_connected_att_disconnected": true,
+        "profiler_state": "Off",
+        "framework_power": "0",
+        "last_sample_cpu": {
+          "wall_interval_seconds": 20,
+          "perf_power_cpu_seconds": 19.72,
+          "cpu_user_system_idle_pct": [
+            15,
+            6,
+            79
+          ]
+        },
+        "panic": null
+      },
+      "touch-held-reports": {
+        "profile": "out/power-caihong/touch-held-reports/accounting.json",
+        "trace": "out/power-caihong/touch-held-reports/xnu/boot-trace.json",
+        "host_record": "out/power-caihong/touch-held-reports/host-bluetooth.json",
+        "touch": {
+          "panel_irqs": 1498,
+          "waits": 4502,
+          "timeouts": 3003,
+          "polls": 0,
+          "packets": 1498,
+          "contacts": 0,
+          "bad": 1,
+          "accepted": 0,
+          "rejected": 0,
+          "ptr_reports": 0,
+          "ptr_down": 0,
+          "ptr_up": 0,
+          "stationary_skips": 0
+        },
+        "idle": {
+          "duration_ms": 10161,
+          "waits": 100,
+          "waits_per_second": 9.84
+        },
+        "bluetooth": {
+          "tx_sleeps": 16,
+          "tx_wakes": 15,
+          "baud": 3000000,
+          "error": 0,
+          "opens": 1,
+          "rx_pauses": 1,
+          "rx_resumes": 1
+        },
+        "advertising_events": 530,
+        "host_connected_att_disconnected": true,
+        "profiler_state": "Off",
+        "framework_power": "0",
+        "last_sample_cpu": {
+          "wall_interval_seconds": 20,
+          "perf_power_cpu_seconds": 19.74,
+          "cpu_user_system_idle_pct": [
+            33,
+            16,
+            52
+          ]
+        },
+        "panic": null
+      }
+    },
+    "readback": "out/power-caihong/resident-touch-held-reports/install.json"
+  },
+  "powerlog_clock": {
+    "boot_uuid": "A0B2DF42-4657-44D0-9F0C-88D67A3A207D",
+    "locked_process": {
+      "pid": 159,
+      "cpu_seconds": 5.64,
+      "percent_of_one_core": 102.5
+    },
+    "earlier_desktop_ps": "out/power-caihong/resident-live-fence/motion-system.txt",
+    "earlier_measured_percent": 98.8,
+    "logs": "out/power-caihong/resident-wifi-tx-errno-recharged/perfpower/events.json",
+    "clock_errors": {
+      "PLTimeReferenceKernel::currentTime: error occurred 21 Is a directory": 79,
+      "PLTimeReferenceKernel::currentTime: error occurred no mib to monotonic clock conversion": 1
+    },
+    "powerlog_queries": [
+      "kern.monotonicclock_usecs",
+      "kern.monotonicclock_rate_usecs"
+    ],
+    "abi_source": "com.apple.driver.AppleSPMIPMU / AppleDialogSPMIPMURTC in the original 26C5035r kernel collection. An eight-byte request returns persistent microseconds. A larger request returns the microseconds plus a contemporaneous mach_absolute_time. The resolution is a read-only 64-bit number in microseconds.",
+    "provider_gap": "The original PMU driver is absent from the board collection. The OPD2404 PMK8550 raw RTC counts whole seconds independently of the wall-clock correction. A board adapter can expose the hardware sample and its real quantum.",
+    "hardware_source": "evidence/opd2404-clock-calibration.json",
+    "oem_source": "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/drivers/rtc/rtc-pm8xxx.c",
+    "limits": "CPU-time and the 79 EISDIR log messages were observed in different intervals of the same boot. No causal share of the CPU cost has been established.",
+    "board_candidate": "out/power-caihong/resident-edge-pmic-clock/pmic-clock.json",
+    "board_kernel": {
+      "sha256": "4c9c2b53c8d075a839b1bd5b4cee28247d4ebd36457366ecfa3923b7219bed08",
+      "uuid": "5D2C20BA-5F81-3DB1-82C9-980BA081FC4F",
+      "edge": true
+    },
+    "android_raw_counter": "out/power-caihong/resident-edge-pmic-clock/android-rtc-samples.json",
+    "quantum_us": 1000000,
+    "on_device_verified": false,
+    "measured_cpu_change": null,
+    "prior_live_stack": {
+      "source": "out/power-caihong/resident-live-fence/perfpower.sample",
+      "os_build": "26C5035r",
+      "sampled_utc": "2026-11-23T12:12:37.728Z",
+      "polling_method": "-[PLSMCMetricsAgent getAllKeys]",
+      "samples_in_method": 169,
+      "distinct_hardware_interface": "AppleSMC key enumeration",
+      "interpretation": "The earlier desktop already has a live stack identifying an active SMC key enumerator. The later RTC errors represent a separately observed interface gap. Obtain the current Edge stack to check whether the same thread is still consuming CPU."
+    }
+  }
+}

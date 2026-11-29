@@ -1,0 +1,28 @@
+{
+  "source_sha256": "6b79f08c1499247862cd49354a2dbfb8acb36465980f4a0ef8d78b04c55c1985",
+  "signature": {
+    "arm64e": true,
+    "code_signature_page_size": 16384,
+    "adhoc": true,
+    "code_slots": 3,
+    "cdhash": "84ee94d51d34ed8980bd3501aafd7cd8f1c6dac6",
+    "identifier": "org.unixnu.apfs_boot_util",
+    "dylibs": [
+      "/usr/lib/libSystem.B.dylib"
+    ],
+    "deployment": [
+      1,
+      1769472,
+      1769472
+    ],
+    "executable_sha256": "640ac4e2671d9d3ba692f5c71a07dfb0c512f9a8dbaa1ce79853eb1453662a84",
+    "executable_bytes": 33520,
+    "runtime_verified": false
+  },
+  "addon_sha256": "066f5deb277fba900602be9577fdcca267c4350927b6ba10d12d037d62e0c901",
+  "trust_sha256": "91a661102c46dc128e9ed21e2230a459769d36264073eb32f9e5075767e478bf",
+  "libc_header_revision": "899a3b2d52d95d75e05fb286a5e64975ec3de757",
+  "project_source_modified": false,
+  "runtime_verified": false,
+  "test_suites_run": false
+}

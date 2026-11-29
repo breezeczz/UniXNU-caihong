@@ -1,0 +1,430 @@
+{
+  "device": "OPD2404",
+  "platform": "caihong / SM8650",
+  "serial": "e04f9d16",
+  "macos_profile": "macos-27.3-26C5035r",
+  "installed_boot_image": {
+    "directory": "out/power-caihong/wifi-serial-iris33-fairplay-aes",
+    "boot_fat_sha256": "dd6ed87c22fcc56ffb773a5297cc61c6ac873891782385dd5d90a8fe4228d978",
+    "kernel_sha256": "f1b185a43c39e274c41991ebd0b2c3bc0b7b9fed62c7d38ed80d943a05b6a60c",
+    "gpu_addon_sha256": "5f968b77f90a5463b4fdd132189ba5e53c25e11e94e6ea60c7efc313c1e7b4de",
+    "trust_cache_sha256": "f4b2ef03675f6fa18f62239f77517cf6c48f74ba179b9841525cb487fee67717",
+    "verified_boot_session_uuid": "11620812-D7C9-4AB7-A823-508CB51CB651",
+    "prior_fairplay_boot2_uuid": "435135B5-BF5A-4B5F-AE07-1AC25689D522",
+    "prior_fairplay_boot1_uuid": "73B63398-8BC8-4AEC-9A66-5CC832649235",
+    "prior_perf1_boot_uuid": "13C3F41D-E18D-4B64-AF03-C35ABEDD855B",
+    "prior_acm_keybag_boot_uuid": "C61E407A-5182-4C13-99A6-4EF2287CCC8F",
+    "prior_acm_boot_uuid": "15DCE638-E50C-4E2E-8330-F342BC3580D4",
+    "prior_authapfs_boot_uuid": "872F30F4-BAC4-4552-A59A-D5081DDD970B",
+    "prior_lqm_boot_uuid": "A244A9B8-C585-4B6C-B8DF-E4BEA2DC4762",
+    "prior_iris33_full_boot_uuid": "26B7668C-F93E-4383-98AB-ECE8C5D6071B",
+    "prior_decode_only_boot_uuid": "E4227240-08D4-4521-9F4C-42DB39EC4FC0"
+  },
+  "fairplayd_and_appstore_native_aes_fix": {
+    "verified_boot_session_uuid": "11620812-D7C9-4AB7-A823-508CB51CB651",
+    "hw_pagesize": 16384,
+    "root_cause": "App Store downloads hung indefinitely inside AMSPurchaseRequestEncoder -> +[AMSKeybag sharedInstance] (_dispatch_once_wait), because another appstoreagent thread holding that dispatch_once lock was blocked in CoreFP (YlCJ3lg -> mach_msg2_trap) waiting on com.apple.fairplayd. Meanwhile com.apple.fairplayd exited every 10s (89 runs in 15m) after hitting FairPlayIOKit FairPlayCryptoUtilities.cpp:233 (status == -22) because upstream NativeAES only supported software keys and selector 0x8a4 (CBC), rejecting the per-device UID0 (0x7d0) and UID0-derived local special key selectors and AES-ECB operations used by FairPlayIOKit.",
+    "changes": [
+      "package/aes/NativeAES.cpp: board-specific NativeAES provider preserving the exact IOAESAccelerator ABI, NIST SP800-38A known-answer test, NativeAESSoftwareKeysOnly property, 0x8a4 derivation, and GID/UID1 rejection while adding AES-ECB (ops 2/3) and deterministic per-device UID0 (0x7d0) + 26C5035r UID0-derived special keys (0x835, 0x839..0x83d, 0x899, 0x89b..0x89d, 0x8a0, 0x8a3) derived from /chosen/unique-chip-id.",
+      "scripts/build_pad_display.py: compiles package/aes/NativeAES.cpp in place of upstream drivers/SoftwareAES/NativeAES.cpp without modifying sources/UniXNU."
+    ],
+    "verified_observations": {
+      "native_aes_ioreg": "NativeAES registered/active with NativeAESSoftwareKeysOnly=Yes and OPD2404UidDerivedKeys=Yes",
+      "fairplay_user_clients": [
+        "pid 422, adid",
+        "pid 602, fairplayd",
+        "pid 768, fairplaydeviceid"
+      ],
+      "fairplay_crypto_assertion_lines": 0,
+      "native_aes_unsupported_key_logs": 0,
+      "fairplayd_launchd_status": "state=running, runs=1, pid=602, active_count=7, last_exit_code=(never exited), idle cleanly in CFRunLoopRun",
+      "appstoreagent_amskeybag_deadlock": "resolved (CoreFP loaded, FairPlay/Purchase services started, zero threads blocked in YlCJ3lg or _dispatch_once_wait)",
+      "adi_pb_file": "/var/db/fpsd/adi/adi.pb persisted and live-updated at 1239 bytes",
+      "regression_checks": {
+        "iomfb_dmesg_lines": 0,
+        "en0_link_quality": 100,
+        "acm_user_clients": 7,
+        "iris33_status": "phase=2 stage=6 err=0 fault=0 sys_err=0 susp=1 res=0 vtpv in=534 out=534 fail=0"
+      }
+    }
+  },
+  "fairplay_iokit_and_adi_persistence": {
+    "root_cause": "com.apple.driver.FairPlayIOKit was not linked in the prelinked kernel. Without FairPlayIOKitUserClient, CoreADI's adid failed ADIProvisioningEnd on every boot with error -43004 (AKAnisetteError -8004), leaving /var/db/fpsd/adi/adi.pb at 0 bytes across reboots. On every subsequent boot, adid failed ADIGetIDMSRouting (-45061), akd started fresh ADIProvisioningStart, and Apple IdMS pushed cmd=1200/op=D/rn=3 (com.apple.authkit.trust-loss) revoking the device's AuthKit continuation-key and GrandSlam tokens, which triggered 401 -> UserNotificationCenter ('This Mac can't connect to iCloud') and CoreFollowUp RenewCredentials on every reboot.",
+    "changes": [
+      "scripts/build_pad_storage_kernel.py: added com.apple.driver.FairPlayIOKit to prelink roots (depends only on standard KPIs; zero Apple hardware kext dependencies).",
+      "scripts/prelink_pad_kernel.py: added symbol-name-verified interior +4 pointer pairing strictly for com.apple.driver.FairPlayIOKit targeting _ipc_kernel_map+4 and _kernel_map+4 (fairplay_interior_pointer_pairs=2; missing={}, stubbed={})."
+    ],
+    "verified_boot1_73B63398": {
+      "hw_pagesize": 16384,
+      "ioreg_service": "com_apple_driver_FairPlayIOKit registered, matched at boot, active with 2 active com_apple_driver_FairPlayIOKitUserClient instances",
+      "adi_provisioning_end": "ADIProvisioningEnd succeeded! (zero -43004 errors)",
+      "adi_synchronize": "ADISynchronize succeeded! -> Sync provisioning response code: 200 -> Anisette sync is complete!",
+      "adi_pb_file": "/var/db/fpsd/adi/adi.pb persisted on APFS Data volume: 0 bytes -> 1230 bytes (Nov 24 06:26)",
+      "trust_loss_events": 0
+    },
+    "verified_boot2_reboot_persistence_435135B5": {
+      "hw_pagesize": 16384,
+      "adi_pb_file": "/var/db/fpsd/adi/adi.pb retained intact across reboot at 1230 bytes (Nov 24 06:26)",
+      "ioreg_user_clients": [
+        "pid 422, adid",
+        "pid 788, fairplaydeviceidentityd"
+      ],
+      "first_boot_anisette_result": "Anisette succeeded immediately on boot without ADIProvisioningStart/ADIProvisioningEnd or -45061/-43004 errors",
+      "trust_loss_events": 0,
+      "remaining_user_action": "Existing Apple ID continuation-key token (CK) and GrandSlam tokens were already revoked by prior pre-fix trust-loss events (akd logged missing CK and HTTP 401 / ec=-22411, with stale RenewCredentials item id=2 in CoreFollowUp/items.db); one-time re-sign-in in System Settings ('Update Apple Account Settings') binds fresh tokens to the now-persistent adi.pb.",
+      "harmless_observations": [
+        "FairPlayCryptoUtilities.cpp:233 logs 'Assertion failure: status == -22' when FairPlayIOKit queries IOAESAccelerator (NativeAES has NativeAESSoftwareKeysOnly=Yes) for hardware GID/UID keys; does not block adid or adi.pb persistence.",
+        "BAA / MobileActivation hardware attestation still fails due to absent SEP (-26275 / AKSError -536870201); akd explicitly treats BAA failure as non-blocking once Anisette succeeds."
+      ],
+      "regression_checks": {
+        "iomfb_dmesg_lines": 0,
+        "en0_link_quality": 100,
+        "acm_user_clients": 7,
+        "iris33_status": "phase=2 stage=6 err=0 fault=0 sys_err=0 susp=2 res=1 vtpv in=458 out=458 fail=0"
+      }
+    }
+  },
+  "track1_system_responsiveness_fixes": {
+    "verified_boot_session_uuid": "13C3F41D-E18D-4B64-AF03-C35ABEDD855B",
+    "hw_pagesize": 16384,
+    "changes": [
+      "patches/xnu/opd2404-framebuffer-client-trace.patch: cached opd2404-boot-trace boot-arg once and gated WindowServer IOMobileFramebufferUserClient tracing behind opd2404-boot-trace >= 2, eliminating per-frame PE_parse_boot_argn/proc_selfname/IOLog overhead (~160-240 lines/s on selector=6) on normal opd2404-boot-trace=1 boots.",
+      "package/PadA750Dcvs.inc: raised GPU DCVS thermal throttling band from 75-80 C (padGpuTrip - 4*hyst / - 3*hyst) to 85-90 C (padGpuTrip - 2*hyst / - hyst, retaining a 5-10 C safety margin below stock 95 C trip) so charging + desktop workloads keep full 903 MHz boost, measured DDR bandwidth, and 2 ms display-demand early wakeup; exposed TempDeciC, CurrentLevel, CurrentMHz, PeakMHz, BusyPct, and HotSamples in AGXAccelerator CaihongGpuTiming.",
+      "package/PadUfsBootTrace.inc: stopped the infinite 5-second resident-mode loop of synchronous FUA UFS trace writes and CPU framebuffer readbacks once the unlocked desktop frame is captured (while keeping the independent Gunyah watchdog refresh thread and static panic trace intact).",
+      "Live gui/501 launchctl disable + bootout for the 4 non-grafted Cryptex App LaunchAgents that crash-looped 72x/min with Launch Constraint Violation (com.apple.Safari.PasswordBreachAgent, com.apple.AuthenticationServicesCore.AuthenticationServicesAgent, com.apple.SafariBookmarksSyncAgent, com.apple.guidedbrowsingd), while keeping AMFI enforcing and Safari.app intact."
+    ],
+    "before_vs_after": {
+      "idle_sys_cpu_pct": {
+        "before_C61E407A": 12.65,
+        "after_13C3F41D": 2.36
+      },
+      "idle_total_pct": {
+        "before_C61E407A": 86.58,
+        "after_13C3F41D": 97.4
+      },
+      "logd_cpu_pct": {
+        "before_C61E407A": "5-8.8%",
+        "after_13C3F41D": "0.0%"
+      },
+      "iomfb_dmesg_lines": {
+        "before_C61E407A": 4743,
+        "after_13C3F41D": 0
+      },
+      "kernel_logs_per_30s": {
+        "before_C61E407A": 4743,
+        "after_13C3F41D": 120
+      },
+      "launch_constraint_violations_per_30s": {
+        "before_C61E407A": 36,
+        "after_13C3F41D": 0
+      },
+      "reportcrash_logs_per_30s": {
+        "before_C61E407A": 1010,
+        "after_13C3F41D": 0
+      },
+      "gpu_warm_limited_samples": {
+        "before_C61E407A": 6263,
+        "after_13C3F41D": 0
+      },
+      "gpu_jobs_over_8ms_pct": {
+        "before_C61E407A": 7.25,
+        "after_13C3F41D": 3.58
+      },
+      "gpu_jobs_over_16ms_pct": {
+        "before_C61E407A": 4.91,
+        "after_13C3F41D": 1.43
+      },
+      "gpu_jobs_over_33ms_pct": {
+        "before_C61E407A": 0.61,
+        "after_13C3F41D": 0.077
+      },
+      "gpu_early_wake_ratio": {
+        "before_C61E407A": "189/18041 (1.0%)",
+        "after_13C3F41D": "140/967 (14.5%, 140/140 raised)"
+      },
+      "gpu_live_telemetry_13C3F41D": {
+        "TempDeciC_steady": 411,
+        "TempDeciC_post_boot": 643,
+        "CurrentLevel": 1,
+        "CurrentMHz": 231,
+        "PeakMHz": 903,
+        "CoolingSamples": 0,
+        "HotSamples": 0
+      },
+      "scanout_next_refresh_13C3F41D": "3082/4159 (74.1%), FixedFrames=0, FixedNS=0, LastDirectAttr=6",
+      "regressions": {
+        "en0_LinkQuality": 100,
+        "apsd_server_hostname": "17-courier.push.apple.com",
+        "ACM_UserClients": 6,
+        "ACM_rc_minus_5": 0,
+        "symptomsd_848": 0,
+        "powerd_notCharging": 0,
+        "iris33_video": "phase=2 stage=6 err=0 fault=0 sys_err=0 susp=1 media_fail=0"
+      }
+    },
+    "remaining_major_bottleneck": "SM8650 CPU EPSS/OSM DVFS is not yet implemented, so all 8 CPU cores remain pinned at UEFI handoff clock during burst UI/app/WebKit CPU work (planned for Track 2)."
+  },
+  "local_authentication_password_sheet_fix": {
+    "verified_boot_session_uuid": "C61E407A-5182-4C13-99A6-4EF2287CCC8F",
+    "hw_pagesize": 16384,
+    "root_causes": [
+      "com.apple.driver.AppleCredentialManager was not linked in the prelinked kernel, causing coreauthd and LocalAuthenticationRemoteService to fail ACMContextCreateWithFlags with rc=-5.",
+      "AppleKeyStoreState ignored scalarInput[0] (the bag handle) in kSelDeviceState (17) / kSelExtendedDeviceState (35), answering per-user keybag queries (-uid, e.g. -501) with device aks-sls=3 (Disabled). LocalAuthenticationCore therefore misclassified uid 501 as 'Empty user password.' (Code=-5) and attempted unsupported MKB SEP verification (-536870201) instead of falling back to PAM/OpenDirectory."
+    ],
+    "changes": [
+      "patches/xnu/opd2404-acm-platform-action-key.patch: defines and exports Darwin 26 gIOPlatformRootUnmountActionKey in IOKit so AppleCredentialManager's dependency closure prelinks with zero missing/stubbed symbols.",
+      "scripts/build_pad_storage_kernel.py: added com.apple.driver.AppleCredentialManager to prelink roots.",
+      "scripts/stage_pad_charger.py: added acm_fastsim=1 boot-arg to activate AppleCredentialManager's built-in software ACM engine when SEP hardware is absent.",
+      "package/PadKeyStoreDeviceState.inc + scripts/build_pad_display.py: preserves aks-sls=3 for device/system/session handles (0, -2, -3) while returning kIOReturnNotFound (0xe00002f0 -> MobileKeyBag -8 -> LACKeyBagStateNotFound) for nonexistent per-user SEP keybag handles (-uid).",
+      "Live disk3s1 (/System/Volumes/Data) APFS volume role updated from None (0) to Data (0x0040)."
+    ],
+    "verified_observations": {
+      "AppleCredentialManager_active_user_clients": 6,
+      "ACMContextCreateWithFlags_rc_minus_5_count": 0,
+      "MKBGetDeviceLockState_nil": 3,
+      "MKBGetDeviceLockState_DeviceHandle_0": 3,
+      "MKBGetDeviceLockState_DeviceHandle_501": -8,
+      "LAContext_canEvaluatePolicy_DeviceOwnerAuthentication": true,
+      "LAContext_setCredential_valid_password": true,
+      "LAContext_setCredential_wrong_password": false,
+      "LAContext_setCredential_empty_password": false,
+      "coreauthd_valid_password_log": "Keybag state for uid 501 is 'NotFound' -> PAM verification: 0 -> Passcode verification request did finish: 0 -> setCredential returned success",
+      "coreauthd_wrong_password_log": "pam_authenticate: 9 -> PAM verification: 1 -> Password rejected (1)",
+      "regressions": {
+        "en0_LinkQuality": 100,
+        "apsd_isWiFiUsable": true,
+        "symptomsd_below_minimum_848": 0,
+        "powerd_invalid_notChargingReason": 0,
+        "iris33_boot_decode": "624/624 frames, fault=0, sys_err=0, fail=0"
+      }
+    },
+    "remaining_limits": [
+      "Without Apple SEP or an APFS FileVault/SecureToken KEK on the unencrypted Data volume, coreauthd verifies via PAM/OpenDirectory without minting hardware SEP credentials; SEP-only hardware credential policies remain unqualified."
+    ]
+  },
+  "authapfs_ntstat_and_battery_fixes": {
+    "verified_boot_session_uuid": "872F30F4-BAC4-4552-A59A-D5081DDD970B",
+    "amfi_enforcing_preserved": {
+      "security.mac.amfi.launch_constraints_enforced": 1,
+      "security.mac.amfi.forced_cs_kill": 1
+    },
+    "verified_authapfs": {
+      "patch": "patches/xnu/opd2404-verified-authapfs.patch",
+      "mechanism": "VNOP_IOCTL answers FSIOC_AUTH_FS (authvp==NULL) with 0 only when the vnode resides on a read-only APFS mount verified by native_verified_block_root_authorized() (OS, SystemOS, AppCryptex).",
+      "verified_result": "Safari.app, Safari.SearchHelper, Safari.SafeBrowsing.Service, and CacheDeleteExtension.appex pass on-authorized-authapfs-volume and execute cleanly with Turnip GPU acceleration.",
+      "remaining_gap": "Cryptex App LaunchAgents whose self constraint also requires launch-type=1 (guidedbrowsingd, SafariBookmarksSyncAgent, PasswordBreachAgent, AuthenticationServicesAgent) still receive launch type 0 because launchd does not classify non-grafted /System/Volumes/Preboot/Cryptexes/App plists as system services (and cryptexd fails posix_spawn with EPERM)."
+    },
+    "ntstat_tcp_v26": {
+      "patch": "patches/xnu/opd2404-ntstat-tcp-v26.patch",
+      "mechanism": "Added 16-byte Darwin 26 uuid_t slot between fuuid and persona_id in nstat_tcp_descriptor (344 -> 360 bytes; nstat_msg_src_details_tcp 832 -> 848 bytes), matching 26C5035r kernelcache disassembly.",
+      "verified_result": "symptomsd 'TCP details message with size 832 below minimum 848' errors dropped from 244/10m to 0."
+    },
+    "battery_powerd": {
+      "file": "package/PadBattery.cpp",
+      "properties_added": {
+        "Serial": "OPDE04F9D16",
+        "MaximumCapacityPercent": 100,
+        "ChargerData": {
+          "NotChargingReason": 0
+        }
+      },
+      "verified_result": "powerd 'Invalid notChargingReason, skip battery charging state update' errors dropped to 0; batteryHealth persistent storage status=0xe00002d8 remains due to absent AppleSMC persistent battery health NV store."
+    }
+  },
+  "wifi_en0_builtin": {
+    "change": "patches/wifi/ShengEthernet.patch attaches ShengEthernet to a dedicated wifi IOService nub with built-in=<00> and sets IOBuiltin=true and IOPrimaryInterface=true on en0 so IONetworkInterface::isPrimaryInterface() natively returns true.",
+    "verified_ioreg": {
+      "BSD Name": "en0",
+      "IOBuiltin": true,
+      "IOPrimaryInterface": true,
+      "IO80211InterfaceRole": "Infrastructure",
+      "CaihongWiFiOutputPull": true
+    }
+  },
+  "wifi_lqm_and_apsd": {
+    "verified_boot_session_uuid": "A244A9B8-C585-4B6C-B8DF-E4BEA2DC4762",
+    "root_cause": "ShengWifiInterface registers en0 with IFNET_SUBFAMILY_WIFI, for which XNU leaves lqm_state at IFNET_LQM_THRESH_UNKNOWN (-1) until the Wi-Fi driver reports link quality via ifnet_set_link_quality(). Without that call, State:/Network/Interface/en0/LinkQuality stayed at -2 (OFF), causing apsd PCInterfaceUsabilityMonitor to mark isWiFiUsable=NO and stay at Connected on 0 interfaces.",
+    "change": "patches/wifi/ShengEthernet.patch now calls ifnet_set_link_quality(ifp, active ? 100 : -2) outside linkLock in ShengEthernet::updateLink().",
+    "verified_observations": {
+      "scutil_en0_LinkQuality": 100,
+      "apsd_connected_interfaces": 1,
+      "apsd_server_hostname": "3-courier.push.apple.com",
+      "apsd_server_ip": "17.57.145.133",
+      "apsd_link_quality": 100,
+      "apsd_srtt_ms": "135-139",
+      "apsd_filter_acked_version": 4,
+      "apsd_public_token_type": "Albert (32 bytes)",
+      "apsd_acknowledged_services": [
+        "com.apple.ak.aps (uid 0 and uid 501)",
+        "com.apple.mediastream.mstreamd.sharing.push-prod",
+        "com.apple.dataaccess.dataaccessd.aps",
+        "com.apple.AOSPushRelay.push",
+        "com.apple.aps.appstoreagent",
+        "com.apple.aps.ScreenTime",
+        "identityservicesd",
+        "secd",
+        "cloudd / com.apple.icloud-container.* topics"
+      ],
+      "cloudd_post_connect_1015_errors": 0,
+      "cloudd_sync_completed": "CKDFetchRecordZonesURLRequest and CKDModifyRecordZonesOperation completed over HTTP/3 TLS 1.3 (gateway.icloud.com, LQM: good, error: (null))",
+      "remaining_unrelated_errors": [
+        "CKInternalErrorDomain Code=2036 (Failed to fetch zone PCS) on protected-cloud-storage zones due to absent SEP / iCloud Keychain trust circle."
+      ]
+    }
+  },
+  "board_serial_number": {
+    "change": "scripts/pad_adt_identity.py injects root ADT property serial-number derived honestly from bound device.json adb_serial (OPD + uppercase e04f9d16 = OPDE04F9D16\\0); wired into scripts/build_pad_storage_payload.py and scripts/stage_pad_charger.py.",
+    "verified_ioreg": {
+      "serial-number": "OPDE04F9D16",
+      "IOPlatformSerialNumber": "OPDE04F9D16",
+      "IOPlatformUUID": "74406049-18E8-5568-805D-C16DF8BFF25A",
+      "model": "Mac17,11"
+    },
+    "verified_system_profiler": "Serial Number (system): OPDE04F9D16"
+  },
+  "iris33_hardware_video_decode": {
+    "phase1_hfi_bringup_boot_uuid": "E136580E-8390-4337-B69F-BA8B27295431",
+    "phase1_root_cause_fix": "package/PadQualcommScm.h now handles QCOM_SCM_WAITQ_WAKE (x0 == 3) by sending QCOM_SCM_WAITQ_ACK (SVC 0x24, CMD 0x01, arg0 = smc_call_ctx in x2), unblocking SM8650 PAS_AUTH_AND_RESET and PAS_SHUTDOWN.",
+    "phase1_result": {
+      "step": 10,
+      "error": 0,
+      "ctrl_status": "0x40000001",
+      "system_ack": 1,
+      "opens_mask": 15,
+      "closes_mask": 15,
+      "shutdown_error": 0
+    },
+    "phase2_videotoolbox_integration": {
+      "files": [
+        "package/PadIrisVideoProbe.cpp",
+        "patches/iris33/caihong-vpu33.patch",
+        "scripts/build_pad_iris_video.py",
+        "scripts/build_pad_display.py",
+        "scripts/build_pad_source_storage.py",
+        "package/KernelSupport.c"
+      ],
+      "autosuspend_fix": "Dropped SM8550-only AON_WRAPPER_MVP_NOC_LPI_CONTROL write in IrisVpu.c and kept controller awake relying on SM8650 inter-frame hardware power collapse (MVS0 GDSC HW control).",
+      "firmware_version_live": "14:video-firmware.3.4-aca23f18a259c2cd0a8767741676efa9b090abbe PROD :hyd-lablnx446",
+      "kern_vt_paravirt": 2,
+      "VTIsHardwareDecodeSupported": {
+        "avc1": true,
+        "hvc1": true
+      },
+      "live_boot_wallpaper_decode": {
+        "frames_in": 800,
+        "frames_out": 800,
+        "media_pictures": 800,
+        "smmu_fault": 0,
+        "sys_err": 0,
+        "vpu_irqs": 2441,
+        "post_boot_wallpaper_cpu_pct": 0.0
+      },
+      "controlled_avassetreader_decodes": [
+        {
+          "stream": "H.264 320x192 (4 frames, avc.bin)",
+          "frames": 4,
+          "nonzero": 4,
+          "luma_sum": 10560,
+          "status": 2
+        },
+        {
+          "stream": "HEVC 320x192 (4 frames, hevc.bin)",
+          "frames": 4,
+          "nonzero": 4,
+          "luma_sum": 10551,
+          "status": 2
+        },
+        {
+          "stream": "HEVC 1920x1080 8-bit (30 frames)",
+          "frames": 30,
+          "nonzero": 30,
+          "luma_sum": 642090,
+          "status": 2
+        },
+        {
+          "stream": "HEVC 3840x2160 10-bit Main10 (30 frames)",
+          "frames": 30,
+          "nonzero": 30,
+          "luma_sum": 273431,
+          "status": 2
+        }
+      ],
+      "post_idle_repeat_check": {
+        "idle_seconds": 3,
+        "avc_frames": "4/4",
+        "hevc_frames": "4/4",
+        "total_vpu_irqs": 2719,
+        "total_frames_in": 876,
+        "total_frames_out": 876,
+        "total_media_pictures": 876,
+        "media_fail": 0,
+        "smmu_fault": 0,
+        "leaked_buffers": 0
+      },
+      "phase3_mvs0c_pm_and_hardware_encode": {
+        "verified_boot_session_uuid": "26B7668C-F93E-4383-98AB-ECE8C5D6071B",
+        "files": [
+          "package/iris33/PadIrisClock.h",
+          "package/iris33/PadIrisClock.c",
+          "package/PadIrisVideoProbe.cpp",
+          "patches/iris33/caihong-vpu33.patch"
+        ],
+        "mvs0c_power_collapse_changes": "Implemented SM8650 iris_vpu33_power_off_controller (CBCR_FORCE_MEM_CORE_ON|PERIPH_ON, video_axi_reset/video_mvs0_reset/video_mvs0c_reset ARES pulse, AON MVP NoC clock halt + SW_RESET + SPARE handshake around video_xo_reset, MVS0C GDSC off) and mainline iris_vpu33_power_off_hardware LPI handshake; re-enabled scheduleSuspend and exposed susp/res counters in hw.opd2404_iris33_status.",
+        "hardware_encode_changes": "Switched IrisBuffers.c to iris_vpu33_buf_size (fixing SM8650 VPU3.3 encoder line buffer sizing), exposed IrisMediaEncoder (device 1, 'iris encoder') with per-device sinks and held-slot tracking (preventing duplicate HFI_CMD_BUFFER requeue on EncCmdStart), fixed encoder HFI_CMD_STOP port mapping in IrisSession.c, enabled VtEncoder=true in VtHost.cpp, and packed NV12 input at IRIS33 128x32 stride/scanline alignment.",
+        "boot_decode_frames": "642/642",
+        "mvs0c_autosuspend_resume_cycles": {
+          "suspends": 4,
+          "resumes": 3,
+          "core_state": 2,
+          "smmu_fault": 0,
+          "sys_err": 0,
+          "media_fail": 0,
+          "vpu_irqs": 2280,
+          "leaked_buffers": 0,
+          "resident_pages_after_idle": 768
+        },
+        "verified_encode_profiles_two_rounds_across_autosuspend": [
+          {
+            "stream": "H.264 640x360 (15 frames)",
+            "hw_enc": true,
+            "frames": "15/15",
+            "keyframes": 1,
+            "bytes": 108104,
+            "host_ffprobe": "h264 High 640x360 yuv420p nb_read_frames=15",
+            "host_ffmpeg_yavg": 125.482
+          },
+          {
+            "stream": "HEVC 640x360 (15 frames)",
+            "hw_enc": true,
+            "frames": "15/15",
+            "keyframes": 1,
+            "bytes": 129888,
+            "host_ffprobe": "hevc Main 640x360 yuv420p nb_read_frames=15",
+            "host_ffmpeg_yavg": 125.398
+          },
+          {
+            "stream": "H.264 1280x720 (15 frames)",
+            "hw_enc": true,
+            "frames": "15/15",
+            "keyframes": 1,
+            "bytes": 334007,
+            "host_ffprobe": "h264 High 1280x720 yuv420p nb_read_frames=15",
+            "host_ffmpeg_yavg": 125.141
+          },
+          {
+            "stream": "HEVC 1920x1080 (15 frames)",
+            "hw_enc": true,
+            "frames": "15/15",
+            "keyframes": 1,
+            "bytes": 1095476,
+            "host_ffprobe": "hevc Main 1920x1080 yuv420p nb_read_frames=15",
+            "host_ffmpeg_yavg": 124.987
+          }
+        ],
+        "remaining_limits": [
+          "VP9/AV1 hardware decode and 4K/10-bit hardware encode profiles remain unverified."
+        ]
+      }
+    }
+  }
+}

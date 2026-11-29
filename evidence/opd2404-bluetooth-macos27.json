@@ -1,0 +1,683 @@
+{
+  "date": "2026-11-24",
+  "device": "OnePlus OPD2404",
+  "serial": "e04f9d16",
+  "macos_build": "26C5035r",
+  "component": "QcaBluetooth",
+  "revision": "effe4ec5c57cd400a5f818b21c9903fef237edbc",
+  "tablet_kernel_sha256": "b218ccb65ead60a35a03da8011d55029bee417c73816846dce8542201e45aaf4",
+  "raw_transport": {
+    "classic_inquiry": "Matched the separately identified host controller in the inquiry response.",
+    "classic_remote_name": "Directed Remote Name Request returned the SHA-256 of the name advertised by the local BlueZ adapter.",
+    "classic_pairing": false,
+    "classic_keyboard_verified": false,
+    "earlier_le_att": "out/power-caihong/pogo-irq-host-link/host-bluetooth.json",
+    "receipt": "out/power-caihong/resident-bt-generic-hci/classic-peer.json"
+  },
+  "stock_uart": {
+    "encoding": 3,
+    "standard_local_version": "accepted",
+    "broadcom_opcode": "0xfc79",
+    "controller_status": "0x01",
+    "receipt": "out/power-caihong/bt-stock-identity-native-hid/native-initialization.json"
+  },
+  "donor_trial": {
+    "boot_sha256": "f690fd7ec0f9656f18959ae5c59e72166f5f91c48d2497d42b22d21a3276bfba",
+    "boot_receipt": "out/power-caihong/resident-bt-generic-hci/wireless-install.log",
+    "input_arm64e_sha256": "82e244d5dcafbc150e820416ac7037debc9def106eae043ee51ed4e2c84e7721",
+    "files": "out/power-caihong/resident-bt-generic-hci/bluetooth-runtime.json",
+    "mount_receipt": "out/power-caihong/resident-bt-generic-hci/macos-initial.txt",
+    "key_storage": "native",
+    "termination": {
+      "flags": 66,
+      "code": 4,
+      "namespace": "CODESIGNING",
+      "indicator": "Launch Constraint Violation"
+    },
+    "failure_receipt": "out/power-caihong/resident-bt-generic-hci/startup-termination.json",
+    "native_codesign_verify": "macOS reported all three files valid on disk and rejected their designated requirements. The crash report shows that bluetoothd terminated at launch, before it could initialize the controller.",
+    "hardware_bluetooth_settings": false,
+    "installed_now": false
+  },
+  "native_interfaces": {
+    "onboard": "QUP2 SE6 UART; stock daemon selects the Broadcom backend.",
+    "external_controller": "The stock daemon has a third-party USB controller path. The daily kernel exposes no IOUSBHostDevice for the WCN7850.",
+    "virtual_usb": "AppleUSBUserHCI matches a provisioned controller user client. AppleUSBVHCI has no IOKit personality in the installed plist. AppleUSBVHCIRSM matches IORSMChannel. A device-tree transport change alone cannot publish operational USB endpoints.",
+    "provider_receipt": "out/power-caihong/resident-bt-generic-hci/stock-usb-providers.json",
+    "external_usb_qualification": {
+      "source": "out/bluetooth-wcn7850/macos27-stock/usb-controller-qualification.json",
+      "finding": "The stock external USB callback checks device class plus vendor/product eligibility before opening the controller interfaces. Standard USB class descriptors alone do not establish a supported route for the board UART."
+    },
+    "kernel_hci_controller": {
+      "source": "out/bluetooth-wcn7850/native-family/controller-provider.json",
+      "provider": "IOResources",
+      "finding": "The stock kernel family has HCIController and HCIUserClient classes and daemon/HID APIs. Its HCIController personality matches the IOKit resource. No HostControllerTransport metaclass appeared among its defined external symbols. Registering a board serial IOService has no demonstrated path to replace the native host backend."
+    }
+  },
+  "restored_daily": {
+    "build": "out/remote-boot/ssh-first-login",
+    "boot_sha256": "a7f5a1417a82698b7b7b799a6ff5ed3db170cb4c2721810b268ec85de1551f5b",
+    "stock_bluetoothd_sha256": "eb0d4a8566365f95df5b6bc42537cef2cc1cec785834e507a55df9930c0dd539",
+    "overlay_directories_absent": true,
+    "desktop_and_ssh": true,
+    "reported_power": "Off",
+    "receipt": "out/power-caihong/resident-bt-generic-hci/restored-macos.txt"
+  },
+  "remaining": "Provide a system-supported generic HCI controller interface, or a properly authorized Qualcomm runtime for this OS build. Then verify native power, pairing, and reconnect after reboot.",
+  "current_timing_kernel": {
+    "checked_utc": "2026-11-23T13:12:35.149552+00:00",
+    "boot_uuid": "1A1C2912-A0B4-4C8A-9F53-E924B203CAC3",
+    "kernel_sha256": "f0eb4d4d89d69556a17b07c79bebb7a9cd826b9b6b420998ac378f8242146305",
+    "stock_profiler": {
+      "transport": "UART",
+      "reported_chipset": "BCM_4350C2",
+      "state": "attrib_off"
+    },
+    "actual_board_chip": "WCN7850",
+    "upstream_main": "fa528145aee3073c47533d74ea260eb2818b6b63",
+    "sheng_pin": "effe4ec5c57cd400a5f818b21c9903fef237edbc",
+    "identical_git_tree": "fc3ebef8a28760e29e93e522038ca5d6824c556b",
+    "upstream_url": "https://github.com/UniXNU/QcaBluetooth",
+    "paired": false,
+    "classic_acl": {
+      "utc": "2026-11-23T14:32:29.580216+00:00",
+      "boot_uuid": "1A1C2912-A0B4-4C8A-9F53-E924B203CAC3",
+      "controller_address_matched": true,
+      "host_to_tablet_echo_bytes": 32,
+      "host_roundtrip_ms": 5.98,
+      "tablet_to_host_echo_bytes": 24,
+      "bound_peer": "Local hci0 only",
+      "pairing": false,
+      "stock_settings_power": "Off",
+      "cleanup": "Confirmed disconnect, original scan setting and no paired peer on the host.",
+      "receipt": "out/power-caihong/bt-classic-acl/result.json"
+    }
+  },
+  "independent_uart_start": {
+    "source": "package/PadWifiPower.inc",
+    "source_sha256": "cf8b311b2b5a4e624c6aa22e3c975fb40553e690f9fe1825ef3d6e9f80b5a7dc",
+    "supply_reference": "out/power-caihong/bt-classic-acl/shared-rails.json",
+    "change": "In the full radio profile, start the WCN7850 UART worker after the shared regulator requests complete even if WLAN PCIe training, enumeration or DMA setup fails. WLAN still requires its completed PCIe setup and the original GPIO sequencing is preserved.",
+    "kernel_sha256": "a712f4fcbc063249ca28dc5468b179c7370debb1d2ea50589e4731a970699330",
+    "receipt": "out/power-caihong/resident-bt-independent/host-verification.json",
+    "device_installed": false,
+    "wifi_failure_path_exercised": false,
+    "macos_native_pairing": false
+  },
+  "resident_controller_capabilities": {
+    "boot": "9AF6B5BD-6E49-4D17-B8E2-CBE27C841D8F",
+    "kernel_sha256": "4ca1dd90a8983cd91471b814d09980c4d414eafbef1210c9f58a8c0a4090251d",
+    "receipt": "out/power-caihong/resident-psci-restart/bluetooth-capabilities.json",
+    "current_native_report": {
+      "controller_state": "attrib_off",
+      "controller_transport": "UART",
+      "controller_chipset": "BCM_4350C2"
+    },
+    "read_only_hci_commands_completed": 7,
+    "address_matches_android": true,
+    "standard_le_features": [
+      "encryption",
+      "data_length_extension",
+      "2m_phy",
+      "coded_phy",
+      "extended_advertising"
+    ],
+    "maximum_tx_rx_data_octets": [
+      251,
+      251
+    ],
+    "max_advertising_sets": 16,
+    "system_pairing": false,
+    "upstream_type0_changes": [
+      "https://github.com/UniXNU/QcaBluetooth/pull/5",
+      "https://github.com/UniXNU/QcaBluetooth/pull/6"
+    ],
+    "limit": "Both upstream proposals change the Type 0 backend. The original OS is reporting its Broadcom UART backend for this Qualcomm controller."
+  },
+  "resident_le_phy_negotiation": {
+    "boot_uuid": "DDA902F2-90CD-48FC-AD2B-B7003B3BA466",
+    "tablet": "out/power-caihong/resident-wifi-tx-errno/le-peer-phy.json",
+    "host": "out/power-caihong/resident-wifi-tx-errno/host-bluetooth.json",
+    "independent_host_phy_on_earlier_connection_same_boot": "out/power-caihong/resident-wifi-tx-errno/le-phy-defaults/host-le-phy.json",
+    "procedure": "The controller used standard HCI connection and PHY event masks. LE Read PHY on the tablet reported LE 1M for TX and RX. After LE Set PHY it reported LE 2M for TX and RX. The bound Linux peer observed the connection and disconnection. The tablet confirmed disconnection and returned its factory address after HCI Reset.",
+    "system_pairing": false,
+    "wireless_keyboard_verified": false,
+    "scope": "The board UART diagnostic handled HCI directly. The original macOS Bluetooth service still reports Off.",
+    "original_system_profiler_after_reset": "out/power-caihong/resident-wifi-tx-errno/stock-bluetooth-after-phy.json"
+  },
+  "uart_shared_gcc_vote": {
+    "stock_inputs": "out/power-caihong/bt-classic-acl/gcc-serial-votes.json",
+    "board_change": "Serialize the read, masked update and MMIO barrier on GCC vote register 0x52010 for both WCN7850 and the contact keyboard. Capture original ownership under the same board lock. OnePlus uses bit 10 for the radio and bit 16 for the contact keyboard.",
+    "stock_live_clock_ids": {
+      "radio": 133,
+      "keyboard": 114
+    },
+    "kernel_sha256": "05154a5b4819899e2b67bd10e163fc976ccfa8a8813b41e2acc9262d815a614e",
+    "package": "out/power-caihong/resident-bt-serial-clock/host-verification.json",
+    "device_installed": false,
+    "contention_on_hardware_observed": false,
+    "native_bluetoothd_pairing": false
+  },
+  "fifo_fault_recovery": {
+    "official_geni_registers": "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/include/linux/soc/qcom/geni-se.h",
+    "verified_header_sha256": "9fa88ab2cb4ed404dc4cfe96a78522f5ef8bab72d53b794336b36c1353790ce5",
+    "official_serial_driver": "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/drivers/tty/serial/msm_geni_serial.c#L3885",
+    "verified_serial_sha256": "c15c8cf5fdea58183875cdc9125942b2b29e497670c5c958ce72fc9ecd9bc751",
+    "board_source_sha256": "df5689ef698eb1934196566ecfda0606d81eb394c1e81de2099be9a1bc46914a",
+    "repair": "Keep GENI command and FIFO access faults latched until the worker reads them. Preserve error interrupts during RX backpressure. Report a secondary FIFO write overrun as EOVERFLOW and other command or FIFO access faults as EIO. Use the existing H4 shutdown and next-open ROM initialization path.",
+    "kernel_sha256": "ca23d0f4019ebcdb42fbc41865d01ed2640d07529b8d713550bf3ce61aaef7c0",
+    "host_verification": "out/power-caihong/resident-bt-fifo-recovery/host-verification.json",
+    "device_installed": false,
+    "on_device_fault_observed": false,
+    "native_pairing_verified": false
+  },
+  "after_recharge_on_daily": {
+    "boot_uuid": "A0B2DF42-4657-44D0-9F0C-88D67A3A207D",
+    "receipt": "out/power-caihong/resident-wifi-tx-errno-recharged/bluetooth-capabilities.json",
+    "native": {
+      "controller_state": "attrib_off",
+      "controller_transport": "UART",
+      "controller_chipset": "BCM_4350C2"
+    },
+    "board_address_matches_android": true,
+    "standard_read_replies": 7,
+    "native_pairing_verified": false
+  },
+  "native_serial_handoff": {
+    "component_owner": "QcaBluetooth macOS tty front end; the board executor owns H4 session transitions. The board will apply a local adapter patch to the pinned component source.",
+    "source_finding": "bt_tty_close clears both open and closing under one lock, before waking the executor. A subsequent open can make qbt_transport_active return true on both sides of a client change. The worker then misses qbt_set_service(false), which discards old TX and checks for a partial transmitted H4 frame.",
+    "hardware_reproduction": false,
+    "native_pairing_verified": false,
+    "board_patch": "patches/bluetooth/qbt_tty.patch",
+    "executor": "package/PadBluetooth.cpp",
+    "candidate": "out/power-caihong/resident-edge-bt-session/serial-handoff.json",
+    "host_verification": "out/power-caihong/resident-edge-bt-session/host-verification.json",
+    "kernel": {
+      "sha256": "1e388a03542df540f8feedc1a70943a990c77d1b3ea3605658a3e42f0922e2a7",
+      "uuid": "2A9B6423-1ADD-36D7-AF13-411D3C50C15D",
+      "edge": true
+    },
+    "fix": "Keep the previous close pending until the H4 worker has detached that client and completed any partial-frame shutdown. Subsequent opens sleep on the tty lock until the worker acknowledges. Timeout or interruption propagates to open.",
+    "adt_scope": "Only the radio transport encoding changes in the diagnostic ADT (1 to 3 for native macOS UART).",
+    "installed": true,
+    "physical_pairing": false,
+    "boot_uuid": "9D68F9C7-5073-468A-A94F-6650A11C2451",
+    "runtime": "out/power-caihong/resident-edge-bt-session/verified-runtime.json",
+    "observed_native_controller": {
+      "controller_chipset": "BCM_4350C2",
+      "controller_firmwareVersion": "v0 c0",
+      "controller_state": "attrib_off",
+      "controller_transport": "UART",
+      "controller_vendorID": "0x004C (Apple)"
+    },
+    "complete_boot_open_failure_sequences": 3,
+    "native_restart_receipt": "out/power-caihong/resident-edge-bt-session/native-restart-observation.json",
+    "daily_fallback": "out/power-caihong/resident-edge-radio-daily/host-verification.json",
+    "original_patch_archive": "out/power-caihong/resident-edge-bt-session/serial-handoff.patch"
+  },
+  "native_startup_log": {
+    "source": "out/power-caihong/resident-wifi-tx-errno-recharged/bluetooth-native-log.json",
+    "boot_uuid": "A0B2DF42-4657-44D0-9F0C-88D67A3A207D",
+    "process_counts": {
+      "bluetoothd": 1879
+    },
+    "sequence": [
+      {
+        "utc": "2026-11-23T18:05:05.170431744Z",
+        "message": "Booting chipset"
+      },
+      {
+        "utc": "2026-11-23T18:05:05.468856832Z",
+        "message": "Couldn't find a platform / chipset / firmware combination for the HW."
+      },
+      {
+        "utc": "2026-11-23T18:05:05.468856832Z",
+        "message": "BlueTool failed to run boot script with result 10"
+      },
+      {
+        "utc": "2026-11-23T18:07:11.334824448Z",
+        "message": "Power state changed: PoweredOff"
+      }
+    ],
+    "observation": "bluetoothd initializes its IOBluetooth kernel connection, asks BlueTool to start the controller, receives boot script result 10, and powers the system controller off. The image has the OPD2404 WCN7850, while the stock service reports BCM_4350C2 on UART. The serial handoff build is independent and has not demonstrated a change in firmware selection."
+  },
+  "serial_output_drain": {
+    "owner": "QcaBluetooth serial frontend and OPD2404 GENI FIFO executor",
+    "source_finding": "The upstream TIOCDRAIN returns success after a timeout or as soon as the BSD FIFO empties. The H4 queue and GENI master may still contain the requested output. TIOCSETAW and TIOCSETAF skip output draining, and receiving a TIOCFLUSH for queued input does not wake the backpressured board worker.",
+    "native_reference": "sources/xnu-git/bsd/kern/tty.c",
+    "scope": "Implement the documented serial control operations as an OPD2404 adapter to the pinned component. These ioctl semantics are independent of Qualcomm/Broadcom host-backend selection.",
+    "runtime_verified": true,
+    "implementation": "The BSD tty wakes the single H4 worker on a drain. The worker acknowledges only with the frontend FIFO empty under its mutex, the core at its initial empty capacity, and GENI master and TX FIFO idle. Close, radio failure, timeout or signal report an error. Drain-and-set/flush-and-set follow the BSD ordering and an input flush wakes a backpressured RX worker.",
+    "board_patch": "patches/bluetooth/qbt_tty.patch",
+    "executor": "package/PadBluetooth.cpp",
+    "geni_vendor_source": "out/bluetooth-wcn7850/msm_geni_serial.c",
+    "oneplus_vendor_source_sha256": "c15c8cf5fdea58183875cdc9125942b2b29e497670c5c958ce72fc9ecd9bc751",
+    "oneplus_driver_url": "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/drivers/tty/serial/msm_geni_serial.c#L1199",
+    "candidate": "out/power-caihong/resident-edge-bt-wire-drain/serial-output-drain.json",
+    "verification": "out/power-caihong/resident-edge-bt-wire-drain/host-verification.json",
+    "kernel": {
+      "sha256": "1fc3491d0ce8e0300f79312f81f91a11d9a9941ffe212376d225b99dc7c610f2",
+      "uuid": "A26E88C0-B28A-3C41-AFB5-B241D2768224",
+      "edge": true
+    },
+    "native_pairing_verified": false,
+    "installed": true,
+    "device_handoff": "out/power-caihong/resident-edge-fence-restart/device-handoff.json",
+    "upstream_open_changes": [
+      {
+        "url": "https://github.com/UniXNU/QcaBluetooth/pull/5",
+        "scope": "Type 0 LE PHY compatibility"
+      },
+      {
+        "url": "https://github.com/UniXNU/QcaBluetooth/pull/6",
+        "scope": "Type 0 LE event-mask compatibility"
+      }
+    ],
+    "hardware_procedure": "After the exact recorded Android charge return and daily-image readback, the observer requires both fuel gauges to reach 20%, wirelessly boots the candidate, checks native kernel identity, and issues two standard local HCI information commands. It checks drain, flush of a known nine-byte response and a subsequent reply from the Android factory address.",
+    "current_scheduled_kernel": {
+      "sha256": "1fc3491d0ce8e0300f79312f81f91a11d9a9941ffe212376d225b99dc7c610f2",
+      "uuid": "A26E88C0-B28A-3C41-AFB5-B241D2768224",
+      "edge": true
+    },
+    "superseded_image": "out/power-caihong/resident-edge-bt-wire-drain/device-handoff.json",
+    "original_uninstalled_candidate": {
+      "sha256": "65cb5e4be28d59e45611d76b6cf242ed5e02c63f95d25a7a4ed6eeb50337daa8",
+      "uuid": "1ED5C70C-6698-3888-B4BD-768281455B4A",
+      "edge": true
+    },
+    "candidate_installed": false,
+    "installed_boot_uuid": "7B974FD6-F357-435E-A811-906751FC9D47",
+    "device_report": "out/power-caihong/resident-edge-fence-restart/physical-serial-drain.json",
+    "selected_image_verification": "out/power-caihong/resident-edge-fence-restart/host-verification.json",
+    "observed": {
+      "drain": true,
+      "drain_and_set": true,
+      "drain_us": 4985,
+      "commands": [
+        "0x1001",
+        "0x1009"
+      ],
+      "local_address_sha256": "3a243cb2a2f682bd96c84001a0f748726af59c918479663268f246dcab070f64",
+      "pending_before_flush": 9,
+      "pending_after_flush": 0
+    },
+    "native": {
+      "controller_state": "attrib_off",
+      "controller_chipset": "BCM_4350C2",
+      "controller_transport": "UART"
+    },
+    "peer_observation": "out/power-caihong/resident-edge-fence-restart/le-peer-phy.json",
+    "independent_peer_observation": "out/power-caihong/resident-edge-fence-restart/host-bluetooth.json",
+    "observed_le_phy_mbps": {
+      "tx": 2,
+      "rx": 2
+    }
+  },
+  "edge_uart3_charge_return": {
+    "source": "out/power-caihong/resident-edge-bt-session/charge-return-hardware.json",
+    "trace": "out/power-caihong/resident-edge-bt-session/xnu/boot-trace.json",
+    "baud": 3000000,
+    "transport_opens": 17,
+    "last_sample_ms": 208689,
+    "commands": 18,
+    "responses": 18,
+    "advertising_reports": 0,
+    "close_snapshots_with_first_error": 45,
+    "first_error": {
+      "opcode": "0xfc79",
+      "status": 1
+    },
+    "native_pairing": false
+  },
+  "current_radio_observation": {
+    "utc": "2026-11-23T21:56:38.091389+00:00",
+    "kernel": {
+      "sha256": "1fc3491d0ce8e0300f79312f81f91a11d9a9941ffe212376d225b99dc7c610f2",
+      "uuid": "A26E88C0-B28A-3C41-AFB5-B241D2768224",
+      "edge": true
+    },
+    "boot": "7B974FD6-F357-435E-A811-906751FC9D47",
+    "hardware": "WCN7850",
+    "system_controller": {
+      "controller_state": "attrib_off",
+      "controller_chipset": "BCM_4350C2",
+      "controller_transport": "UART"
+    },
+    "recipient": "Local Linux host hci0",
+    "negotiated_le_phy_mbps": 2,
+    "pairing_verified": false,
+    "serial_drain": "out/power-caihong/resident-edge-fence-restart/physical-serial-drain.json",
+    "local_controller": "out/power-caihong/resident-edge-fence-restart/le-peer-phy.json",
+    "peer": "out/power-caihong/resident-edge-fence-restart/host-bluetooth.json",
+    "native_boot_log": "out/power-caihong/resident-edge-fence-restart/native-radio.json",
+    "firmware": "BTFW.HAMILTON.2.0.1-00265-PATCHZ-1.62251.12.95457.2",
+    "transport_encoding": 1,
+    "startup": "BlueTool returned 10 after the native service could not select a matching platform, chipset and firmware. It subsequently reported PoweredOff with BCM_4350C2 on UART."
+  },
+  "board_uart_flow_control": {
+    "kernel": {
+      "sha256": "56c20847b91b36c3e47b13cc8238e420ac50ff1acf6e781ab184d558e08ca7fd",
+      "uuid": "8007B73B-87CA-3A5E-87F5-E5A78041D8C0",
+      "edge": true
+    },
+    "previous_hardware": {
+      "sha256": "1fc3491d0ce8e0300f79312f81f91a11d9a9941ffe212376d225b99dc7c610f2",
+      "uuid": "A26E88C0-B28A-3C41-AFB5-B241D2768224",
+      "edge": true
+    },
+    "display_parent": {
+      "sha256": "444b286c735170ce244093f17a311273cb91a9c6ebebef08e76348896934d41c",
+      "uuid": "04528F15-1DD3-37C1-81D8-14CEAFB64BFB",
+      "edge": true
+    },
+    "stock_uart": "OnePlusOSS/android_kernel_oneplus_sm8650 at 5ae55a3a975b160f547ee790105335d4596ab2f6 drivers/tty/serial/msm_geni_serial.c",
+    "source": {
+      "package/PadBluetooth.cpp": "61fda921e5f117e43144d21f8d34781bd09816eb7a5c06fe48624288db711b47",
+      "patches/bluetooth/qbt_tty.patch": "d159431a524f7e402cb8522d31421a125b78f6e08eb562143d40854002c06570",
+      "out/bluetooth-wcn7850/msm_geni_serial.c": "c15c8cf5fdea58183875cdc9125942b2b29e497670c5c958ce72fc9ecd9bc751"
+    },
+    "implementation": "Active-low CTS from GENI_IOS.IO2. RTS follows the readback of GENI manual RFR, including the independent ROM and RX-backpressure constraints. The BSD modem setter handles individual bit changes and close restores the default.",
+    "installed": true,
+    "wire_verified": true,
+    "native_accessory_pairing": false,
+    "manifest": "out/power-caihong/resident-edge-display-flow/bluetooth-modem-lines.json",
+    "hardware_observation": null,
+    "previous_implementation": "The native tty always reported five asserted lines. Its set, clear and bitwise modem-control requests returned success without applying the client RTS setting.",
+    "boot_uuid": "752CC2E4-A324-44C0-BC4C-0F5889F88AE7",
+    "installation": "out/power-caihong/resident-edge-display-flow/wireless-install.log",
+    "wire_comparison": "out/power-caihong/resident-edge-display-flow/bluetooth-wire-control.json",
+    "bsd_observation": "out/power-caihong/resident-edge-display-flow/physical-bluetooth-flow.json",
+    "rts_readback_correct": false,
+    "observed": "Four ordinary Read BD_ADDR replies were withheld while RTS was held and delivered after release. All four controls queued a full 13-byte H4 completion within 50 ms. All responses matched the factory address. TIOCMGET kept its RTS bit high even during the verified hardware hold. The native controller stayed off.",
+    "native": [
+      {
+        "controller_chipset": "BCM_4350C2",
+        "controller_firmwareVersion": "v0 c0",
+        "controller_state": "attrib_off",
+        "controller_transport": "UART",
+        "controller_vendorID": "0x004C (Apple)"
+      }
+    ],
+    "stock_device": "out/power-caihong/resident-edge-display-flow/stock-bluetooth-uart.json",
+    "current_boot": "C2F917DC-F9E0-4839-872D-762436C0A82D",
+    "rts_status_correction": {
+      "kernel": {
+        "sha256": "7f22726c761ae873035ea4caa0441b565bcced8d2232adfbc3aa8cb58be45e35",
+        "uuid": "E830D123-CC2F-3F63-9124-32ED6B633A01",
+        "edge": true
+      },
+      "routine": "Return the same effective client, backpressure and firmware flow condition used to program manual RFR. CTS remains the live GENI_IOS input.",
+      "receipt": "out/power-caihong/resident-edge-flow-feedback/bluetooth-modem-lines.json",
+      "handoff": "out/power-caihong/resident-edge-flow-feedback/device-handoff.json",
+      "installed": false,
+      "replacement_before_flash": "out/power-caihong/resident-edge-wifi-pull/bluetooth-modem-lines.json",
+      "selected_handoff": "out/power-caihong/resident-edge-wifi-pull/device-handoff.json",
+      "selected_kernel": {
+        "sha256": "cf62421e31fa6b615d9c28cf0940f58c0ada1fb49c1de1d4e5a8e168399aa6ce",
+        "uuid": "0024A151-AF1C-301E-AE6B-92B6AB2DE02B",
+        "edge": true
+      },
+      "selected_installed": true,
+      "selected_wire_verified": true,
+      "selected_rts_readback_correct": true,
+      "selected_boot_uuid": "C2F917DC-F9E0-4839-872D-762436C0A82D",
+      "selected_wire_comparison": "out/power-caihong/resident-edge-wifi-pull/bluetooth-wire-control.json"
+    },
+    "le_link": {
+      "boot": "752CC2E4-A324-44C0-BC4C-0F5889F88AE7",
+      "initial_tx_rx_mbps": [
+        1,
+        1
+      ],
+      "negotiated_tx_rx_mbps": [
+        2,
+        2
+      ],
+      "disconnect": true,
+      "factory_address_after_reset": true,
+      "receiver": "out/power-caihong/resident-edge-display-flow/host-bluetooth.json",
+      "controller": "out/power-caihong/resident-edge-display-flow/le-peer-phy.json"
+    },
+    "upstream_source_comparison": {
+      "receipt": "out/power-caihong/wifi-output-pull/upstream-radio.json",
+      "assessment": "The QcaBluetooth revision published at the upstream default branch contains the same 46 tracked files as the bound checkout. The default sheng device revision matches the local checkout."
+    },
+    "gatt_data_on_current_kernel": {
+      "receipt": "out/power-caihong/resident-edge-wifi-pull/gatt-payload.json",
+      "host": "out/power-caihong/resident-edge-wifi-pull/gatt-payload-host.json",
+      "radio": "Onboard WCN7850 through its macOS H4 tty; local Intel/BlueZ GATT peripheral.",
+      "boot_uuid": "C2F917DC-F9E0-4839-872D-762436C0A82D",
+      "att_mtu": 247,
+      "phy_mbps": [
+        2,
+        2
+      ],
+      "received_bytes": 384,
+      "written_bytes": 64,
+      "read_blob_offsets": [
+        0,
+        246
+      ],
+      "host_verified_write": true,
+      "tablet_verified_read": true,
+      "controller_reset_verified": true,
+      "system_pairing": false
+    },
+    "gatt_data_on_previous_kernel": {
+      "receipt": "out/power-caihong/resident-edge-display-flow/gatt-payload.json",
+      "host": "out/power-caihong/resident-edge-display-flow/gatt-payload-host.json",
+      "radio": "Onboard WCN7850 through its macOS H4 tty; local Intel/BlueZ GATT peripheral.",
+      "boot_uuid": "752CC2E4-A324-44C0-BC4C-0F5889F88AE7",
+      "att_mtu": 247,
+      "phy_mbps": [
+        2,
+        2
+      ],
+      "received_bytes": 384,
+      "written_bytes": 64,
+      "read_blob_offsets": [
+        0,
+        246
+      ],
+      "host_verified_write": true,
+      "tablet_verified_read": true,
+      "controller_reset_verified": true,
+      "system_pairing": false
+    },
+    "previous_boot": "752CC2E4-A324-44C0-BC4C-0F5889F88AE7",
+    "installed_feedback": {
+      "kernel": {
+        "sha256": "cf62421e31fa6b615d9c28cf0940f58c0ada1fb49c1de1d4e5a8e168399aa6ce",
+        "uuid": "0024A151-AF1C-301E-AE6B-92B6AB2DE02B",
+        "edge": true
+      },
+      "boot": "C2F917DC-F9E0-4839-872D-762436C0A82D",
+      "stock_source": "OnePlusOSS/android_kernel_oneplus_sm8650 at 5ae55a3a975b160f547ee790105335d4596ab2f6 drivers/tty/serial/msm_geni_serial.c",
+      "bsd_observation": "out/power-caihong/resident-edge-wifi-pull/physical-bluetooth-flow.json",
+      "wire_comparison": "out/power-caihong/resident-edge-wifi-pull/bluetooth-wire-control.json",
+      "rts_readback_correct": true,
+      "native_report": "out/power-caihong/resident-edge-wifi-pull/native-radio.json",
+      "native_properties": [
+        {
+          "controller_chipset": "BCM_4350C2",
+          "controller_firmwareVersion": "v0 c0",
+          "controller_state": "attrib_off",
+          "controller_transport": "UART",
+          "controller_vendorID": "0x004C (Apple)"
+        }
+      ],
+      "native_accessory_pairing": false,
+      "official_cover": {
+        "receipt": "out/power-caihong/resident-edge-wifi-pull/official-cover-radio.json",
+        "contact_identified": true,
+        "wireless_advertising_match": false,
+        "native_pairing": false
+      }
+    }
+  },
+  "display_governor_boot": {
+    "radio": "out/power-caihong/resident-edge-display-governor/native-radio.json",
+    "wire": "out/power-caihong/resident-edge-display-governor/bluetooth-wire-control.json",
+    "cover": "out/power-caihong/resident-edge-display-governor/official-cover-classic.json",
+    "state": [
+      {
+        "controller_chipset": "BCM_4350C2",
+        "controller_firmwareVersion": "v0 c0",
+        "controller_state": "attrib_off",
+        "controller_transport": "UART",
+        "controller_vendorID": "0x004C (Apple)"
+      }
+    ],
+    "cover_classic_hci_status": 4,
+    "cover_classic_result": "Page timeout to the cover address while the physically verified wired keyboard remained attached.",
+    "vendor_input": "out/power-caihong/cover-wireless-handoff/cover-identity.json",
+    "stock_android": "out/power-caihong/resident-edge-display-governor/stock-cover-radio.json",
+    "wireless_pairing_verified": false
+  },
+  "official_keyboard_hogp": {
+    "source": "out/power-caihong/cover-wireless-handoff/wireless-hid-profile.json",
+    "board_profile": "package/PadBluetoothProfile.pl",
+    "directed_hid_probe_sha256": "0df42582bc37006bfa84bb654fa239996ea25389f67fd15816c2a1e047709d3f",
+    "bound_cover_public_address_type_verified_on_host": true,
+    "actual_hid_service_discovered_on_host": true,
+    "macos_system_pairing": false,
+    "current_kernel": "66215daedd5fccfb3308031e375197b2f2ea4ced3306cae0257d5c9b80d7c0fe",
+    "installed_macos_boot": "CE14C8D3-0B52-4E00-BB67-A41F449A3861",
+    "last_wired_identity_verified": true,
+    "directed_probe": "out/power-caihong/cover-wireless-handoff/physical-handoff-summary.json",
+    "native_startup_log": "out/power-caihong/cover-wireless-handoff/native-radio-startup.json",
+    "macos_hid_service_read": false,
+    "bandwidth_kernel_startup": {
+      "boot_uuid": "FCAFE755-D30C-4048-8612-611E1672C0ED",
+      "host_broadcast": "out/power-caihong/gbif-bandwidth/host-cover-across-boot.json",
+      "first_macos_observation": "out/power-caihong/gbif-bandwidth/mac-cover-early.json",
+      "connectable_advertisements": 1222,
+      "last_broadcast_to_first_ssh_seconds": 16.125,
+      "wireless_system_pairing_verified": false,
+      "system_controller_state": "attrib_off",
+      "rts_control_wire_evidence": "out/power-caihong/gbif-bandwidth/bluetooth-wire-control.json"
+    }
+  },
+  "job_phases_boot": {
+    "boot": "5117BFC6-8A11-493C-8388-9FE497934EC5",
+    "raw_trace": "out/power-caihong/gpu-job-phases/xnu/boot-trace.json",
+    "controller_report": "out/power-caihong/gpu-job-phases/native-radio.json",
+    "last_persisted_uart_sample": {
+      "sample": 204,
+      "uptime_ms": 208564,
+      "stage": 6,
+      "error": 0,
+      "fw": 517,
+      "mode": 0,
+      "status": 0,
+      "dfs": 32800,
+      "baud": 3000000,
+      "div": 1,
+      "lines": 60,
+      "tx": 297324,
+      "rx": 464,
+      "irq": 2508,
+      "state": 2,
+      "product": 25,
+      "soc": 1075249664,
+      "rom": 512,
+      "patch": 17403,
+      "segments": 1195,
+      "acks": 41,
+      "cmd": 1,
+      "replies": 1,
+      "adverts": 0,
+      "opens": 0,
+      "rx_pauses": 0,
+      "rx_resumes": 0,
+      "tx_sleeps": 2,
+      "tx_wakes": 1
+    },
+    "native_state": "attrib_off",
+    "native_pairing_verified": false
+  },
+  "dpu_clean_ranges_boot": {
+    "receipt": "out/power-caihong/dpu-clean-ranges/native-radio.json",
+    "boot": "1DDDAF74-B9B1-4CB9-9985-52698E13E354",
+    "firmware": "BTFW.HAMILTON.2.0.1-00265-PATCHZ-1.62251.12.95457.2",
+    "native": [
+      {
+        "controller_chipset": "BCM_4350C2",
+        "controller_firmwareVersion": "v0 c0",
+        "controller_state": "attrib_off",
+        "controller_transport": "UART",
+        "controller_vendorID": "0x004C (Apple)"
+      }
+    ],
+    "native_pairing_verified": false
+  },
+  "native_bluetooth_and_dualmode_v10": {
+    "date": "2026-11-28",
+    "build": "out/power-caihong/bt-dualmode-v11",
+    "boot_uuid": "FC517DCF-8733-4BE1-AA2B-3671890C0E15",
+    "prior_verified_boots": [
+      "9B8CFDCE-3EC9-4617-AC8F-0CD3704B1091",
+      "33B387D2-9976-424C-A158-91C63740E92A",
+      "B68F09C5-0752-4764-AA31-9289F57B010E",
+      "F9A0328D-07CC-4E12-BF7D-168DD9F4D497"
+    ],
+    "boot_fat_sha256": "dcdc420614c26e430c00407238711f5298d7f08852e1a4adf71acee12e759584",
+    "kernel_sha256": "dbc21521e1be66000197293c7e5ad386c1f9ee641965c51f007d25bba8473f33",
+    "coverd_cdhash": "17ed793727b9fb436b4f503b18fbeef9964d8ba1",
+    "hw_pagesize": 16384,
+    "hw_ncpu": 8,
+    "hw_memsize": 15386345472,
+    "native_controller": {
+      "address": "AC:7A:94:29:2D:42",
+      "state": "On",
+      "chipset": "BCM_4355",
+      "firmware_version": "v77 c0",
+      "transport": "UART",
+      "vendor_id": "0x004C (Apple)",
+      "supported_services": "0x1390039 < HFP AVRCP A2DP HID LEA AACP GATT SerialPort SCO >",
+      "stock_bluetoothd_unmodified": true
+    },
+    "power_toggle_verified": true,
+    "classic_bredr_peer": {
+      "name": "breeze-systemproductname",
+      "address": "68:7A:64:9B:A3:7E",
+      "paired": true,
+      "persisted_across_reboots": true
+    },
+    "ble_official_keyboard": {
+      "name": "OnePlus Pad Pro Keyboard",
+      "address": "7C:6C:F0:C9:1C:5A",
+      "corebluetooth_uuid": "FFA686A5-7EAE-3740-F632-036A7CFB609C",
+      "smp_paired_and_encrypted": true,
+      "bond_persisted_across_graceful_reboots": true,
+      "report_map_bytes": 516,
+      "report_map_truncated_at_byte_516": true,
+      "subscribed_input_reports": [
+        "01:01 (8-byte Keyboard)",
+        "02:01 (Consumer/Media/Brightness)",
+        "03:01 (5-finger 2764x1630 PTP Trackpad)"
+      ],
+      "wireless_battery_percent": 100,
+      "iops_accessory_active": true,
+      "iops_rc": 0,
+      "automatic_wired_to_wireless_handoff_seconds": 1,
+      "automatic_wireless_to_wired_handoff_verified": true,
+      "wireless_hid_services": [
+        "PadPogoKeyboard (Transport=Bluetooth, Keyboard 01:06 + Consumer 0c:01)",
+        "PadPogoTrackpadHid (AppleMultitouchDevice 05ac:0002, CaihongMTLeashed=Yes)"
+      ],
+      "live_ble_hid_rx_verified": true,
+      "live_ble_hid_rx_sample": [
+        "repId=1 len=8 hex=0000690000000000",
+        "repId=1 len=8 hex=0000000000000000"
+      ],
+      "already_connected_ble_detach_verified": true,
+      "limitations": "Both cold detach and already-connected-BLE detach cycles (including live 8-byte BLE 0x2A4D keyboard report reception) are hardware-verified on bt-dualmode-v11; sustained physical typing and multi-finger trackpad gestures while physically detached await user confirmation."
+    },
+    "clean_reboot_fix": {
+      "patch": "patches/xnu/opd2404-pm-quiesce-restart.patch",
+      "graceful_shutdown_command": "/sbin/shutdown -r now",
+      "consecutive_panic_free_reboots": 6
+    }
+  }
+}

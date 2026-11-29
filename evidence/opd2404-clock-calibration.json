@@ -1,0 +1,11 @@
+{
+  "model": "OPD2404",
+  "serial": "e04f9d16",
+  "rtc": "PMK8550 rtc@6100",
+  "epoch_offset": 1737602628,
+  "reference_counter": 57784001,
+  "reference_unix_time": 1795386629,
+  "samples": 16,
+  "matching_samples": 10,
+  "stock_fdt_sha256": "9fc87348758b2a617dbcea41d7e58c21fc4c32d896cc3822b03e1087d6829f85"
+}

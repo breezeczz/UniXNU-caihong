@@ -1,0 +1,632 @@
+{
+  "checked_at": "2026-11-21T18:49:38.260249+00:00",
+  "main": {
+    "before": "429d337ca53c8f88759710c4daf35bd6ff502f5f",
+    "after": "8542980d02b4d2cc5c32ee3542de1760b2562aac",
+    "pinned_components": {
+      "drivers/AdrenoMetal": "c9ebd2fb17253996f0a8d835c9ab7c2f740778e1",
+      "drivers/Adreno740": "1c9029bc3216a39d9e514ba41dee12e95e8f3598",
+      "drivers/GopFramebuffer": "b0d812d578efa2acb005b66f73168891719af09a"
+    }
+  },
+  "sheng": {
+    "before": "00ba90984e831e4c6ce30ec3d8a56e6434e9f1af",
+    "after": "c8f92b208068eeaa4cd2b0f592671f04ee70076e",
+    "pinned_components": {
+      "drivers/Ath12kWifi": "f087c7ddac07e945f20d199dbaf6c95c6db3346a",
+      "drivers/ShengNovatekTouch": "988239b0b146cad7399892b9e9916895b95448af"
+    }
+  },
+  "board_reference": {
+    "upstream": "https://github.com/Axiang-dev/UniXNU-caihong",
+    "main": "1e3d718f1b56566cf192eb064e216a2d34f0d7ce",
+    "checked_utc": "2026-11-22T06:46:32.936207+00:00",
+    "api_commit": "1e3d718f1b56566cf192eb064e216a2d34f0d7ce",
+    "subject": "repo: archive the port at the bring-up milestone"
+  },
+  "metal_fix": "https://github.com/UniXNU/AdrenoMetal/pull/67",
+  "metal_package": "out/gpu-a750-inputs/linux-metal-guarded/build.json",
+  "remote_heads_rechecked_at": "2026-11-22T02:29:27.310065+00:00",
+  "adreno740_source_check": {
+    "upstream_head": "be70fb13ed19d5fdf139d27977da6f54078cf50a",
+    "board_build_pin": "1c9029bc3216a39d9e514ba41dee12e95e8f3598",
+    "identical_git_tree": "bb0a8f19c6da0e6d0f9c00aebfbdd52f4d8f0ae5"
+  },
+  "component_sources_at_upstream_head": {
+    "AdrenoMetal": {
+      "board_build_pin": "c9ebd2fb17253996f0a8d835c9ab7c2f740778e1",
+      "upstream_head": "cc0a4e8e57d20f4a4698753c2530875f2b10c0ca",
+      "changed_files": [
+        "README.md"
+      ]
+    },
+    "Ath12kWifi": {
+      "board_build_pin": "f087c7ddac07e945f20d199dbaf6c95c6db3346a",
+      "upstream_head": "84e02e0c0a3354c341c76affef582c7c41883f1f",
+      "changed_files": [
+        "README.md"
+      ]
+    }
+  },
+  "sheng_gpu_pacing": {
+    "board_branch": "perf/macos-gpu-pacing",
+    "board_commit": "54e48614b78544e362c52ca25351014a8521a95d",
+    "core_branch": "perf/turnip-tile-scissor-and-gpu-pacing",
+    "core_commit": "10eccf96e78a06d0a1b271e500fe1bc1f473e2bf",
+    "main_contains_pacing": false,
+    "pinned_components": {
+      "Adreno740": "9381b34598c8176580a3c0d7bcb7ef606b38e1be",
+      "AdrenoMetal": "6245fea78b8a000aaf4ad1a0a0dbc1415bd4dba3",
+      "GopFramebuffer": "e71166662503d647bc14d596fcacb907fe93f61f"
+    },
+    "metal_pacing_contains_unmapped_copy_fix": false,
+    "turnip_tile_only_patch_sha256": "c28d555ddbb49c5a371d71498d62777a4d6a7b73aa77452d3242d51d075d8da7",
+    "board_compatibility": "The independent Turnip tile change retains the existing kernel ABI. Scoped imports require coordinated kernel, Vulkan backend and bridge changes. The sheng display patch changes polling timers in an implementation replaced by the OPD2404 dual-link latch path.",
+    "isolated_tile_package": "out/gpu-a750-inputs/linux-metal-sheng-tiles/build.json",
+    "submit_wire_compatibility": {
+      "current_and_tile_only_submit_bytes": 3104,
+      "upstream_scoped_submit_bytes": 3872,
+      "method_dispatch_requires_exact_size": true,
+      "tile_only_and_retire_batch_use_original_size": true,
+      "board_retirement_variant": "out/first-device-boot/opd2404-wifi-display-performance/gpu-retire-batch/host-verification.json",
+      "packaged_kernel_and_caller": {
+        "evidence": "out/first-device-boot/opd2404-wifi-display-performance/associated-sheng-tiles/submit-abi-readback.json",
+        "upstream_reference": "https://github.com/UniXNU/UniXNU/pull/310",
+        "result": "Read selector 5 from each packaged kernel input-size table and inspected the Turnip instructions at its IOConnectCallStructMethod call site. The queued pair passes 3104 bytes directly or 3112 bytes with its tunnel header. The boot that raised the PAC exceptions passes 3872 bytes directly or 3880 with the header. Each direct size agrees with its kernel. This covers the submit size, not every field or the faulting instruction."
+      }
+    },
+    "matched_board_build": "out/first-device-boot/opd2404-wifi-display-performance/sheng-scoped-imports/host-verification.json"
+  },
+  "main_and_sheng_comparison_heads_rechecked": {
+    "utc": "2026-11-22T04:33:49.044218+00:00",
+    "source": "Explicit git fetch of main in both independent checkouts and perf/turnip-tile-scissor-and-gpu-pacing in UniXNU, confirmed by GitHub commit API",
+    "heads": {
+      "UniXNU/main": "8542980d02b4d2cc5c32ee3542de1760b2562aac",
+      "UniXNU-sheng/main": "c8f92b208068eeaa4cd2b0f592671f04ee70076e",
+      "UniXNU/perf/turnip-tile-scissor-and-gpu-pacing": "10eccf96e78a06d0a1b271e500fe1bc1f473e2bf"
+    }
+  },
+  "metal_source_check": {
+    "utc": "2026-11-22T03:26:47.090468+00:00",
+    "upstream_main": "cc0a4e8e57d20f4a4698753c2530875f2b10c0ca",
+    "board_build_pin": "c9ebd2fb17253996f0a8d835c9ab7c2f740778e1",
+    "changes_between_trees": [
+      "README.md"
+    ],
+    "runtime_sources_identical": true
+  },
+  "release_heads_last_verified": {
+    "utc": "2026-11-22T05:13:46.795561+00:00",
+    "operation": "fetch --no-recurse-submodules origin main on both independent device checkouts",
+    "UniXNU": "8542980d02b4d2cc5c32ee3542de1760b2562aac",
+    "UniXNU-sheng": "c8f92b208068eeaa4cd2b0f592671f04ee70076e",
+    "ahead_behind": [
+      0,
+      0
+    ]
+  },
+  "release_heads_api_recheck": {
+    "utc": "2026-11-22T05:45:01.029425+00:00",
+    "official_api_equals_local_head_and_tracking_ref": {
+      "UniXNU": "8542980d02b4d2cc5c32ee3542de1760b2562aac",
+      "UniXNU-sheng": "c8f92b208068eeaa4cd2b0f592671f04ee70076e"
+    }
+  },
+  "board_relevance": {
+    "checked_utc": "2026-11-22T06:47:43.068481+00:00",
+    "timed_reset": {
+      "change": "https://github.com/UniXNU/UniXNU-sheng/pull/148",
+      "remote_head": "928f0418280e8337805fa7a11ad22b206c8f266d",
+      "merged": false,
+      "caihong_boot_volume_readback": {
+        "resident-native": {
+          "image_sha256": "da98cd4586d10da4ae1025fac6b09a67db6a0a72caa2a692daa9ead04e52065e",
+          "explicit_autoreset": []
+        },
+        "resident-sheng-recorded-imports": {
+          "image_sha256": "453a35444d1e5f8cec8b30e83ac97e41bf986fc1ec6fcfa86c92795ff1b94d45",
+          "explicit_autoreset": []
+        },
+        "sheng-recorded-imports": {
+          "image_sha256": "9bc9598bd30a27a6fe26e712302216c38e13e9d3231a55adb5c9bb1c71fc854a",
+          "explicit_autoreset": []
+        }
+      },
+      "finding": "The sheng change removes its 7200-second desktop autoreset argument. The three caihong Boot manifests already omit that setting. OPD2404 uses its own Gunyah handoff watchdog and desktop keepalive."
+    },
+    "wifi_boot_and_wake_scan": {
+      "change": "https://github.com/UniXNU/UniXNU-sheng/pull/134",
+      "included_in_checkout": "002ad09b378bda10c04ce19996ba297e445bc39f",
+      "net_source": "sources/UniXNU-sheng/package/WifiNet.cpp",
+      "board_callbacks": "scripts/compose_pad_wifi.py",
+      "board_driver": "package/PadWifiRuntime.cpp",
+      "board_uses_continuous_clock_for_scan_ages": true
+    }
+  },
+  "physical_resume_upstream_check": {
+    "utc": "2026-11-22T08:12:01.983712+00:00",
+    "github_commit_heads": {
+      "UniXNU": "8542980d02b4d2cc5c32ee3542de1760b2562aac",
+      "UniXNU-sheng": "c8f92b208068eeaa4cd2b0f592671f04ee70076e",
+      "Adreno740": "be70fb13ed19d5fdf139d27977da6f54078cf50a",
+      "AdrenoMetal": "cc0a4e8e57d20f4a4698753c2530875f2b10c0ca",
+      "Ath12kWifi": "84e02e0c0a3354c341c76affef582c7c41883f1f"
+    },
+    "workspace_checkouts": {
+      "UniXNU": {
+        "head": "8542980d02b4d2cc5c32ee3542de1760b2562aac",
+        "origin_main": "8542980d02b4d2cc5c32ee3542de1760b2562aac",
+        "official_main_matches": true
+      },
+      "UniXNU-sheng": {
+        "head": "c8f92b208068eeaa4cd2b0f592671f04ee70076e",
+        "origin_main": "c8f92b208068eeaa4cd2b0f592671f04ee70076e",
+        "official_main_matches": true
+      }
+    }
+  },
+  "connected_desktop_recheck": {
+    "utc": "2026-11-22T13:13:50.164561+00:00",
+    "source": "GitHub repository root, defaultBranch main and currentOid",
+    "heads": {
+      "UniXNU": "8542980d02b4d2cc5c32ee3542de1760b2562aac",
+      "UniXNU-sheng": "c8f92b208068eeaa4cd2b0f592671f04ee70076e",
+      "Adreno740": "be70fb13ed19d5fdf139d27977da6f54078cf50a",
+      "AdrenoMetal": "cc0a4e8e57d20f4a4698753c2530875f2b10c0ca",
+      "Ath12kWifi": "84e02e0c0a3354c341c76affef582c7c41883f1f"
+    }
+  },
+  "gpu_and_translator_sync": {
+    "verified_utc": "2026-11-22T14:28:05.205596+00:00",
+    "source": "Git protocol reference advertisements from github.com and currentOid on GitHub branch pages",
+    "default_heads": {
+      "Adreno740": "be70fb13ed19d5fdf139d27977da6f54078cf50a",
+      "AdrenoMetal": "cc0a4e8e57d20f4a4698753c2530875f2b10c0ca",
+      "UniXNU": "8542980d02b4d2cc5c32ee3542de1760b2562aac",
+      "UniXNU-sheng": "c8f92b208068eeaa4cd2b0f592671f04ee70076e"
+    },
+    "sheng_performance_heads": {
+      "Adreno740": "9381b34598c8176580a3c0d7bcb7ef606b38e1be",
+      "AdrenoMetal": "6245fea78b8a000aaf4ad1a0a0dbc1415bd4dba3",
+      "UniXNU": "10eccf96e78a06d0a1b271e500fe1bc1f473e2bf",
+      "UniXNU-sheng": "54e48614b78544e362c52ca25351014a8521a95d"
+    },
+    "installed_plugin_record": "out/gpu-a750-inputs/linux-metal-sheng-encode-arguments/plugin-build.json",
+    "translator": {
+      "origin": "https://github.com/steelbrain/metal2vulkan.git",
+      "checkout": "sources/metal2vulkan",
+      "development": "4e9aad67d5af604a64725e26f3070968dd15a618",
+      "tree": "4961ec1650bbb07433d99ecf86a1d95e7c8fcdcc",
+      "master": "d9236a8a11d3b90a1aa27b54e2d74d3891c4d2e5",
+      "installed_source": "46e7cc96a284150bdf19b4a6a7890b0a8bc0ef71",
+      "installed_patched_tree": "8eb49f409cdb7eb74f07c5a23db89cf2d20d6310",
+      "snapshot_sha256": "c6eef3c28bb245c5d247aeb6f6c3dabf518f59e7a9addde4d9e7af13ff54507e",
+      "commit_and_git_tree_verified": true,
+      "checkout_depth": 1,
+      "existing_bridge_compatibility": {
+        "target": "arm64e-apple-darwin",
+        "cargo_check": "failed",
+        "error_count": 222,
+        "log": "out/gpu-a750-inputs/upstream-20261122/bridge-compatibility/cargo-check.log",
+        "examples": [
+          "HostMemory",
+          "ShaderCacheOptions",
+          "PurgeableState",
+          "FailureOrigin"
+        ],
+        "existing_recorded_patches_apply": false,
+        "patch_checks": {
+          "0063-main-optimizations-on-development-46e7cc96.patch": [
+            "error: patch failed: crates/metal2vulkan-conformance/src/device.rs:260",
+            "error: crates/metal2vulkan-conformance/src/device.rs: patch does not apply",
+            "error: crates/metal2vulkan-runtime/src/batch_order.rs: No such file or directory",
+            "error: patch failed: crates/metal2vulkan-runtime/src/buffer.rs:3632"
+          ],
+          "0064-copies-leave-unreachable-pages-alone.patch": [
+            "error: crates/metal2vulkan-runtime/src/copied.rs: No such file or directory",
+            "error: crates/metal2vulkan-runtime/src/host_memory.rs: No such file or directory",
+            "error: crates/metal2vulkan-runtime/src/tests/copied.rs: No such file or directory"
+          ],
+          "command-buffer-import-owner.patch": [
+            "error: crates/metal2vulkan-runtime/src/command_buffer/mod.rs: No such file or directory",
+            "error: crates/metal2vulkan-runtime/src/command_buffer/submit.rs: No such file or directory"
+          ]
+        }
+      }
+    },
+    "candidate_patches": {
+      "Adreno740#28": {
+        "head": "475e9b750936804255dd5114e902ecad3381c73d",
+        "url": "https://github.com/UniXNU/Adreno740/pull/28",
+        "applied_patch": "patches/adreno740/upstream-recovery-map-accounting.patch",
+        "sha256": "a87611cdcc5ac2d28718571923722325f0ecc93492ecfa59a255c46e2e877ee7"
+      },
+      "AdrenoMetal#68": {
+        "head": "5c421f8796e5179e52707ec97587930ce2cf11cf",
+        "url": "https://github.com/UniXNU/AdrenoMetal/pull/68",
+        "applied_patch": "patches/adreno-metal/upstream/0065-lower-bfloat-to-bool-with-flush-to-zero.patch",
+        "sha256": "5cb0ac6ff14e855b60b4e9519aab005020e7699dae67848249efa0ce11e9eeb7"
+      },
+      "AdrenoMetal#69": {
+        "head": "37e44d5e2329e7bdcf29867b6e8daf6d1d9d12b1",
+        "url": "https://github.com/UniXNU/AdrenoMetal/pull/69",
+        "applied_patch": "patches/adreno-metal/upstream/compute-primer-bindings.patch",
+        "sha256": "2c2713fc935ff69762a9fc80de9ba35984ae033d5cbe9be238ff4fa17577356a"
+      },
+      "AdrenoMetal#70": {
+        "head": "3f84e69cd25227000032e5f5bb251012bb36e715",
+        "url": "https://github.com/UniXNU/AdrenoMetal/pull/70",
+        "applied_patch": "patches/adreno-metal/upstream/macos-vfx-priming.patch",
+        "sha256": "b7b71cf94815c83e4b9b90c8342503b803071902dc36de2d8fbbc3581b7424c7"
+      }
+    },
+    "excluded": {
+      "AdrenoMetal#71": "The extra platform cfg covers iOS. The existing macOS build already includes its page-read and mapping guards."
+    },
+    "physical_result": {
+      "serial": "e04f9d16",
+      "bounded": "out/first-device-boot/opd2404-wifi-display-performance/connected-upstream-gpu-shaders/selection.json",
+      "unlocked_desktop": true,
+      "gateway_before_and_after": true,
+      "full": {
+        "ms": 75880,
+        "latched": 6797,
+        "fps": 89.57564575645756
+      },
+      "best30": {
+        "ms": 31616,
+        "latched": 2836,
+        "fps": 89.70141700404858
+      },
+      "missed_refresh_by_programming_time": {
+        "before": 1806,
+        "after": 14,
+        "both": 1,
+        "unpaired": 0
+      },
+      "connected_120_fps": false,
+      "paired_display_driver": {
+        "bounded": "out/first-device-boot/opd2404-wifi-display-performance/connected-display-queue-cleanup/selection.json",
+        "full": {
+          "ms": 75878,
+          "latched": 6874,
+          "fps": 90.5927936951422
+        },
+        "best30": {
+          "ms": 31619,
+          "latched": 2884,
+          "fps": 91.21098073942882
+        },
+        "gateway_before_and_after": true,
+        "queue_events": {
+          "timing_queries": 0,
+          "queue_clears": 0,
+          "discarded": 0
+        },
+        "missed_refresh_by_programming_time": {
+          "before": 1711,
+          "after": 14,
+          "both": 1,
+          "unpaired": 0
+        },
+        "daily": "resident-display-queue-cleanup",
+        "readback": "out/first-device-boot/opd2404-wifi-display-performance/connected-upstream-gpu-shaders/restore/boot-update.json",
+        "boot": "out/first-device-boot/opd2404-wifi-display-performance/connected-upstream-gpu-shaders/restore/device/result.json",
+        "connected_120_fps": false,
+        "gpu_memory": {
+          "source": "out/first-device-boot/opd2404-wifi-display-performance/connected-display-queue-cleanup/xnu/boot-trace.json",
+          "sample_count_during": 25,
+          "first_mib": 3102,
+          "last_mib": 3033,
+          "peak_in_window_mib": 3102,
+          "last_postclose_mib": 2966,
+          "last_postclose_uptime_ms": 350938,
+          "allocation_failure_delta": 0,
+          "import_failure_delta": 0
+        }
+      },
+      "gpu_memory": {
+        "source": "out/first-device-boot/opd2404-wifi-display-performance/connected-upstream-gpu-shaders/xnu/boot-trace.json",
+        "sample_count_during": 25,
+        "first_mib": 3252,
+        "last_mib": 3054,
+        "peak_in_window_mib": 3252,
+        "last_postclose_mib": 2989,
+        "last_postclose_uptime_ms": 309829,
+        "allocation_failure_delta": 0,
+        "import_failure_delta": 0
+      }
+    },
+    "board_candidate": {
+      "host_verified_utc": "2026-11-22T14:46:14.026313+00:00",
+      "kernel": "188ffd195a4cfa0501be5345c14b1f6f11cea40001a481bf8989327bb1baca02",
+      "plugin_manifest": "out/gpu-a750-inputs/linux-metal-sheng-upstream-shaders/plugin-build.json",
+      "plugin_sha256": "b1b41afc20ebf97c70d62989bda0df0fb84a6b7b47b8484af46a06ff16856f4b",
+      "runtime_id": "dcbd949bc47c558c87c195bf14bbaf03",
+      "runtime_source_tree": "3fd18aafb5f8a98b34c26084d6bae9f5fd99ed59",
+      "upstream_translator_base": "46e7cc96a284150bdf19b4a6a7890b0a8bc0ef71",
+      "turnip_byte_identical_to_daily": true,
+      "turnip_sha256": "72ea77a2af13b608184d5e09d8cf6bc36ecb774ee84935b91feaa52a8c04b8e1",
+      "native_cpu_page_bytes": 16384,
+      "arm64e_indirect_calls": "authenticated",
+      "bounded_image": "out/first-device-boot/opd2404-wifi-display-performance/connected-upstream-gpu-shaders/host-verification.json",
+      "bounded_image_sha256": "8d8f9afa456ffce2c76834cf4a8d3385dec36a57875ee8a3f0d1ca69de8fe2d6",
+      "daily_image": "out/first-device-boot/opd2404-wifi-display-performance/resident-upstream-gpu-shaders/host-verification.json",
+      "daily_image_sha256": "7096b3367f15d39602703a338ea12a1b52878c0f5dbf2baade5ad013dfb5d174",
+      "device_service": "unixnupad-display-queue-comparison-3b7e8c34.service",
+      "return_status": "out/first-device-boot/opd2404-wifi-display-performance/connected-upstream-gpu-shaders/return-status.json",
+      "last_device_phase": "bounded desktop measurement complete",
+      "device_install_observed": true,
+      "hardware_fps": 89.57564575645756
+    },
+    "device_comparison_refs": {
+      "utc": "2026-11-22T15:47:09.063286+00:00",
+      "heads": {
+        "Adreno740": {
+          "main": "be70fb13ed19d5fdf139d27977da6f54078cf50a",
+          "perf/scoped-import-maintenance": "9381b34598c8176580a3c0d7bcb7ef606b38e1be"
+        },
+        "AdrenoMetal": {
+          "main": "cc0a4e8e57d20f4a4698753c2530875f2b10c0ca",
+          "perf/macos-render-server-pacing": "6245fea78b8a000aaf4ad1a0a0dbc1415bd4dba3"
+        },
+        "metal2vulkan": {
+          "development": "4e9aad67d5af604a64725e26f3070968dd15a618",
+          "master": "d9236a8a11d3b90a1aa27b54e2d74d3891c4d2e5"
+        }
+      }
+    },
+    "latest_ref_check": {
+      "utc": "2026-11-22T18:21:14.308958+00:00",
+      "source": "GitHub smart HTTP upload-pack reference advertisements",
+      "heads": {
+        "UniXNU": {
+          "main": "8542980d02b4d2cc5c32ee3542de1760b2562aac",
+          "perf/turnip-tile-scissor-and-gpu-pacing": "10eccf96e78a06d0a1b271e500fe1bc1f473e2bf"
+        },
+        "UniXNU-sheng": {
+          "main": "c8f92b208068eeaa4cd2b0f592671f04ee70076e",
+          "perf/macos-gpu-pacing": "54e48614b78544e362c52ca25351014a8521a95d"
+        },
+        "Adreno740": {
+          "main": "be70fb13ed19d5fdf139d27977da6f54078cf50a",
+          "perf/scoped-import-maintenance": "9381b34598c8176580a3c0d7bcb7ef606b38e1be"
+        },
+        "AdrenoMetal": {
+          "main": "cc0a4e8e57d20f4a4698753c2530875f2b10c0ca",
+          "perf/macos-render-server-pacing": "6245fea78b8a000aaf4ad1a0a0dbc1415bd4dba3"
+        },
+        "metal2vulkan": {
+          "development": "4e9aad67d5af604a64725e26f3070968dd15a618",
+          "master": "d9236a8a11d3b90a1aa27b54e2d74d3891c4d2e5"
+        }
+      },
+      "matches_previously_synchronized_revisions": true
+    },
+    "compatible_runtime_update": {
+      "lineage": "out/gpu-a750-inputs/upstream-20261122/master-bridge/lineage.json",
+      "master_behind_board_pin_by": 535,
+      "current_development_ahead_of_board_pin_by": 2550,
+      "deletion_commit": "5d725aeec7d4a6e4adc03b30d552319b59072de8",
+      "source_url": "https://github.com/steelbrain/metal2vulkan/commit/779eb522b45615ab7a2e96f823502715238e472b",
+      "pre_removal_revision": "779eb522b45615ab7a2e96f823502715238e472b",
+      "source_identity": {
+        "commit": "779eb522b45615ab7a2e96f823502715238e472b",
+        "git_tree": "d7847be02609b6893000729b25e4ceaa8b02c727",
+        "tar_sha256": "5cd22f8c9136af2a71466f7db01e1afa8c301162a350fd8d6e6be01bddf5963b"
+      },
+      "patched_tree": "74c562abed80c116092834f8b656884e82d54122",
+      "cross_check": "out/gpu-a750-inputs/upstream-20261122/pre-runtime-removal/cargo-result.json",
+      "build_inputs": {
+        "rebased_patch": "patches/adreno-metal/upstream/rebase-779eb522.patch",
+        "rebase_sha256": "1f77b712529965d4d18d4b10652cf23ef37111136dacf45b481047f322715fe3",
+        "shader_semantics": "0xC0000000 | 2201",
+        "runtime": "Upstream updates through the last revision before the older runtime was removed. Both current scheduler fields and consumer tracing are preserved. The guard for inaccessible host pages and the recorded import callback applied directly."
+      },
+      "comparisons": {
+        "stock_master": {
+          "target": "arm64e-apple-darwin",
+          "exit_code": 101,
+          "errors": 40,
+          "log": "out/gpu-a750-inputs/upstream-20261122/master-bridge/cargo-check.log"
+        },
+        "current_translator_with_installed_runtime": {
+          "target": "arm64e-apple-darwin",
+          "exit_code": 101,
+          "errors": 682,
+          "log": "out/gpu-a750-inputs/upstream-20261122/development-translator-bridge/cargo-check.log"
+        }
+      },
+      "release_build": {
+        "started": true,
+        "completed": true,
+        "log": "out/gpu-a750-inputs/upstream-20261122/pre-runtime-removal/release.log",
+        "exit_code": 0,
+        "package": "out/gpu-a750-inputs/linux-metal-sheng-runtime-779eb522/plugin-build.json",
+        "matched_control": "out/gpu-a750-inputs/linux-metal-sheng-upstream-shaders/plugin-build.json",
+        "bridge_sha256": "039107fd9d34868c3de29b647ebe6ad81c98b683186172d323fb0cbd9156a963",
+        "metal_sha256": "225b3a999db85ac19389875e96c649783cd4672e75d0ce6ee23891f234c9b12c",
+        "metal_cdhash": "e774ebf07d4daa0d284bcf9811dd150a8aaaf706",
+        "turnip_sha256": "72ea77a2af13b608184d5e09d8cf6bc36ecb774ee84935b91feaa52a8c04b8e1",
+        "abi_header_sha256": "13dfeb5c3d56c9abfaa6007d3789cfbafacf7abf24993f1361663a39928c6132",
+        "cache_identity": "62d716bb54fa005b89b2942071d42ea6",
+        "previous_cache_identity": "dcbd949bc47c558c87c195bf14bbaf03",
+        "machine_code": {
+          "retab": 16911,
+          "blraaz": 15228,
+          "braaz": 1214
+        },
+        "completed_utc": "2026-11-22T18:59:53.208676+00:00"
+      },
+      "device_verified": false,
+      "recorded_utc": "2026-11-22T18:45:31.078232+00:00",
+      "staged_observation": {
+        "paired_images": {
+          "connected": {
+            "payload": "out/first-device-boot/opd2404-wifi-display-performance/connected-runtime-779eb522/payload-build.json",
+            "verification": "out/first-device-boot/opd2404-wifi-display-performance/connected-runtime-779eb522/host-verification.json",
+            "sha256": "3fd0101194962223da909d42b596c9a8609ee2042050e2806e5bea1d9fd91770"
+          },
+          "resident": {
+            "payload": "out/first-device-boot/opd2404-wifi-display-performance/resident-runtime-779eb522/payload-build.json",
+            "verification": "out/first-device-boot/opd2404-wifi-display-performance/resident-runtime-779eb522/host-verification.json",
+            "sha256": "d5e8945cb1999b3a8e2209ca469d50838b2e6cccc4d3fcca0c4d4ae77bdbf8dd"
+          }
+        },
+        "service": "unixnupad-metal-runtime-779eb522.service",
+        "invocation": "0bf03f1bbb854af1a29922d2f841a724",
+        "predecessor": "connected-on-demand-swap-history",
+        "phase_file": "out/first-device-boot/opd2404-wifi-display-performance/connected-runtime-779eb522/return-status.json",
+        "phase_at_record": "waiting for preceding GPU observation",
+        "recorded_utc": "2026-11-22T19:01:20.200662+00:00"
+      },
+      "pmic_desktop_device_observation": {
+        "selection": "out/first-device-boot/opd2404-wifi-display-performance/connected-pmic-runtime/selection.json",
+        "trace": "out/first-device-boot/opd2404-wifi-display-performance/connected-pmic-runtime/xnu/boot-trace.json",
+        "status": "device boot observed, no qualifying desktop presentation rate",
+        "runtime_metadata": "out/first-device-boot/opd2404-wifi-display-performance/connected-pmic-runtime/runtime.json",
+        "resident_promoted": false,
+        "boot_verified": true,
+        "observed_graphics_fence": "7040:7040",
+        "qualifying_unlocked_desktop": false,
+        "gpu_allocation_failures": 0,
+        "gpu_import_failures": 0
+      }
+    },
+    "power_desktop_ref_check": {
+      "utc": "2026-11-22T21:13:26.474865+00:00",
+      "heads": {
+        "UniXNU-sheng": {
+          "main": "c8f92b208068eeaa4cd2b0f592671f04ee70076e",
+          "perf/macos-gpu-pacing": "54e48614b78544e362c52ca25351014a8521a95d"
+        },
+        "Adreno740": {
+          "main": "be70fb13ed19d5fdf139d27977da6f54078cf50a",
+          "perf/scoped-import-maintenance": "9381b34598c8176580a3c0d7bcb7ef606b38e1be"
+        },
+        "metal2vulkan": {
+          "development": "4e9aad67d5af604a64725e26f3070968dd15a618",
+          "master": "d9236a8a11d3b90a1aa27b54e2d74d3891c4d2e5"
+        },
+        "AdrenoMetal": {
+          "main": "cc0a4e8e57d20f4a4698753c2530875f2b10c0ca",
+          "perf/macos-render-server-pacing": "6245fea78b8a000aaf4ad1a0a0dbc1415bd4dba3"
+        }
+      }
+    },
+    "performance_followup_20261123": {
+      "checked_utc": "2026-11-23T13:12:35.149552+00:00",
+      "translator_checkout": "sources/metal2vulkan",
+      "before": "4e9aad67d5af604a64725e26f3070968dd15a618",
+      "after": "6462199fad8d75b81556a7fa322317da116701fa",
+      "fast_forward_commits": 339,
+      "master": "eb69a322996d1a471509c509ebee48e5f6842ed1",
+      "queue_cut_reverted": "e3a3f5c7dccc1d56ef43aa6a86d39f39919f3d1a",
+      "installed_translator": "46e7cc96a284150bdf19b4a6a7890b0a8bc0ef71",
+      "installed_plugin": "out/gpu-a750-inputs/linux-metal-caihong-video-surface-lifetime/plugin-build.json",
+      "installed_runtime_changed": false
+    },
+    "upstream_gpu_m2v_sync_20261126": {
+      "verified_utc": "2026-11-25T23:18:54Z",
+      "upstream_revisions": {
+        "Adreno740": "2962e289c9690aeb668072c170679e6fb28bf8de",
+        "AdrenoMetal": "0b7094bfdd221c210fb68b8927c3625d610df671",
+        "metal2vulkan": "87a869f7fc4b73265d4812c40d8cccb6a83c7b17",
+        "metal2vulkan_repo": "https://github.com/UniXNU/metal2vulkan (branch development)",
+        "mesa_base": "85fda3b36405bcaea8bffc64aa4f2651dc90770d",
+        "new_upstream_mesa_patches": [
+          "patches/mesa/turnip-darwin-runtime-capabilities.patch",
+          "patches/mesa/turnip-darwin-timeline-wait-many.patch"
+        ]
+      },
+      "board_fixes_preserved": {
+        "turnip_patches": [
+          "patches/mesa/turnip-skip-invisible-tiles-and-clip-render-area.patch",
+          "patches/mesa/opd2404-queue-finish-barrier.patch",
+          "patches/mesa/opd2404-ro-host-import.patch"
+        ],
+        "frontend_fixes": [
+          "patches/adreno-metal/opd2404-video-surface-lifetime.patch",
+          "patches/adreno-metal/opd2404-command-buffer-wait.patch",
+          "16-byte IOSurface alignment (CoreImage)",
+          "lock-free arm64e familyForCaller PC cache",
+          "disable YCbCr IOSurfaceGetSeed skip for Iris33/VtHost direct writes",
+          "read-only IO-coherent WindowServer IOSurface imports via tu_darwin_set_host_import_permissions"
+        ],
+        "kernel_flags": "native 16 KiB pages, upstream v2 128-entry submit ABI (3104 B), CP timestamps, DCVS 85-90 C thresholds, owned_coherent=1, io_coherent=1"
+      },
+      "artifacts": {
+        "gpu_bundle_manifest": "out/gpu-a750-inputs/linux-metal-upstream-20261126/plugin-build.json",
+        "staged_build": "out/power-caihong/track5-gpu-m2v-sync-v3",
+        "boot_fat_sha256": "c9a386ee6953cd0b54b1b276a131b33811dd5c74ad508d860c6ddab4d003e5b2",
+        "kernel_sha256": "adc54c5a034cf759ef43d57da031e25784cb77d40531006bdbde8eb40417468a",
+        "addon_sha256": "acb9c0d26e8f89984926601bac1e40e2ea3d4be7163a5b2e553687f90fd17cb7",
+        "trustcache_sha256": "a1bd4427ceeba973d800194b6a9d829dfd42fde8f2343a6af8cb55ef2e936766",
+        "native_adreno_metal_cdhash": "0b1a1e3f4f226e4c1bfee70b9b24fff4cf244490",
+        "native_adreno_metal_bytes": 11814800,
+        "turnip_cdhash": "db8b78fe949440afcda30947290e8461d3a4521c",
+        "turnip_bytes": 17525216,
+        "cache_build": "afa5ca2beffc7c17e8b9d1628f5e0b42-4c4c44cd55553144a1ecfa769b331351",
+        "arm64e_pac_bridge": {
+          "signed_addresses": 1245,
+          "authenticated_calls": 6862,
+          "retab": 7485,
+          "blraaz": 4597,
+          "braaz": 349,
+          "unauthenticated_blr": 0,
+          "xpaci": 0
+        }
+      },
+      "live_device_verification": {
+        "serial": "e04f9d16",
+        "boot_session_uuid": "87FD4A88-8761-436D-BD59-4F4975423341",
+        "previous_boot_uuids": [
+          "4BAAB4F5-5693-408E-B6C2-7674E3F9F6D4",
+          "EBDD5BB8-A8CE-48B3-917B-1FE8E328E9BF"
+        ],
+        "hw_pagesize": 16384,
+        "hw_ncpu": 8,
+        "hw_memsize": 15386345472,
+        "windowserver_loaded_synced_metal": true,
+        "windowserver_loaded_synced_turnip": true,
+        "windowserver_cache_runtime": "runtime-afa5ca2beffc7c17e8b9d1628f5e0b42",
+        "wallpaper_video_surface_fix": {
+          "v1_without_patch": "WallpaperAerialsExtension leaked 4K x420 IOSurfaces to 702489 pages (11.51 GiB, wired=10.41 GiB) and was Jetsam-killed (black wallpaper)",
+          "v2_with_lifetime_patch": "WindowServer logged caihong completed video surface uses: 1 -> 64 -> 1024 on 2-plane x420 surfaces; WallpaperAerialsExtension stayed alive at 210 MB RSS and wired dropped to 4.42 GiB, but YCbCr IOSurfaceGetSeed skipping caused stale frames on Iris33/VtHost recycled surfaces and RW host imports caused 31.36s MaintNS / 20.5% JobsOver8MS",
+          "v3_with_ycbcr_refresh_and_ro_io_coherent": "Disabling IOSurfaceGetSeed shortcut in textureOnSurface() and restoring read-only IO-coherent WindowServer IOSurface imports via opd2404-ro-host-import.patch raised SnoopedImports from 2 to 57 (200 MB), cut MaintBytes from 1152 GB (235 MB/job) to 29.5 GB (2.26 MB/job, -99.0%), cut MaintNS from 31.36s (6.4 ms/job) to 0.89s (0.068 ms/job, 94x faster), dropped JobsOver8MS from 20.5% to 0.32% (42/13025) with DeadlineExpiries=0, and lowered wired memory to 3.16 GiB (202523 pages) with WallpaperAerialsExtension steady at 223 MB"
+        },
+        "agx_accelerator": {
+          "cp_stamped_jobs": 13025,
+          "fence_irqs": 13024,
+          "reset_epoch": 0,
+          "rejected_jobs": 0,
+          "overwritten_jobs": 0,
+          "deadline_expiries": 0,
+          "irq_waiters_woken": 6528,
+          "busy_ms": 26272,
+          "jobs_over_8ms": 42,
+          "jobs_over_16ms": 13,
+          "jobs_over_33ms": 3,
+          "current_mhz": 231,
+          "peak_mhz": 903,
+          "temp_deci_c": 744,
+          "maint_bytes": 29502291968,
+          "maint_ns": 891198854,
+          "snooped_imports": 57,
+          "snooped_bytes": 200097792
+        },
+        "gpu_metal_windowserver_crashes": 0,
+        "regression_checks": {
+          "track2_cpufreq": "mode=4 stage=3, all 4 clusters + L3 active",
+          "track3_audio": "AFPLAY_OK, amps=0x3f lock=0x3f sysst=0311 sent=879 done=879 resync=0",
+          "track4_thermal": "stage=2 valid=7fff,ffff,1fff (44/44), thermalmonitord pid139=128 open=1/0/0",
+          "track4_buttons": "stage=6 pon_apid=0x215 vd_apid=0x22f errors=0",
+          "track4_backlight": "se=6/se=2 result=0 failure=0",
+          "iris33": "stage=6 fault=0 in=693 out=693",
+          "touch_and_pogo": "touch stage=3 hid=3; pogo stage=4 attach=1 sync=1273 bad=0"
+        },
+        "notes": "Upstream Adreno740 2962e28 uses standard v2 128-entry submit (3104 B) without the older scoped-import kernel ABI, so RW host-import buffers undergo per-submit cache maintenance (MaintBytes=579 GB / 16.3s across 3596 boot jobs). If lower CPU cache maintenance overhead is desired later, scoped import tracking can be ported cleanly onto 2962e28."
+      }
+    }
+  }
+}

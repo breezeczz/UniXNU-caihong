@@ -1,0 +1,96 @@
+{
+  "kernel": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/storage-ufs/kernel/kernel.macho",
+  "kernel_sha256": "f6b8fa77cf5e55a12732d071e0521450f26952fb42f68bf59b22279ebfb88510",
+  "kernel_vm_base": "0xfffffff007004000",
+  "native_cpu_granule_bytes": 16384,
+  "bootstrap_l2_block_bytes": 33554432,
+  "xnu_bootstrap_source": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/storage-ufs/tree/.cache/xnu-work/osfmk/arm64/start.s",
+  "firmware_patch": "firmware/patches/darwinboot-opd2404-window.patch",
+  "captured_example_bank": "0x880000000",
+  "example_is_static": true,
+  "runtime_address_not_observed": false,
+  "old": {
+    "placement_alignment": 2097152,
+    "placed_pa": "0x880004000",
+    "translated_kernel_pa": "0x881004000",
+    "physical_address_error_bytes": 16777216
+  },
+  "corrected": {
+    "placement_alignment": 33554432,
+    "placed_pa": "0x881004000",
+    "translated_kernel_pa": "0x881004000",
+    "physical_address_error_bytes": 0
+  },
+  "firmware_builds": {
+    "xnu-runtime-pages": {
+      "image": "out/ufs-100g/diagnostics/xnu-runtime-pages-l2/boot.img",
+      "sha256": "90ab9e71472a0b3929cdd80de56e6e3d562f5dc58eec0958c93b7781afa4c50f",
+      "firmware_sha256": "0e825b703f6a028ee4ebb275d68ce92791f269be1c908d67d84a6ed50711d00a",
+      "ramdisk_bytes": 0
+    },
+    "installed-handoff": {
+      "image": "out/ufs-100g/diagnostics/installed-handoff-l2/boot.img",
+      "sha256": "4dbcbe8e66ec3e65338901a8ab46006b9c65d1acb8b5f2c540a162a088b93f4a",
+      "firmware_sha256": "1a8a2025f790c4389dc6e346bb767c302b6acf8157f14ce76562b77ab130a8ad",
+      "ramdisk_bytes": 0
+    }
+  },
+  "checked_loader_module_sha256": "8ff8ab97fdea4649a0c992eef085ae7484efcff6d202dd848e2134e29a4f8bfb",
+  "build_log": "out/ufs-100g/l2-firmware-build.log",
+  "device_observed": true,
+  "last_updated": "2026-11-18T16:15:38.523233+00:00",
+  "old_linked_start": {
+    "sha256": "c070ee79b333b0b9469d7e48e0b8d633ee48aaba7789647a9603e892eeabf797",
+    "tcr_el1_boot": "0x80022a51a251a",
+    "tg0": 0,
+    "tg1": 2,
+    "l2_block_bytes": 2097152,
+    "reason": "The XNU assembly rule omitted the OPD2404 define passed by CFLAGS_EXTRA."
+  },
+  "corrected_linked_start": {
+    "tcr_el1_boot": "0x800226519a519",
+    "tg0": 2,
+    "tg1": 1,
+    "l2_block_bytes": 33554432,
+    "sha256": "f6b8fa77cf5e55a12732d071e0521450f26952fb42f68bf59b22279ebfb88510",
+    "source": "patches/xnu/opd2404-native-16k.patch",
+    "selectors_seen_in": [
+      "start.o.json",
+      "startup.o.json"
+    ],
+    "record": "evidence/direct-ufs-payload-build.json"
+  },
+  "physical_firmware_handoff": {
+    "entry_receipt": "out/first-device-boot/ufs-watchdog-protected-kernel-entry/result.json",
+    "loaded_kernel_physical_base": "0x881004000",
+    "kernel_virtual_base": "0xfffffff007004000",
+    "runtime_16k_observed": true,
+    "latest_firmware_log": "out/first-device-boot/ufs-watchdog-native-16k-runtime/opd2404-uefi.log",
+    "live_mmu": {
+      "MMU": 1,
+      "TG0": 2,
+      "TG1": 1,
+      "condition": "The register-only checkpoint takes its PSCI reset path only when all three live fields match.",
+      "receipt": "out/first-device-boot/ufs-watchdog-native-16k-early-mmu-register/result.json",
+      "firmware_log": "out/first-device-boot/ufs-watchdog-native-16k-early-mmu-register/opd2404-uefi.log",
+      "payload": "evidence/direct-ufs-early-mmu-build.json",
+      "first_android_enumeration_after_seconds": 30.91
+    },
+    "pre_mmu_receipt": "out/first-device-boot/ufs-watchdog-native-16k-pre-mmu-register/result.json",
+    "vm_page_size_observed": true,
+    "vm_page_size": {
+      "vm_shift": 14,
+      "vm_bytes": 16384,
+      "condition": "After arm_vm_init returned, gate read hardware TG0/TG1/SCTLR and XNU page_shift and page_size; PSCI reset occurred only if all five matched.",
+      "receipt": "out/first-device-boot/ufs-watchdog-native-16k-after-vm-pages/result.json",
+      "firmware_log": "out/first-device-boot/ufs-watchdog-native-16k-after-vm-pages/opd2404-uefi.log",
+      "payload": "evidence/direct-ufs-after-vm-build.json"
+    },
+    "sysctl": {
+      "receipt": "out/first-device-boot/ufs-watchdog-native-16k-runtime-kmem/result.json",
+      "firmware_log": "out/first-device-boot/ufs-watchdog-native-16k-runtime-kmem/opd2404-uefi.log",
+      "scope": "Canonical XNU, watchdog-backed firmware requests a reset only after the SYSCTL runtime page gate reports 16 KiB",
+      "android_first_seen_seconds": 37.51
+    }
+  }
+}

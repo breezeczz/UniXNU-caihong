@@ -1,0 +1,46 @@
+{
+  "parent_ipsw": "https://updates.cdn-apple.com/2026FallSeed/53df7654-4865-4259-8dae-30177b76f104/UniversalMac_27.3_26C5035r_Restore.ipsw",
+  "build": "26C5035r",
+  "device_class": "vma2macosap",
+  "member": "kernelcache.release.vma2",
+  "component_digest_hex": "4615f1d8db801a24f63c3384b883dd4e9de0cebea8cb48e29664e9b5c3ef621f8023e5748ee94d678af10f6050eb16eb",
+  "reference_only": true,
+  "physical_vm_declared": false,
+  "packed_sha256": "5b5d55ce24e099934f343f4ca04ef91bffda6973112c4b1a9f8c94f4f5cc18ab",
+  "decompressed_sha256": "afaf59fa53f9345e092511e5e9f07b7a6c53a17ca29c596525f3837d9baa52a8",
+  "decompressed_path": "out/build/ipsw/26C5035r/oracle-vma2/kernelcache.decompressed",
+  "oracle_class": "AppleParavirtDisplay",
+  "original_family_schemas_match": true,
+  "pure_slot_overrides": {
+    "318": {
+      "target": "0xfffffe00086ca140",
+      "diversity": 46214,
+      "auth": 1,
+      "key": 0,
+      "address_diversity": 1
+    },
+    "320": {
+      "target": "0xfffffe00086ca164",
+      "diversity": 48496,
+      "auth": 1,
+      "key": 0,
+      "address_diversity": 1
+    },
+    "361": {
+      "target": "0xfffffe00086ca174",
+      "diversity": 13707,
+      "auth": 1,
+      "key": 0,
+      "address_diversity": 1
+    },
+    "362": {
+      "target": "0xfffffe00086ca184",
+      "diversity": 57775,
+      "auth": 1,
+      "key": 0,
+      "address_diversity": 1
+    }
+  },
+  "manifest_digest_verified": true,
+  "manifest_digest_scope": "packed IM4P"
+}

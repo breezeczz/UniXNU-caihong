@@ -1,0 +1,117 @@
+{
+  "serial": "e04f9d16",
+  "kernel_sha256": "74035f995ab5b801653224b750bc7f3bcc55637c49924966aa4b6e2808622f32",
+  "original_os_build": "26C5035r",
+  "native_translation": [
+    {
+      "tcr_el1": "0x800226519a511",
+      "tg0": 2,
+      "tg1": 1
+    }
+  ],
+  "authd_service": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-login-peer-lookup/authd-stock-launch-config.json",
+  "original_launchd_vnode_exits": [
+    [
+      {
+        "timestamp": "2026-11-17T16:39:15.284803328Z",
+        "message": "service inactive: com.apple.coreservices.launchservicesd"
+      },
+      {
+        "timestamp": "2026-11-17T16:39:15.284805632Z",
+        "message": "exited with exit reason (namespace: 1 code: 0x3) - OS_REASON_JETSAM, ran for 43010ms, time-to-relaunch: 0ms"
+      },
+      {
+        "timestamp": "2026-11-17T16:39:15.284805632Z",
+        "message": "process exited in a dirty state"
+      },
+      {
+        "timestamp": "2026-11-17T16:39:15.284805888Z",
+        "message": "service state: exited"
+      },
+      {
+        "timestamp": "2026-11-17T16:39:15.284805888Z",
+        "message": "internal event: EXITED, code = 0"
+      },
+      {
+        "timestamp": "2026-11-17T16:39:15.284806144Z",
+        "message": "service inactive: com.apple.authd"
+      }
+    ],
+    [
+      {
+        "timestamp": "2026-11-17T16:39:15.284972288Z",
+        "message": "service state: spawning"
+      },
+      {
+        "timestamp": "2026-11-17T16:39:16.169838592Z",
+        "message": "exited with exit reason (namespace: 1 code: 0x3) - OS_REASON_JETSAM, ran for 39074ms, time-to-relaunch: 1ms"
+      },
+      {
+        "timestamp": "2026-11-17T16:39:16.169838592Z",
+        "message": "process exited in a dirty state"
+      },
+      {
+        "timestamp": "2026-11-17T16:39:16.169838848Z",
+        "message": "service state: exited"
+      },
+      {
+        "timestamp": "2026-11-17T16:39:16.169839104Z",
+        "message": "internal event: EXITED, code = 0"
+      },
+      {
+        "timestamp": "2026-11-17T16:39:16.169839104Z",
+        "message": "service inactive: com.apple.authd"
+      }
+    ],
+    [
+      {
+        "timestamp": "2026-11-17T16:39:16.241348352Z",
+        "message": "removing child: pid/984"
+      },
+      {
+        "timestamp": "2026-11-17T16:39:16.241635840Z",
+        "message": "cleaning up"
+      },
+      {
+        "timestamp": "2026-11-17T16:39:16.241637632Z",
+        "message": "exited with exit reason (namespace: 1 code: 0x3) - OS_REASON_JETSAM, ran for 3688ms, time-to-relaunch: 0ms"
+      },
+      {
+        "timestamp": "2026-11-17T16:39:16.241638400Z",
+        "message": "service state: exited"
+      },
+      {
+        "timestamp": "2026-11-17T16:39:16.241638400Z",
+        "message": "internal event: EXITED, code = 0"
+      },
+      {
+        "timestamp": "2026-11-17T16:39:16.241638656Z",
+        "message": "service inactive: com.apple.authd"
+      }
+    ]
+  ],
+  "kernel_reason": "JETSAM_REASON_VNODE",
+  "kernel_compile_option": "options   CONFIG_VNODES=1024",
+  "observed_handoff_usable_bytes": 14837334016,
+  "standard_xnu_formula": "usable_bytes // 65536 + 1024",
+  "board_adt_desired_vnodes": 227423,
+  "board_adt_runtime_observed": true,
+  "session_authd_note": "copy_info: no auth token",
+  "same_release_board_reference": "sources/UniXNU-sheng/board.toml",
+  "latest_single_cpu_trace_samples": 225,
+  "latest_single_cpu_gpu_copy_retirements": 12,
+  "latest_single_cpu_finder_pid": 0,
+  "latest_single_cpu_dock_pid": 0,
+  "device_recovered_to_android": true,
+  "live_vnodes": {
+    "sample": 121,
+    "desired": 227423,
+    "allocated": 15557,
+    "free": 9318,
+    "dead": 0,
+    "peak_allocated": 15557
+  },
+  "live_vnode_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-macos-vnode-budget/boot-trace.json",
+  "next_failure_panic": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-macos-vnode-budget/xnu-panic.log",
+  "panic_symbols": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-macos-vnode-budget/panic-stack-symbols.json"
+}

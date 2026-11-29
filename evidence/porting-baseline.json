@@ -1,0 +1,47 @@
+{
+  "recorded_at": "2026-11-17T14:35:24.127013+00:00",
+  "target": {
+    "device": "OPD2404",
+    "android_device": "OP5D77L1",
+    "soc": "SM8650",
+    "os_profile": "macos-27.3-26C5035r",
+    "cpu_page_bytes": 16384,
+    "host": "Linux",
+    "scope": "Board adaptation using existing project components; no out-of-project userspace changes"
+  },
+  "upstream": {
+    "url": "https://github.com/UniXNU/UniXNU.git",
+    "revision": "429d337ca53c8f88759710c4daf35bd6ff502f5f",
+    "directory": "sources/UniXNU",
+    "files": {
+      "profiles/arch/arm64e/profile.toml": "32407d50a9d202e80783ac6bb78cb33a37379688fce916fe07e4d063691e7ef8",
+      "profiles/arch/arm64e/patches/xnu/series": "fa850fb3767fdf7ce0451a74ea0b46a232ba01118d794846b71703c03da9adbe",
+      "profiles/os/macos-27.3-26C5035r/profile.toml": "944e77e4b207151ab4b6a20fb174f8d537178eada54884378ace39bc01da2225",
+      "scripts/unixnu/kernel.py": "3b51cb94193cfb0c1d8dda29b75c3743ae697bf64d9543b0b408666fd17aa349",
+      "scripts/build-xnu-4k-baseline.sh": "490e362dd26283584d98bdded562b4b7060b1f941afe1cf23e833176816e6ac5"
+    }
+  },
+  "findings": [
+    "The selected upstream arm64e profile declares page_size = 4096.",
+    "The selected architecture series includes native-4k-user-abi, native-4k-signature-hash-cache and native-4k-block-split patches.",
+    "The shared kernel build script selects MACHINE_CONFIGS=BCM2837 and is named build-xnu-4k-baseline.sh.",
+    "The existing Linux toolchain is installed at /opt/unixnu-linux; clang reports version 24.0.0git, LLVM revision 58c46bae21181fb4240cf964461bea738d96d50e.",
+    "The shared linux_env currently initializes DARWIN_TRIPLE to arm64-apple-ios17.0. Compatibility with the requested arm64e/macOS target is not yet established."
+  ],
+  "pending": [
+    "Collect this tablet hardware description and firmware inputs using the lease survey runner.",
+    "Review existing SM8650 shared support before selecting or pinning a source; do not use SM8550 addresses as tablet evidence.",
+    "Determine a board-owned native 16 KiB machine and patch selection with compile-time and runtime evidence.",
+    "Create documented board.toml, porting.toml, defconfig, DTS, source pins and packaging after their real inputs are known.",
+    "Validate the arm64e/macOS build on the Linux toolchain and record any shared project gaps."
+  ],
+  "host_validation": {
+    "command": "python3 -m unittest discover -s tests -v && node --check scripts/pad_codex_lease.cjs",
+    "result": "29 tests passed; Node syntax check passed; no physical device access"
+  },
+  "device_validation": {
+    "macos_boot": false,
+    "native_16k_xnu": false,
+    "survey": "not submitted at baseline creation"
+  }
+}

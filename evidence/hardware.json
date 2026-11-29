@@ -1,0 +1,785 @@
+{
+  "device": "OPD2404",
+  "android_device": "OP5D77L1",
+  "soc": "SM8650",
+  "stock_fdt_sha256": "9fc87348758b2a617dbcea41d7e58c21fc4c32d896cc3822b03e1087d6829f85",
+  "memory_banks": [
+    {
+      "base": "0x816e0000",
+      "size": "0x320000"
+    },
+    {
+      "base": "0x81cf5000",
+      "size": "0xb000"
+    },
+    {
+      "base": "0x81f20000",
+      "size": "0x580000"
+    },
+    {
+      "base": "0xe1bb0000",
+      "size": "0x1dc50000"
+    },
+    {
+      "base": "0xffe00000",
+      "size": "0x200000"
+    },
+    {
+      "base": "0x880000000",
+      "size": "0x2f700000"
+    },
+    {
+      "base": "0x8b0000000",
+      "size": "0x5f00000"
+    },
+    {
+      "base": "0xa00000000",
+      "size": "0x200000000"
+    },
+    {
+      "base": "0x8c0000000",
+      "size": "0x140000000"
+    },
+    {
+      "base": "0x82800000",
+      "size": "0x2000000"
+    },
+    {
+      "base": "0x84a00000",
+      "size": "0x16600000"
+    },
+    {
+      "base": "0xa3180000",
+      "size": "0x31ca3000"
+    },
+    {
+      "base": "0xd5100000",
+      "size": "0x2f00000"
+    }
+  ],
+  "initial_handoff_bank": {
+    "base": "0xa00000000",
+    "size": "0x200000000"
+  },
+  "reserved_memory": [
+    {
+      "name": "gunyah_hyp_region@80000000",
+      "reg": [
+        0,
+        2147483648,
+        0,
+        14680064
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "cpusys_vm_region@80e00000",
+      "reg": [
+        0,
+        2162163712,
+        0,
+        4194304
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "xbl_aop_merged_region@81a00000",
+      "reg": [
+        0,
+        2174746624,
+        0,
+        2490368
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "aop_cmd_db_region@81c60000",
+      "reg": [
+        0,
+        2177236992,
+        0,
+        131072
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "aop_tme_uefi_merged_region@81c80000",
+      "reg": [
+        0,
+        2177368064,
+        0,
+        475136
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "chipinfo_region@81cf4000",
+      "reg": [
+        0,
+        2177843200,
+        0,
+        4096
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "smem_region@81d00000",
+      "reg": [
+        0,
+        2177892352,
+        0,
+        2097152
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "adsp_mhi_region@81f00000",
+      "reg": [
+        0,
+        2179989504,
+        0,
+        131072
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "pvmfw_region@0x824a0000",
+      "reg": [
+        0,
+        2185887744,
+        0,
+        1048576
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "global_sync_region@82600000",
+      "reg": [
+        0,
+        2187329536,
+        0,
+        1048576
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "tz_stat_region@82700000",
+      "reg": [
+        0,
+        2188378112,
+        0,
+        1048576
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "qdss_region@82800000",
+      "reg": [
+        0,
+        2189426688,
+        0,
+        33554432
+      ],
+      "status": [],
+      "no_map": false,
+      "size": []
+    },
+    {
+      "name": "qlink_logging_region@84800000",
+      "reg": [
+        0,
+        2222981120,
+        0,
+        2097152
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "mpss_dsm_region@86b00000",
+      "reg": [
+        0,
+        2259681280,
+        0,
+        76546048
+      ],
+      "status": [
+        "disabled"
+      ],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "mpss_dsm_region_2@8b400000",
+      "reg": [
+        0,
+        2336227328,
+        0,
+        8388608
+      ],
+      "status": [
+        "disabled"
+      ],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "mpss_region@8bc00000",
+      "reg": [
+        0,
+        2344615936,
+        0,
+        255852544
+      ],
+      "status": [
+        "disabled"
+      ],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "q6_mpss_dtb_region@9b000000",
+      "reg": [
+        0,
+        2600468480,
+        0,
+        524288
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "ipa_fw_region@9b080000",
+      "reg": [
+        0,
+        2600992768,
+        0,
+        65536
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "ipa_gsi_region@9b090000",
+      "reg": [
+        0,
+        2601058304,
+        0,
+        40960
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "qseecom_region",
+      "reg": [],
+      "status": [],
+      "no_map": false,
+      "size": [
+        0,
+        20971520
+      ]
+    },
+    {
+      "name": "qseecom_ta_region",
+      "reg": [],
+      "status": [],
+      "no_map": false,
+      "size": [
+        0,
+        16777216
+      ]
+    },
+    {
+      "name": "qmc_dma_region",
+      "reg": [],
+      "status": [],
+      "no_map": false,
+      "size": [
+        0,
+        16777216
+      ]
+    },
+    {
+      "name": "non_secure_display_region",
+      "reg": [],
+      "status": [],
+      "no_map": false,
+      "size": [
+        0,
+        171966464
+      ]
+    },
+    {
+      "name": "gpu_microcode_region@9b09a000",
+      "reg": [
+        0,
+        2601099264,
+        0,
+        8192
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "lost_reg_mem",
+      "reg": [
+        0,
+        2601107456,
+        0,
+        16384
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "spss_region_region@9b0a0000",
+      "reg": [
+        0,
+        2601123840,
+        0,
+        1966080
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "spu_secure_shared_memory_region@9b280000",
+      "reg": [
+        0,
+        2603089920,
+        0,
+        393216
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "spu_secure_shared_memory_region@9b2e0000",
+      "reg": [
+        0,
+        2603483136,
+        0,
+        131072
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "camera_region@9b300000",
+      "reg": [
+        0,
+        2603614208,
+        0,
+        8388608
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "video_region@9bb00000",
+      "reg": [
+        0,
+        2612002816,
+        0,
+        8388608
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "cvp_region@9c300000",
+      "reg": [
+        0,
+        2620391424,
+        0,
+        7340032
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "cdsp_region@9ca00000",
+      "reg": [
+        0,
+        2627731456,
+        0,
+        20971520
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "q6_cdsp_dtb_region@9de00000",
+      "reg": [
+        0,
+        2648702976,
+        0,
+        524288
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "q6_adsp_dtb_region@9de80000",
+      "reg": [
+        0,
+        2649227264,
+        0,
+        524288
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "adspslpi_region@9df00000",
+      "reg": [
+        0,
+        2649751552,
+        0,
+        86507520
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "tz_merged_region@d8000000",
+      "reg": [
+        0,
+        3623878656,
+        0,
+        8388608
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "hwfence-shmem",
+      "reg": [
+        0,
+        3571593216,
+        0,
+        3002368
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "vm_comm_mem_region",
+      "reg": [],
+      "status": [],
+      "no_map": false,
+      "size": [
+        0,
+        4194304
+      ]
+    },
+    {
+      "name": "trust_ui_vm_region@f3800000",
+      "reg": [
+        0,
+        4085252096,
+        0,
+        71303168
+      ],
+      "status": [],
+      "no_map": false,
+      "size": []
+    },
+    {
+      "name": "oem_vm_region@f7c00000",
+      "reg": [
+        0,
+        4156555264,
+        0,
+        79691776
+      ],
+      "status": [],
+      "no_map": false,
+      "size": []
+    },
+    {
+      "name": "llcc_lpi_region@ff800000",
+      "reg": [
+        0,
+        4286578688,
+        0,
+        6291456
+      ],
+      "status": [],
+      "no_map": true,
+      "size": []
+    },
+    {
+      "name": "va_md_mem_region",
+      "reg": [],
+      "status": [],
+      "no_map": false,
+      "size": [
+        0,
+        16777216
+      ]
+    },
+    {
+      "name": "sp_region",
+      "reg": [],
+      "status": [],
+      "no_map": false,
+      "size": [
+        0,
+        16777216
+      ]
+    },
+    {
+      "name": "cdsp_eva_region",
+      "reg": [],
+      "status": [],
+      "no_map": false,
+      "size": [
+        0,
+        4194304
+      ]
+    },
+    {
+      "name": "adsp_heap_region",
+      "reg": [],
+      "status": [],
+      "no_map": false,
+      "size": [
+        0,
+        12582912
+      ]
+    },
+    {
+      "name": "linux,cma",
+      "reg": [],
+      "status": [],
+      "no_map": false,
+      "size": [
+        0,
+        33554432
+      ]
+    },
+    {
+      "name": "secure_cdsp_region",
+      "reg": [],
+      "status": [],
+      "no_map": false,
+      "size": [
+        0,
+        75497472
+      ]
+    },
+    {
+      "name": "debug_kinfo_region",
+      "reg": [],
+      "status": [],
+      "no_map": true,
+      "size": [
+        0,
+        4096
+      ]
+    },
+    {
+      "name": "ramoops_region",
+      "reg": [],
+      "status": [],
+      "no_map": false,
+      "size": [
+        0,
+        2359296
+      ]
+    },
+    {
+      "name": "mem_dump_region",
+      "reg": [],
+      "status": [],
+      "no_map": false,
+      "size": [
+        0,
+        25165824
+      ]
+    },
+    {
+      "name": "botloader_mem@0x81CE4000",
+      "reg": [
+        0,
+        2177777664,
+        0,
+        65536
+      ],
+      "status": [],
+      "no_map": false,
+      "size": []
+    },
+    {
+      "name": "device_info_mem@0xA4F00000",
+      "reg": [
+        0,
+        2767192064,
+        0,
+        32768
+      ],
+      "status": [],
+      "no_map": false,
+      "size": []
+    },
+    {
+      "name": "cnss_wlan_region",
+      "reg": [],
+      "status": [],
+      "no_map": false,
+      "size": [
+        0,
+        33554432
+      ]
+    },
+    {
+      "name": "splash_region",
+      "reg": [
+        0,
+        3574595584,
+        0,
+        45088768
+      ],
+      "status": [],
+      "no_map": false,
+      "size": []
+    },
+    {
+      "name": "demura_region_0",
+      "reg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "status": [],
+      "no_map": false,
+      "size": []
+    },
+    {
+      "name": "demura_region_1",
+      "reg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "status": [],
+      "no_map": false,
+      "size": []
+    }
+  ],
+  "cpus": [
+    {
+      "node": "cpu@0",
+      "reg": [
+        0,
+        0
+      ]
+    },
+    {
+      "node": "cpu@100",
+      "reg": [
+        0,
+        256
+      ]
+    },
+    {
+      "node": "cpu@200",
+      "reg": [
+        0,
+        512
+      ]
+    },
+    {
+      "node": "cpu@300",
+      "reg": [
+        0,
+        768
+      ]
+    },
+    {
+      "node": "cpu@400",
+      "reg": [
+        0,
+        1024
+      ]
+    },
+    {
+      "node": "cpu@500",
+      "reg": [
+        0,
+        1280
+      ]
+    },
+    {
+      "node": "cpu@600",
+      "reg": [
+        0,
+        1536
+      ]
+    },
+    {
+      "node": "cpu@700",
+      "reg": [
+        0,
+        1792
+      ]
+    }
+  ],
+  "timer_hz": 19200000,
+  "userdata": {
+    "sysfs_start_512b": 30152544,
+    "sysfs_sectors_512b": 960137336,
+    "first_lba": 3769068,
+    "last_lba": 123786234,
+    "lba_bytes": 4096
+  },
+  "limits": [
+    "Stock Android memory is not a UEFI ownership map.",
+    "No firmware boot, XNU PAC key access or 16 KiB runtime has been observed.",
+    "Only CPU0 is enabled for initial bring-up; peripherals remain unqualified."
+  ]
+}

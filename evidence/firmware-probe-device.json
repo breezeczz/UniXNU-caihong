@@ -1,0 +1,1049 @@
+{
+  "utc": "2026-11-18T04:19:04.019654+00:00",
+  "device": "OPD2404",
+  "serial": "e04f9d16",
+  "physical_usb_port": "1-4",
+  "android_returned": true,
+  "partition_writes": false,
+  "source_references": {
+    "firmware_reset_reference": "/root/uefi-xigua/Platforms/OnePlus/xiguaPkg/Drivers/XiguaProbeResetDxe",
+    "pad_source_manifest": "https://github.com/OnePlusOSS/kernel_manifest/blob/oneplus/sm8650/oneplus_pad_pro_b.xml",
+    "pad_android16_msm_revision": "5ae55a3a975b160f547ee790105335d4596ab2f6",
+    "sahara_protocol": "https://github.com/torvalds/linux/blob/master/drivers/accel/qaic/sahara.c",
+    "pad_gunyah_watchdog": "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/drivers/virt/gunyah/gh_virt_wdt.c"
+  },
+  "attempts": {
+    "firmware_only_gzip_v4": {
+      "image_sha256": "78e0c939be77a10da256db054800e2fa1db4895bcc9c89bb7c201c548b688e1f",
+      "bootloader_accepted": true,
+      "screen": "User observed black screen",
+      "crash_usb": "05c6:900e with target product serial",
+      "reset_acknowledged": true
+    },
+    "uncompressed_v4": {
+      "record": "out/first-device-boot/firmware-uncompressed/run.json",
+      "result": "Boot command returned OKAY, but the same Fastboot USB device remained and answered getvar."
+    },
+    "menu_v3_v4_reused_fastboot_session": {
+      "records": [
+        "out/first-device-boot/watchdog-menu/result.json",
+        "out/first-device-boot/watchdog-menu-v3/result.json"
+      ],
+      "result": "Load Error in both formats; the same Fastboot session also refused the small gzip firmware-only candidate. The behavior is session-dependent."
+    },
+    "watchdog_firmware_v4_fresh_session": {
+      "record": "out/first-device-boot/watchdog-fresh/result.json",
+      "image_sha256": "cb9e907986d18f0339a685672f5e5551e98a1846406a319819fb35eeabe5547d",
+      "bootloader_accepted": true,
+      "crash_enumerated_after_seconds": 25.21,
+      "reset_acknowledged": true
+    },
+    "watchdog_menu_v3_fresh_session": {
+      "record": "out/first-device-boot/watchdog-menu-v3-fresh/result.json",
+      "image_sha256": "500aa9e80489bb58474e6c09f32f00d3c2ea71f491b02c176cb94977ebc2710f",
+      "bootloader_accepted": true,
+      "crash_enumerated_after_seconds": 25.21,
+      "reset_acknowledged": true
+    },
+    "dxe-bds": {
+      "record": "out/first-device-boot/dxe-bds/result.json",
+      "image_sha256": "c0b01de7a21d2045364fdd6b82c27ceff06d7916b836fa4afe940321f767a9e3",
+      "result": "The PSCI marker after CoreDispatcher did not run; the target entered Qualcomm memory debug and returned to Android after Sahara reset.",
+      "crash_enumerated_after_seconds": 25.21,
+      "reset_acknowledged": true,
+      "new_android_boot_id": "10f00e05-ff42-418e-a5d1-d70c0f99db0d"
+    },
+    "release-menu": {
+      "record": "out/first-device-boot/release-menu/result.json",
+      "image_sha256": "9b4aeeefec2e65f9a01935687226db8c21d73881e5774dcb0bbdeec4d06323b4",
+      "result": "RELEASE firmware with the v3 menu also entered Qualcomm memory debug; the target returned to Android after Sahara reset.",
+      "crash_enumerated_after_seconds": 24.62,
+      "reset_acknowledged": true,
+      "new_android_boot_id": "9cd354c6-ed55-4bdd-a517-3288e23a0330"
+    },
+    "scm-corrected-v3": {
+      "record": "out/first-device-boot/scm-corrected-v3/result.json",
+      "image_sha256": "4d1d6d728af3bb41d65ec4fa8bea16873be2aa18341c8bae5c8770af560bb24c",
+      "bootloader_accepted": true,
+      "observed_seconds": 125,
+      "sahara_seen": false,
+      "user_observation": "Screen remained black; user restarted the tablet.",
+      "android_boot_id_after_user_restart": "47176452-e688-4762-950b-8a08ec49bb93"
+    },
+    "dxe-before-BdsDxe-wdt": {
+      "record": "out/first-device-boot/dxe-before-BdsDxe-wdt/result.json",
+      "image_sha256": "582d7deef01f3a3bdb7e1e39b2a173798e797bddda2686379c51d7f53e0f921d",
+      "observed_seconds": 130,
+      "sahara_seen": false,
+      "result": "No PSCI marker, watchdog reset or crash USB transport was observed. The user restarted the tablet.",
+      "android_boot_id_after_user_restart": "71c83f35-20d7-47fd-895b-c4fb1e2bd307"
+    },
+    "dxe-before-DDRInfoDxe-wdt": {
+      "record": "out/first-device-boot/dxe-before-DDRInfoDxe-wdt/result.json",
+      "image_sha256": "07601b1b34d3bc357e2fe211aae7226654d1a182f65beb6522d05321386e2e04",
+      "observed_seconds": 120,
+      "sahara_seen": false,
+      "result": "USB disconnected after Fastboot handoff. No reset checkpoint, Android USB or Sahara mode appeared during observation."
+    },
+    "dxe-before-Fat-ufs-gcc-exception-reset": {
+      "record": "out/first-device-boot/dxe-before-Fat-ufs-gcc-exception-reset/result.json",
+      "image_sha256": "509f2ca9d051aa63103c9440fa05b5a9fff59bef022c2fad1d73aca123ba40ac",
+      "sahara_seen": false,
+      "android_usb_after_seconds": 27.61,
+      "new_android_boot_id": "60746800-a219-4cb4-bfb4-797421e99290",
+      "result": "Android returned about eight seconds after the immediate marker baseline. This fits the DXE exception fallback. The intended marker was not established."
+    },
+    "dxe-before-UFSDxe-exception-reset": {
+      "record": "out/first-device-boot/dxe-before-UFSDxe-exception-reset/result.json",
+      "image_sha256": "f4853a8bc2b3b29dfd587948725335416e915ea2c3936f6bf5dcf5203d45bbf7",
+      "sahara_seen": false,
+      "android_usb_after_seconds": 27.91,
+      "new_android_boot_id": "f16afcdd-8467-4381-8b5a-ac0aa5aeeb52",
+      "result": "Android returned about eight seconds after the immediate marker baseline. This fits the DXE exception fallback. The intended marker was not established."
+    },
+    "dxe-before-SdccDxe-exception-reset": {
+      "record": "out/first-device-boot/dxe-before-SdccDxe-exception-reset/result.json",
+      "image_sha256": "4841a6bd8747c87236be638e729c2fc48d8d9872edfa08a31ff4c9d3a857a9aa",
+      "sahara_seen": false,
+      "android_usb_after_seconds": 27.91,
+      "new_android_boot_id": "ba657f3b-ff6f-40f4-ace5-9aa5eb1fb905",
+      "result": "The immediate reset baseline was missed. The extra delay is consistent with DXE exception recovery during or immediately after PmicDxeLa load/start, before selection of DiskIoDxe."
+    },
+    "dxe-before-DiskIoDxe-exception-reset": {
+      "record": "out/first-device-boot/dxe-before-DiskIoDxe-exception-reset/result.json",
+      "image_sha256": "f969fb1fcfb4b7051dc58bc65757f297c665af557f01699c0164edbe5fb661c1",
+      "sahara_seen": false,
+      "android_usb_after_seconds": 27.61,
+      "new_android_boot_id": "07d6b161-7b72-4548-affd-c523ad388469",
+      "result": "The immediate reset baseline was missed. The extra delay is consistent with DXE exception recovery during or immediately after PmicDxeLa load/start, before selection of DiskIoDxe."
+    },
+    "entry-page-reset-ramdisk": {
+      "record": "out/first-device-boot/entry-page-reset-ramdisk/result.json",
+      "boot_manifest": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/entry-page-reset-ramdisk/boot/boot.json",
+      "image_sha256": "4874b17245d942042c7ad21ccdd52fb0d394f8c48d808bdb2d13e6d84f6b65c3",
+      "android_usb_after_seconds": 109.54,
+      "new_android_boot_id": "57905348-bb7a-40d9-97c9-51df864a3548",
+      "result": "Timing matches the RAM disk firmware 90-second DXE deadline. The 8-second XNU page checkpoint and the 2-second firmware exception reset were not observed."
+    },
+    "entry-page-reset-ramdisk-state": {
+      "record": "out/first-device-boot/entry-page-reset-ramdisk-state/result.json",
+      "manifest": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/entry-page-reset-ramdisk-state/boot/boot.json",
+      "header_version": 4,
+      "fd_sha256": "ebec1bf457e2f0f6eb51b7b4ba6c5659a4cd26b93da17de20dd3b06255a93208",
+      "image_sha256": "ee852117a7fe9bac798074af913ebe1715e9ce1cf17e977cacc33117f8ca470c",
+      "android_usb_after_seconds": 56.43,
+      "new_android_boot_id": "ec4e667c-96b3-430a-8458-ba01343de081",
+      "reset_state_inferred": {
+        "value": 4,
+        "dx_e_deadline_seconds": 25,
+        "delay_seconds_per_code": 3,
+        "gop_current_mode": true,
+        "initrd_block_io": false,
+        "fat_filesystem": false,
+        "ready_to_boot": false
+      },
+      "result": "Timing matches the GOP-only deadline code. The v3 and v4 packages use the same firmware and encoded payload, and showed the same result on OPD2404."
+    },
+    "entry-page-reset-ramdisk-state-v3": {
+      "record": "out/first-device-boot/entry-page-reset-ramdisk-state-v3/result.json",
+      "manifest": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/entry-page-reset-ramdisk-state-v3/boot/boot.json",
+      "header_version": 3,
+      "fd_sha256": "ebec1bf457e2f0f6eb51b7b4ba6c5659a4cd26b93da17de20dd3b06255a93208",
+      "image_sha256": "6ffea3400ed8f6557864a51d9937ee4540c5186baa72f219fcd688894ce2581f",
+      "android_usb_after_seconds": 57.02,
+      "new_android_boot_id": "423b931b-03e9-405c-8fc4-d9bce2ea49cd",
+      "reset_state_inferred": {
+        "value": 4,
+        "dx_e_deadline_seconds": 25,
+        "delay_seconds_per_code": 3,
+        "gop_current_mode": true,
+        "initrd_block_io": false,
+        "fat_filesystem": false,
+        "ready_to_boot": false
+      },
+      "result": "Timing matches the GOP-only deadline code. The v3 and v4 packages use the same firmware and encoded payload, and showed the same result on OPD2404."
+    },
+    "entry-page-reset-ramdisk-initrd": {
+      "record": "out/first-device-boot/entry-page-reset-ramdisk-initrd/result.json",
+      "image_sha256": "b51d6ca629ac37e06c7111a9b2453b33bc0a19ca0cfd4b0b03d51bf5ed783578",
+      "android_usb_after_seconds": 56.72,
+      "new_android_boot_id": "ae916dbf-cddc-447e-8eef-b4a7104f7409",
+      "reset_state_inferred": {
+        "value": 4,
+        "valid_fdt": true,
+        "chosen_initrd_bounds": true,
+        "packed_fat_at_initrd_start": false
+      },
+      "result": "The delay matches a valid FDT and /chosen initrd interval whose first bytes are not the UniXNU packed FAT header. Qualcomm reference ABL prepends vendor_boot ramdisk data for header v3 and newer.",
+      "source_reference": "https://raw.githubusercontent.com/SHIFTPHONES/android_bootable_bootloader_edk2/sos-3.x/QcomModulePkg/Library/BootLib/BootLinux.c"
+    },
+    "entry-page-reset-ramdisk-prefix-state": {
+      "record": "out/first-device-boot/entry-page-reset-ramdisk-prefix-state/result.json",
+      "image_sha256": "e9ad883edacd13392fee31201121334c313e77fcdc09c48850f6beb4914774d5",
+      "android_usb_after_seconds": 59.42,
+      "new_android_boot_id": "7a7c15a6-b033-429c-b70c-3c1fdee38df5",
+      "reset_state_inferred": {
+        "value": 5,
+        "gop_current_mode": true,
+        "initrd_block_io": true,
+        "fat_filesystem": false,
+        "ready_to_boot": false
+      },
+      "result": "After adding board initrd bound normalization ahead of the shared RAM disk driver, the deadline rose by one state step. RAM-disk Block I/O was present. Readable FAT and BDS handoff remain unverified."
+    },
+    "entry-page-reset-ramdisk-bds": {
+      "record": "out/first-device-boot/entry-page-reset-ramdisk-bds/result.json",
+      "image_sha256": "b101b09da19729113ec0bb4913c480d59edd5bff898052e8f8a1d1b6fae52384",
+      "android_usb_after_seconds": 83.43,
+      "new_android_boot_id": "7f292f0b-9915-48f6-b379-a6758c321301",
+      "reset_state_inferred": {
+        "value": 13,
+        "required_arch_protocols_present": 13,
+        "end_of_dxe": false
+      },
+      "result": "The deadline state corresponds to all mandatory DXE protocols present with no EndOfDxe event. This narrows the stall to the end of DXE or the beginning of BDS."
+    },
+    "ramdisk-dxe-bds-exception-reset": {
+      "record": "out/first-device-boot/ramdisk-dxe-bds-exception-reset/result.json",
+      "image_sha256": "ae5508a26427fb33c851f11d75892956b755db19e37ff0e3b0871ff61a2db749",
+      "android_usb_after_seconds": 109.57,
+      "new_android_boot_id": "8edf7403-9473-4970-bef5-1312e1973750",
+      "result": "Stock-derived RAM manager variant reached the 90-second software deadline rather than the immediate marker after CoreDispatcher."
+    },
+    "entry-page-reset-ramdisk-console-state": {
+      "record": "out/first-device-boot/entry-page-reset-ramdisk-console-state/result.json",
+      "image_sha256": "b6a02460b0369b42f1aaa8eb88e08d8d600e31e15236d3b83a9f2e380ae7798b",
+      "android_usb_after_seconds": 59.45,
+      "new_android_boot_id": "e7ba024b-71c5-497b-9b7e-420ce5181ddb",
+      "result": "The early DarwinBoot log guard built correctly, but the device still exposed only GOP and RAM disk Block I/O before the timer fired. The early logging fix alone is insufficient."
+    },
+    "entry-page-reset-ramdisk-captured-ram-state": {
+      "record": "out/first-device-boot/entry-page-reset-ramdisk-captured-ram-state/result.json",
+      "image_sha256": "d07bfe5d7b6549be057083c2b786cd1283a1a43a38413d223739fa6c498b1f51",
+      "android_usb_after_seconds": 83.46,
+      "new_android_boot_id": "19a8ce1f-25d0-441c-90ec-0ac7b5357713",
+      "reset_state_inferred": {
+        "value": 13,
+        "gop_current_mode": true,
+        "initrd_block_io": true,
+        "fat_filesystem": false,
+        "ready_to_boot": true
+      },
+      "result": "After removing the unavailable vendor RAM partition protocol dependency and mapping the board-captured bank, timing matches GOP, Block I/O and ReadyToBoot. A FAT filesystem and ExitBootServices were not established in this image."
+    },
+    "entry-page-reset-ramdisk-connected-state": {
+      "record": "out/first-device-boot/entry-page-reset-ramdisk-connected-state/result.json",
+      "manifest": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/entry-page-reset-ramdisk-connected-state/boot/boot.json",
+      "header_version": 4,
+      "image_sha256": "7b39c221c1d2eb2777f2820862d35c4041ecfdc3fc22cebc41bad6d55d20b26d",
+      "fd_sha256": "4b4788f622cf0565eabb89c3852c98f0399724a18bca87b7c5a2c88e2362499f",
+      "android_usb_after_seconds": 83.43,
+      "new_android_boot_id": "a6aaf262-a155-420c-a15c-1abb9073b7b7",
+      "reset_state_inferred": {
+        "value": 13,
+        "gop_current_mode": true,
+        "initrd_block_io": true,
+        "fat_filesystem": false,
+        "ready_to_boot": true
+      },
+      "result": "After connecting controllers before boot, v4 still shows GOP, RAM Block I/O and ReadyToBoot without a FAT filesystem."
+    },
+    "entry-page-reset-ramdisk-connected-state-v3": {
+      "record": "out/first-device-boot/entry-page-reset-ramdisk-connected-state-v3/result.json",
+      "manifest": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/entry-page-reset-ramdisk-connected-state-v3/boot/boot.json",
+      "header_version": 3,
+      "image_sha256": "28996b992d082ef3d1ef859349f44fc546eddbf074cb0962f841d26a8228f05a",
+      "fd_sha256": "4b4788f622cf0565eabb89c3852c98f0399724a18bca87b7c5a2c88e2362499f",
+      "android_usb_after_seconds": 90.03,
+      "new_android_boot_id": "9fea5eb4-dcf9-41a2-b725-143bdac8227a",
+      "reset_state_inferred": {
+        "value": 15,
+        "gop_current_mode": true,
+        "initrd_block_io": true,
+        "fat_filesystem": true,
+        "ready_to_boot": true
+      },
+      "result": "With identical firmware and packaged FAT inputs, v3 shows the FAT protocol. The earlier v4 carrier did not. The v3 state report timed out before ExitBootServices."
+    }
+  },
+  "probe_firmware": {
+    "path": "sources/uefi-caihong/Build/caihongProbePkg/DEBUG_CLANGPDB/FV/SILICIUM_UEFI.fd",
+    "sha256": "9a37ceb7d431169c8b746cb9b3f021de89024223a032288cfff0eca1f9cfc34a",
+    "dx_e_deadline_seconds": 90,
+    "deadline_requires_running_dxe_timer": true,
+    "gop_report_registered_for_ready_to_boot": true,
+    "runtime_deadline_observed": false,
+    "software_deadline_position": "After TimerDxe in the software-only diagnostic; after ScmDxeCompat when Gunyah watchdog support is enabled.",
+    "hardware_watchdog": {
+      "timeout_seconds": 65,
+      "bark_seconds": 60,
+      "disabled_on_exit_boot_services": true,
+      "activation_requires_idle_control_and_spi_32": true,
+      "capability_detected_in_stock_android": true,
+      "runtime_expiry_verified": false,
+      "initial_apriori_placement_result": "The after-TimerDxe placement did not produce a reset or crash USB response during the 130-second observation.",
+      "next_apriori_placement": "After ScmDxeCompat. The built APRIORI firmware GUID list confirms consecutive entries.",
+      "after_scm_trial": "No observed watchdog recovery in the 120-second DDRInfoDxe probe."
+    },
+    "cpu_exception_reset": {
+      "delay_seconds": 8,
+      "registration": "EFI_CPU_ARCH_PROTOCOL after TimerDxe",
+      "handlers": [
+        "synchronous",
+        "SError"
+      ],
+      "backend": "PSCI SYSTEM_RESET through SMC",
+      "verified_on_device": false
+    }
+  },
+  "usb_debug_gap": {
+    "pad_stock_driver_protocol": "EFI_USB_DEVICE_PROTOCOL",
+    "driver_binaries": "UsbDeviceDxe and UsbfnDwc3Dxe are imported from this tablet stock firmware.",
+    "pad_dwc3": "0xa600000",
+    "pad_smmu_stream": "0x40",
+    "xigua_input_not_reused": "xigua XNU CDC and watchdog ownership depend on its SM8550 inputs and a later boot stage.",
+    "firmware_usb_log_endpoint_built": true,
+    "crash_table_verified": true,
+    "crash_table_record": "out/first-device-boot/dxe-before-BdsDxe/sahara-reset.json",
+    "crash_uefi_log_region": {
+      "name": "md_UEFI_LOG.BIN",
+      "address": "0x81ce4000",
+      "bytes": 65536
+    },
+    "crash_uefi_log_read_verified": false,
+    "firmware_usb_log_runtime_verified": false,
+    "firmware_usb_log_artifact": {
+      "image": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/firmware-probe/usb-log/gzip-v4/boot.img",
+      "manifest": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/firmware-probe/usb-log/gzip-v4/boot.json",
+      "sha256": "e46e509b43a32e436ca683b32b9f9a43c39de7d6fb834ae4a73b04e45fa3e503",
+      "bytes": 2478080,
+      "firmware_driver": "PadUsbLogDxe",
+      "host_receiver": "scripts/pad_usb_firmware_log.py",
+      "requires_physical_route_and_bound_identity": true,
+      "transport": "Private USB 2.0 vendor bulk IN over the stock EFI_USB_DEVICE_PROTOCOL. The frame contains up to 256 KiB of Advanced Logger text.",
+      "dependency_status": "Build, PE descriptors, wire header constants and boot image digest verified on the host.",
+      "id_reference": "https://pid.codes/1209/0001/",
+      "device_execution_observed": false
+    }
+  },
+  "physical_uefi_output_verified": false,
+  "runtime_16k_verified": false,
+  "desktop_verified": false,
+  "next_action": "Qualify initial DXE dispatch through the UFS driver slot with the current UFS and GCC device mappings.",
+  "psci_reset_checkpoints": {
+    "shim-entry": {
+      "record": "out/first-device-boot/shim-entry/result.json",
+      "reached": "BootShim entry",
+      "image_sha256": "6c4f398815a997804bbdaabec155fd6feafeee2b383f2e095d0d3aa1e2fe0631",
+      "android_usb_after_seconds": 18.91,
+      "sahara_seen": false,
+      "new_android_boot_id": "bc9d6a85-1f5b-4b72-8572-e8efa4d6ff15"
+    },
+    "shim-after-copy": {
+      "record": "out/first-device-boot/shim-after-copy/result.json",
+      "reached": "BootShim after FD relocation",
+      "image_sha256": "bdcb392f5f7d6176a66f77e3be7e188468ddca5c5ee5679de11e1dcb646ef5cc",
+      "android_usb_after_seconds": 19.21,
+      "sahara_seen": false,
+      "new_android_boot_id": "072f8b2f-189a-43f8-9ae1-af7c07efd593"
+    },
+    "sec-entry": {
+      "record": "out/first-device-boot/sec-entry/result.json",
+      "reached": "First SEC instructions",
+      "image_sha256": "1d254857df682b70dcf889a5bde0a763068112807fda984017195f56e25bb403",
+      "android_usb_after_seconds": 19.21,
+      "sahara_seen": false,
+      "new_android_boot_id": "5464e42c-0a75-4f97-be6a-327b69815be8"
+    },
+    "sec-stack": {
+      "record": "out/first-device-boot/sec-stack/result.json",
+      "reached": "SEC assembly after stack setup",
+      "image_sha256": "39a4254503f2095001f3886f26975e593beaf5eaae9f50464aa7b8fff25e7230",
+      "android_usb_after_seconds": 19.51,
+      "sahara_seen": false,
+      "new_android_boot_id": "769a8058-a64e-4552-8950-db5e1fbe52ca"
+    },
+    "sec-after-memory": {
+      "record": "out/first-device-boot/sec-after-memory/result.json",
+      "reached": "SEC after PlatformInitialize and InitializeMemory",
+      "image_sha256": "f5fd419d9ed1532c9f68a09adba3be5aa1b24f2bd34bca31f8a7e74581e873e1",
+      "android_usb_after_seconds": 20.12,
+      "sahara_seen": false,
+      "new_android_boot_id": "194fb3b4-b34d-4616-92f5-6f8c91d9bb3a"
+    },
+    "sec-pre-dxe": {
+      "record": "out/first-device-boot/sec-pre-dxe/result.json",
+      "reached": "SEC after firmware volume decompression, before loading DXE Core",
+      "image_sha256": "82cf7648702bc6b5bd9657160aa8c529c5045728eb9b533ea512f508046897f1",
+      "android_usb_after_seconds": 19.81,
+      "sahara_seen": false,
+      "new_android_boot_id": "06f51fa1-6386-416c-b589-ea9008ebc950"
+    },
+    "dxe-entry": {
+      "record": "out/first-device-boot/dxe-entry/result.json",
+      "reached": "DXE Core DxeMain before exception handler initialization",
+      "image_sha256": "946fc0670dc5db93dccf305b6dd9699ef51517863bae6e2cfa72e195278d7296",
+      "android_usb_after_seconds": 19.81,
+      "sahara_seen": false,
+      "new_android_boot_id": "7140e9dd-b2d9-4f0c-9b7e-352912e9e1f6"
+    },
+    "dxe-dispatch": {
+      "record": "out/first-device-boot/dxe-dispatch/result.json",
+      "reached": "DXE Core after initializing the dispatcher, before the first CoreDispatcher call",
+      "image_sha256": "a5a79f080cd461148c3eb92d6d51c74364a8c1272ce6d2a116b23c9e8c457d50",
+      "android_usb_after_seconds": 20.11,
+      "sahara_seen": false,
+      "new_android_boot_id": "20a2058f-faee-451e-9866-83944a84343b"
+    },
+    "dxe-before-ScmDxeCompat": {
+      "record": "out/first-device-boot/dxe-before-ScmDxeCompat/result.json",
+      "reached": "DXE dispatcher selected the stock ScmDxeCompat file; check before loading or starting it",
+      "image_sha256": "1913cbbf93d5aa1fafafd8de4e850a6f2d98e88e8d12512311507a0ff3766a7c",
+      "android_usb_after_seconds": 19.81,
+      "sahara_seen": false,
+      "new_android_boot_id": "ac342d22-c13f-4204-adf2-75ca7f43e755"
+    },
+    "dxe-before-TLMMDxe": {
+      "record": "out/first-device-boot/dxe-before-TLMMDxe/result.json",
+      "reached": "DXE dispatcher selected TLMMDxe after the corrected ScmDxeCompat slot",
+      "image_sha256": "faf51843b51e968a32f3fd9e2956daafc3a5e030d84726c644e9f7a35265e02c",
+      "new_android_boot_id": "54a38d43-cfab-47d7-84f8-a3f421a492f4",
+      "android_usb_after_seconds": 19.51,
+      "sahara_seen": false
+    },
+    "dxe-before-I2CDxe-exception-reset": {
+      "record": "out/first-device-boot/dxe-before-I2CDxe-exception-reset/result.json",
+      "image_sha256": "af99ef9ea625580284fa821307e27acebc640f7851ff604e857a20fd1eefaeaa",
+      "reached": "DXE initial dispatcher selected I2CDxe after TLMMDxe with the corrected UFS/GCC firmware map",
+      "sahara_seen": false,
+      "android_usb_after_seconds": 19.81,
+      "new_android_boot_id": "c278f997-cd04-4ec5-8bc5-08663f847a82"
+    },
+    "dxe-before-PmicDxeLa-exception-reset": {
+      "record": "out/first-device-boot/dxe-before-PmicDxeLa-exception-reset/result.json",
+      "image_sha256": "72a9a1d8ea55e21a529d245754536a6913911bb16144221a0abe36576894422f",
+      "sahara_seen": false,
+      "android_usb_after_seconds": 19.81,
+      "new_android_boot_id": "573af570-f240-4b9d-99a7-e24e8f2e8197",
+      "reached": "DXE dispatcher selected PmicDxeLa after the I2C, SPMI and reset-system slots with the board UFS/GCC map. Android returned at the immediate reset baseline."
+    }
+  },
+  "updated_at": "2026-11-18T05:57:45.288056+00:00",
+  "stock_module_import": {
+    "failure": "The identical extracted filename section-00.efi caused TzDxeLA to overwrite ScmDxeCompat. The GUID therefore dispatched the wrong original PE image.",
+    "fix": "Keep each extracted binary under its own INF module filename.",
+    "files": [
+      {
+        "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/TzDxe/ScmDxeCompat-section-00.efi",
+        "sha256": "17080673bd72743fb1fb5b31531ba907ab1d6a7aa6ce0689e04f2c26a44459e0",
+        "bytes": 53248
+      },
+      {
+        "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/TzDxe/TzDxeLA-section-00.efi",
+        "sha256": "7d687f6c8102ce5b47cd6e4bd4e3126372205c28978541f7644b3b5f74d2154f",
+        "bytes": 65536
+      }
+    ],
+    "fully_verified_imports": 121,
+    "distinct_original_sections": 167,
+    "pe32_bytes_verified_in_diagnostic_firmware": true,
+    "corrected_images": {
+      "firmware": {
+        "image": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/firmware-only-corrected/boot.img",
+        "manifest": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/firmware-only-corrected/boot.json",
+        "sha256": "52eda90dbe74574223af4b0cb5e313fa21d46a5f5595e2c15033ef2ef3501cee"
+      },
+      "entry": {
+        "image": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/entry/boot-corrected/boot.img",
+        "manifest": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/entry/boot-corrected/boot.json",
+        "sha256": "24f6a8a1bf57b241144cb4065d6ce722c12c771d25559eb41cd4a3d709df7931"
+      },
+      "storage": {
+        "image": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/storage/boot-corrected/boot.img",
+        "manifest": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/storage/boot-corrected/boot.json",
+        "sha256": "124f3e891c29577f04b5eb3a4bb58188700f7e1a5681624708f7872f57d5ca6c"
+      }
+    }
+  },
+  "host_ready_probe": {
+    "record": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/sec-probe/dxe-before-I2CDxe/boot.json",
+    "image_sha256": "922f0ca31ad0474909f19b5d03dd9cf7db3631b9de9be2529a5497cf9fa7ea72",
+    "stage": "I2CDxe dispatch attempt immediately after TLMMDxe",
+    "sent_to_device": false
+  },
+  "ufs_firmware_mmio": {
+    "source": "out/root-diagnosis/stock-fdt.bin",
+    "source_sha256": "9fc87348758b2a617dbcea41d7e58c21fc4c32d896cc3822b03e1087d6829f85",
+    "stock_nodes": [
+      "/soc/ufsphy_mem@1d80000",
+      "/soc/ufshc@1d84000"
+    ],
+    "stock_efi": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/UFSDxe/UFSDxe-section-00.efi",
+    "stock_efi_sha256": "ba65b1f43bc0cd7a19acf114d28f93a547529a7ec250bffce77394a670b7b3b7",
+    "disassembly": "out/UFSDxe-stock-disassembly.txt",
+    "direct_access_examples": [
+      {
+        "instructions": "0x139d4–0x139dc",
+        "operation": "read",
+        "address": "0x01d80008"
+      },
+      {
+        "instructions": "0x18304–0x1831c",
+        "operation": "write",
+        "addresses": [
+          "0x01d840fc",
+          "0x01d84018"
+        ]
+      }
+    ],
+    "map": "firmware/Platforms/OnePlus/caihongPkg/Library/MemoryMapLib/MemoryMapLib.c",
+    "verified_alignment_bytes": 4096,
+    "device_memory_windows": 5,
+    "nonoverlapping": true,
+    "artifacts": {
+      "firmware": {
+        "image": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/firmware-only-ufs-mmio/boot.img",
+        "manifest": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/firmware-only-ufs-mmio/boot.json",
+        "sha256": "2f0e0da545439ff994646ad30d987fb4f02cd4451aa5374ecf6f2f1af168d375",
+        "bytes": 2473984,
+        "sent_to_device": false
+      },
+      "entry": {
+        "image": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/entry/boot-ufs-mmio/boot.img",
+        "manifest": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/entry/boot-ufs-mmio/boot.json",
+        "sha256": "e5beede9bb0c6d20071b5361ffcb27b28f86fb455166e50b50f0314974c9bc1d",
+        "bytes": 42078208,
+        "sent_to_device": false
+      },
+      "storage": {
+        "image": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/storage/boot-ufs-mmio/boot.img",
+        "manifest": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/storage/boot-ufs-mmio/boot.json",
+        "sha256": "298ffe7fd9dce646e48d8a35afa14eecdaeb853055af9d916636559e19d99278",
+        "bytes": 55926784,
+        "sent_to_device": false
+      },
+      "after_ufs_exception_probe": {
+        "image": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/sec-probe/dxe-before-Fat-exception-reset/boot.img",
+        "manifest": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/sec-probe/dxe-before-Fat-exception-reset/boot.json",
+        "sha256": "93685a543823926b9cdf835557c8d77036df566fa9e46335fcd66de8801446aa",
+        "bytes": 2473984,
+        "sent_to_device": false
+      }
+    },
+    "runtime_verified": false,
+    "gcc_extension": {
+      "source_node": "/soc/clock-controller@100000",
+      "source_reg": [
+        "0x100000",
+        "0x1f4200"
+      ],
+      "mapped": [
+        "0x100000",
+        "0x1f5000"
+      ],
+      "direct_stock_efi_accesses": [
+        {
+          "instruction_range": "0x17f70–0x17f80",
+          "address": "0x00177074"
+        },
+        {
+          "instruction_range": "0x1822c–0x18248",
+          "addresses": [
+            "0x00177018",
+            "0x001770e4"
+          ]
+        },
+        {
+          "instruction_range": "0x18674–0x18688",
+          "address": "0x00177000"
+        }
+      ],
+      "vendor_clock_source": "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/drivers/clk/qcom/gcc-pineapple.c",
+      "runtime_verified": false
+    },
+    "current_boot_artifacts": {
+      "firmware": {
+        "image": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/firmware-only-ufs-gcc/boot.img",
+        "manifest": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/firmware-only-ufs-gcc/boot.json",
+        "sha256": "6d475d6bf00ca3c70280aa23bceb885e9627e83b777d6b06b31dadb00f2c38bb",
+        "bytes": 2473984
+      },
+      "entry": {
+        "image": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/entry/boot-ufs-gcc/boot.img",
+        "manifest": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/entry/boot-ufs-gcc/boot.json",
+        "sha256": "b26201acd8558fc3f804f4884ef1ee318554d8c20f3e01d662e7c80267ad9590",
+        "bytes": 42078208
+      },
+      "storage": {
+        "image": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/storage/boot-ufs-gcc/boot.img",
+        "manifest": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/storage/boot-ufs-gcc/boot.json",
+        "sha256": "9ec7501a427253c0bf9a37751a44dcabd79b3561f70f08a85d1711ec1121e8ba",
+        "bytes": 55926784
+      }
+    }
+  },
+  "stock_bootloader_log": {
+    "record": "out/first-device-boot/dxe-before-DiskIoDxe-exception-reset/android-bootloader.log",
+    "result": "Android /proc/bootloader_log contains the subsequent stock XBL/ABL boot log; no custom UEFI exception context was recovered."
+  },
+  "darwinboot_early_console": {
+    "upstream_source": "sources/UniXNU/drivers/DarwinBoot/DarwinBootPkg/Driver/DarwinBoot.c",
+    "upstream_revision": "429d337ca53c8f88759710c4daf35bd6ff502f5f",
+    "evidence": "DarwinBootEntry calls Print during DXE firmware-volume dispatch. The Mu system table initially has a null ConOut and UefiLib InternalPrint asserts on it in the DEBUG build.",
+    "board_patch": "firmware/patches/darwinboot-dxe-console.patch",
+    "runtime_verified": false
+  },
+  "captured_ram_variant": {
+    "board_bank": {
+      "base": "0xa00000000",
+      "size": "0x200000000"
+    },
+    "input_records": [
+      "evidence/hardware.json",
+      "out/first-device-boot/dxe-before-DiskIoDxe-exception-reset/android-bootloader.log"
+    ],
+    "reason": "The vendor RamManagerLib constructor GetRamPartitions requires gEfiRamPartitionProtocolGuid. The RAM disk variant has no provider. A missing-protocol error from a DXE library constructor triggers its generated debug assertion.",
+    "scope": "Only the board RAM disk firmware variant maps this captured no-reservations bank in SEC and omits the vendor protocol consumer.",
+    "runtime_verified": true,
+    "result": "ReadyToBoot recovered with the captured-RAM firmware. DarwinBoot ownership of a subwindow is separately unverified."
+  },
+  "direct_ufs": {
+    "uses_ramdisk": false,
+    "selected_lun": 0,
+    "verified_checkpoint": "UEFI published the matching 4 KiB UFS LUN 0 Block I/O and read the primary GPT header and entry array with valid CRCs.",
+    "runtime_ufs_observed": true,
+    "results": {
+      "before_vendor_load": {
+        "record": "out/first-device-boot/dxe-before-UFSDxe-exception-reset-ufs/result.json",
+        "sha256": "732b85af782cd291093e69a7bf4db757eec19eb7d6f64669ad33bfdd15f022e0",
+        "finding": "Reset immediately before selecting UFSDxe.",
+        "first_android_usb_seconds": 19.51,
+        "crash_usb_seconds": null,
+        "android_returned": true,
+        "partition_write_performed": false
+      },
+      "before_vendor_entry": {
+        "record": "out/first-device-boot/dxe-before-UFSDxe-start-exception-reset-ufs/result.json",
+        "sha256": "2904a8ba01573185b0b8d2bce0f6006bb19f919ab5a036e2f2f53e5806dd3af5",
+        "finding": "Reset after CoreLoadImage and immediately before CoreStartImage.",
+        "first_android_usb_seconds": 19.81,
+        "crash_usb_seconds": null,
+        "android_returned": true,
+        "partition_write_performed": false
+      },
+      "after_vendor_entry": {
+        "record": "out/first-device-boot/dxe-before-Fat-exception-reset-ufs/result.json",
+        "sha256": "80dfc1bcd72f24ce8099f80a28c4b8bb82c8852bdbc0de6fcf25005efc68c024",
+        "finding": "Reached Qualcomm crash mode before the next FAT driver marker.",
+        "first_android_usb_seconds": 43.29,
+        "crash_usb_seconds": 25.21,
+        "android_returned": true,
+        "partition_write_performed": false
+      },
+      "aux_register_mapped": {
+        "record": "out/first-device-boot/dxe-before-Fat-exception-reset-ufs-aux/result.json",
+        "sha256": "69a6c22c6e86a68eea4e90e98a3aec9fc60ba7a50e6461ed9a3a9e832467cb52",
+        "finding": "Mapping the independently observed AUX register page did not clear the startup fault.",
+        "first_android_usb_seconds": 43.29,
+        "crash_usb_seconds": 25.21,
+        "android_returned": true,
+        "partition_write_performed": false
+      },
+      "low_dxe_heap": {
+        "record": "out/first-device-boot/dxe-before-Fat-exception-reset-ufs-stock-heap/result.json",
+        "sha256": "8bf225014bb6f7ee3d4e07bc14882b9d2f4e7feb03fd4408532cbff60498c229",
+        "finding": "Using only the stock low DXE heap did not clear the startup fault.",
+        "first_android_usb_seconds": 43.29,
+        "crash_usb_seconds": 25.21,
+        "android_returned": true,
+        "partition_write_performed": false
+      },
+      "direct_carrier_with_mcq_control": {
+        "record": "out/first-device-boot/direct-ufs-carrier/result.json",
+        "sha256": "e6515c3213e562d1f24be41d650a17d29942590d7b097bbe9386fad4a833fbba",
+        "finding": "The 4 Kn stock LUN MCQ control MMIO mapping is present. The carrier still entered Qualcomm crash mode and recovered to Android.",
+        "first_android_usb_seconds": 42.99,
+        "crash_usb_seconds": 25.21,
+        "android_returned": true,
+        "partition_write_performed": false
+      },
+      "driver_main_entry": {
+        "record": "out/first-device-boot/ufs-entry-trace/result.json",
+        "sha256": "e2c678332abcf8ae8714d3b91773e58074d1666efc5667a5bbffa7d7e37da5ed",
+        "finding": "Diagnostic reset at RVA 0x3c68 in the pinned stock driver matched the immediate PSCI timing. The configured assertion resets would add at least three seconds.",
+        "first_android_usb_seconds": 19.51,
+        "crash_usb_seconds": null,
+        "android_returned": true,
+        "partition_write_performed": false,
+        "diagnostic_image_only": true
+      },
+      "boots_from_ufs": {
+        "record": "out/first-device-boot/ufs-boot-device-trace/result.json",
+        "sha256": "7202bda95761ff96db20f3663e3954fb6191e2b28d27d63b8cda960d92e7b56f",
+        "finding": "The original driver recognized UFS as the boot medium and took the UFS HWIO path at RVA 0x3ce8.",
+        "first_android_usb_seconds": 19.9,
+        "crash_usb_seconds": null,
+        "android_returned": true,
+        "partition_write_performed": false,
+        "diagnostic_image_only": true
+      },
+      "controller_ice_regions_mapped": {
+        "record": "out/first-device-boot/ufs-hwio-trace/result.json",
+        "sha256": "2a2b02cf91266985aa28a81a08cc05a4f70ec714b6df4b311045a4c0acb5d86c",
+        "finding": "Both stock HWIO protocol calls for UFS_MEM_UFS and UFS_MEM_ICE succeeded. The reset at RVA 0x3e14 precedes the HAL IOMMU call.",
+        "first_android_usb_seconds": 19.81,
+        "crash_usb_seconds": null,
+        "android_returned": true,
+        "partition_write_performed": false,
+        "diagnostic_image_only": true
+      },
+      "vendor_iommu_configured": {
+        "record": "out/first-device-boot/ufs-smmu-trace/result.json",
+        "sha256": "2f237af1e06da3db9f80924bd9001966e4f7942c5722b9fc275396b87c7549af",
+        "finding": "The reset at RVA 0x3e18 selected the zero-return PSCI branch. This follows the original HAL IOMMU domain create, configure and attach calls.",
+        "first_android_usb_seconds": 19.81,
+        "crash_usb_seconds": null,
+        "android_returned": true,
+        "partition_write_performed": false,
+        "diagnostic_image_only": true
+      },
+      "host_initializer_succeeded": {
+        "record": "out/first-device-boot/ufs-host-init-trace/result.json",
+        "sha256": "d26929e39ae533d2ac6bec875d4f7faf5d2d421f596ffc06984aec2868b7be09",
+        "finding": "The successful return from low-level host initialization at RVA 0xa364 was reached.",
+        "first_android_usb_seconds": 19.81,
+        "crash_usb_seconds": null,
+        "android_returned": true,
+        "partition_write_performed": false,
+        "diagnostic_image_only": true
+      },
+      "vendor_assertion_before_device_information": {
+        "record": "out/first-device-boot/ufs-device-descriptor-trace/result.json",
+        "sha256": "daad4afcb5714f536b8747e65e3b255b1549e2efc35165b4fb08a050508b514b",
+        "finding": "The stock DebugAssert path produced the 26-second diagnostic reset instead of reaching the device-information return marker at RVA 0x3e80.",
+        "first_android_usb_seconds": 45.92,
+        "crash_usb_seconds": null,
+        "android_returned": true,
+        "partition_write_performed": false,
+        "diagnostic_image_only": true
+      },
+      "device_unit_ready_failed": {
+        "record": "out/first-device-boot/ufs-open-failure-trace/result.json",
+        "sha256": "9b8452960191b3fae2863ec8f192bfc7dfa5d7bfec3bf48156f8edb6d85a53ee",
+        "finding": "The error-arm reset added six seconds, matching the return to RVA 0xa46c from the TEST UNIT READY helper at RVA 0xb97c. The caller opens the UFS device WLUN 0xd0, which is separate from the LUN 0 storage target.",
+        "first_android_usb_seconds": 25.81,
+        "crash_usb_seconds": null,
+        "android_returned": true,
+        "partition_write_performed": false,
+        "diagnostic_image_only": true
+      },
+      "device_unit_ready_sense_error": {
+        "record": "out/first-device-boot/ufs-unit-ready-trace/result.json",
+        "sha256": "c0e127585cb96b80d80cecf49437b972708c7d1e25c4abe451ed67daa80f203b",
+        "finding": "Two-second diagnostic timing matched error site 651. The no-data command received a UPIU response and SCSI CHECK CONDITION. The existing inline sense-data handler at RVA 0xb150 returned nonzero. This handler consumes the already returned sense bytes.",
+        "first_android_usb_seconds": 21.91,
+        "crash_usb_seconds": null,
+        "android_returned": true,
+        "partition_write_performed": false,
+        "diagnostic_image_only": true
+      },
+      "device_unit_ready_fixed_not_ready": {
+        "record": "out/first-device-boot/ufs-sense-data-trace/result.json",
+        "sha256": "03e20cd689c869ef2ccaf204c3c86d9cc0a7490fafcdf43cfef706728ecf021c",
+        "finding": "An 18-second marker from RVA 0xb150 identified current fixed-format sense 0x70 with NOT READY key 2; the original parser bounds covered its length.",
+        "first_android_usb_seconds": 37.82,
+        "crash_usb_seconds": null,
+        "android_returned": true,
+        "partition_write_performed": false,
+        "diagnostic_image_only": true
+      },
+      "device_unit_ready_start_required": {
+        "record": "out/first-device-boot/ufs-not-ready-trace/result.json",
+        "sha256": "b5970271907a9890d9c62533f46621ca897a1606330de49968afc10b83ab548f",
+        "finding": "The six-second marker at the sense decoder identified ASC 04 and ASCQ 02 with key 2. This specifies that the device logical unit requires an initializing command.",
+        "first_android_usb_seconds": 26.11,
+        "crash_usb_seconds": null,
+        "android_returned": true,
+        "partition_write_performed": false,
+        "diagnostic_image_only": true
+      },
+      "ready_recovery_block_readback": {
+        "record": "out/first-device-boot/ufs-ready-fix/result.json",
+        "manifest": "out/ufs-100g/diagnostics/ufs-ready-fix/boot.json",
+        "sha256": "e002fe3f9c67c63799d633e056b8dbd53e5babd1f76093dba905cb2ba4bc658a",
+        "finding": "The candidate issues the existing ACTIVE helper only for the observed 04/02 sense and retries the original TUR on success. The temporary boot lost USB without a subsequent Android, Fastboot or Sahara enumeration. The candidate does not yet prove that ACTIVE returned, that TUR passed or that GPT readback was reached.",
+        "first_android_usb_seconds": null,
+        "crash_usb_seconds": null,
+        "android_returned": false,
+        "runtime_ufs_observed": false,
+        "partition_write_performed": false,
+        "host_port_recovery": "out/first-device-boot/ufs-ready-fix/host-port-recovery.json"
+      },
+      "active_success_resumed": {
+        "record": "out/first-device-boot/ufs-active-return-resumed/result.json",
+        "sha256": "61789be02a471dd46e7d0401aeb53f871211e5867e341c28cc79292a0406d2c5",
+        "finding": "The original START STOP UNIT (ACTIVE) call reached the successful-return reset after the device WLUN reported NOT READY 04/02. No post-ACTIVE TUR or LUN read was part of this checkpoint.",
+        "first_android_usb_seconds": 20.11,
+        "crash_usb_seconds": null,
+        "android_returned": true,
+        "partition_write_performed": false,
+        "diagnostic_image_only": true
+      },
+      "settled_gpt_readback_resumed": {
+        "record": "out/first-device-boot/ufs-ready-settle-resumed/result.json",
+        "sha256": "fa2d3a2f516a6bb140b28e92e54d0a41127dd4ff8b135bda78076c5c99a24ed0",
+        "finding": "Allowing the original ACTIVE return to proceed through a 50 ms settling interval and further driver startup did not produce a GPT readback state. The tablet stopped enumerating. Whether the new TUR or later firmware startup stalled remains unobserved.",
+        "first_android_usb_seconds": null,
+        "crash_usb_seconds": null,
+        "android_returned": false,
+        "partition_write_performed": false,
+        "runtime_ufs_observed": false
+      },
+      "tur_ready_success_resumed": {
+        "record": "out/first-device-boot/ufs-tur-return-resumed/result.json",
+        "sha256": "53fec44873994a795da6bd2f63b9af6c0b5f8b13f045395f89cdf500b34de59b",
+        "finding": "The post-ACTIVE TUR success reset matched the established immediate-reset timing. The error marker would have added three seconds. Android returned with a new boot ID.",
+        "first_android_usb_seconds": 20.11,
+        "crash_usb_seconds": null,
+        "android_returned": true,
+        "partition_write_performed": false,
+        "diagnostic_image_only": true
+      },
+      "bounded_gpt_readback_resumed": {
+        "record": "out/first-device-boot/ufs-ready-bounded-resumed/result.json",
+        "sha256": "9abe3abb8632dda67eeda345dbf7d87ba540fbae06c6fb64bb0d6d58f2c0cd30",
+        "finding": "The full-startup carrier with bounded post-ACTIVE TUR retries was accepted. It stopped enumerating before an observable GPT readback state or Android return.",
+        "first_android_usb_seconds": null,
+        "crash_usb_seconds": null,
+        "android_returned": false,
+        "partition_write_performed": false,
+        "runtime_ufs_observed": false
+      },
+      "device_descriptor_success_after_tur": {
+        "record": "out/first-device-boot/ufs-descriptor-return-resumed/result.json",
+        "sha256": "83ae4e7e9179ab13631c2229c82ee7f98c625fbeb19aa37f9706a55d26e6ffda",
+        "finding": "The reset after the first stock descriptor query matched the immediate-success timing. Error, DXE exception and stock assertion would add different delays.",
+        "first_android_usb_seconds": 19.81,
+        "crash_usb_seconds": null,
+        "android_returned": true,
+        "partition_write_performed": false,
+        "diagnostic_image_only": true
+      },
+      "gpt_readback_dxe_exception_resumed": {
+        "record": "out/first-device-boot/ufs-read-failure-resumed/result.json",
+        "sha256": "a17dc370e5903dc97b3ff749856c2575f09a6ccd78d5f84704e180d76b32f8d9",
+        "finding": "The bound Android return timing matches the 20-second DXE exception delay. It precedes the firmware deadline and no recognized UFS open-error marker or GPT readback state was observed.",
+        "first_android_usb_seconds": 41.12,
+        "crash_usb_seconds": null,
+        "android_returned": true,
+        "partition_write_performed": false,
+        "runtime_ufs_observed": false
+      },
+      "gpt_readback_dxe_exception_other_image": {
+        "record": "out/first-device-boot/ufs-exception-image-resumed/result.json",
+        "sha256": "06d4ccf5dcb970c622ab5f3879d72b5fb1ebde24c57fa8b4ef3a176ca73eaeab",
+        "finding": "The first Android USB event shifted by 54.01 seconds, matching the change from the 20-second generic DXE exception marker to the 74-second other-loaded-image marker. UFSDxe, DDRInfoDxe, TzDxeLA and ScmDxeCompat are not the identified faulting image. The exact file GUID is still pending.",
+        "first_android_usb_seconds": 95.13,
+        "marker_shift_seconds": 54.01,
+        "android_returned": true,
+        "partition_write_performed": false,
+        "runtime_ufs_observed": false
+      },
+      "gpt_readback_dxe_exception_spmi": {
+        "record": "out/first-device-boot/ufs-exception-fv-index-resumed/result.json",
+        "sha256": "bd9445970748668d70797814d1048f06682dfd5b92ac75e0127595c02157a899",
+        "first_android_usb_seconds": 147.05,
+        "inferred_delay_seconds": 125.92,
+        "identified_loaded_image": {
+          "guid": "2a7b4bef-80cd-49e1-b473-374ba4d673fc",
+          "image": "SPMIDxe",
+          "delay_seconds": 126
+        },
+        "finding": "The module-specific reset delay matches stock SPMIDxe. The board capture shows its SPMI bus-0 windows already lie in the existing firmware AOSS MMIO range. The faulting instruction and address are unobserved.",
+        "android_returned": true,
+        "partition_write_performed": false,
+        "runtime_ufs_observed": false
+      },
+      "spmi_fault_pc_range": {
+        "record": "out/first-device-boot/ufs-spmi-fault-resumed/result.json",
+        "sha256": "304f64a6010ed7d6c1b3c287b2d959a3447bb40965e649cb06b35b70d1abd541",
+        "first_android_usb_seconds": 130.85,
+        "inferred_delay_seconds": 109.72,
+        "encoded_delay_seconds": 110,
+        "faulting_image": "SPMIDxe",
+        "pc_image_rva_interval": [
+          "0x3400",
+          "0x3800"
+        ],
+        "fault_address_interval": [
+          "0x0b000000",
+          "0x0f000000"
+        ],
+        "data_abort_address_valid": true,
+        "mmio_evidence": "out/root-diagnosis/stock-fdt.bin:/soc/qcom,spmi@c42d000",
+        "android_returned": true,
+        "partition_write_performed": false
+      },
+      "spmi_access_external_abort": {
+        "record": "out/first-device-boot/ufs-spmi-access-resumed/result.json",
+        "usb_journal": "out/first-device-boot/ufs-spmi-access-resumed/usb-recovery-journal.log",
+        "sha256": "ab502953146ced7e03645b7ef748466c674ae352cb733090a4cdd548eb7c9664",
+        "runner_exit_code": 143,
+        "bootloader_accepted": true,
+        "current_usb_interval_seconds": 132.078997,
+        "prior_usb_interval_seconds": 130.015995,
+        "inferred_delay_seconds": 112.063002,
+        "encoded_delay_seconds": 112,
+        "faulting_image": "SPMIDxe",
+        "faulting_pc_rva": "0x37f0",
+        "syndrome": "external_abort",
+        "address_group": "other_board_spmi_bus0",
+        "android_returned": true,
+        "android_boot_id_after": "0a120d52-d900-45f1-9106-b4c811d247c0",
+        "partition_write_performed": false
+      },
+      "spmi_write_channel_external_abort": {
+        "record": "out/first-device-boot/ufs-spmi-route-resumed/result.json",
+        "sha256": "0ab50ea894567700893fe8822091493c8538c2f73df293cbecba8f38615d763a",
+        "first_android_usb_seconds": 149.15,
+        "inferred_delay_seconds": 128.02,
+        "encoded_delay_seconds": 128,
+        "faulting_image": "SPMIDxe",
+        "faulting_pc_rva": "0x37f0",
+        "syndrome": "external_abort",
+        "route": "channel_command_0",
+        "apid_interval_inclusive": [
+          640,
+          703
+        ],
+        "channel_status_address_interval_inclusive": [
+          "0xc780008",
+          "0xc7bf008"
+        ],
+        "planned_pmic_write_launched": false,
+        "android_spmi_direct_binding": "/sys/devices/platform/soc/c42d000.qcom,spmi/spmi-0",
+        "android_second_spmi_bus_is_glink_debug": true,
+        "android_returned": true,
+        "partition_write_performed": false
+      },
+      "spmi_write_caller_charger": {
+        "record": "out/first-device-boot/ufs-spmi-caller-resumed/result.json",
+        "sha256": "a7246ef42d0cd2fa254b3cbfbf0bc292df76665d5f0ea9d64deafbbc318adf74",
+        "first_android_usb_seconds": 191.17,
+        "inferred_delay_seconds": 170.04,
+        "identified_first_non_spmi_image": {
+          "guid": "4bce7f36-428e-4393-99e3-7e0844404dba",
+          "image": "QcomChargerDxeLA",
+          "delay_seconds": 170
+        },
+        "faulting_pc_rva": "0x37f0",
+        "android_returned": true,
+        "partition_write_performed": false,
+        "board_change": [
+          "firmware/Platforms/OnePlus/caihongPkg/Include/APRIORI.inc",
+          "firmware/Platforms/OnePlus/caihongPkg/Include/DXE.inc"
+        ]
+      },
+      "charger_deferred_gpt_coarse_state": {
+        "record": "out/first-device-boot/ufs-read-charger-deferred-resumed/result.json",
+        "sha256": "e2f54ca96bac75ff036eb31f9a94f43c4add7535bdc0003f1cfdea930a41d851",
+        "first_android_usb_seconds": 44.12,
+        "finding": "The firmware with the charger pair deferred restored Android at the approximate device-readback deadline. The timing does not establish a matching EFI Block I/O device or successful GPT read.",
+        "android_returned": true,
+        "partition_write_performed": false,
+        "runtime_ufs_observed": false
+      },
+      "charger_deferred_second_pre_gpt_exit": {
+        "record": "out/first-device-boot/ufs-read-geometry-resumed/result.json",
+        "sha256": "950819e03ffcd9892d3b70a67ee0ae19ee5cca251d8abbad945be76bfa8b2622",
+        "first_android_usb_seconds": 44.12,
+        "prior_android_usb_seconds": 44.12,
+        "new_gpt_marker_prefix_seconds": 5,
+        "finding": "The new GPT marker prefix did not affect the Android return. The charger-deferred path still exits before reporting a GPT state. A later early DXE exception is consistent with the timings.",
+        "android_returned": true,
+        "partition_write_performed": false,
+        "runtime_ufs_observed": false
+      },
+      "charger_deferred_usb_config_exception": {
+        "record": "out/first-device-boot/ufs-charger-deferred-fault-resumed/result.json",
+        "sha256": "d163de66e7f5b82f5515ca62aa2d4d50164ea4d0d895745cbd1ce3ba46deb7ed",
+        "first_android_usb_seconds": 114.35,
+        "encoded_delay_seconds": 90,
+        "inferred_delay_seconds": 90.23,
+        "identified_loaded_image": {
+          "guid": "cd823a4d-7dec-4531-ae5d-4134fa4127b8",
+          "image": "UsbConfigDxe",
+          "delay_seconds": 90
+        },
+        "usb_init_depex_publishes_on": "e722b03f-b250-42ce-8ebd-5bd51812d037",
+        "usb_config_has_dependency_guid_at_file_offset": "0x140e8",
+        "android_returned": true,
+        "partition_write_performed": false,
+        "runtime_ufs_observed": false
+      },
+      "early_ufs_read_primary_gpt_verified": {
+        "record": "out/first-device-boot/ufs-read-published-resumed/result.json",
+        "sha256": "ed87ab85d4b6408ce743c195e7bf96bd9b6753a8f9572d468f5dd7cd22e38832",
+        "first_android_usb_seconds": 62.72,
+        "encoded_delay_seconds": 43,
+        "inferred_delay_seconds": 42.91,
+        "state": "gpt_header_and_entries_verified",
+        "block_io_sector_bytes": 4096,
+        "block_io_last_lba": 123786239,
+        "firmware_gpt_readback_verified": true,
+        "android_returned": true,
+        "partition_write_performed": false,
+        "darwinboot_storage_handoff_verified": false
+      },
+      "usb_role_deferred_gpt_verified": {
+        "record": "out/first-device-boot/ufs-usb-role-deferred-resumed/result.json",
+        "sha256": "7dbd1376ec4dd55bbcb192ca551257925aee86912ad9a56407b51bdafa66d382",
+        "first_android_usb_seconds": 82.53,
+        "state": "gpt_header_and_entries_verified",
+        "readback_trigger": "firmware_deadline",
+        "block_io_sector_bytes": 4096,
+        "block_io_last_lba": 123786239,
+        "firmware_gpt_readback_verified": true,
+        "partition_write_performed": false,
+        "android_returned": true,
+        "darwinboot_storage_handoff_verified": false
+      },
+      "gpt_and_gop_ready_to_boot": {
+        "record": "out/first-device-boot/ufs-gop-check-resumed/result.json",
+        "sha256": "1ee606aec75b786f6583d02aed58d1bda9cfa284e7461e7b71d98c295a741df8",
+        "first_android_usb_seconds": 108.34,
+        "marker": "valid_at_ready_to_boot",
+        "gpt_header_and_entries_verified": true,
+        "gop_mode": [
+          3000,
+          2120,
+          32
+        ],
+        "bgrx": true,
+        "valid_stride_and_extent": true,
+        "verified_carveout": [
+          3574595584,
+          3619684352
+        ],
+        "gop_hardware_verified": true,
+        "end_of_dxe_observed": true,
+        "ready_to_boot_observed": true,
+        "android_returned": true,
+        "no_ramdisk": true,
+        "partition_write_performed": false,
+        "xnu_display_runtime_verified": false
+      }
+    },
+    "partition_plan": "evidence/ufs-100g-plan.json",
+    "dialect_references": {
+      "scsi_opcode": "https://raw.githubusercontent.com/torvalds/linux/master/include/scsi/scsi_proto.h",
+      "ufs_well_known_logical_units": "https://raw.githubusercontent.com/torvalds/linux/master/include/ufs/ufs.h",
+      "sense_formats": "https://raw.githubusercontent.com/torvalds/linux/master/drivers/scsi/scsi_common.c",
+      "sense_asc_ascq": "https://www.t10.org/lists/asc-num.htm",
+      "ufs_power_modes": "https://raw.githubusercontent.com/torvalds/linux/master/include/ufs/ufs.h"
+    },
+    "original_primary_gpt_sha256_readback": "3c8d4a4a277af9e8a7abb9df9682b1d5b7dea68497b86938d9c29bca1035cac2",
+    "tablet_connected_after_latest_attempt": true,
+    "readiness_fix_source": "firmware/patches/opd2404-ufs-device-ready.S"
+  }
+}

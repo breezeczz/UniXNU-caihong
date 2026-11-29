@@ -1,0 +1,75 @@
+{
+  "device": "OnePlus OPD2404",
+  "serial": "e04f9d16",
+  "native_cpu_page_bytes": 16384,
+  "tcr": {
+    "tcr_el1": "0x800226519a511",
+    "tg0": 2,
+    "tg1": 1
+  },
+  "cpu_count": 1,
+  "scanout": {
+    "image": "scanout.ppm",
+    "sample": 222,
+    "frame": 330,
+    "width": 256,
+    "height": 181,
+    "png": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-desktop-scanout/scanout.png",
+    "observed": "The GOP framebuffer readback from native macOS 27.3 build 26C5035r on OPD2404 contains the menu bar, Dock and a modal system dialog."
+  },
+  "desktop_processes": {
+    "sample": 136,
+    "pids": {
+      "WindowServer": 166,
+      "loginwindow": 153,
+      "Finder": 310,
+      "Dock": 305,
+      "SetupAssistant": 0,
+      "UserAccountUpdater": 0
+    }
+  },
+  "last_frame_copy": {
+    "sample": 221,
+    "fields": {
+      "client_pid": "496",
+      "frames": "0",
+      "copies": "330",
+      "retirements": "330",
+      "swaps": "330",
+      "swap_reason": "0",
+      "prepare": "660",
+      "transfers": "330",
+      "transfer_status": "00000000",
+      "watchdog_refreshes": "42",
+      "watchdog_service": "1",
+      "boot_stage": "254",
+      "timesync_interface": "1"
+    }
+  },
+  "boot_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-desktop-scanout/boot-trace.json",
+  "boot_result": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-desktop-scanout/result.json",
+  "boot_update": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-desktop-scanout/boot-update.json",
+  "kernel_build": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-desktop-scanout/kernel-build.json",
+  "recorded_at_utc": "2026-11-21T01:23:55.052917+00:00",
+  "kernel_panic": null,
+  "desktop_in_framebuffer": true,
+  "physical_panel_verified": false,
+  "android_recovered_after_capture": true,
+  "unit_or_regression_suites_run": false,
+  "local_account_password_change": {
+    "account": "unixnu",
+    "native_result": "out/ufs-100g/desktop-data-setup/password-change/reprovision/native-result.json",
+    "native_local_password_accepted": true,
+    "native_original_login_keychain_rewrapped_and_verified": true,
+    "prior_password_replaced": true,
+    "home_uid_and_generateduid_retained": true,
+    "resident_boot_receipt": "out/first-device-boot/opd2404-pogo-trackpad/resident-after-password/device/result.json",
+    "resident_image_readback": "out/first-device-boot/opd2404-pogo-trackpad/resident-after-password/boot-update.json",
+    "kerberos_reenrollment_status": "The local authentication provider regenerated its SRP verifier. A separate native HeimODAdmin enrollment was staged for the existing LKDC principal. Its result is awaiting the next physical readback."
+  },
+  "physical_panel_session": {
+    "boot_trace": "out/first-device-boot/opd2404-pogo-trackpad/resident-after-password/xnu/boot-trace.json",
+    "observation": "Operator confirmed entering the desktop on the physical tablet and reported slow presentation.",
+    "desktop_fps": null
+  }
+}

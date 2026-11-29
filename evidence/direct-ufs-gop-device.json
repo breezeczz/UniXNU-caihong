@@ -1,0 +1,25 @@
+{
+  "record": "out/first-device-boot/ufs-gop-check-resumed/result.json",
+  "sha256": "1ee606aec75b786f6583d02aed58d1bda9cfa284e7461e7b71d98c295a741df8",
+  "first_android_usb_seconds": 108.34,
+  "marker": "valid_at_ready_to_boot",
+  "gpt_header_and_entries_verified": true,
+  "gop_mode": [
+    3000,
+    2120,
+    32
+  ],
+  "bgrx": true,
+  "valid_stride_and_extent": true,
+  "verified_carveout": [
+    3574595584,
+    3619684352
+  ],
+  "gop_hardware_verified": true,
+  "end_of_dxe_observed": true,
+  "ready_to_boot_observed": true,
+  "android_returned": true,
+  "no_ramdisk": true,
+  "partition_write_performed": false,
+  "xnu_display_runtime_verified": false
+}

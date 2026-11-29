@@ -1,0 +1,98 @@
+{
+  "board": "opd2404",
+  "soc": "SM8650",
+  "serial": "e04f9d16",
+  "os_profile": "macos-27.3-26C5035r",
+  "native_page_size": 16384,
+  "cpu_count": 8,
+  "hardware_verified": true,
+  "verified_run": {
+    "build_dir": "out/power-caihong/usb-v8-test",
+    "kernel_sha256": "266467ea76f8ddb03b8cd1041d30cfb4e9a521a8649ea0f6ebd12c16979fe040",
+    "boot_fat_sha256": "24669aa3b88da0c418f16daea754d33bcb36c05c8c18f8c04875b504d9d78efe",
+    "adt_sha256": "e94259bc87eb1f03bdab42b284c813d88caf7760b886790eac1af52247b037ff",
+    "boot_args_extra": "usb-host=45 usb-back=60",
+    "controller": {
+      "dwc3_gsnpsid": "0x33313130",
+      "dwc31_ver": "0x3139302a",
+      "superspeed_qmp_ready": true,
+      "rpmh_rails_mask": "0x8000011f",
+      "gdsc_readback": "0xf822f800/0xf8222800",
+      "smmu_sctlr": "0x440008",
+      "smmu_idr2": "0x5111",
+      "smmu_tcr2": "0x38061",
+      "smmu_gfsr": "0x0",
+      "repeater_eusb2": "0x2510080",
+      "qmp_pcs_status": "0x86868686",
+      "gic_spi": 133,
+      "gic_intid": 165
+    },
+    "ucsi_pmic_glink": {
+      "state": 9,
+      "version": "0x110",
+      "connected": 1,
+      "usb": 1,
+      "partner": 1,
+      "status": "0x202a0004",
+      "cci": "0x20000000",
+      "changes": 4,
+      "errors": 0
+    },
+    "host_mode_xhci": {
+      "class": "QcomDwc3Xhci",
+      "superclass": "AppleUSBXHCI",
+      "location_id": "0x01000000",
+      "noop_passed": true,
+      "irqs_delivered": 31,
+      "irq_register_count": 2,
+      "irq_enable_count": 32,
+      "irq_disable_count": 31,
+      "usbcmd": "0x40d",
+      "usbsts": "0x18",
+      "crcr": "0x8",
+      "erdp_final": "0xbda6e01f0",
+      "rtsoff": "0x1000",
+      "dboff": "0x2000",
+      "hcs1": "0x2000340",
+      "iman": "0x2",
+      "ports_powered": 2,
+      "port1_sc": "0xe0002a0",
+      "port2_sc": "0xe0002a0",
+      "ioreg_ports": [
+        "AppleUSB20XHCIPort@01100000",
+        "AppleUSB30XHCIPort@01200000"
+      ],
+      "uvc_coexistence": "PadVirtualUvcController@00000000 with PadVirtualUvcPort@00100000 and PadVirtualUvcPort@00200000 remained active and unaffected"
+    },
+    "device_mode_xdci": {
+      "class": "QcomDwc3Xdci",
+      "superclass": "AppleUSBXDCI",
+      "started": true,
+      "gctl_host": "0x101001",
+      "gctl_device": "0x102001",
+      "role_transitions": 3,
+      "returned_to_device_cleanly": true,
+      "note": "QcomDwc3Xdci reaches kPowerStateOn cleanly; macOS 27.3 desktop has no iOS lockdownd so IOUSBDeviceController awaits a userland USB device configuration description."
+    }
+  },
+  "clean_staged_image": {
+    "build_dir": "out/power-caihong/usb-final",
+    "kernel_sha256": "6e478c22551169761dad38f3019e4b6c1d9b14064caa6c8f322d4bea325f7c29",
+    "boot_fat_sha256": "0a9fc534c70a1a99912469a6d1622d2df9c85ff9b3ce122b9fb5320fb5826307",
+    "adt_sha256": "9766dd5399d3b399f380dc3c28ec84bf63212f41e187fed3a697d3461335973d",
+    "boot_args_extra": "opd2404-keepawake=1",
+    "installed_on_sda15_verified": true,
+    "boot_verified": false,
+    "boot_note": "Uploaded and SHA-256 verified on sda15 (unixnu-boot); tablet disconnected during adb reboot bootloader before fastboot enumeration, awaiting next reconnect/boot."
+  },
+  "shared_gap_recorded": {
+    "area": "xnu-12377 / arm64e ptrauth_member_function_pointer_type_discrimination",
+    "location": "iokit/Kernel/IOWorkLoop.cpp:IOWorkLoop::eventSourcePerformsWork",
+    "detail": "Under arm64e type-discriminated member function pointers, OSMetaClassBase::_ptmf2ptf(obj, &IOEventSource::checkForWork) returns the shared virtual dispatch thunk regardless of receiver object, causing ptr1 == ptr2 to evaluate true for every IOEventSource subclass without IOEventSource::kActive (including IOInterruptEventSource, IOFilterInterruptEventSource, AppleUSBHostPortInterruptEventSource, AppleUSBRequestCompleter, and IOPM queues), stranding them on passiveEventChain where runEventSources() never calls checkForWork(). Board patch patches/xnu/opd2404-workloop-active-eventsource.patch scopes active classification to IOInterruptEventSource and AppleUSBRequestCompleter without altering early-boot IOPM scheduling."
+  },
+  "limits": [
+    "Physical USB-C peripheral enumeration in Host Mode (e.g. USB flash drive / hub / HID peripheral) has not yet been tested while the single Type-C port is tethered to the Linux host.",
+    "macOS 27.3 desktop has no userland device configuration daemon (such as iOS lockdownd), so QcomDwc3Xdci stays ready awaiting a device configuration description in Device Mode.",
+    "Clean production image usb-final (stripped of temporary debug telemetry and usb-host/usb-back boot-args) is written and SHA-256 verified on sda15, awaiting its first fastboot boot once the tablet reconnects."
+  ]
+}

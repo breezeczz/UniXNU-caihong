@@ -1,0 +1,11 @@
+private/
+sources/
+out/
+__pycache__/
+.cache/
+build/
+drivers/*/target/
+local.toml
+unixnu.local.toml
+*.pyc
+.DS_Store

@@ -1,0 +1,44 @@
+{
+  "kernelcache_sha256": "d1003b5143ffd88439b4d45b6017f587171cfe6855660bed05370a2ea5db9fe9",
+  "methods": {
+    "__ZN12ApplePMGRNub25getPMGRAONSecuritySetOnlyEv": {
+      "address": "0xfffffe00098ef408",
+      "first_128_bytes_sha256": "2469354e5e3a44deb4bb3f5399de067a55be161ff9e77aff6cc6bcbc2755d5ba",
+      "assembly": "\thint\t#34\n\tldr\tx0, [x0, #136]\n\tcbz\tx0, #52\n\tldr\tx16, [x0]\n\tmov\tx17, x0\n\tmovk\tx17, #52641, lsl #48\n\tautda\tx16, x17\n\tmov\tx17, #3072                      // =0xc00\n\tadd\tx16, x16, x17\n\tldr\tx8, [x16]\n\tmov\tx1, x16\n\tmov\tx16, x8\n\tmov\tx17, x1\n\tmovk\tx17, #13516, lsl #48\n\tbraa\tx16, x17\n\tmov\tw0, #-1                         // =0xffffffff\n\tret\n\thint\t#34\n\tpacibsp\n\tstp\tx22, x21, [sp, #-48]!\n\tstp\tx20, x19, [sp, #16]\n\tstp\tx29, x30, [sp, #32]\n\tadd\tx29, sp, #32\n\tmov\tx19, x2\n\tmov\tx22, x1\n\tmov\tx21, x0\n\tmov\tw20, #711                       // =0x2c7\n\tmovk\tw20, #57344, lsl #16\n\tldr\tx0, [x0, #136]\n\tldr\tx16, [x0]\n\tmov\tx17, x0\n\tmovk\tx17, #52641, lsl #48\n"
+    },
+    "__ZN12ApplePMGRNub25setPMGRAONSecuritySetOnlyEj": {
+      "address": "0xfffffe00098ece48",
+      "first_128_bytes_sha256": "cfac0ceb91d24c857d783c8168045b0281b2752b9e5a0791b1e4b89c915340a2",
+      "assembly": "\thint\t#34\n\tldr\tx0, [x0, #136]\n\tcbz\tx0, #52\n\tldr\tx16, [x0]\n\tmov\tx17, x0\n\tmovk\tx17, #52641, lsl #48\n\tautda\tx16, x17\n\tmov\tx17, #3080                      // =0xc08\n\tadd\tx16, x16, x17\n\tldr\tx8, [x16]\n\tmov\tx2, x16\n\tmov\tx16, x8\n\tmov\tx17, x2\n\tmovk\tx17, #61900, lsl #48\n\tbraa\tx16, x17\n\tret\n\thint\t#34\n\tldr\tx0, [x0, #136]\n\tcbz\tx0, #60\n\tldr\tx16, [x0]\n\tmov\tx17, x0\n\tmovk\tx17, #52641, lsl #48\n\tautda\tx16, x17\n\tmov\tx17, #2600                      // =0xa28\n\tadd\tx16, x16, x17\n\tldr\tx8, [x16]\n\tmov\tx3, x16\n\tmov\tx16, x8\n\tmov\tw1, #0                          // =0x0\n\tmov\tw2, #0                          // =0x0\n\tmov\tx17, x3\n\tmovk\tx17, #27869, lsl #48\n"
+    },
+    "__ZN9ApplePMGR9MetaClassC2Ev": {
+      "address": "0xfffffe0009897e30",
+      "first_128_bytes_sha256": "a482a983d2ac3563fb5659806ec92a27ba7d91b8553f30418773c16681e41292",
+      "assembly": "\thint\t#34\n\tpacibsp\n\tstp\tx29, x30, [sp, #-16]!\n\tmov\tx29, sp\n\tadrp\tx1, #-35909632\n\tadd\tx1, x1, #545\n\tadrp\tx2, #53256192\n\tadd\tx2, x2, #2944\n\tmov\tw3, #14552                      // =0x38d8\n\tmovk\tw3, #7, lsl #16\n\tbl\t#416736\n\tadrp\tx16, #-23785472\n\tadd\tx16, x16, #3056\n\tadd\tx16, x16, #16\n\tmov\tx17, x0\n\tmovk\tx17, #52641, lsl #48\n\tpacda\tx16, x17\n\tstr\tx16, [x0]\n\tldp\tx29, x30, [sp], #16\n\tretab\n\thint\t#34\n\tmov\tx0, #0                          // =0x0\n\tret\n\thint\t#34\n\tmov\tx1, x0\n\tadrp\tx0, #-23744512\n\tadd\tx0, x0, #1192\n\tb\t#416508\n\thint\t#34\n\tmov\tx2, x1\n\tmov\tx1, x0\n\tadrp\tx0, #-23744512\n"
+    },
+    "__ZN12ApplePMGRNub9MetaClassC2Ev": {
+      "address": "0xfffffe00098eb944",
+      "first_128_bytes_sha256": "e2f130c69421a91e83293a8d6473491e909bdfc79fa5e7fc29301e9f9a7b146f",
+      "assembly": "\thint\t#34\n\tpacibsp\n\tstp\tx29, x30, [sp, #-16]!\n\tmov\tx29, sp\n\tadrp\tx1, #-36200448\n\tadd\tx1, x1, #3800\n\tadrp\tx2, #-24080384\n\tldr\tx2, [x2, #1000]\n\tmov\tw3, #1856                       // =0x740\n\tbl\t#73936\n\tadrp\tx16, #-24092672\n\tadd\tx16, x16, #1320\n\tadd\tx16, x16, #16\n\tmov\tx17, x0\n\tmovk\tx17, #52641, lsl #48\n\tpacda\tx16, x17\n\tstr\tx16, [x0]\n\tldp\tx29, x30, [sp], #16\n\tretab\n\thint\t#34\n\tpacibsp\n\tstp\tx20, x19, [sp, #-32]!\n\tstp\tx29, x30, [sp, #16]\n\tadd\tx29, sp, #16\n\tadrp\tx0, #-24088576\n\tadd\tx0, x0, #3624\n\tmov\tw1, #1856                       // =0x740\n\tbl\t#73704\n\tmov\tx19, x0\n\tadrp\tx20, #52912128\n\tadd\tx20, x20, #2984\n\tmov\tx1, x20\n"
+    }
+  },
+  "old_ios17_abi_reused": false,
+  "implementation_enabled": false,
+  "hardware_access_performed": false,
+  "static_contract": {
+    "provider_instance_size": "0x738d8",
+    "nub_instance_size": "0x740",
+    "nub_provider_offset": "0x88",
+    "aon_read_provider_slot": 384,
+    "aon_write_provider_slot": 385,
+    "provider_vptr_diversity": 52641,
+    "aon_read_diversity": 13516,
+    "aon_write_diversity": 61900,
+    "old_ios17_provider_instance_size": "0x4b8a8",
+    "old_ios17_aon_slots": [
+      320,
+      321
+    ]
+  },
+  "qualification": "Static original instruction evidence only; no replacement driver is enabled."
+}

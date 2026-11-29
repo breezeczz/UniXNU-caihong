@@ -1,0 +1,796 @@
+{
+  "device": "OPD2404",
+  "adb_serial": "e04f9d16",
+  "source": "out/root-diagnosis/stock-fdt.bin",
+  "source_sha256": "9fc87348758b2a617dbcea41d7e58c21fc4c32d896cc3822b03e1087d6829f85",
+  "composed_sha256": "4591e1dd6d90df4352d9922837fdf161b9d035e86e20916f524afdf346db1361",
+  "touch_path": "/soc/qcom,qupv3_1_geni_se@ac0000/spi@a90000/nt36532@0",
+  "facts": {
+    "wrapper": [
+      11272192,
+      8192
+    ],
+    "engine": [
+      11075584,
+      16384
+    ],
+    "engine_interrupt": [
+      0,
+      357,
+      4
+    ],
+    "wrapper_iommus": [
+      82,
+      163,
+      0
+    ],
+    "tlmm": [
+      251658240,
+      16777216
+    ],
+    "chip_select": 0,
+    "irq_gpio": 162,
+    "irq_flags": 8194,
+    "reset_gpio": 161,
+    "reset_flags": 0,
+    "cs_gpio": 51,
+    "cs_flags": 0,
+    "spi_max_hz": 12000000,
+    "tx_rx": [
+      60,
+      40
+    ],
+    "panel_coords": [
+      21200,
+      30000
+    ],
+    "display_coords": [
+      2120,
+      3000
+    ],
+    "max_contacts": 10
+  },
+  "pin_states": {
+    "/soc/qcom,qupv3_1_geni_se@ac0000/spi@a90000/nt36532@0:pinctrl-0": [
+      "/soc/pinctrl@f000000/pmx_ts_int_active/ts_int_active",
+      "/soc/pinctrl@f000000/pmx_ts_reset_active/ts_reset_active"
+    ],
+    "/soc/qcom,qupv3_1_geni_se@ac0000/spi@a90000:pinctrl-0": [
+      "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_mosi_active",
+      "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_miso_active",
+      "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_clk_active",
+      "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_cs_active"
+    ],
+    "/soc/qcom,qupv3_1_geni_se@ac0000/spi@a90000:pinctrl-1": [
+      "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_sleep",
+      "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_cs_sleep"
+    ]
+  },
+  "nodes": {
+    "/soc/qcom,qupv3_1_geni_se@ac0000/spi@a90000/nt36532@0": {
+      "status": [
+        "okay"
+      ],
+      "compatible": [
+        "novatek,nf_nt36532"
+      ],
+      "reg": [
+        0
+      ],
+      "chip-num": [
+        1
+      ],
+      "chip-name": [
+        "NT36532"
+      ],
+      "project_id": [
+        23926
+      ],
+      "firmware_name": [
+        "0X21N2NI9N19"
+      ],
+      "spi-max-frequency": [
+        12000000
+      ],
+      "interrupt-parent": [
+        197
+      ],
+      "interrupts": [
+        162,
+        8194
+      ],
+      "irq-gpio": [
+        197,
+        162,
+        8194
+      ],
+      "reset-gpio": [
+        197,
+        161,
+        0
+      ],
+      "cs-gpio": [
+        197,
+        51,
+        0
+      ],
+      "pinctrl-names": [
+        "default"
+      ],
+      "pinctrl-0": [
+        1472,
+        1473
+      ],
+      "touchpanel,irq_need_dev_resume_time": [
+        500
+      ],
+      "touchpanel,max-num-support": [
+        10
+      ],
+      "touchpanel,tx-rx-num": [
+        60,
+        40
+      ],
+      "touchpanel,panel-coords": [
+        21200,
+        30000
+      ],
+      "touchpanel,display-coords": [
+        2120,
+        3000
+      ],
+      "touchpanel,touchmajor-limit": [
+        0,
+        60
+      ],
+      "touchpanel,pen-tx-rx-num": [
+        12,
+        8
+      ],
+      "touchpanel,doze-tx-num": [
+        12
+      ],
+      "touchpanel,pen-panel-coords": [
+        21200,
+        30000
+      ],
+      "touchpanel,pen-max-pressure": [
+        16384
+      ],
+      "touchpanel,pen-max-tilt": [
+        60,
+        60
+      ],
+      "touchpanel,msecs-to-jiffies-time": [
+        100
+      ],
+      "touchpanel,smooth-level": [
+        255,
+        32,
+        64,
+        96,
+        128,
+        254
+      ],
+      "touchpanel,sensitive-level": [
+        255,
+        40,
+        30,
+        15,
+        9,
+        3
+      ],
+      "touchpanel,sensitive-level-charging": [
+        255,
+        50,
+        40,
+        25,
+        15,
+        8
+      ],
+      "tp_type": [
+        15
+      ],
+      "panel_type": [
+        15
+      ],
+      "platform_support_project": [
+        23926,
+        23927,
+        23976,
+        23978
+      ],
+      "platform_support_project_dir": [
+        23926,
+        23926,
+        23926,
+        23926
+      ],
+      "platform_support_project_commandline": [
+        "mdss_dsi_panel_csot_nt36532_2120_3000_dual_dsc_144hz_vid"
+      ],
+      "platform_support_project_external_name": [
+        "FA261"
+      ],
+      "vid_len": [
+        7
+      ],
+      "incell_screen": true,
+      "fw_edge_limit_support": true,
+      "black_gesture_support": true,
+      "charger_pump_support": true,
+      "esd_handle_support": true,
+      "black_gesture_test_support": true,
+      "game_switch_support": true,
+      "noflash_support": true,
+      "lcd_trigger_load_tp_fw_support": true,
+      "smart_gesture_support": true,
+      "pressure_report_support": true,
+      "pen_support": true,
+      "waterproof_support": true,
+      "irq_need_dev_resume_ok": true,
+      "fw_update_app_support": true,
+      "health_monitor_support": true,
+      "fw_update_in_probe_with_headfile": true,
+      "black_gesture_indep_support": true,
+      "report_rate_limit": true,
+      "touchpanel,button-type": [
+        4
+      ],
+      "firmware-data-0": {
+        "bytes": 249856,
+        "sha256": "fc6f5124d7f571f1090731b77fff0dcaf0abacbc2249b0dfa4891578919b1788"
+      }
+    },
+    "/soc/qcom,qupv3_1_geni_se@ac0000/spi@a90000": {
+      "compatible": [
+        "qcom,spi-geni"
+      ],
+      "reg": [
+        11075584,
+        16384
+      ],
+      "#address-cells": [
+        1
+      ],
+      "#size-cells": [
+        0
+      ],
+      "reg-names": [
+        "se_phys"
+      ],
+      "interrupts": [
+        0,
+        357,
+        4
+      ],
+      "clock-names": [
+        "se-clk"
+      ],
+      "clocks": [
+        44,
+        108
+      ],
+      "interconnect-names": [
+        "qup-core",
+        "qup-config",
+        "qup-memory"
+      ],
+      "interconnects": [
+        262,
+        39,
+        262,
+        577,
+        83,
+        3,
+        84,
+        545,
+        89,
+        7,
+        65,
+        512
+      ],
+      "pinctrl-names": [
+        "default",
+        "sleep"
+      ],
+      "pinctrl-0": [
+        1466,
+        1467,
+        1468,
+        1469
+      ],
+      "pinctrl-1": [
+        1470,
+        1471
+      ],
+      "dmas": [
+        266,
+        0,
+        4,
+        1,
+        64,
+        2,
+        266,
+        1,
+        4,
+        1,
+        64,
+        2
+      ],
+      "dma-names": [
+        "tx",
+        "rx"
+      ],
+      "spi-max-frequency": [
+        50000000
+      ],
+      "status": [
+        "ok"
+      ],
+      "phandle": [
+        1062
+      ],
+      "qcom,touch-active": [
+        "goodix,gt9916S"
+      ],
+      "qcom,la-vm": true
+    },
+    "/soc/qcom,qupv3_1_geni_se@ac0000": {
+      "compatible": [
+        "qcom,geni-se-qup"
+      ],
+      "reg": [
+        11272192,
+        8192
+      ],
+      "#address-cells": [
+        1
+      ],
+      "#size-cells": [
+        1
+      ],
+      "clock-names": [
+        "m-ahb",
+        "s-ahb"
+      ],
+      "clocks": [
+        44,
+        143,
+        44,
+        144
+      ],
+      "iommus": [
+        82,
+        163,
+        0
+      ],
+      "qcom,iommu-dma-addr-pool": [
+        1073741824,
+        268435456
+      ],
+      "qcom,iommu-geometry": [
+        1073741824,
+        268435456
+      ],
+      "qcom,iommu-dma": [
+        "fastmap"
+      ],
+      "dma-coherent": true,
+      "ranges": true,
+      "status": [
+        "ok"
+      ],
+      "phandle": [
+        1050
+      ]
+    },
+    "/soc/pinctrl@f000000": {
+      "compatible": [
+        "qcom,pineapple-pinctrl"
+      ],
+      "reg": [
+        251658240,
+        16777216
+      ],
+      "interrupts": [
+        0,
+        208,
+        4
+      ],
+      "gpio-controller": true,
+      "#gpio-cells": [
+        2
+      ],
+      "interrupt-controller": true,
+      "#interrupt-cells": [
+        2
+      ],
+      "wakeup-parent": [
+        46
+      ],
+      "qcom,gpios-reserved": [
+        36,
+        37,
+        38,
+        39,
+        74
+      ],
+      "phandle": [
+        197
+      ]
+    },
+    "/soc/pinctrl@f000000/pmx_ts_int_active/ts_int_active": {
+      "phandle": [
+        1472
+      ]
+    },
+    "/soc/pinctrl@f000000/pmx_ts_int_active/ts_int_active/mux": {
+      "pins": [
+        "gpio162"
+      ],
+      "function": [
+        "gpio"
+      ]
+    },
+    "/soc/pinctrl@f000000/pmx_ts_int_active/ts_int_active/config": {
+      "pins": [
+        "gpio162"
+      ],
+      "drive-strength": [
+        8
+      ],
+      "bias-disable": true,
+      "input-enable": true
+    },
+    "/soc/pinctrl@f000000/pmx_ts_reset_active/ts_reset_active": {
+      "phandle": [
+        1473
+      ]
+    },
+    "/soc/pinctrl@f000000/pmx_ts_reset_active/ts_reset_active/mux": {
+      "pins": [
+        "gpio161"
+      ],
+      "function": [
+        "gpio"
+      ]
+    },
+    "/soc/pinctrl@f000000/pmx_ts_reset_active/ts_reset_active/config": {
+      "pins": [
+        "gpio161"
+      ],
+      "drive-strength": [
+        8
+      ],
+      "output-low": true,
+      "bias-disable": true
+    },
+    "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_mosi_active": {
+      "phandle": [
+        1466
+      ]
+    },
+    "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_mosi_active/mux": {
+      "pins": [
+        "gpio49"
+      ],
+      "function": [
+        "qup1_se4_l1"
+      ]
+    },
+    "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_mosi_active/config": {
+      "pins": [
+        "gpio49"
+      ],
+      "drive-strength": [
+        6
+      ],
+      "bias-pull-down": true,
+      "bias-disable": true
+    },
+    "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_miso_active": {
+      "phandle": [
+        1467
+      ]
+    },
+    "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_miso_active/mux": {
+      "pins": [
+        "gpio48"
+      ],
+      "function": [
+        "qup1_se4_l0"
+      ]
+    },
+    "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_miso_active/config": {
+      "pins": [
+        "gpio48"
+      ],
+      "drive-strength": [
+        6
+      ],
+      "bias-pull-down": true,
+      "bias-disable": true
+    },
+    "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_clk_active": {
+      "phandle": [
+        1468
+      ]
+    },
+    "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_clk_active/mux": {
+      "pins": [
+        "gpio50"
+      ],
+      "function": [
+        "qup1_se4_l2"
+      ]
+    },
+    "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_clk_active/config": {
+      "pins": [
+        "gpio50"
+      ],
+      "drive-strength": [
+        6
+      ],
+      "bias-pull-down": true,
+      "bias-disable": true
+    },
+    "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_cs_active": {
+      "phandle": [
+        1469
+      ]
+    },
+    "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_cs_active/mux": {
+      "pins": [
+        "gpio51"
+      ],
+      "function": [
+        "qup1_se4_l3"
+      ]
+    },
+    "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_cs_active/config": {
+      "pins": [
+        "gpio51"
+      ],
+      "drive-strength": [
+        6
+      ],
+      "bias-pull-down": true,
+      "bias-disable": true
+    },
+    "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_sleep": {
+      "phandle": [
+        1470
+      ]
+    },
+    "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_sleep/mux": {
+      "pins": [
+        "gpio48",
+        "gpio49",
+        "gpio50"
+      ],
+      "function": [
+        "gpio"
+      ]
+    },
+    "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_sleep/config": {
+      "pins": [
+        "gpio48",
+        "gpio49",
+        "gpio50"
+      ],
+      "drive-strength": [
+        2
+      ],
+      "bias-pull-down": true,
+      "bias-disable": true
+    },
+    "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_cs_sleep": {
+      "phandle": [
+        1471
+      ]
+    },
+    "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_cs_sleep/mux": {
+      "pins": [
+        "gpio51"
+      ],
+      "function": [
+        "gpio"
+      ]
+    },
+    "/soc/pinctrl@f000000/qupv3_se4_spi_pins/qupv3_se4_spi_cs_sleep/config": {
+      "pins": [
+        "gpio51"
+      ],
+      "drive-strength": [
+        2
+      ],
+      "bias-disable": true
+    }
+  },
+  "firmware": {
+    "source_property": "firmware-data-0",
+    "bytes": 249856,
+    "sha256": "fc6f5124d7f571f1090731b77fff0dcaf0abacbc2249b0dfa4891578919b1788",
+    "live_and_composed_identical": true,
+    "file": ".cache/firmware/novatek/opd2404-stock-nt36532.bin",
+    "project_parser": {
+      "repository": "https://github.com/UniXNU/ShengNovatekTouch",
+      "revision": "3b44b1b7603eaadae942ea44ddc51bdcc48ad060",
+      "source_sha256": "6c641cce6e6edd320042a7c29fc44722e596e9c212d278ae3f02afed1faa66ba",
+      "command": [
+        "/usr/bin/clang-21",
+        "-std=c11",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "--ld-path=/usr/lib/llvm-21/bin/ld.lld",
+        "-I",
+        "/root/unixnuPad/sources/ShengNovatekTouch",
+        "/root/unixnuPad/tools/PadTouchFirmware.c",
+        "/root/unixnuPad/sources/ShengNovatekTouch/NvtProtocol.c",
+        "-o",
+        "/root/unixnuPad/.cache/touch/firmware-inspector"
+      ],
+      "result": {
+        "bytes": 249856,
+        "cascade_second_header": 1,
+        "partitions": [
+          {
+            "name": "ILM",
+            "bin_offset": 512,
+            "sram_address": 0,
+            "size": 123047,
+            "crc": 754984920
+          },
+          {
+            "name": "DLM",
+            "bin_offset": 139264,
+            "sram_address": 1048576,
+            "size": 82407,
+            "crc": 1669984814
+          },
+          {
+            "name": "Info-0",
+            "bin_offset": 217808,
+            "sram_address": 1127120,
+            "size": 0,
+            "crc": 3284517068
+          },
+          {
+            "name": "Info-1",
+            "bin_offset": 139264,
+            "sram_address": 1048576,
+            "size": 0,
+            "crc": 3775672515
+          },
+          {
+            "name": "Info-2",
+            "bin_offset": 156672,
+            "sram_address": 1065984,
+            "size": 0,
+            "crc": 3775672515
+          },
+          {
+            "name": "Info-3",
+            "bin_offset": 0,
+            "sram_address": 0,
+            "size": 0,
+            "crc": 0
+          },
+          {
+            "name": "Info-4",
+            "bin_offset": 0,
+            "sram_address": 0,
+            "size": 0,
+            "crc": 0
+          },
+          {
+            "name": "Info-5",
+            "bin_offset": 0,
+            "sram_address": 0,
+            "size": 0,
+            "crc": 0
+          },
+          {
+            "name": "Info-6",
+            "bin_offset": 0,
+            "sram_address": 0,
+            "size": 0,
+            "crc": 0
+          },
+          {
+            "name": "Info-7",
+            "bin_offset": 0,
+            "sram_address": 0,
+            "size": 0,
+            "crc": 0
+          },
+          {
+            "name": "Info-8",
+            "bin_offset": 0,
+            "sram_address": 0,
+            "size": 0,
+            "crc": 0
+          },
+          {
+            "name": "Info-9",
+            "bin_offset": 0,
+            "sram_address": 0,
+            "size": 0,
+            "crc": 0
+          },
+          {
+            "name": "Info-0",
+            "bin_offset": 0,
+            "sram_address": 0,
+            "size": 0,
+            "crc": 0
+          },
+          {
+            "name": "Info-1",
+            "bin_offset": 0,
+            "sram_address": 0,
+            "size": 0,
+            "crc": 0
+          },
+          {
+            "name": "Header",
+            "bin_offset": 0,
+            "sram_address": 1130984,
+            "size": 255,
+            "crc": 950613251
+          },
+          {
+            "name": "Header",
+            "bin_offset": 256,
+            "sram_address": 1131240,
+            "size": 255,
+            "crc": 3493952091
+          }
+        ]
+      },
+      "scope": "Host file parsing only; no chip identification or firmware download"
+    }
+  },
+  "runtime_enabled": true,
+  "hardware_qualified": false,
+  "gaps": [
+    "The GPIO SPI transport, signed firmware origin, packet checksum, normal scan state and native HID reports are recorded. Physical visual target alignment and desktop unlock remain unconfirmed.",
+    "The stock GENI GPI transfer path remains outside the current GPIO SPI implementation."
+  ],
+  "vendor_frame_format": {
+    "sources": [
+      {
+        "source": "https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8650/blob/0a4a245d2786bf25a9683cfc3839d6ee5b8562e4/vendor/oplus/kernel/touchpanel/oplus_touchscreen_v2/Novatek/NT36532_noflash/nvt_drivers_nt36532_noflash.c",
+        "sha256": "baa1ed55ec32f647907559bbfaa7b9590df05bb552a92af88bc75f3ff97105aa"
+      },
+      {
+        "source": "https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8650/blob/0a4a245d2786bf25a9683cfc3839d6ee5b8562e4/vendor/oplus/kernel/touchpanel/oplus_touchscreen_v2/Novatek/NT36532_noflash/nvt_drivers_nt36532_noflash.h",
+        "sha256": "2987382e130662dfff02713dff453d8f71b24dec48baee70707323fa1c37d394"
+      }
+    ],
+    "mode_selection": "Read the complemented firmware version and payload byte 12 at event buffer +0x78. 0xf1 selects high-resolution point coordinates.",
+    "event_buffer": "0x125800 for either vendor NT36532 topology",
+    "reports": {
+      "payload_bytes": 120,
+      "touch_bytes_with_checksum": 65,
+      "contact_count": 10,
+      "contact_bytes": 6,
+      "active_states": [
+        1,
+        2
+      ],
+      "contact_id_bits": [
+        3,
+        7
+      ],
+      "pen_offset": 65,
+      "pen_bytes_with_checksum": 14
+    },
+    "device_runtime_confirmed": true,
+    "integration": "Reuse existing nvt_bus and nvt_read for point framing. Confirm firmware protocol byte after download and publish coordinates through the existing HID snapshot interface."
+  },
+  "runtime_evidence": "evidence/opd2404-touch-transport.json"
+}

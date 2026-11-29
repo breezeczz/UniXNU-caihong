@@ -1,0 +1,13 @@
+{
+  "rejection": "DarwinBoot kernel parse Load Error",
+  "rejected_log": "out/first-device-boot/installed-ufs-loader/opd2404-uefi.log",
+  "corrected_kernel_parse_verified": true,
+  "input_member_subtype": "0x80000002",
+  "corrected_member_subtype": "0xc0000002",
+  "diff_offset": 1671179,
+  "diff_byte_before": 128,
+  "diff_byte_after": 192,
+  "code_and_fixups_identical": true,
+  "before_sha256": "040a594287c4e25cce2a9ad6e6e43b1f0db543c324d5356056bc1792864f229d",
+  "after_sha256": "c070ee79b333b0b9469d7e48e0b8d633ee48aaba7789647a9603e892eeabf797"
+}

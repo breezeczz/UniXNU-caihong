@@ -1,0 +1,79 @@
+{
+  "boot": "/root/unixnuPad/out/ufs-100g/unixnu-boot-panic-pc.fat",
+  "root": "/root/unixnuPad/out/ufs-100g/unixnu-root.img",
+  "data": "/root/unixnuPad/out/ufs-100g/unixnu-data.apfs",
+  "memory_window_bytes": 15032385536,
+  "memory_envelope": [
+    2171469824,
+    51539607552
+  ],
+  "cpu_count": 8,
+  "android_ramdisk_included": false,
+  "data_ramdisk_included": false,
+  "device_writes_performed": false,
+  "checkpoint": "panic-pc",
+  "bootstrap": {
+    "tcr_el1_boot": "0x800226519a519",
+    "tg0": 2,
+    "tg1": 1,
+    "l2_block_bytes": 33554432
+  },
+  "base_kernel_sha256": "d855f4b02de4209708c8a82c44f5e5f40aaee53bf28ef67b21d207503ca041d4",
+  "payload": {
+    "kernel_sha256": "e7abaf0c90e1a26208dbbdf3b99d7c686c52df3f3cb3546bd346cfc58e8908db",
+    "payload_kernel_sha256": "e7abaf0c90e1a26208dbbdf3b99d7c686c52df3f3cb3546bd346cfc58e8908db",
+    "adt_sha256": "ed86c5ea31a605429c06f9484a1607bd7945d82da073865429c1ceb0039ea951",
+    "kernel_args": "-v serial=3 vc-text=1 exec-log=1 smp=1 armcpu-diagnostics=1 opd2404-page-diag=1 timebase-hz=19200000 vm_compression_limit=524288 apfs-boot-shim=1 native-source-storage=1 native-ufs-root=1 pmgr=2 offline-mobile-graphics-load=1 offline-legacy-phase=4 offline-legacy-register=1 offline-legacy-gop=1 offline-legacy-pm=1 offline-legacy-validate=1 offline-legacy-transfer=1 offline-legacy-cpu-present=1 data-persist=2",
+    "trust_cache_sha256": "91a661102c46dc128e9ed21e2230a459769d36264073eb32f9e5075767e478bf",
+    "gpu_addon_sha256": "066f5deb277fba900602be9577fdcca267c4350927b6ba10d12d037d62e0c901",
+    "data_ramdisk_sha256": null,
+    "skip_setup": false,
+    "panic_screen": false,
+    "payload_sha256": "f70a807e882d3393ff935f295e7621b2e00645fab059702fbc3362da898408a9",
+    "payload_bytes": 1073741824,
+    "hardware_tested": false
+  },
+  "saved_pc_buckets": [
+    {
+      "low": "0xfffffff00bb5c3f8",
+      "high": "0xfffffff00bb5cd70",
+      "delay_seconds": 2
+    },
+    {
+      "low": "0xfffffff00bb5cd70",
+      "high": "0xfffffff00bb5d6e8",
+      "delay_seconds": 5
+    },
+    {
+      "low": "0xfffffff00bb5d6e8",
+      "high": "0xfffffff00bb5e060",
+      "delay_seconds": 8
+    },
+    {
+      "low": "0xfffffff00bb5e060",
+      "high": "0xfffffff00bb5e9d8",
+      "delay_seconds": 11
+    },
+    {
+      "low": "0xfffffff00bb5e9d8",
+      "high": "0xfffffff00bb5f350",
+      "delay_seconds": 14
+    },
+    {
+      "low": "0xfffffff00bb5f350",
+      "high": "0xfffffff00bb5fcc8",
+      "delay_seconds": 17
+    },
+    {
+      "low": "0xfffffff00bb5fcc8",
+      "high": "0xfffffff00bb60640",
+      "delay_seconds": 20
+    },
+    {
+      "low": "0xfffffff00bb60640",
+      "high": "0xfffffff00bb60fbc",
+      "delay_seconds": 23
+    }
+  ],
+  "other_delay_seconds": 26
+}

@@ -1,0 +1,99 @@
+{
+  "board": "OPD2404",
+  "soc": "SM8650",
+  "bound_serial": "e04f9d16",
+  "os_profile": "macos-27.3-26C5035r",
+  "track": "Track 2 - SM8650 4-domain CPU EPSS + L3 DVFS",
+  "boot_uuid": "7A3323D9-AF26-4100-9885-2A5C91627FFD",
+  "manifest": "out/power-caihong/track2-cpufreq-v1/payload-build.json",
+  "kernel_sha256": "21ba0c721f3df6f31712e9fee3e39788bdb17b8ca9b1373c51d1ec0aca16aadb",
+  "boot_fat_sha256": "33742ff6bf302682c39c27528a068167d2a7992fd15c3bd4e2a214726e3a42ae",
+  "runtime_identity": {
+    "hw.pagesize": 16384,
+    "hw.ncpu": 8,
+    "hw.perflevel0.logicalcpu": 6,
+    "hw.perflevel1.logicalcpu": 2
+  },
+  "sources": [
+    "package/PadCpuFreq.cpp",
+    "patches/xnu/opd2404-cpu-idle.patch"
+  ],
+  "domains": {
+    "d0": {
+      "base": "0x17d91000",
+      "cpus": [0, 1],
+      "cluster": "2x Cortex-A520 (E)",
+      "boot_pre_mhz": 1689,
+      "lut_rows": 18,
+      "range_mhz": [364, 2265],
+      "active_mhz": 2265
+    },
+    "d1": {
+      "base": "0x17d92000",
+      "cpus": [5, 6],
+      "cluster": "2x Cortex-A720-low (P)",
+      "boot_pre_mhz": 2956,
+      "lut_rows": 29,
+      "range_mhz": [499, 2956],
+      "active_mhz": 2956,
+      "idle_avg_mhz": 1319
+    },
+    "d2": {
+      "base": "0x17d93000",
+      "cpus": [7],
+      "cluster": "1x Cortex-X4 (Prime)",
+      "boot_pre_mhz": 3052,
+      "lut_rows": 35,
+      "range_mhz": [480, 3302],
+      "active_vote_mhz": 3302,
+      "active_state_mhz": 3052,
+      "idle_avg_mhz": 1032
+    },
+    "d3": {
+      "base": "0x17d94000",
+      "cpus": [2, 3, 4],
+      "cluster": "3x Cortex-A720-high (P)",
+      "boot_pre_mhz": 499,
+      "lut_rows": 32,
+      "range_mhz": [499, 3148],
+      "active_mhz": 3148,
+      "idle_avg_mhz": 1765
+    },
+    "l3": {
+      "base": "0x17d90000",
+      "vote_offset": "0x90",
+      "lut_rows": 18,
+      "range_mhz": [364, 2035],
+      "active_mhz": 2035
+    }
+  },
+  "benchmarks": {
+    "single_core_perl_20m_loop": {
+      "v6_baseline_boot_uuid": "156C24F6-D0C0-40E0-B126-1B6933E487A6",
+      "v6_baseline_real_s": 1.32,
+      "v6_baseline_user_s": 1.30,
+      "track2_real_s": 0.55,
+      "track2_user_s": 0.52,
+      "speedup": 2.40
+    },
+    "six_core_parallel_perl_20m_loop": {
+      "track2_real_s": 0.62,
+      "track2_user_s": 3.45,
+      "parallel_efficiency": 5.56
+    },
+    "openssl_sha256_256mib": {
+      "v6_baseline_real_s": 0.23,
+      "track2_real_s": 0.24,
+      "track2_user_s": 0.15
+    }
+  },
+  "security_and_subsystems_verified": {
+    "NativeAES_OPD2404UidDerivedKeys": true,
+    "AppleKeyStore_NativeKeyStoreEvents": true,
+    "AppleCredentialManager": true,
+    "fairplayd_running": true,
+    "iris33_video_stage": 6,
+    "audio_adsp_apps_gpr_ready": true,
+    "hw_opd2404_audio_status": "glink=3 channel=1 ready=1 state=2 queries=1 replies=1 errors=0 timeouts=0 dsp_status=1"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "observed_at": "2026-11-17T15:37:09.366935+00:00",
+  "device": "OPD2404",
+  "serial": "e04f9d16",
+  "slot": "_a",
+  "source": "/dev/block/by-name/uefi_a",
+  "output": ".cache/firmware/stock-uefi.img",
+  "bytes": 5242880,
+  "sha256": "48d9af01ab249c2b366996432f758a1b4444bdd1cbe2fa4c50a989db0f70a1bb",
+  "boot_header_magic": "ANDROID!",
+  "read_only": true
+}

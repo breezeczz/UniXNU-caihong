@@ -1,0 +1,30 @@
+{
+  "original_kernelcache_sha256": "d1003b5143ffd88439b4d45b6017f587171cfe6855660bed05370a2ea5db9fe9",
+  "source_sha256": "8e9137b119d9d226890dead711db0680ed5ffb770ee2707e0e2e91d81828cd9d",
+  "compiled_object_sha256": "65e4bc2bcbceb77f3c96c08633d4a695779a07af201b1572fdbf90fd5424607a",
+  "archive_sha256": "a62fcc0aeead3d7d540363638dee276fbc81d6c45545f968dfd53f56acf80111",
+  "provider_bytes": 473304,
+  "virtual_entries": 544,
+  "authenticated_entries_checked": 544,
+  "bindings": {
+    "__ZN9ApplePMGRC2EPK11OSMetaClass": "0xfffffe0009897c48",
+    "__ZN9ApplePMGRD2Ev": "0xfffffe0009897e18",
+    "__ZN9ApplePMGR13padGuard21358Ev": "0xfffffe00098d922c",
+    "__ZN9ApplePMGR13padWrite41493Ej": "0xfffffe00098d9238",
+    "_pad_original_pmgr_nub_create": "0xfffffe00098ebac8",
+    "_pad_original_pmgr_nub_read": "0xfffffe00098ef408",
+    "_pad_original_pmgr_nub_write": "0xfffffe00098ece48",
+    "__ZN9ApplePMGR12padGuard8120Ev": "0xfffffe00098d9144",
+    "__ZN9ApplePMGR13padGuard18412Ev": "0xfffffe00098d91d0",
+    "__ZN9ApplePMGR14padGuard193890Ev": "0xfffffe00098d938c"
+  },
+  "nub_state_query_slots": {
+    "343": "__ZN9ApplePMGR6_pmpV2Ev",
+    "370": "__ZN9ApplePMGR13inBringupModeEv",
+    "400": "__ZN9ApplePMGR10_ptdExistsEv"
+  },
+  "original_code_modified": false,
+  "power_operations_implemented": false,
+  "runtime_qualified": false,
+  "test_suites_run": false
+}

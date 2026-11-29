@@ -1,0 +1,44 @@
+{
+  "boot": "/root/unixnuPad/out/ufs-100g/unixnu-boot-boot-trace.fat",
+  "root": "/root/unixnuPad/out/ufs-100g/unixnu-root.img",
+  "data": "/root/unixnuPad/out/ufs-100g/unixnu-data.apfs",
+  "memory_window_bytes": 15032385536,
+  "memory_envelope": [
+    2171469824,
+    51539607552
+  ],
+  "cpu_count": 8,
+  "android_ramdisk_included": false,
+  "data_ramdisk_included": false,
+  "device_writes_performed": false,
+  "checkpoint": "boot-trace",
+  "bootstrap": {
+    "tcr_el1_boot": "0x800226519a511",
+    "tg0": 2,
+    "tg1": 1,
+    "ttbr0_va_bits": 47,
+    "ttbr1_va_bits": 39,
+    "l2_block_bytes": 33554432
+  },
+  "base_kernel_sha256": "7b5b690b7baa2f6004c27f89a02eee9d60af7f2791eabddd881f537321ea9e26",
+  "payload": {
+    "kernel_sha256": "7b5b690b7baa2f6004c27f89a02eee9d60af7f2791eabddd881f537321ea9e26",
+    "payload_kernel_sha256": "7b5b690b7baa2f6004c27f89a02eee9d60af7f2791eabddd881f537321ea9e26",
+    "adt_sha256": "23736df4e08025640929d4655fdca4d3b76e5e3f52fbb06ab5a2a76cf8028013",
+    "kernel_args": "-v serial=3 vc-text=1 exec-log=1 smp=1 armcpu-diagnostics=1 opd2404-page-diag=1 timebase-hz=19200000 vm_compression_limit=524288 apfs-boot-shim=1 native-source-storage=1 native-ufs-root=1 pmgr=2 offline-mobile-graphics-load=1 offline-legacy-phase=4 offline-legacy-register=1 offline-legacy-gop=1 offline-legacy-pm=1 offline-legacy-validate=1 offline-legacy-transfer=1 offline-legacy-cpu-present=1 cpus=1 opd2404-desktop-window=1 data-persist=2 opd2404-ufs-poll=1 opd2404-boot-trace=1 gpu-addon=1",
+    "trust_cache_sha256": "47f3e843bb560e763858ab58690485486e371a1ade3b28e10c6b6064116849eb",
+    "gpu_addon_sha256": "d655c1f38d101abd72b90a0a76fa882819c9fef2fd5e187db152e2392b7343f2",
+    "data_ramdisk_sha256": null,
+    "skip_setup": false,
+    "panic_screen": false,
+    "payload_sha256": "4b838c176175b98b6f364f98e695d2c064051231ec82f4406b34d1bbee29d48d",
+    "payload_bytes": 1073741824,
+    "hardware_tested": false
+  },
+  "metal_runtime": "/root/unixnuPad/out/gpu-a750-inputs/linux-metal-payload/build.json",
+  "boot_trace": {
+    "offset_bytes": 1072693248,
+    "bytes": 1048576,
+    "token": "4b463f67617b6080"
+  }
+}

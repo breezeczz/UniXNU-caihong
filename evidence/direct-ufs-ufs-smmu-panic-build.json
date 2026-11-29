@@ -1,0 +1,94 @@
+{
+  "boot": "/root/unixnuPad/out/ufs-100g/unixnu-boot-ufs-smmu-panic.fat",
+  "root": "/root/unixnuPad/out/ufs-100g/unixnu-root.img",
+  "data": "/root/unixnuPad/out/ufs-100g/unixnu-data.apfs",
+  "memory_window_bytes": 15032385536,
+  "memory_envelope": [
+    2171469824,
+    51539607552
+  ],
+  "cpu_count": 8,
+  "android_ramdisk_included": false,
+  "data_ramdisk_included": false,
+  "device_writes_performed": false,
+  "checkpoint": "ufs-smmu-panic",
+  "bootstrap": {
+    "tcr_el1_boot": "0x800226519a519",
+    "tg0": 2,
+    "tg1": 1,
+    "l2_block_bytes": 33554432
+  },
+  "base_kernel_sha256": "558fabed84f2422d8c6aaa20cdc4580124a47004b859f95c330e1929a0ac244a",
+  "payload": {
+    "kernel_sha256": "92253a1b0075f553348a3653d2022c141e621fb56bd929dd0181e3b63ac689b5",
+    "payload_kernel_sha256": "92253a1b0075f553348a3653d2022c141e621fb56bd929dd0181e3b63ac689b5",
+    "adt_sha256": "74f28c31282d04a714287aee7a8a5427f9f7ab4597d87e214fc127763aa0b7bb",
+    "kernel_args": "-v serial=3 vc-text=1 exec-log=1 smp=1 armcpu-diagnostics=1 opd2404-page-diag=1 timebase-hz=19200000 vm_compression_limit=524288 apfs-boot-shim=1 native-source-storage=1 native-ufs-root=1 pmgr=2 offline-mobile-graphics-load=1 offline-legacy-phase=4 offline-legacy-register=1 offline-legacy-gop=1 offline-legacy-pm=1 offline-legacy-validate=1 offline-legacy-transfer=1 offline-legacy-cpu-present=1 data-persist=2",
+    "trust_cache_sha256": "91a661102c46dc128e9ed21e2230a459769d36264073eb32f9e5075767e478bf",
+    "gpu_addon_sha256": "066f5deb277fba900602be9577fdcca267c4350927b6ba10d12d037d62e0c901",
+    "data_ramdisk_sha256": null,
+    "skip_setup": false,
+    "panic_screen": false,
+    "payload_sha256": "246efd59395bdca4d966a618ee253c1d9d4918a8434a1a3dc5eabab03a73f30d",
+    "payload_bytes": 1073741824,
+    "hardware_tested": false
+  },
+  "ufs_smmu_reset_delays": [
+    {
+      "delay_seconds": 1,
+      "reason": "SMMU MMIO map failed"
+    },
+    {
+      "delay_seconds": 3,
+      "reason": "SMMU AArch64 stage 1 unsupported"
+    },
+    {
+      "delay_seconds": 5,
+      "reason": "DMA exceeds SMMU address width"
+    },
+    {
+      "delay_seconds": 7,
+      "reason": "unsupported SMMU geometry"
+    },
+    {
+      "delay_seconds": 9,
+      "reason": "no free context bank"
+    },
+    {
+      "delay_seconds": 11,
+      "reason": "conflicting UFS stream mapping"
+    },
+    {
+      "delay_seconds": 13,
+      "reason": "reserved context bank already used"
+    },
+    {
+      "delay_seconds": 15,
+      "reason": "reserved context bank not bypass"
+    },
+    {
+      "delay_seconds": 17,
+      "reason": "no free stream-match group"
+    },
+    {
+      "delay_seconds": 19,
+      "reason": "SMMU bypass disable readback"
+    },
+    {
+      "delay_seconds": 21,
+      "reason": "SMMU VA64 bypass readback"
+    },
+    {
+      "delay_seconds": 23,
+      "reason": "SMMU stream context readback"
+    },
+    {
+      "delay_seconds": 25,
+      "reason": "SMMU stream mapping readback"
+    },
+    {
+      "delay_seconds": 27,
+      "reason": "unknown SMMU configuration error"
+    }
+  ]
+}

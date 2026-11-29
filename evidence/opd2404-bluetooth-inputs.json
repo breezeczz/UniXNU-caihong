@@ -1,0 +1,1088 @@
+{
+  "serial": "e04f9d16",
+  "device": "OPD2404",
+  "time_utc": "2026-11-22T06:09:15.580454+00:00",
+  "stock_fdt_sha256": "9fc87348758b2a617dbcea41d7e58c21fc4c32d896cc3822b03e1087d6829f85",
+  "upstream_qca_bluetooth": "effe4ec5c57cd400a5f818b21c9903fef237edbc",
+  "dt_uart": {
+    "node": "/soc/qcom,qupv3_2_geni_se@8c0000/qcom,qup_uart@898000",
+    "reg": [
+      9011200,
+      16384
+    ],
+    "clock": {
+      "controller": "/soc/clock-controller@100000",
+      "id": 133
+    },
+    "interrupt": {
+      "controller": "/soc/interrupt-controller@17100000",
+      "spi": 461,
+      "intid": 493,
+      "flags": 4
+    },
+    "rx_wake": {
+      "controller": "/soc/pinctrl@f000000",
+      "gpio": 27,
+      "flags": 4,
+      "byte": 253
+    },
+    "pin_states": {
+      "default": [
+        {
+          "node": "/soc/pinctrl@f000000/qupv3_se14_4uart_pins/qupv3_se14_default_cts",
+          "properties": {
+            "mux": {
+              "pins": [
+                "gpio24"
+              ],
+              "function": [
+                "gpio"
+              ]
+            },
+            "config": {
+              "pins": [
+                "gpio24"
+              ],
+              "drive-strength": [
+                2
+              ],
+              "bias-disable": true
+            }
+          }
+        },
+        {
+          "node": "/soc/pinctrl@f000000/qupv3_se14_4uart_pins/qupv3_se14_default_rts",
+          "properties": {
+            "mux": {
+              "pins": [
+                "gpio25"
+              ],
+              "function": [
+                "gpio"
+              ]
+            },
+            "config": {
+              "pins": [
+                "gpio25"
+              ],
+              "drive-strength": [
+                2
+              ],
+              "bias-pull-down": true
+            }
+          }
+        },
+        {
+          "node": "/soc/pinctrl@f000000/qupv3_se14_4uart_pins/qupv3_se14_default_tx",
+          "properties": {
+            "mux": {
+              "pins": [
+                "gpio26"
+              ],
+              "function": [
+                "gpio"
+              ]
+            },
+            "config": {
+              "pins": [
+                "gpio26"
+              ],
+              "drive-strength": [
+                2
+              ],
+              "bias-pull-up": true
+            }
+          }
+        },
+        {
+          "node": "/soc/pinctrl@f000000/qupv3_se14_4uart_pins/qupv3_se14_default_rx",
+          "properties": {
+            "mux": {
+              "pins": [
+                "gpio27"
+              ],
+              "function": [
+                "gpio"
+              ]
+            },
+            "config": {
+              "pins": [
+                "gpio27"
+              ],
+              "drive-strength": [
+                2
+              ],
+              "bias-pull-down": true
+            }
+          }
+        }
+      ],
+      "active": [
+        {
+          "node": "/soc/pinctrl@f000000/qupv3_se14_4uart_pins/qupv3_se14_cts",
+          "properties": {
+            "mux": {
+              "pins": [
+                "gpio24"
+              ],
+              "function": [
+                "qup2_se6_l0"
+              ]
+            },
+            "config": {
+              "pins": [
+                "gpio24"
+              ],
+              "drive-strength": [
+                2
+              ],
+              "bias-disable": true
+            }
+          }
+        },
+        {
+          "node": "/soc/pinctrl@f000000/qupv3_se14_4uart_pins/qupv3_se14_rts",
+          "properties": {
+            "mux": {
+              "pins": [
+                "gpio25"
+              ],
+              "function": [
+                "qup2_se6_l1"
+              ]
+            },
+            "config": {
+              "pins": [
+                "gpio25"
+              ],
+              "drive-strength": [
+                2
+              ],
+              "bias-pull-down": true
+            }
+          }
+        },
+        {
+          "node": "/soc/pinctrl@f000000/qupv3_se14_4uart_pins/qupv3_se14_tx",
+          "properties": {
+            "mux": {
+              "pins": [
+                "gpio26"
+              ],
+              "function": [
+                "qup2_se6_l2"
+              ]
+            },
+            "config": {
+              "pins": [
+                "gpio26"
+              ],
+              "drive-strength": [
+                2
+              ],
+              "bias-pull-up": true
+            }
+          }
+        },
+        {
+          "node": "/soc/pinctrl@f000000/qupv3_se14_4uart_pins/qupv3_se14_rx",
+          "properties": {
+            "mux": {
+              "pins": [
+                "gpio27"
+              ],
+              "function": [
+                "qup2_se6_l3"
+              ]
+            },
+            "config": {
+              "pins": [
+                "gpio27"
+              ],
+              "drive-strength": [
+                2
+              ],
+              "bias-disable": true
+            }
+          }
+        }
+      ],
+      "sleep": [
+        {
+          "node": "/soc/pinctrl@f000000/qupv3_se14_4uart_pins/qupv3_se14_cts",
+          "properties": {
+            "mux": {
+              "pins": [
+                "gpio24"
+              ],
+              "function": [
+                "qup2_se6_l0"
+              ]
+            },
+            "config": {
+              "pins": [
+                "gpio24"
+              ],
+              "drive-strength": [
+                2
+              ],
+              "bias-disable": true
+            }
+          }
+        },
+        {
+          "node": "/soc/pinctrl@f000000/qupv3_se14_4uart_pins/qupv3_se14_rts",
+          "properties": {
+            "mux": {
+              "pins": [
+                "gpio25"
+              ],
+              "function": [
+                "qup2_se6_l1"
+              ]
+            },
+            "config": {
+              "pins": [
+                "gpio25"
+              ],
+              "drive-strength": [
+                2
+              ],
+              "bias-pull-down": true
+            }
+          }
+        },
+        {
+          "node": "/soc/pinctrl@f000000/qupv3_se14_4uart_pins/qupv3_se14_tx",
+          "properties": {
+            "mux": {
+              "pins": [
+                "gpio26"
+              ],
+              "function": [
+                "qup2_se6_l2"
+              ]
+            },
+            "config": {
+              "pins": [
+                "gpio26"
+              ],
+              "drive-strength": [
+                2
+              ],
+              "bias-pull-up": true
+            }
+          }
+        },
+        {
+          "node": "/soc/pinctrl@f000000/qupv3_se14_4uart_pins/qupv3_se14_default_rx",
+          "properties": {
+            "mux": {
+              "pins": [
+                "gpio27"
+              ],
+              "function": [
+                "gpio"
+              ]
+            },
+            "config": {
+              "pins": [
+                "gpio27"
+              ],
+              "drive-strength": [
+                2
+              ],
+              "bias-pull-down": true
+            }
+          }
+        }
+      ],
+      "shutdown": [
+        {
+          "node": "/soc/pinctrl@f000000/qupv3_se14_4uart_pins/qupv3_se14_default_cts",
+          "properties": {
+            "mux": {
+              "pins": [
+                "gpio24"
+              ],
+              "function": [
+                "gpio"
+              ]
+            },
+            "config": {
+              "pins": [
+                "gpio24"
+              ],
+              "drive-strength": [
+                2
+              ],
+              "bias-disable": true
+            }
+          }
+        },
+        {
+          "node": "/soc/pinctrl@f000000/qupv3_se14_4uart_pins/qupv3_se14_default_rts",
+          "properties": {
+            "mux": {
+              "pins": [
+                "gpio25"
+              ],
+              "function": [
+                "gpio"
+              ]
+            },
+            "config": {
+              "pins": [
+                "gpio25"
+              ],
+              "drive-strength": [
+                2
+              ],
+              "bias-pull-down": true
+            }
+          }
+        },
+        {
+          "node": "/soc/pinctrl@f000000/qupv3_se14_4uart_pins/qupv3_se14_default_tx",
+          "properties": {
+            "mux": {
+              "pins": [
+                "gpio26"
+              ],
+              "function": [
+                "gpio"
+              ]
+            },
+            "config": {
+              "pins": [
+                "gpio26"
+              ],
+              "drive-strength": [
+                2
+              ],
+              "bias-pull-up": true
+            }
+          }
+        },
+        {
+          "node": "/soc/pinctrl@f000000/qupv3_se14_4uart_pins/qupv3_se14_default_rx",
+          "properties": {
+            "mux": {
+              "pins": [
+                "gpio27"
+              ],
+              "function": [
+                "gpio"
+              ]
+            },
+            "config": {
+              "pins": [
+                "gpio27"
+              ],
+              "drive-strength": [
+                2
+              ],
+              "bias-pull-down": true
+            }
+          }
+        }
+      ]
+    }
+  },
+  "power": {
+    "node": "/soc/bt_kiwi",
+    "compatible": [
+      "qcom,kiwi"
+    ],
+    "pins": {
+      "qcom,bt-reset-gpio": [
+        17,
+        0
+      ],
+      "qcom,wl-reset-gpio": [
+        16,
+        0
+      ],
+      "qcom,bt-sw-ctrl-gpio": [
+        18,
+        0
+      ]
+    },
+    "rails": [
+      {
+        "name": "qcom,bt-vdd-rfa2-supply",
+        "regulator": "/soc/rsc@17a00000/drv@2/rpmh-regulator-smpc6/regulator-pm-v6c-s6",
+        "settings": [
+          1864000,
+          1864000,
+          0,
+          1
+        ],
+        "also_used_by_wifi": [
+          "vdd-wlan-rfa1-supply"
+        ]
+      },
+      {
+        "name": "qcom,bt-vdd-rfa1-supply",
+        "regulator": "/soc/rsc@17a00000/drv@2/rpmh-regulator-smpc1/regulator-pm-v6c-s1",
+        "settings": [
+          1316000,
+          1316000,
+          0,
+          1
+        ],
+        "also_used_by_wifi": [
+          "vdd-wlan-rfa2-supply"
+        ]
+      },
+      {
+        "name": "qcom,bt-vdd-rfaOp8-supply",
+        "regulator": "/soc/rsc@17a00000/drv@2/rpmh-regulator-smpc3/regulator-pm-v6c-s3",
+        "settings": [
+          916000,
+          916000,
+          0,
+          1
+        ],
+        "also_used_by_wifi": [
+          "vdd-wlan-dig-supply"
+        ]
+      },
+      {
+        "name": "qcom,bt-vdd-aon-supply",
+        "regulator": "/soc/rsc@17a00000/drv@2/rpmh-regulator-smpc3/regulator-pm-v6c-s3",
+        "settings": [
+          916000,
+          916000,
+          0,
+          1
+        ],
+        "also_used_by_wifi": [
+          "vdd-wlan-dig-supply"
+        ]
+      },
+      {
+        "name": "qcom,bt-vdd-dig-supply",
+        "regulator": "/soc/rsc@17a00000/drv@2/rpmh-regulator-smpc3/regulator-pm-v6c-s3",
+        "settings": [
+          916000,
+          916000,
+          0,
+          1
+        ],
+        "also_used_by_wifi": [
+          "vdd-wlan-dig-supply"
+        ]
+      },
+      {
+        "name": "qcom,bt-vdd12-io-supply",
+        "regulator": "/soc/rsc@17a00000/drv@2/rpmh-regulator-ldoc3/regulator-pm-v6c-l3",
+        "settings": [
+          1200000,
+          1200000,
+          0,
+          1
+        ],
+        "also_used_by_wifi": [
+          "vdd-wlan-io12-supply"
+        ]
+      },
+      {
+        "name": "qcom,bt-vdd18-aon-supply",
+        "regulator": "/soc/rsc@17a00000/drv@2/rpmh-regulator-ldob15/regulator-pm-humu-l15",
+        "settings": [
+          1800000,
+          1800000,
+          0,
+          1
+        ],
+        "also_used_by_wifi": [
+          "vdd-wlan-io-supply"
+        ]
+      }
+    ]
+  },
+  "android": {
+    "hal": "android.hardware.bluetooth@1.1-service-qti",
+    "hsuart_sysfs": "/sys/firmware/devicetree/base/soc/qcom,qupv3_2_geni_se@8c0000/qcom,qup_uart@898000",
+    "keyboard_contact_sysfs": "/sys/firmware/devicetree/base/soc/qcom,qupv3_1_geni_se@ac0000/qcom,qup_uart@a9c000",
+    "initial_enabled": false,
+    "reached_on": true,
+    "uart_fds": [
+      "/dev/ttyHS0"
+    ],
+    "firmware_names_seen": [
+      "hmtbtfw20.tlv",
+      "hmtnv10.bin",
+      "hmtnv20.b00",
+      "hmtnv20.bin"
+    ],
+    "uart_names_in_hal_log": [
+      "/dev/ttyHS0"
+    ],
+    "firmware_hashes": {
+      "hmtbtfw20.tlv": "7ea1255774e940be52ec2519e54ee2c94dfaaae5e4c3c417cd4eed0bd439c868",
+      "hmtnv10.bin": "a30edb90ec64e4cab9c99ffa2340f3fa610ed72df98d5747df4525dea18d2e71",
+      "hmtnv20.bin": "5f96f5d9aeeab63a3e4209961ae017b66d555e22e1eedb510c9727f587bb26f2"
+    },
+    "controller_version_log_fields": [
+      [
+        "Product ID",
+        "0x00000019"
+      ],
+      [
+        "Product ID",
+        "0x0019"
+      ],
+      [
+        "SOC Version",
+        "0x40170200"
+      ],
+      [
+        "product_id",
+        "25"
+      ]
+    ],
+    "restored_off": true,
+    "rfkill_state_reported_on_while_hal_open": false,
+    "board_id": 0,
+    "hardware_soc_version": "0x40170200",
+    "hardware_product_id": "0x19",
+    "selected_firmware": {
+      "hmtbtfw20.tlv": {
+        "stock_path": "/vendor/bt_firmware/image/hmtbtfw20.tlv",
+        "local_path": "out/bluetooth-wcn7850/firmware/hmtbtfw20.tlv",
+        "bytes": 280628,
+        "sha256": "7ea1255774e940be52ec2519e54ee2c94dfaaae5e4c3c417cd4eed0bd439c868"
+      },
+      "hmtnv20.bin": {
+        "stock_path": "/vendor/bt_firmware/image/hmtnv20.bin",
+        "local_path": "out/bluetooth-wcn7850/firmware/hmtnv20.bin",
+        "bytes": 9480,
+        "sha256": "5f96f5d9aeeab63a3e4209961ae017b66d555e22e1eedb510c9727f587bb26f2"
+      }
+    },
+    "uart_driver_readback": {
+      "mode": "SE_DMA",
+      "driver": "1.1",
+      "version": "FW ver=0x55, HW ver=3.13.0"
+    },
+    "public_address": {
+      "serial": "e04f9d16",
+      "capture_command": "python3 scripts/build_pad_bluetooth.py --capture-address",
+      "local_path": "private/opd2404-bluetooth-address.bin",
+      "public_address_in_display_order": true,
+      "sha256": "3a243cb2a2f682bd96c84001a0f748726af59c918479663268f246dcab070f64",
+      "android_sources": [
+        "settings secure bluetooth_address",
+        "bt_config.conf Adapter/Address",
+        "persist.vendor.service.bdroid.bdaddr (reverse byte order)"
+      ],
+      "scope": "Only the local controller identity was collected. All three stock sources agreed."
+    }
+  },
+  "macos_hci_verified": true,
+  "wireless_keyboard_pairing_verified": false,
+  "upstream_reusable": "QcaBluetooth H4/IBS, WCN7850 Linux initialization, GENI engine, and macOS qbt_tty serial front end",
+  "remaining_board_work": "Native WCN7850 initialization for the stock pairing service, followed by system power, peer pairing, bond persistence, and wireless HID.",
+  "portable_build": "out/bluetooth-wcn7850/portable-build.json",
+  "wrapper": {
+    "node": "/soc/qcom,qupv3_2_geni_se@8c0000",
+    "reg": [
+      9175040,
+      8192
+    ],
+    "iommu": "/soc/apps-smmu@15000000",
+    "stream_id": 1059,
+    "stream_mask": 0,
+    "iova_pool": [
+      1073741824,
+      268435456
+    ],
+    "clocks": {
+      "m-ahb": 147,
+      "s-ahb": 148
+    },
+    "stock_iommu_group": "/sys/kernel/iommu_groups/1",
+    "stock_group_members": [
+      "8c0000.qcom,qupv3_2_geni_se"
+    ]
+  },
+  "gcc_matching_sm8650_source": {
+    "local": ".cache/gcc-sm8650.c",
+    "sha256": "6ee6c944603f0103fc8b133654590dd397ed8f7c90716f5e5cbc4f7250a65411",
+    "clock_branches": {
+      "gcc_qupv3_wrap2_s6_clk": {
+        "halt_reg": 124756,
+        "enable_reg": 335888,
+        "enable_bit": 10
+      },
+      "gcc_qupv3_wrap_2_m_ahb_clk": {
+        "halt_reg": 144012,
+        "enable_reg": 335888,
+        "enable_bit": 2
+      },
+      "gcc_qupv3_wrap_2_s_ahb_clk": {
+        "halt_reg": 144016,
+        "enable_reg": 335888,
+        "enable_bit": 1
+      }
+    },
+    "se6_cmd_rcgr": 124768
+  },
+  "macos_daemon_transport": {
+    "serial_driver": "sources/UniXNU-sheng/drivers/QcaBluetooth/src/qbt_tty.c",
+    "donor_packager": "sources/UniXNU-sheng/scripts/build-bluetooth-userspace.py",
+    "donor_daemon_routing": "sources/UniXNU-sheng/drivers/QcaBluetooth/tools/native_macos27.py",
+    "built_for_caihong": [
+      "WCN7850 initialization and H4/IBS",
+      "GENI",
+      "macOS BSD serial device"
+    ],
+    "driver_device": "/dev/cu.BLTH",
+    "original_daemon_observed_opening_device": true,
+    "donor_userspace_installed_on_caihong": false,
+    "remaining": "Supply an initialization backend compatible with the real WCN7850 for the stock macOS transport. Stock bluetoothd selects a Broadcom probe on the internal UART path. Its system power remains Off.",
+    "stock_matching": "out/bluetooth-wcn7850/native-driver-matching.json",
+    "stock_providers": {
+      "onboard_uart": [
+        "AppleARMIODevice",
+        "AppleOnboardSerialSync"
+      ],
+      "third_party_pcie_device_matches": [
+        "0x792a14c3",
+        "0x792b14c3",
+        "0x793b14c3"
+      ],
+      "board": "The WCN7850 Bluetooth HCI transport is on QUP2 SE6, independently of its PCIe Wi-Fi function."
+    },
+    "kernel_collection": {
+      "daily_member": "com.apple.iokit.IOBluetoothFamily",
+      "onboard_module_in_daily": false,
+      "onboard_module_in_physical_reference_collection": false,
+      "onboard_module_in_vma2_comparison_collection": true,
+      "system_bluetooth_firmware_filenames": 141,
+      "filenames_matching_qca_wcn_or_hmt": 0
+    },
+    "os_transport_encoding": {
+      "os_build": "26C5035r",
+      "stock_bluetoothd_arm64e_sha256": "82e244d5dcafbc150e820416ac7037debc9def106eae043ee51ed4e2c84e7721",
+      "stock_selector": {
+        "USB": 0,
+        "UART": 3,
+        "PCIe": 7
+      },
+      "registry_lookup": "The stock arm64e transport selector uses IOServiceNameMatching followed by IORegistryEntrySearchCFProperty on the IODeviceTree plane and reads four bytes of transport-encoding. Its board-ID fallback explicitly returns 3 on the UART branch.",
+      "previous_board_value": 1,
+      "qualification": {
+        "trial": "out/power-caihong/bt-macos-serial-200/accounting.json",
+        "boot_uuid": "f7f6883d15be421080bd70696fd8ca8e",
+        "decoded_events": 611134,
+        "framework": {
+          "hci_version": 13,
+          "manufacturer": 29,
+          "passive_advertising_events": 439,
+          "passive_scan_stopped": true,
+          "profiler_controller": true,
+          "profiler_state": "Off",
+          "framework_power": "0",
+          "chipset_match_error": true,
+          "user_agent_bootstrap": 0,
+          "user_power_after": 0,
+          "power_call_returned": true,
+          "late_profiler_state": "Off",
+          "profiler_transport": "UART"
+        },
+        "raw_advertising_events": 439,
+        "bluetoothd_successful_serial_opens": 25,
+        "bluetoothd_instances": 27,
+        "selected_for_resident": false,
+        "lifecycle": "out/power-caihong/bt-macos-serial-200/native-radio-lifecycle.json",
+        "native_restart_reason": "108: HCI Initialization Failed",
+        "native_restarts_with_this_reason": 25,
+        "reason_report": "out/power-caihong/bt-macos-serial-200/native-restart-reason.json"
+      }
+    },
+    "native_uart_failure": {
+      "scope": "out/power-caihong/bt-macos-serial-hci/native-hci-initialization.json",
+      "first_rejected_opcode": "0xfc79",
+      "status": "0x01",
+      "description": "The stock UART path issues Broadcom Read Verbose Config Version Info to WCN7850. The radio returns Unknown HCI Command. Standard Read Local Version succeeds on the same transport. The earlier boot of the native path logged 25 restarts with HCI initialization error 108.",
+      "native_selection": "The stock 26C5035r daemon contains an explicit third-party chipset selection for a detected external USB dongle. Its NVRAM switch controls selection of that dongle. On the actual internal UART, encoding 3 selected the Broadcom initialization. No WCN7850 internal-UART selection was identified.",
+      "with_stock_address_and_hid_driver": "out/power-caihong/bt-stock-identity-native-hid/native-initialization.json"
+    },
+    "controller_path_inventory": "out/bluetooth-wcn7850/native-controller-paths.json",
+    "classic_hid": {
+      "driver": "com.apple.driver.IOBluetoothHIDDriver",
+      "provider": "IOBluetoothL2CAPChannel",
+      "psm": 17,
+      "stock_matching": "out/bluetooth-wcn7850/native-driver-matching.json",
+      "strict_prelink": "out/power-caihong/native-family-link/bluetooth-hid/kernel.json",
+      "retained": true,
+      "missing": {},
+      "stubbed": {},
+      "physical_wireless_keyboard_protocol": "unverified",
+      "keyboard_pairing_verified": false,
+      "notes": "This is the stock generic Bluetooth Classic HID channel driver. The control channel can only match after a wireless connection. It does not initialize the UART controller.",
+      "booted_collection": "out/power-caihong/bt-stock-hid-profile/xnu/boot-trace.json",
+      "resident_readback": "out/power-caihong/resident-cpu-startup-completion/install.json",
+      "paired_channel_observed": false
+    },
+    "matched_kernel_debug_kit": "out/power-caihong/kdk-26C5035r/component-reference.json",
+    "upstream_kernel_comparison": "out/bluetooth-wcn7850/upstream-kernel-inputs.json",
+    "macos27_donor_trial": "evidence/opd2404-bluetooth-macos27.json",
+    "donor_userspace_installation_history": "The donor was staged and booted once, rejected at launch, and removed. The stock daemon was restored and its SHA-256 verified.",
+    "classic_inquiry_and_remote_name": "out/power-caihong/resident-bt-generic-hci/classic-peer.json"
+  },
+  "macos_uart": {
+    "kernel": "out/power-caihong/bt-native-desktop/kernel-build.json",
+    "device_trace": "out/power-caihong/bt-native-desktop/xnu/boot-trace.json",
+    "userspace_observation": "out/power-caihong/bt-system-irq/system-profile.log",
+    "transport": "GENI FIFO H4, hardware RTS/CTS, SPI 461 (INTID 493), WCN7850 IBS",
+    "firmware_source": "Two SHA-256 verified images from this OPD2404 stock Android install, passed in the board ADT",
+    "initial_baud": 115200,
+    "operating_baud": 3000000,
+    "product": 25,
+    "soc": "0x40170200",
+    "rom": "0x200",
+    "patch": "0x43fb",
+    "tlv_segments": 1195,
+    "acknowledgments": 41,
+    "ready": true,
+    "hci_read_local_version": {
+      "hci_version": 13,
+      "manufacturer": 29,
+      "path": "/dev/cu.BLTH"
+    },
+    "standard_os_daemon_open_confirmed": true,
+    "native_pairing_confirmed": false,
+    "process_log": "out/power-caihong/bt-native-desktop/system-profile.log",
+    "native_over_air": {
+      "hci_version": 13,
+      "manufacturer": 29,
+      "passive_advertising_events": 47,
+      "passive_scan_stopped": true,
+      "profiler_controller": true,
+      "profiler_state": "Off",
+      "framework_power": "0",
+      "chipset_match_error": true
+    },
+    "boot_properties": [
+      "/arm-io/bluetooth",
+      "transport-encoding",
+      "transport-speed",
+      "local-mac-address",
+      "mac-address-bluetooth0"
+    ],
+    "installed_transport": {
+      "kernel_sha256": "6ecc1dbea6358501cfc7191bea9114de9624eb94fb8676ae2d1fe337b55fb996",
+      "resident": "out/power-caihong/resident-cpu-startup-completion/payload-build.json",
+      "readback": "out/power-caihong/resident-cpu-startup-completion/install.json",
+      "board_source": "package/PadBluetooth.cpp",
+      "changes": "WCN7850 UART flow control, factory controller identity, original classic Bluetooth HID driver, and IRQ-driven reception on the independent contact-keyboard UART.",
+      "hci_results": {
+        "hci_version": 13,
+        "manufacturer": 29,
+        "passive_advertising_events": 458,
+        "passive_scan_stopped": true,
+        "profiler_controller": true,
+        "profiler_state": "Off",
+        "framework_power": "0",
+        "chipset_match_error": true,
+        "controller_address_sha256": "3a243cb2a2f682bd96c84001a0f748726af59c918479663268f246dcab070f64",
+        "host_link": {
+          "connected": true,
+          "gap_service": true,
+          "disconnected": true,
+          "create_status": 0,
+          "complete_status": 0
+        },
+        "user_agent_bootstrap": 0,
+        "power_call_returned": false,
+        "late_profiler_state": "Off",
+        "profiler_transport": "UART"
+      },
+      "native_wireless_pairing_verified": false
+    },
+    "fifo_flow_control": {
+      "official_serial_source": "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/drivers/tty/serial/msm_geni_serial.c",
+      "source_sha256": "c15c8cf5fdea58183875cdc9125942b2b29e497670c5c958ce72fc9ecd9bc751",
+      "register_behavior": "TX_TRANS_CFG bit 1 masks CTS when hardware flow control is disabled. MANUAL_RFR bits 31 and 1 deassert readiness. The board masks the RX FIFO interrupt while the serial reader has no space, leaves TX completion enabled and restores RX on drain.",
+      "runs": {
+        "bt-fifo-flow-200": {
+          "profile": "out/power-caihong/bt-fifo-flow-200/accounting.json",
+          "kernel_sha256": "2bfe59dbfb193412dc673d36e47718bd593ba33fac3696dd46eaddf695a082c1",
+          "boot_token": "6aa8b61049b2066d",
+          "hci": {
+            "hci_version": 13,
+            "manufacturer": 29,
+            "passive_advertising_events": 470,
+            "passive_scan_stopped": true,
+            "profiler_controller": true,
+            "profiler_state": "Off",
+            "framework_power": "0",
+            "chipset_match_error": true,
+            "user_agent_bootstrap": 0,
+            "stage": 6,
+            "error": 0,
+            "baud": 3000000,
+            "rx_pauses": 1,
+            "rx_resumes": 1,
+            "tty_opens": 1,
+            "irq_count": 4715
+          }
+        },
+        "bt-fifo-flow-40": {
+          "profile": "out/power-caihong/bt-fifo-flow-40/accounting.json",
+          "kernel_sha256": "2bfe59dbfb193412dc673d36e47718bd593ba33fac3696dd46eaddf695a082c1",
+          "boot_token": "20109ffbbe494b45",
+          "hci": {
+            "hci_version": 13,
+            "manufacturer": 29,
+            "passive_advertising_events": 425,
+            "passive_scan_stopped": true,
+            "profiler_controller": true,
+            "profiler_state": "Off",
+            "framework_power": "0",
+            "chipset_match_error": true,
+            "user_agent_bootstrap": 0,
+            "stage": 6,
+            "error": 0,
+            "baud": 3000000,
+            "rx_pauses": 1,
+            "rx_resumes": 1,
+            "tty_opens": 1,
+            "irq_count": 4522
+          }
+        }
+      },
+      "advertising_count_source": "The scoped H4 reader counts LE Meta advertising events without saving payloads or peer addresses. The upstream trace callback filters LE Meta, so the kernel callback field adverts does not count these events."
+    },
+    "previous_installed_transports": [
+      {
+        "kernel_sha256": "5cbf0657ec577cfe0f7fc9c0fdfa1ac3c80045b7312dc57952b3c7ee2851e9e3",
+        "resident": "out/power-caihong/resident-bt-smc-early/payload-build.json",
+        "readback": "out/power-caihong/resident-bt-smc-early/install.json",
+        "board_source": "package/PadBluetooth.cpp",
+        "changes": "Propagate terminal H4 errors and power-down failures to the serial frontend; a subsequent open can request a fresh startup. Complete any pending FIFO abort before reusing the pin and clock state.",
+        "over_air_observations": {
+          "bt-smc-early": {
+            "hci_version": 13,
+            "manufacturer": 29,
+            "passive_advertising_events": 43,
+            "passive_scan_stopped": true,
+            "profiler_controller": true,
+            "profiler_state": "Off",
+            "framework_power": "0",
+            "chipset_match_error": true
+          },
+          "bt-smc-sensors": {
+            "hci_version": 13,
+            "manufacturer": 29,
+            "passive_advertising_events": 58,
+            "passive_scan_stopped": true,
+            "profiler_controller": true,
+            "profiler_state": "Off",
+            "framework_power": "0",
+            "chipset_match_error": true
+          }
+        },
+        "native_wireless_pairing_verified": false,
+        "forced_transport_failure_exercised": false,
+        "system_power_request_exit": 129,
+        "system_power_request_completed": false,
+        "system_power_observation": "The stock system profiler reported Off and the framework returned 0. Later process-qualified unified logs identified bluetoothd as the process reporting a platform/chipset/firmware mismatch and a BlueTool startup-script failure."
+      },
+      {
+        "kernel_sha256": "2bfe59dbfb193412dc673d36e47718bd593ba33fac3696dd46eaddf695a082c1",
+        "resident": "out/power-caihong/resident-bt-fifo-flow/payload-build.json",
+        "readback": "out/power-caihong/resident-bt-fifo-flow/install.json",
+        "board_source": "package/PadBluetooth.cpp",
+        "changes": "Propagate terminal H4 errors and power-down failures to the serial frontend; a subsequent open can request a fresh startup. Complete any pending FIFO abort before reusing the pin and clock state. Hold RFR not-ready and mask RX FIFO interrupts while the H4 reader has no space. Resume after a read or close, preserve TX completion and honor CTS masking during the ROM speed change.",
+        "over_air_observations": {
+          "bt-fifo-flow-200": {
+            "hci_version": 13,
+            "manufacturer": 29,
+            "passive_advertising_events": 470,
+            "passive_scan_stopped": true,
+            "profiler_controller": true,
+            "profiler_state": "Off",
+            "framework_power": "0",
+            "chipset_match_error": true,
+            "user_agent_bootstrap": 0,
+            "stage": 6,
+            "error": 0,
+            "baud": 3000000,
+            "rx_pauses": 1,
+            "rx_resumes": 1,
+            "tty_opens": 1,
+            "irq_count": 4715
+          },
+          "bt-fifo-flow-40": {
+            "hci_version": 13,
+            "manufacturer": 29,
+            "passive_advertising_events": 425,
+            "passive_scan_stopped": true,
+            "profiler_controller": true,
+            "profiler_state": "Off",
+            "framework_power": "0",
+            "chipset_match_error": true,
+            "user_agent_bootstrap": 0,
+            "stage": 6,
+            "error": 0,
+            "baud": 3000000,
+            "rx_pauses": 1,
+            "rx_resumes": 1,
+            "tty_opens": 1,
+            "irq_count": 4522
+          }
+        },
+        "native_wireless_pairing_verified": false,
+        "forced_transport_failure_exercised": false,
+        "system_power_request_exit": null,
+        "system_power_request_completed": false,
+        "system_power_observation": "The native system profiler reported Off. Both bounded scans paused and resumed the hardware receiver. An Aqua login agent entered the public getter but did not return within 40 seconds on the encoding-1 controls."
+      },
+      {
+        "kernel_sha256": "cb4b2e02e148f19b68d3fa9d18ad05a810c06cf2249784d270349046f9c7c7ac",
+        "resident": "out/power-caihong/resident-bt-stock-identity/payload-build.json",
+        "readback": "out/power-caihong/resident-bt-stock-identity/install.json",
+        "board_source": "package/PadBluetooth.cpp",
+        "changes": "GENI receive backpressure and recovery plus programming the stock controller identity from the matched boot-time radio and chosen properties.",
+        "hci_results": {
+          "hci_version": 13,
+          "manufacturer": 29,
+          "passive_advertising_events": 381,
+          "passive_scan_stopped": true,
+          "profiler_controller": true,
+          "profiler_state": "Off",
+          "framework_power": "0",
+          "chipset_match_error": true,
+          "controller_address_sha256": "3a243cb2a2f682bd96c84001a0f748726af59c918479663268f246dcab070f64",
+          "user_agent_bootstrap": 0,
+          "power_call_returned": false,
+          "late_profiler_state": "Off",
+          "profiler_transport": "UART"
+        },
+        "native_wireless_pairing_verified": false
+      },
+      {
+        "kernel_sha256": "9d96c7415b39390206aa735fa7f331785669e69d3c2f82c862ea240b16a1be77",
+        "resident": "out/power-caihong/resident-bt-stock-hid/payload-build.json",
+        "readback": "out/power-caihong/resident-bt-stock-hid/install.json",
+        "board_source": "package/PadBluetooth.cpp",
+        "changes": "GENI RX backpressure and recovery, factory controller address from the bound tablet, and the original classic HID channel driver in the kernel collection.",
+        "hci_results": {
+          "hci_version": 13,
+          "manufacturer": 29,
+          "passive_advertising_events": 528,
+          "passive_scan_stopped": true,
+          "profiler_controller": true,
+          "profiler_state": "Off",
+          "framework_power": "0",
+          "chipset_match_error": true,
+          "controller_address_sha256": "3a243cb2a2f682bd96c84001a0f748726af59c918479663268f246dcab070f64",
+          "user_agent_bootstrap": 0,
+          "power_call_returned": false,
+          "late_profiler_state": "Off",
+          "profiler_transport": "UART"
+        },
+        "native_wireless_pairing_verified": false
+      },
+      {
+        "kernel_sha256": "7b2571b8e6311d4677ad94e8a14b36575e54be06a52392f1fb9bb0faa9491097",
+        "resident": "out/power-caihong/resident-pogo-irq/payload-build.json",
+        "readback": "out/power-caihong/resident-pogo-irq/install.json",
+        "board_source": "package/PadBluetooth.cpp",
+        "changes": "WCN7850 UART flow control, factory controller identity, original classic Bluetooth HID driver, and IRQ-driven reception on the independent contact-keyboard UART.",
+        "hci_results": {
+          "hci_version": 13,
+          "manufacturer": 29,
+          "passive_advertising_events": 568,
+          "passive_scan_stopped": true,
+          "profiler_controller": true,
+          "profiler_state": "Off",
+          "framework_power": "0",
+          "chipset_match_error": true,
+          "controller_address_sha256": "3a243cb2a2f682bd96c84001a0f748726af59c918479663268f246dcab070f64",
+          "host_link": {
+            "connected": true,
+            "gap_service": true,
+            "disconnected": true,
+            "create_status": 0,
+            "complete_status": 0
+          },
+          "user_agent_bootstrap": 0,
+          "power_call_returned": false,
+          "late_profiler_state": "Off",
+          "profiler_transport": "UART"
+        },
+        "native_wireless_pairing_verified": false
+      }
+    ],
+    "stock_controller_identity": {
+      "scope": "Real local HCI Read BD_ADDR after WCN7850 firmware load under macOS. HCI returns controller order; the profile hashes display-order bytes.",
+      "command": "0x1009",
+      "profile": "out/power-caihong/bt-stock-identity/accounting.json",
+      "token": "c7640c67c0aa3c10",
+      "kernel_sha256": "cb4b2e02e148f19b68d3fa9d18ad05a810c06cf2249784d270349046f9c7c7ac",
+      "controller_address_sha256": "3a243cb2a2f682bd96c84001a0f748726af59c918479663268f246dcab070f64",
+      "matches_three_android_sources": true,
+      "observed_on_air": 381,
+      "receiver_pauses": 1,
+      "receiver_resumes": 1,
+      "system_power": "Off",
+      "serial": "e04f9d16",
+      "first_installed_readback": "out/power-caihong/resident-bt-stock-identity/install.json",
+      "hid_collection_repeat": {
+        "token": "1b9aa1b91537865b",
+        "kernel_sha256": "9d96c7415b39390206aa735fa7f331785669e69d3c2f82c862ea240b16a1be77",
+        "profile": "out/power-caihong/bt-stock-hid-profile/accounting.json",
+        "controller_address_sha256": "3a243cb2a2f682bd96c84001a0f748726af59c918479663268f246dcab070f64",
+        "matches_three_android_sources": true,
+        "observer_advertising_events": 528,
+        "driver_advertising_events": 529,
+        "receiver_pauses": 1,
+        "receiver_resumes": 1,
+        "system_power": "Off"
+      }
+    },
+    "verified_le_central_link": {
+      "token": "901df30dc24ebdbc",
+      "kernel_sha256": "7b2571b8e6311d4677ad94e8a14b36575e54be06a52392f1fb9bb0faa9491097",
+      "macos_profile": "out/power-caihong/pogo-irq-host-link/accounting.json",
+      "peer_observation": "out/power-caihong/pogo-irq-host-link/host-bluetooth.json",
+      "macos": {
+        "connected": true,
+        "gap_service": true,
+        "disconnected": true,
+        "create_status": 0,
+        "complete_status": 0
+      },
+      "peer": "Local Intel AX210 BlueZ peripheral",
+      "procedure": "The exclusive macOS H4 reader initiated a connection to the selected local adapter, issued ATT Find By Type Value for the GAP primary service, verified the handle range and disconnected. BlueZ saw the bound tablet connect and disconnect.",
+      "native_framework_pairing": false,
+      "repeat": {
+        "token": "2e747da947014955",
+        "macos_profile": "out/power-caihong/cpu-startup-completion/accounting.json",
+        "peer_observation": "out/power-caihong/cpu-startup-completion/host-bluetooth.json",
+        "macos": {
+          "connected": true,
+          "gap_service": true,
+          "disconnected": true,
+          "create_status": 0,
+          "complete_status": 0
+        }
+      }
+    },
+    "tx_clock_idle": {
+      "reference": "evidence/opd2404-system-performance.json",
+      "qualified_runs": [
+        "bluetooth-tx-idle",
+        "touch-held-reports"
+      ],
+      "readback": "out/power-caihong/resident-touch-held-reports/install.json",
+      "scope": "During IBS idle, only the GENI master serial clock stops. The secondary sequencer stays enabled for incoming H4 and IBS. The software does not measure an electrical power delta."
+    }
+  }
+}

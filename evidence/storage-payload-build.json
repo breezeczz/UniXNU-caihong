@@ -1,0 +1,40 @@
+{
+  "checkpoint": "Authenticated UFS root and Data mount",
+  "desktop_verified": false,
+  "xnu_display_runtime_enabled": false,
+  "automatic_kernel_boot": false,
+  "device_writes_performed": false,
+  "physical_boot_authorized": false,
+  "userdata_installation_authorized": false,
+  "boot": {
+    "kernel_sha256": "3086feb197d4e11580629d45c741e4d4ca6d7d295c298681ef92e596a75060e8",
+    "ramdisk_bytes": 53450064,
+    "header_version": 4,
+    "kernel_address": "0x0",
+    "tags_address": "0x0",
+    "ramdisk_encoding": "uefi-chunks",
+    "ramdisk_decoded_bytes": 268435456,
+    "image_sha256": "81381b772742780ac01752a5864bd02ad606e96d7cab65635b6f6e7a9d20fa86",
+    "image_bytes": 55918592,
+    "fd_sha256": "9e9ed9ea3cd3de70007eba58f29d0515b5727a878630aa98fe25fffa4525aec7",
+    "dtb_sha256": "4591e1dd6d90df4352d9922837fdf161b9d035e86e20916f524afdf346db1361",
+    "shim_bytes": 112,
+    "hardware_tested": false,
+    "compatibility": {},
+    "selected_fd_sha256": "9e9ed9ea3cd3de70007eba58f29d0515b5727a878630aa98fe25fffa4525aec7"
+  },
+  "payload": {
+    "kernel_sha256": "20aaf8b4b30a5c06abf05e4379069cf6f34c27768b4a300dabe3030a5e9b80eb",
+    "payload_kernel_sha256": "20aaf8b4b30a5c06abf05e4379069cf6f34c27768b4a300dabe3030a5e9b80eb",
+    "adt_sha256": "679b927c1b8937a305bc0fa64430262af3fc208178459a69c4a6cc76bda25959",
+    "kernel_args": "-v serial=3 vc-text=1 exec-log=1 armcpu-diagnostics=1 opd2404-page-diag=1 timebase-hz=24000000 apfs-boot-shim=1 native-source-storage=1 native-ufs-root=1 pmgr=2",
+    "trust_cache_sha256": "91a661102c46dc128e9ed21e2230a459769d36264073eb32f9e5075767e478bf",
+    "gpu_addon_sha256": "066f5deb277fba900602be9577fdcca267c4350927b6ba10d12d037d62e0c901",
+    "data_ramdisk_sha256": "00770662029af3c40fd510d77e01d99e915aea6a1b45bb61ecd0fbbdc89e0ef0",
+    "skip_setup": false,
+    "panic_screen": false,
+    "payload_sha256": "c4be30f20231ef9cbd049ea4ec1b045e053e0a9fac105803e7f057bdebc52514",
+    "payload_bytes": 268435456,
+    "hardware_tested": false
+  }
+}

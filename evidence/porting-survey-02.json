@@ -1,0 +1,65 @@
+{
+  "lease_request": "d5127547-1906-4acc-940f-dbc369b3c646",
+  "observed_at": "2026-11-17T14:44:09.234768+00:00",
+  "device_key": "unixnupad",
+  "root_requested": true,
+  "root_inputs_captured": false,
+  "queries": [
+    {
+      "name": "root-fdt",
+      "result": "unavailable",
+      "reason": "no flattened device tree returned",
+      "sha256": "97bf8ca36eff33b19463d0af6750e09c3de1a700693889a173c38adcae5101a2"
+    },
+    {
+      "name": "root-iomem",
+      "result": "unavailable",
+      "reason": "device reported an inaccessible input",
+      "sha256": "97bf8ca36eff33b19463d0af6750e09c3de1a700693889a173c38adcae5101a2"
+    },
+    {
+      "name": "root-partitions",
+      "result": "unavailable",
+      "reason": "device reported an inaccessible input",
+      "sha256": "97bf8ca36eff33b19463d0af6750e09c3de1a700693889a173c38adcae5101a2"
+    },
+    {
+      "name": "root-input-devices",
+      "result": "unavailable",
+      "reason": "device reported an inaccessible input",
+      "sha256": "97bf8ca36eff33b19463d0af6750e09c3de1a700693889a173c38adcae5101a2"
+    },
+    {
+      "name": "root-cmdline",
+      "result": "unavailable",
+      "reason": "device reported an inaccessible input",
+      "sha256": "97bf8ca36eff33b19463d0af6750e09c3de1a700693889a173c38adcae5101a2"
+    },
+    {
+      "name": "root-bootconfig",
+      "result": "unavailable",
+      "reason": "device reported an inaccessible input",
+      "sha256": "97bf8ca36eff33b19463d0af6750e09c3de1a700693889a173c38adcae5101a2"
+    },
+    {
+      "name": "userdata-start",
+      "result": "unavailable",
+      "reason": "no positive numeric value returned",
+      "sha256": "97bf8ca36eff33b19463d0af6750e09c3de1a700693889a173c38adcae5101a2"
+    },
+    {
+      "name": "userdata-size",
+      "result": "unavailable",
+      "reason": "no positive numeric value returned",
+      "sha256": "97bf8ca36eff33b19463d0af6750e09c3de1a700693889a173c38adcae5101a2"
+    },
+    {
+      "name": "ufs-logical-block-size",
+      "result": "unavailable",
+      "reason": "no positive numeric value returned",
+      "sha256": "97bf8ca36eff33b19463d0af6750e09c3de1a700693889a173c38adcae5101a2"
+    }
+  ],
+  "result": "Every privileged read returned Permission denied; no FDT, memory map or partition geometry was established.",
+  "next_action": "Retry the already-authorized fixed reads through adb shell -T, preserving remote exit codes and remote command quoting; watch for a Magisk prompt."
+}

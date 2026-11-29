@@ -1,0 +1,383 @@
+{
+  "serial": "e04f9d16",
+  "device": "OPD2404",
+  "source": "out/first-device-boot/opd2404-macos-scanout-bounded/power-logs/events.jsonl",
+  "source_sha256": "1b263ae262dbf81220503cfaf2736e71630346dab3a6197be79f033b11c7a931",
+  "boot_uuid": "4D25E0CE830D474ABF894D3C98D13595",
+  "windowserver_pid": 166,
+  "kernel_capture": "out/first-device-boot/opd2404-macos-scanout-bounded/xnu/boot-trace.json",
+  "metal_compositor_activated_at": [
+    "2026-11-17T16:39:07.401725696Z"
+  ],
+  "display_mode_fourcc": [
+    "&w4a"
+  ],
+  "failed_import_log_entries": 38,
+  "distinct_failures": 38,
+  "failed_surface_ids": {
+    "0x13": 6,
+    "0x15": 2,
+    "0x16": 4,
+    "0x28": 2,
+    "0x2B": 2,
+    "0x2C": 1,
+    "0x32": 3,
+    "0x33": 2,
+    "0x35": 3,
+    "0x36": 3,
+    "0x37": 2,
+    "0x3A": 4,
+    "0x3B": 3,
+    "0x3F": 1
+  },
+  "first_failure_at": "2026-11-17T16:39:08.123342336Z",
+  "last_failure_at": "2026-11-17T16:39:08.424220672Z",
+  "windowserver_flow": [
+    {
+      "timestamp": "2026-11-17T16:39:07.600001280Z",
+      "scheduler_passes_at_commit": 21,
+      "batches_submitted_at_commit": 13
+    },
+    {
+      "timestamp": "2026-11-17T16:39:07.789988608Z",
+      "scheduler_passes_at_commit": 54,
+      "batches_submitted_at_commit": 13
+    },
+    {
+      "timestamp": "2026-11-17T16:39:07.982124800Z",
+      "scheduler_passes_at_commit": 165,
+      "batches_submitted_at_commit": 13
+    },
+    {
+      "timestamp": "2026-11-17T16:39:08.173549056Z",
+      "scheduler_passes_at_commit": 223,
+      "batches_submitted_at_commit": 13
+    },
+    {
+      "timestamp": "2026-11-17T16:39:08.394984192Z",
+      "scheduler_passes_at_commit": 250,
+      "batches_submitted_at_commit": 13
+    },
+    {
+      "timestamp": "2026-11-17T16:39:08.591322368Z",
+      "scheduler_passes_at_commit": 251,
+      "batches_submitted_at_commit": 13
+    }
+  ],
+  "failed_surface_fourcc": null,
+  "failed_import_stage": null,
+  "interpretation": "The display-mode FourCC is recorded independently of the failed IOSurface allocations. The original QuartzCore lines contain only surface IDs.",
+  "probe": {
+    "image": "out/first-device-boot/opd2404-macos-metal-surfaces/boot.fat",
+    "manifest": "out/first-device-boot/opd2404-macos-metal-surfaces/payload-build.json",
+    "image_sha256": "526d122231c1c71ee8395924713155090927dc395c8b58a8a9f3a09012f778c1",
+    "kernel_sha256": "c1de50f81e4e0a741d2228a3a9a522e7a7ddd3349e373e3a42196fd70ce44f32",
+    "gpu_addon_sha256": "5566c82f7ca2ae2c1c0124415b601c259448945ba969dd95e4f3e92c1117f4e2",
+    "plugin_sha256": "72fbe8ebaf91e1adfbf60a493a23fc81064787adc0a2e3c9b5ffe3ab0bb509da",
+    "adt_sha256": "f416432fed8114c1eb52811d0b5320b9da01fcccf8f09396f04eff98cc29a569",
+    "changed_adt_properties_from_native_display_handoff": [
+      "/device-tree/chosen/random-seed"
+    ],
+    "added_boot_argument": "diag=1",
+    "boot_trace_token": "df4b582f626335d7",
+    "readout": "Filter the new boot UUID and WindowServer in the native unified log. AdrenoMetal SR rows identify the refusal stage, FourCC, plane, row, allocation, Metal format and dimensions. SR layout records surface dimensions, rotation and framebuffer-only state.",
+    "installed": true,
+    "device_verified": true,
+    "boot_partition_readback": "out/first-device-boot/opd2404-macos-metal-surfaces/boot-update.json",
+    "boot_record": "out/first-device-boot/opd2404-macos-metal-surfaces/device/result.json",
+    "kernel_trace": "out/first-device-boot/opd2404-macos-metal-surfaces/xnu/boot-trace.json",
+    "kernel_log": "out/first-device-boot/opd2404-macos-metal-surfaces/xnu/xnu-boot.log",
+    "observed": {
+      "samples": 191,
+      "panic": null,
+      "cpu": {
+        "sample": 191,
+        "online": 8,
+        "registered": 8,
+        "stages": [
+          0,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "failures": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "psci_results": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "user_online": 8
+      },
+      "ram": {
+        "sample": 191,
+        "actual_bytes": 15386443776,
+        "max_bytes": 15386443776,
+        "outside_adopted_pages": 32490,
+        "outside_refused_pages": 0,
+        "page_bytes": 16384,
+        "outside_eligible_bytes": 532316160
+      },
+      "translation": [
+        {
+          "tcr_el1": "0x800226519a511",
+          "tg0": 2,
+          "tg1": 1
+        }
+      ],
+      "gpu_progress": {
+        "clients": "36:23",
+        "known_fence": "1",
+        "fence": "887:887"
+      },
+      "display_formats": {
+        "bgra": "0",
+        "compressed_bgra": "0",
+        "rgba16f": "0",
+        "refused": "0",
+        "last_refused": "00000000",
+        "direct": "0",
+        "gpu_offers": "0,0",
+        "cpu": "0,0"
+      },
+      "gop": {
+        "client_pid": "171",
+        "frames": "1",
+        "copies": "0",
+        "retirements": "1",
+        "swaps": "509",
+        "swap_reason": "5",
+        "prepare": "1",
+        "transfers": "1",
+        "transfer_status": "00000000",
+        "watchdog_refreshes": "12",
+        "watchdog_service": "1",
+        "boot_stage": "-1",
+        "timesync_interface": "1"
+      },
+      "surface_rejection": {
+        "reason": 4,
+        "format": "&BGA",
+        "planes": 1,
+        "width": 3000,
+        "height": 2120,
+        "reported_stride": 3008,
+        "allocation_bytes": 26312704,
+        "descriptor_bytes": 26312704
+      },
+      "active_timing": 1000,
+      "scanout": {
+        "image": "scanout.ppm",
+        "sample": 191,
+        "frame": 1,
+        "width": 256,
+        "height": 181,
+        "non_black_pixels": 1,
+        "elapsed_ms": 119880
+      },
+      "desktop_processes": {
+        "WindowServer": 166,
+        "loginwindow": 171,
+        "Finder": 373,
+        "Dock": 368,
+        "SetupAssistant": 0,
+        "UserAccountUpdater": 0
+      },
+      "interactive_desktop_verified": false,
+      "windowserver": {
+        "boot_uuid": "7C8BCE5834514D58BBE78972154C5F3E",
+        "pid": 166,
+        "log": "out/first-device-boot/opd2404-macos-metal-surfaces/power-logs/windowserver-metal-table.json",
+        "table_rows": 246,
+        "texture_imports": [
+          "F tex x0 s1/0 p0 b0 f115 80 ",
+          "F tex x0 s55/0 p46 b0 f115 80 55 110 70 125 ",
+          "F tex x0 s102/0 p92 b0 f115 80 55 110 70 125 "
+        ],
+        "metal_compositor_activated": true,
+        "negotiated_format": "&BGA",
+        "surface_refusal_rows": [],
+        "status": "The last Metal table reported 102 successful IOSurface textures and zero refusals. WindowServer produced BGRA8 Metal render passes. The board display driver refused the negotiated scanout layout."
+      }
+    }
+  },
+  "display_limits": {
+    "producer": "OPD2404 GopFramebuffer board component",
+    "consumer": "QuartzCore CA::WindowServer::AppleDisplay::update_display_limits, macOS 26C5035r",
+    "dictionary": "IOMFBMaxSrcPixels",
+    "properties": {
+      "IOMFBCompressionSupport": 0,
+      "IOMFBAsyncRGBCompressionSupport": 0
+    },
+    "native_contract": "The consumer reads each numeric entry. Its synchronous compression flag controls compressed_pixel_format for display surfaces. IOMFBMaxCompressedSizeInBytes alone left the compressed format enabled.",
+    "source": "scripts/build_pad_display.py"
+  },
+  "linear_scanout": {
+    "image": "out/first-device-boot/opd2404-macos-linear-scanout/boot.fat",
+    "image_sha256": "93a86bf375e2d4abe7eaa92bc28a02ac552d1fd3180c2274ce9e7bf4ce5834ce",
+    "kernel_sha256": "7c4b372a2a2ef64aa098b25fed3a5594db48075004f565fb7cb188baa6fc9b1d",
+    "readback": "out/first-device-boot/opd2404-macos-linear-scanout/boot-update.json",
+    "trace": "out/first-device-boot/opd2404-macos-linear-scanout/xnu/boot-trace.json",
+    "scanout_image": "out/first-device-boot/opd2404-macos-linear-scanout/xnu/desktop_scanout.png",
+    "timing_id": 1000,
+    "gpu_fences_peak_observed": [
+      396,
+      395
+    ],
+    "display_counters": {
+      "bgra": "224",
+      "compressed_bgra": "0",
+      "rgba16f": "0",
+      "refused": "0",
+      "last_refused": "00000000",
+      "direct": "0",
+      "gpu_offers": "0,0",
+      "cpu": "224,0"
+    },
+    "gop": {
+      "client_pid": "168",
+      "frames": "0",
+      "copies": "224",
+      "retirements": "224",
+      "swaps": "224",
+      "swap_reason": "0",
+      "prepare": "448",
+      "transfers": "224",
+      "transfer_status": "00000000",
+      "watchdog_refreshes": "7",
+      "watchdog_service": "1",
+      "boot_stage": "-1",
+      "timesync_interface": "1"
+    },
+    "physical_interfaces": [
+      {
+        "ms": 5275,
+        "mixer": "80000301/4a1da754",
+        "dsi0": "81000301/02809dfa",
+        "dsi1": "81000301/6394311f"
+      },
+      {
+        "ms": 35284,
+        "mixer": "80000301/cb374873",
+        "dsi0": "81000301/56db43f8",
+        "dsi1": "81000301/93eca33f"
+      }
+    ],
+    "screen": "Native macOS lock screen, clock and account sign-in.",
+    "scanout": {
+      "image": "desktop_scanout.ppm",
+      "sample": 107,
+      "frame": 89,
+      "width": 256,
+      "height": 181,
+      "non_black_pixels": 737,
+      "elapsed_ms": 32147
+    },
+    "windowserver_and_session": {
+      "WindowServer": 186,
+      "loginwindow": 168,
+      "Finder": 376,
+      "Dock": 369,
+      "SetupAssistant": 0,
+      "UserAccountUpdater": 0
+    },
+    "cpu_online": 8,
+    "ram_bytes": 15386443776,
+    "page_bytes": 16384,
+    "interactive_desktop_verified": false,
+    "stability": {
+      "panic_log": "out/first-device-boot/opd2404-macos-linear-scanout/xnu/xnu-panic.log",
+      "last_sample_ms": 52932,
+      "component": "XNU libkern OSDictionary::serialize",
+      "fault": "Null serializer argument",
+      "abi_check": "The source-kernel and stock dictionary have 82 vtable slots. Named entries and arm64e discriminators agree. Both original and native implementations require a serializer. The source of the null argument is unverified."
+    }
+  },
+  "linear_resident": {
+    "payload": "out/first-device-boot/opd2404-macos-linear-resident/payload-build.json",
+    "readback": "out/first-device-boot/opd2404-macos-linear-resident/boot-update.json",
+    "boot_record": "out/first-device-boot/opd2404-macos-linear-resident/device/result.json",
+    "image_sha256": "b14908bb84fe7cd81a55c5eee53d900a5a447b6f8ce03024a72fda1effad59ea",
+    "kernel_sha256": "7c4b372a2a2ef64aa098b25fed3a5594db48075004f565fb7cb188baa6fc9b1d",
+    "boot_time_utc": "2026-11-21T13:28:03.798517+00:00",
+    "watchdog_keepalive_requested": true,
+    "full_metal_table_enabled": false,
+    "interactive_desktop_verified": false,
+    "extended_observation": "out/first-device-boot/opd2404-macos-linear-resident/observation/result.json",
+    "observed_through_seconds": 384.7,
+    "android_return_observed": false,
+    "usb_crash_mode_observed": false,
+    "live_panel_status": "User reported a freeze and manually restarted the tablet.",
+    "android_boot_id_after_manual_restart": "cd80c786-97e9-4f9e-b2c4-276480e68cfa",
+    "xnu_trace": "out/first-device-boot/opd2404-macos-linear-resident/xnu/boot-trace.json",
+    "samples": 206,
+    "panic_record": null,
+    "last_elapsed_ms": 250083,
+    "desktop_scanout": {
+      "image": "desktop_scanout.ppm",
+      "sample": 104,
+      "frame": 111,
+      "width": 256,
+      "height": 181,
+      "non_black_pixels": 737,
+      "elapsed_ms": 33379
+    },
+    "last_scanout": {
+      "image": "scanout.ppm",
+      "sample": 206,
+      "frame": 237,
+      "width": 256,
+      "height": 181,
+      "non_black_pixels": 2,
+      "elapsed_ms": 250083
+    },
+    "graphics_progress": {
+      "sample": 203,
+      "fields": {
+        "clients": "38:24",
+        "known_fence": "1",
+        "fence": "485:485"
+      }
+    },
+    "gop_progress": {
+      "sample": 206,
+      "fields": {
+        "client_pid": "751",
+        "frames": "1",
+        "copies": "236",
+        "retirements": "237",
+        "swaps": "237",
+        "swap_reason": "5",
+        "prepare": "473",
+        "transfers": "237",
+        "transfer_status": "00000000",
+        "watchdog_refreshes": "32",
+        "watchdog_service": "1",
+        "boot_stage": "254",
+        "timesync_interface": "1"
+      }
+    },
+    "cpu": 8,
+    "memory_bytes": 15386443776,
+    "page_bytes": 16384,
+    "native_display_events": "out/first-device-boot/opd2404-macos-linear-resident/power-logs/display-events.json",
+    "native_log_boot_uuid": "C2C7C6FC217E42B49447C578048B0105"
+  }
+}

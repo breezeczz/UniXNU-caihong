@@ -1,0 +1,905 @@
+{
+  "current_resident_observation": {
+    "firmware_boot_time_utc": "2026-11-21T12:30:38.059756+00:00",
+    "observation_seconds": 335,
+    "serial": "e04f9d16",
+    "firmware_accepted": true,
+    "firmware_sha256": "c0592a8692c82a6d04e779c044d4344554c26b07047241d571f43177ed8f66c6",
+    "boot_readback_verified": true,
+    "boot_fat_sha256": "008744c75988375ed2a2ee0cc8f32942147520f6431bbf5b0352020a8d2734bb",
+    "kernel_sha256": "2959143b9a833bcaa57437f693c973a1058497b750c7555e99cb6c6b64bf5029",
+    "host_observation": "out/first-device-boot/opd2404-macos-panel-bias-resident/device/result.json",
+    "boot_update": "out/first-device-boot/opd2404-macos-panel-bias-resident/boot-update.json",
+    "matching_component_build": "out/first-device-boot/opd2404-macos-panel-bias-resident/component-selection-build.json",
+    "bounded_run_with_same_kernel": "out/first-device-boot/opd2404-macos-panel-bias/xnu/boot-trace.json",
+    "sahara_observed": false,
+    "android_return_observed": false,
+    "live_unlocked_desktop_observed": false,
+    "result": "The bootloader accepted the resident firmware. No Android or Qualcomm crash USB interface appeared during the observation. The resident macOS profile exposes no live host display channel. The matching bounded boot captured the native Lock Screen."
+  },
+  "actual_cpu_count": 8,
+  "actual_ram_bytes": 15386443776,
+  "android_boot_id_after_user_manual_restart": "2a621857-7cc4-4bfe-a3bf-932793437bf3",
+  "android_recovery_observed": false,
+  "boot_readback": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-stay-in-macos/boot-update.json",
+  "boot_result": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-stay-in-macos/result.json",
+  "boot_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-stay-in-macos/boot-trace.json",
+  "booted_firmware": "/root/unixnuPad/out/ufs-100g/diagnostics/watchdog-dxe-ufs-full-ram/boot.img",
+  "bounded_black_screen_replay": {
+    "actual_ram_bytes": 15386443776,
+    "android_readback_boot_id": "89bf4bd1-c636-43b0-9e56-cb838f7f21c5",
+    "boot": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-black-screen-replay/result.json",
+    "desktop_in_gop_readback": true,
+    "kernel_panic": null,
+    "last_trace_elapsed_ms": 385619,
+    "logical_controller_power_on": true,
+    "logical_panel_power_on": true,
+    "logical_power_from": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-black-screen-replay/xnu-boot.log",
+    "online_cpu_count": 8,
+    "page_size": 16384,
+    "physical_panel_state": null,
+    "recorded_at_utc": "2026-11-21T07:01:35.756117+00:00",
+    "scanout": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-black-screen-replay/scanout.png",
+    "scanout_elapsed_ms": 376954,
+    "scanout_non_black_pixels": 46324,
+    "tcr_el1": "0x800226519a511",
+    "trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-black-screen-replay/boot-trace.json",
+    "watchdog_recovery_started_after_seconds": 419.76
+  },
+  "configured_cpu_count": 8,
+  "desktop_keepalive_first_sample": 111,
+  "desktop_keepalive_last_sample": 230,
+  "desktop_processes": {
+    "Dock": 374,
+    "Finder": 379,
+    "SetupAssistant": 0,
+    "UserAccountUpdater": 0,
+    "WindowServer": 176,
+    "loginwindow": 169
+  },
+  "display_handoff_investigation": {
+    "first_frame_loss": {
+      "log": "out/first-device-boot/opd2404-panel-first-frame-path/device/opd2404-uefi.log",
+      "before_clock_driver": {"mixer_complete": true, "mixer_crc": "0xfaeb58e1", "interface0_complete": true, "interface0_crc": "0x34861f00", "frame": 418},
+      "at_clock_protocol_publication": {"mixer_complete": false, "interface0_complete": true, "interface0_crc": "0x00000000", "frame": 422},
+      "underflow_probe": "out/first-device-boot/opd2404-panel-ctl-hard-reset/device/opd2404-uefi.log",
+      "underflow_color_crc": "0x44f958aa",
+      "interpretation": "With the three retained CESTA clock references, the mixer stops producing fresh frames during ClockDxe startup. DSI timing continues to count and its CRC follows the fallback color. This precedes the macOS loader."
+    },
+    "camera_clock_acquisition": {
+      "log": "out/first-device-boot/opd2404-panel-clock-frame-stages/device/opd2404-uefi.log",
+      "last_completed_mixer_sample": {"step": 23, "clock_call": "0x7d20", "control": "0x80000301", "crc": "0x3d48c6f3"},
+      "first_incomplete_mixer_sample": {"step": 24, "clock_call": "0xa730", "resource": "cam_cesta", "resource_rva": "0x343f8", "control": "0x80000101"},
+      "clock_resources_in_order": ["gcc_camera_ahb_clk", "cam_cc_drv_xo_clk", "cam_cc_drv_ahb_clk"],
+      "display_gdsc_state_in_both_samples": "0x04070000",
+      "stock_sources": ["OPD2404 ClockDxe SHA-256 3917a57e4b9967ad5f08d469c69e8f276f6f7733cb1bf87913d6d1944200ffc7", "OPD2404 FDT clock-controller@ade0000 and clock-controller@af00000 both reference vdd_mm-supply 0x31 and vdd_mxa-supply 0x33"],
+      "note": "The first loss occurs while acquiring the camera clock references, before the CESTA programming, camera PLL cycling and clock release."
+    },
+    "panel_bias_on_macos": {
+      "trace": "out/first-device-boot/opd2404-macos-panel-bias/xnu/boot-trace.json",
+      "firmware": "out/first-device-boot/opd2404-macos-scanout-supplies/boot.json",
+      "boot_readback": "out/first-device-boot/opd2404-macos-panel-bias/boot-update.json",
+      "kernel_sha256": "2959143b9a833bcaa57437f693c973a1058497b750c7555e99cb6c6b64bf5029",
+      "panel_samples": [
+        {
+          "sample": 22,
+          "recorded_at_ms": 5274,
+          "hw_en": "000002c3/00000003",
+          "enp": "000002c3/00000003",
+          "enn": "000002c3/00000003",
+          "panel_reset": "000002c3/00000003",
+          "mixer": "80000301/4a1da754",
+          "dsi0": "81000301/02809dfa",
+          "dsi1": "81000301/6394311f"
+        },
+        {
+          "sample": 110,
+          "recorded_at_ms": 35283,
+          "hw_en": "000002c3/00000003",
+          "enp": "000002c3/00000003",
+          "enn": "000002c3/00000003",
+          "panel_reset": "000002c3/00000003",
+          "mixer": "80000301/d2c1d77f",
+          "dsi0": "81000301/157d44a4",
+          "dsi1": "81000301/ce0d6140"
+        }
+      ],
+      "gpio_order": {
+        "hw_en": 89,
+        "enp": 90,
+        "enn": 91,
+        "panel_reset": 133
+      },
+      "stock_references": {
+        "pinmux": "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/drivers/pinctrl/qcom/pinctrl-pineapple.c",
+        "backlight": "https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8650/blob/0a4a245d2786bf25a9683cfc3839d6ee5b8562e4/vendor/qcom/opensource/display-drivers/msm/leds_ktz8866.c"
+      },
+      "interpretation": "All four pins are configured as GPIO outputs. Latch and sampled pin level were both high at boot and with the native Lock Screen in scanout. This does not measure LED optical output.",
+      "scanout": "out/first-device-boot/opd2404-macos-panel-bias/xnu/desktop_scanout.png",
+      "lock_screen_elapsed_ms": 32156,
+      "late_scanout": {
+        "image": "scanout.ppm",
+        "sample": 190,
+        "frame": 250,
+        "width": 256,
+        "height": 181,
+        "non_black_pixels": 1,
+        "elapsed_ms": 118416
+      },
+      "desktop_processes": {
+        "WindowServer": 166,
+        "loginwindow": 171,
+        "Finder": 375,
+        "Dock": 369,
+        "SetupAssistant": 0,
+        "UserAccountUpdater": 0
+      },
+      "samples": 191,
+      "panic": null,
+      "gpu": {
+        "clients": "40:26",
+        "known_fence": "1",
+        "fence": "383:383"
+      },
+      "online_cpus": 8,
+      "ram_bytes": 15386443776,
+      "native_page_bytes": 16384
+    },
+    "session_locked_hardware_scanout": {
+      "trace": "out/first-device-boot/opd2404-macos-desktop-idle/xnu/boot-trace.json",
+      "firmware": "out/first-device-boot/opd2404-macos-scanout-supplies/boot.json",
+      "boot_readback": "out/first-device-boot/opd2404-macos-desktop-idle/boot-update.json",
+      "serial": "e04f9d16",
+      "kernel_sha256": "a2f77c55ea6226df5d4435a8b7e1bb555c276402eb5600dfb3fa4cde4bf9b219",
+      "samples": 201,
+      "panic": null,
+      "cpu": {
+        "sample": 201,
+        "online": 8,
+        "registered": 8,
+        "stages": [
+          0,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "failures": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "psci_results": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "user_online": 8
+      },
+      "ram": {
+        "sample": 201,
+        "actual_bytes": 15386443776,
+        "max_bytes": 15386443776,
+        "outside_adopted_pages": 32490,
+        "outside_refused_pages": 0,
+        "page_bytes": 16384,
+        "outside_eligible_bytes": 532316160
+      },
+      "translation": [
+        {
+          "tcr_el1": "0x800226519a511",
+          "tg0": 2,
+          "tg1": 1
+        }
+      ],
+      "irq": {
+        "sample": 201,
+        "signals_sent": 730713,
+        "timer": [
+          34780,
+          41066,
+          44355,
+          43353,
+          31849,
+          27745,
+          26566,
+          20823
+        ],
+        "ipi": [
+          72256,
+          63445,
+          115195,
+          107445,
+          102954,
+          90987,
+          80325,
+          91735
+        ],
+        "gicd_typer": "0x16b001f",
+        "secondary_requested": 1,
+        "secondary_running": 7,
+        "ipi_spi_config": "0xaaaa"
+      },
+      "gpu_client_progress": {
+        "sample": 174,
+        "fields": {
+          "clients": "40:26",
+          "known_fence": "1",
+          "fence": "552:552"
+        }
+      },
+      "gop": {
+        "sample": 187,
+        "fields": {
+          "client_pid": "747",
+          "frames": "1",
+          "copies": "258",
+          "retirements": "259",
+          "swaps": "259",
+          "swap_reason": "5",
+          "prepare": "517",
+          "transfers": "259",
+          "transfer_status": "00000000",
+          "watchdog_refreshes": "27",
+          "watchdog_service": "1",
+          "boot_stage": "254",
+          "timesync_interface": "1"
+        }
+      },
+      "last_copy": {
+        "sample": 115,
+        "copies": 258,
+        "last_us": 20323
+      },
+      "session": {
+        "sample": 104,
+        "pids": {
+          "WindowServer": 166,
+          "loginwindow": 171,
+          "Finder": 379,
+          "Dock": 372,
+          "SetupAssistant": 0,
+          "UserAccountUpdater": 0
+        }
+      },
+      "panel": [
+        {
+          "panel_sample": 0,
+          "sample": 22,
+          "fields": {
+            "phase": "6",
+            "ahb": "80000003",
+            "axi": "00200001",
+            "gdsc": "f822f800",
+            "gdsc_state": "04070000",
+            "mdp": "a0000000",
+            "timing": "00000001,00000001",
+            "frame": "1323:1328,1323:1328",
+            "source": "d5100000,d5100000",
+            "stride": "12000,12000",
+            "mixer": "80000301/4a1da754",
+            "dsi0": "81000301/02809dfa",
+            "dsi1": "81000301/6394311f"
+          },
+          "recorded_at_ms": 5274
+        },
+        {
+          "panel_sample": 2,
+          "sample": 105,
+          "fields": {
+            "phase": "6",
+            "ahb": "80000003",
+            "axi": "00200001",
+            "gdsc": "f822f800",
+            "gdsc_state": "04070000",
+            "mdp": "a0000000",
+            "timing": "00000001,00000001",
+            "frame": "3129:3133,3129:3133",
+            "source": "d5100000,d5100000",
+            "stride": "12000,12000",
+            "mixer": "80000301/d2c1d77f",
+            "dsi0": "81000301/157d44a4",
+            "dsi1": "81000301/ce0d6140"
+          },
+          "recorded_at_ms": 35538
+        },
+        {
+          "panel_sample": 1,
+          "sample": 176,
+          "fields": {
+            "phase": "6",
+            "ahb": "80000003",
+            "axi": "00200001",
+            "gdsc": "f822f800",
+            "gdsc_state": "04070000",
+            "mdp": "a0000000",
+            "timing": "00000001,00000001",
+            "frame": "12137:12142,12137:12142",
+            "source": "d5100000,d5100000",
+            "stride": "12000,12000",
+            "mixer": "80000301/00000000",
+            "dsi0": "81000301/53d419bc",
+            "dsi1": "81000301/5dd79853"
+          },
+          "recorded_at_ms": 186349
+        }
+      ],
+      "lock_screen": {
+        "image": "out/first-device-boot/opd2404-macos-desktop-idle/xnu/desktop_scanout.png",
+        "sample": 104,
+        "frame": 94,
+        "width": 256,
+        "height": 181,
+        "non_black_pixels": 737,
+        "elapsed_ms": 33405
+      },
+      "idle_screen": {
+        "image": "out/first-device-boot/opd2404-macos-desktop-idle/xnu/scanout.png",
+        "sample": 198,
+        "frame": 259,
+        "width": 256,
+        "height": 181,
+        "non_black_pixels": 2,
+        "elapsed_ms": 233096
+      },
+      "native_display_events": "out/first-device-boot/opd2404-macos-scanout-bounded/power-logs/display-events.json",
+      "interpretation": "The source image shows the normal macOS Lock Screen. Both display interfaces and the mixer produced frame checksums while it was on screen. The original loginwindow restored its previous lock and requested display idle. No physical observation of the unlocked desktop has been recorded on this firmware."
+    },
+    "macos_supply_boot": {
+      "log": "out/first-device-boot/opd2404-macos-scanout-bounded/xnu/boot-trace.json",
+      "firmware": "out/first-device-boot/opd2404-macos-scanout-supplies/boot.json",
+      "samples": 224,
+      "panics": 0,
+      "session_ms": 33542,
+      "session": {
+        "WindowServer": 166,
+        "loginwindow": 171,
+        "Finder": 376,
+        "Dock": 371
+      },
+      "normal_link_crc_at_ms": {
+        "5274": [
+          "efcfff70",
+          "6b5ed7bf"
+        ],
+        "186508": [
+          "53d419bc",
+          "5dd79853"
+        ]
+      },
+      "blank_swap": {
+        "first_observed_ms": 56624,
+        "gop_copies": 242,
+        "retirements": 243,
+        "request_reason": 5,
+        "semantics": "The upstream IOMobileFramebuffer implementation accepted a surface-free request with all updated layers disabled."
+      },
+      "last_capture": {
+        "elapsed_ms": 377019,
+        "non_black_pixels": 3,
+        "total_pixels": 46336
+      },
+      "native_display_policy": "out/first-device-boot/opd2404-macos-scanout-bounded/power-logs/display-power-summary.json",
+      "native_display_events": "out/first-device-boot/opd2404-macos-scanout-bounded/power-logs/display-events.json",
+      "missing_board_property": "The tested ADT lacked /defaults/sleep-disabled. UniXNU documents setting the property on a port without system suspend, and XNU reads it at kPowerEventSystemBootCompleted."
+    },
+    "display_proxy_supplies": {
+      "log": "out/first-device-boot/opd2404-panel-early-supply/device/opd2404-uefi.log",
+      "clock_only_comparison": "out/first-device-boot/opd2404-panel-early-claim-scoped/device/opd2404-uefi.log",
+      "client_requests": {"/vcs/vdd_mxa": "0x180", "/vcs/vdd_mm": "0x180"},
+      "FDT": "The phandles of /soc/clock-controller@af00000 are 0x33 and 0x31. Both supplies specify boot proxy corner 0x180.",
+      "references": {
+        "caihong_display_clock": "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/drivers/clk/qcom/dispcc-pineapple.c",
+        "caihong_video_encoder": "https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8650/blob/0a4a245d2786bf25a9683cfc3839d6ee5b8562e4/vendor/qcom/opensource/display-drivers/msm/sde/sde_encoder_phys_vid.c",
+        "xigua_video_encoder": "https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8550/blob/de57127e10013d7269e791b43b8fce6718896e70/vendor/qcom/opensource/display-drivers/msm/sde/sde_encoder_phys_vid.c",
+        "upstream_handoff": "sources/UniXNU/docs/porting/display.md"
+      },
+      "outcome": "Both original NPA client requests succeeded before ClockDxe. The active mixer and interface completed a fresh frame after ClockDxe publication.",
+      "framebuffer_patterns": [
+        {"frame": 887, "four_mixer_crcs": "0x10ab50e0", "both_interface_crcs": "0x27afefe7", "underflow_color": 0},
+        {"frame": 893, "four_mixer_crcs": "0xbefbb7d1", "both_interface_crcs": "0xbb66f817", "underflow_color": 0}
+      ]
+    },
+    "clock_vote_candidate": {
+      "build": "out/ufs-100g/diagnostics/display-clock-vote/boot.json",
+      "arm_watchdog_before_driver_start": true,
+      "boot": "out/first-device-boot/opd2404-display-clock-vote/result.json",
+      "log": "out/first-device-boot/opd2404-display-clock-vote/opd2404-uefi.log",
+      "mdss_core_gdsc_after_vote": "0xf822f800",
+      "mdss_core_gdsc_status_after_vote": "0x04070000",
+      "mdp_read_not_returned": true,
+      "panel_output_verified": false,
+      "watchdog_recovery_verified": true
+    },
+    "mdp_clock_candidate": {
+      "build": "out/ufs-100g/diagnostics/display-mdp-clock/boot.json",
+      "boot": "out/first-device-boot/opd2404-display-mdp-clock/result.json",
+      "log": "out/first-device-boot/opd2404-display-mdp-clock/opd2404-uefi.log",
+      "mdp_hardware_version": "0xa0000000",
+      "dsi0_timing_enable": 0,
+      "dsi1_timing_enable": 0,
+      "dsi0_frame_counts": [0, 0],
+      "dsi1_frame_counts": [0, 0],
+      "panel_output_verified": false
+    },
+    "firmware_panel_initialization": {
+      "backlight_percent": 70,
+      "entry_fdt_splash_base": "0xd5100000",
+      "entry_fdt_splash_bytes": 45088768,
+      "panel_id": "0x00488000",
+      "panel_model": "CSOT NT36532 dual DSI"
+    },
+    "loader_display_registers": {
+      "gcc_display_ahb": "0x80000003",
+      "gcc_display_hf_axi": "0x00200001",
+      "mdss_core_gdsc": "0x00000000",
+      "mdss_core_gdsc_status": "0x00000000",
+      "log": "out/first-device-boot/opd2404-display-dsi-state/opd2404-uefi.log"
+    },
+    "stock_android_awake": {
+      "mdss_core_gdsc": "0xf822f803",
+      "mdss_core_gdsc_status": "0x04070000",
+      "log": "out/ufs-100g/diagnostics/display-handoff-observe/stock-android-display.txt"
+    },
+    "native_display_initialization": {
+      "boot": "out/first-device-boot/opd2404-display-native-initialization/result.json",
+      "firmware_accepted": true,
+      "handoff_verified": false,
+      "android_boot_id_after_manual_recovery": "4abad4fc-a784-4a20-b3f2-d9cd9fc0311f",
+      "returned_to_android_during_115_second_observation": false,
+      "protected_candidate_build": "out/ufs-100g/diagnostics/display-native-protected-qualification/boot.json",
+      "protected_boot": "out/first-device-boot/opd2404-display-native-protected/result.json",
+      "protected_boot_log_stale": true,
+      "protected_boot_recovered": true
+    },
+    "late_native_display_initialization": {
+      "boot": "out/first-device-boot/opd2404-display-native-late/result.json",
+      "log": "out/first-device-boot/opd2404-display-native-late/opd2404-uefi.log",
+      "gdsc_before_clock_dxe": "0xf822f800",
+      "gdsc_status_before_clock_dxe": "0x04070000",
+      "gdsc_at_loader": "0x00000000",
+      "gdsc_status_at_loader": "0x00000000",
+      "pmic_driver_loaded": true,
+      "pmic_start_returned": false,
+      "watchdog_recovery_verified": true
+    },
+    "clock_dxe_transition": {
+      "boot": "out/first-device-boot/opd2404-display-clock-transition/result.json",
+      "log": "out/first-device-boot/opd2404-display-clock-transition/opd2404-uefi.log",
+      "gdsc_before_driver": "0xf822f800",
+      "status_before_driver": "0x04070000",
+      "gdsc_at_clock_protocol_publication": "0x04070000",
+      "status_at_clock_protocol_publication": "0x04070000",
+      "gdsc_at_loader": "0x00000000",
+      "status_at_loader": "0x00000000"
+    },
+    "clock_dxe_internal_trace": {
+      "boot": "out/first-device-boot/opd2404-display-clock-internal/result.json",
+      "log": "out/first-device-boot/opd2404-display-clock-internal/opd2404-uefi.log",
+      "last_call_with_powered_gdsc": "0x7ce4",
+      "last_powered_gdsc": "0xf822f800",
+      "first_call_with_changed_gdsc": "0x7d3c",
+      "first_changed_gdsc": "0x04070000",
+      "interval": "ClockDxe dynamic frequency domain initialization followed by CESTA initialization"
+    },
+    "cesta_cleanup_retention_candidate": {
+      "boot": "out/first-device-boot/opd2404-display-cesta-retention/result.json",
+      "log": "out/first-device-boot/opd2404-display-cesta-retention/opd2404-uefi.log",
+      "primary_display_gdsc_at_loader": "0x00000000",
+      "dsi0_frame_counts_after_explicit_clock_votes": [0, 0],
+      "dsi1_frame_counts_after_explicit_clock_votes": [0, 0]
+    },
+    "cesta_release_trace": {
+      "boot": "out/first-device-boot/opd2404-display-cesta-clock-release/result.json",
+      "log": "out/first-device-boot/opd2404-display-cesta-clock-release/opd2404-uefi.log",
+      "released_clocks": [
+        {"name": "cam_cc_drv_ahb_clk", "register": "0x0adf3318"},
+        {"name": "cam_cc_drv_xo_clk", "register": "0x0adf3314"},
+        {"name": "gcc_camera_ahb_clk", "register": "0x00126004"}
+      ],
+      "gdsc_before_and_immediately_after_each_release": "0xf822f800",
+      "unreliable_register_readback_after_cleanup": "0xf822f800 repeated across distinct registers",
+      "gdsc_at_loader": "0x00000000"
+    },
+    "cesta_shared_clock_fix": {
+      "build": "out/ufs-100g/diagnostics/display-cesta-shared-clocks/boot.json",
+      "boot": "out/first-device-boot/opd2404-display-cesta-shared-clocks/result.json",
+      "log": "out/first-device-boot/opd2404-display-cesta-shared-clocks/opd2404-uefi.log",
+      "gdsc_after_clock_dxe": "0xf822f800",
+      "gdsc_at_loader": "0xf822f800",
+      "gdsc_status_at_loader": "0x04070000",
+      "dsi0_frame_counts": [2309, 2310],
+      "dsi1_frame_counts": [2310, 2311],
+      "dsi_timing_enabled_on_both_interfaces": true,
+      "source_base": "0xd5100000",
+      "source_row_bytes": 12000,
+      "firmware_scanout_verified": true
+    },
+    "cesta_macos_boot": {
+      "boot": "out/first-device-boot/opd2404-display-cesta-macos/result.json",
+      "firmware_log": "out/first-device-boot/opd2404-display-cesta-macos/opd2404-uefi.log",
+      "ready_to_boot_watchdog_refresh_verified": true,
+      "dsi0_frame_counts_at_loader": [2297, 2298],
+      "dsi1_frame_counts_at_loader": [2298, 2299],
+      "watchdog_recovery_after_seconds": 88.69,
+      "kernel_trace_readback_sha256": "f646df66ee2fee4125922251e3ba0178e13123fd3fb4dc460c10ab2c835fcb3a",
+      "kernel_trace_readback_matches_previous_boot": true,
+      "desktop_on_physical_panel_verified": false
+    },
+    "cesta_macos_watched_ram_handoff": {
+      "build": "out/ufs-100g/diagnostics/display-cesta-macos-watched-flush/boot.json",
+      "boot": "out/first-device-boot/opd2404-display-cesta-macos-watched-flush/result.json",
+      "firmware_log": "out/first-device-boot/opd2404-display-cesta-macos-watched-flush/opd2404-uefi.log",
+      "dsi0_frame_counts_at_loader": [2325, 2326],
+      "dsi1_frame_counts_at_loader": [2326, 2328],
+      "panic": "out/first-device-boot/opd2404-display-cesta-macos-watched-flush/xnu-readback/xnu-panic.log",
+      "panic_symbols": "out/first-device-boot/opd2404-display-cesta-macos-watched-flush/xnu-readback/panic-stack-symbols.json",
+      "interrupts_disabled_us": 791,
+      "interrupts_disabled_limit_us": 625,
+      "polled_ufs_wait_gap": "ShengUfs uses IODelay(2) between polls. In preemptible thread context, XNU can use its shared timer wait queue for this delay. The OPD2404 startup trace panicked during that wait while writing a sector with FUA. Keep the pinned shared driver and XNU watchdog threshold. Adapt normal-context polled pauses in the OPD2404 composition.",
+      "physical_panel_after_reset": "Android, confirmed by user"
+    },
+    "cesta_macos_preemptible_ufs_poll": {
+      "source": "scripts/build_pad_source_storage.py",
+      "kernel_build": "out/first-device-boot/opd2404-display-cesta-macos-ufs-pause/kernel-build.json",
+      "payload_build": "out/first-device-boot/opd2404-display-cesta-macos-ufs-pause/payload-build.json",
+      "boot_partition_readback": "out/first-device-boot/opd2404-display-cesta-macos-ufs-pause/boot-update.json",
+      "boot": "out/first-device-boot/opd2404-display-cesta-macos-ufs-pause/device/result.json",
+      "firmware_log": "out/first-device-boot/opd2404-display-cesta-macos-ufs-pause/device/opd2404-uefi.log",
+      "trace": "out/first-device-boot/opd2404-display-cesta-macos-ufs-pause/xnu-readback/boot-trace.json",
+      "panic_symbols": "out/first-device-boot/opd2404-display-cesta-macos-ufs-pause/xnu-readback/panic-stack-symbols.json",
+      "panic": "out/first-device-boot/opd2404-display-cesta-macos-ufs-pause/xnu-readback/xnu-panic.log",
+      "new_kernel_samples": 7,
+      "cpu_online": 8,
+      "ram_actual_bytes": 15386411008,
+      "vm_page_bytes": 16384,
+      "preemption_gap": "An IOKit matching worker exceeded 6.250 ms in zalloc_item while copying an OSArray before BSD timeout initialization. OPD2404 already sets a 12.5 ms preemption limit after BSD based on a previous measured eight-core overrun. Use the same bound during startup for the resident profile and keep interrupt masking checks unchanged.",
+      "preemption_disabled_ms": 6.545,
+      "preemption_limit_ms": 6.250,
+      "physical_panel_verified": false
+    },
+    "cesta_macos_resident": {
+      "kernel_build": "out/first-device-boot/opd2404-display-cesta-macos-resident/kernel-build.json",
+      "payload_build": "out/first-device-boot/opd2404-display-cesta-macos-resident/payload-build.json",
+      "boot_partition_readback": "out/first-device-boot/opd2404-display-cesta-macos-resident/boot-update.json",
+      "boot": "out/first-device-boot/opd2404-display-cesta-macos-resident/device/result.json",
+      "preemption_limit_early_and_late_ms": 12.5,
+      "firmware_log": "out/first-device-boot/opd2404-display-cesta-macos-resident/device/opd2404-uefi.log",
+      "watchdog_recovery_after_seconds": 56.53,
+      "last_firmware_stage": "Valid display GDSC was logged immediately before the MDP version read. No later display report or ExitBootServices record was saved.",
+      "new_kernel_samples": 0,
+      "physical_panel_verified": false
+    },
+    "cesta_macos_without_display_probe": {
+      "firmware_build": "out/ufs-100g/diagnostics/caihong-macos-panel/boot.json",
+      "payload_build": "out/first-device-boot/opd2404-display-cesta-macos-resident/payload-build.json",
+      "boot": "out/first-device-boot/opd2404-display-cesta-macos-resident/device-no-display-probe/result.json",
+      "firmware_log": "out/first-device-boot/opd2404-display-cesta-macos-resident/device-no-display-probe/opd2404-uefi.log",
+      "last_firmware_stage": "DarwinBoot loaded the kernel and ADT. The watchdog barked before handoff because the ReadyToBoot refresh was gated by display reporting. The loader refused the handoff and safely restarted Android.",
+      "physical_panel_verified": false
+    },
+    "cesta_macos_without_display_probe_ready_refresh": {
+      "firmware_build": "out/ufs-100g/diagnostics/caihong-macos-panel-watched/boot.json",
+      "boot": "out/first-device-boot/opd2404-display-cesta-macos-resident/device-watched/result.json",
+      "firmware_log": "out/first-device-boot/opd2404-display-cesta-macos-resident/device-watched/opd2404-uefi.log",
+      "trace": "out/first-device-boot/opd2404-display-cesta-macos-resident/device-watched/xnu-readback/boot-trace.json",
+      "panic": "out/first-device-boot/opd2404-display-cesta-macos-resident/device-watched/xnu-readback/xnu-panic.log",
+      "panic_symbols": "out/first-device-boot/opd2404-display-cesta-macos-resident/device-watched/xnu-readback/panic-stack-symbols.json",
+      "new_kernel_samples": 101,
+      "cpu_online": 8,
+      "ram_actual_bytes": 15386443776,
+      "vm_page_bytes": 16384,
+      "interrupts_disabled_us": 1175,
+      "interrupts_disabled_limit_us": 625,
+      "scheduler_timing_gap": "The pinned XNU scheduler timed out while updating one runnable thread with interrupts masked. The generic ARM source selects 12000 ticks for iPhoneOS, which is 625 us on OPD2404's 19.2 MHz counter. A board-only resident payload can use a bounded 2000 us limit with the debugger check still active. Keep XNU's shared scheduler and defaults intact.",
+      "physical_panel_verified": false
+    },
+    "caihong_macos_panel_resident": {
+      "firmware_build": "out/ufs-100g/diagnostics/caihong-macos-panel-watched/boot.json",
+      "payload_build": "out/first-device-boot/opd2404-macos-panel-resident/payload-build.json",
+      "boot_partition_readback": "out/first-device-boot/opd2404-macos-panel-resident/boot-update.json",
+      "boot": "out/first-device-boot/opd2404-macos-panel-resident/device/result.json",
+      "trace": "out/first-device-boot/opd2404-macos-panel-resident/xnu-readback/boot-trace.json",
+      "panic_symbols": "out/first-device-boot/opd2404-macos-panel-resident/xnu-readback/panic-stack-symbols.json",
+      "new_kernel_samples": 103,
+      "longest_recorded_interrupt_disabled_us": 2015.625,
+      "caller": "sched_clutch_thread_update_scan",
+      "preemption_limit_ms": 12.5,
+      "interrupt_mask_limit_ms": 2,
+      "physical_panel_verified": false
+    },
+    "caihong_macos_panel_resident_measured_scheduler_budget": {
+      "firmware_build": "out/ufs-100g/diagnostics/caihong-macos-panel-watched/boot.json",
+      "payload_build": "out/first-device-boot/opd2404-macos-panel-final/payload-build.json",
+      "boot_partition_readback": "out/first-device-boot/opd2404-macos-panel-final/boot-update.json",
+      "boot": "out/first-device-boot/opd2404-macos-panel-final/device/result.json",
+      "first_run_firmware_log": "out/first-device-boot/opd2404-macos-panel-final/device/opd2404-uefi.log",
+      "first_run_trace": "out/first-device-boot/opd2404-macos-panel-final/xnu-readback/boot-trace.json",
+      "first_run_optical_observation": "User reported a white panel while the current launch was approximately 41 seconds old and then manually restarted. The storage readback contains the loader handoff with a refreshed watchdog, zero XNU samples, and no panic record.",
+      "full_boot_after_manual_restart": "out/first-device-boot/opd2404-macos-panel-final/device-after-manual-reboot/result.json",
+      "full_boot_trace": "out/first-device-boot/opd2404-macos-panel-final/device-after-manual-reboot/xnu-readback/boot-trace.json",
+      "full_boot_panic": "out/first-device-boot/opd2404-macos-panel-final/device-after-manual-reboot/xnu-readback/xnu-panic.log",
+      "measured_preemption_disabled_ms": 13.210,
+      "scheduler_diagnostic_policy": "The development XNU panic thresholds blocked repeated full-topology launches at different scheduler operations. The bound resident ADT selects SCHED_HYGIENE_MODE_TRACE for both measurements. The Gunyah watchdog still enforces the hardware recovery deadline.",
+      "preemption_limit_ms": 12.5,
+      "interrupt_mask_limit_ms": 6.25,
+      "physical_panel_verified": false
+    },
+    "caihong_macos_panel_scheduler_trace": {
+      "firmware_build": "out/ufs-100g/diagnostics/caihong-macos-panel-watched/boot.json",
+      "payload_build": "out/first-device-boot/opd2404-macos-panel-scheduler-trace/payload-build.json",
+      "boot_partition_readback": "out/first-device-boot/opd2404-macos-panel-scheduler-trace/boot-update.json",
+      "boot": "out/first-device-boot/opd2404-macos-panel-scheduler-trace/device/result.json",
+      "scheduler_hygiene_mode": "trace",
+      "hardware_watchdog_enabled": true,
+      "trace": "out/first-device-boot/opd2404-macos-panel-scheduler-trace/xnu-readback/boot-trace.json",
+      "physical_panel_observation": "User reported black during the boot. This boot started WindowServer and loginwindow without submitting a frame, then returned to Android via watchdog recovery.",
+      "new_kernel_samples": 126,
+      "last_trace_elapsed_ms": 99965,
+      "ram_actual_bytes": 15386443776,
+      "cpu_registered": 8,
+      "cpu_online": 1,
+      "cpu_start_gap": "XNU logged cpu_start for 0 through 7. No secondary reported arm_cpu_init or took a timer/IPI. The same linked kernel brought all eight cores online on earlier launches.",
+      "watchdog_service_gap": "OPD2404 couples the bounded watchdog refresh to synchronous UFS writes and the display workloop, even before the compositor has presented. Move refresh to its own thread, and begin capture only after a completed transfer.",
+      "physical_panel_verified": false
+    },
+    "caihong_macos_panel_independent_watchdog": {
+      "firmware_build": "out/ufs-100g/diagnostics/caihong-macos-panel-watched/boot.json",
+      "kernel_build": "out/first-device-boot/opd2404-macos-panel-independent-watchdog/kernel-build.json",
+      "payload_build": "out/first-device-boot/opd2404-macos-panel-independent-watchdog/payload-build.json",
+      "boot_partition_readback": "out/first-device-boot/opd2404-macos-panel-independent-watchdog/boot-update.json",
+      "boot": "out/first-device-boot/opd2404-macos-panel-independent-watchdog/device/result.json",
+      "trace": "out/first-device-boot/opd2404-macos-panel-independent-watchdog/xnu-readback/boot-trace.json",
+      "panic": "out/first-device-boot/opd2404-macos-panel-independent-watchdog/xnu-readback/xnu-panic.log",
+      "new_kernel_samples": 132,
+      "last_trace_elapsed_ms": 117282,
+      "cpu_online": 1,
+      "cpu_registered": 8,
+      "startup_progress": "Both scheduler trace mode launches posted all seven secondary start requests without a secondary joining XNU. This launch continued to the IOKit registry busy timeout while waiting for kernelmanagerd. Restore the previous diagnostic mode and keep the independent watchdog worker.",
+      "physical_panel_verified": false
+    },
+    "caihong_macos_panel_scheduler_budget": {
+      "boot": "out/first-device-boot/opd2404-macos-panel-scheduler-budget/device/result.json",
+      "boot_partition_readback": "out/first-device-boot/opd2404-macos-panel-scheduler-budget/boot-update.json",
+      "trace": "out/first-device-boot/opd2404-macos-panel-scheduler-budget/xnu-readback/boot-trace.json",
+      "panic": "out/first-device-boot/opd2404-macos-panel-scheduler-budget/xnu-readback/xnu-panic.log",
+      "panic_symbols": "out/first-device-boot/opd2404-macos-panel-scheduler-budget/xnu-readback/panic-stack-symbols.json",
+      "cpu_online": 8,
+      "ram_actual_bytes": 15386443776,
+      "vm_page_bytes": 16384,
+      "spin_timeout_ticks": 120000,
+      "spin_wait_ticks": 122029,
+      "spin_timeout_caller": "thread_invoke during IRQ return from a user VM page copy",
+      "board_timing_update": "XNU caps hardware spin timeouts at the masked-interrupt bound in panic mode. Use the generic macOS masked-interrupt interval of 35.5 ms in physical time for the resident board payload.",
+      "physical_panel_verified": false
+    },
+    "caihong_macos_panel_macos_timeout": {
+      "boot": "out/first-device-boot/opd2404-macos-panel-macos-timeout/device/result.json",
+      "trace": "out/first-device-boot/opd2404-macos-panel-macos-timeout/xnu-readback/boot-trace.json",
+      "panic_symbols": "out/first-device-boot/opd2404-macos-panel-macos-timeout/xnu-readback/panic-stack-symbols.json",
+      "preemption_disabled_net_ms": 32.730,
+      "secondary_cpu_2_ipis": 6104057,
+      "global_ipi_sends_snapshot": 5788,
+      "armcpu_shared_gap": "The shared ArmCpu implementation configures each SPI IPI from its target CPU using a read-modify-write of GICD_ICFGR and GICD_IGROUPR. Independent secondary starts can overwrite each other's updates. Compose the OPD2404 direct UFS driver from the same source with the boot CPU owning all SPI routes and a live GICD_ICFGR readback. The recorded excess is consistent with a GIC re-pend storm. Its origin still requires comparison against the new firmware run.",
+      "physical_panel_verified": false
+    },
+    "caihong_macos_panel_gic_routes": {
+      "patch": "patches/armcpu/opd2404-spi-ipi-routes.patch",
+      "firmware_build": "out/ufs-100g/diagnostics/caihong-macos-panel-watched/boot.json",
+      "kernel_build": "out/first-device-boot/opd2404-macos-panel-gic-routes/kernel-build.json",
+      "payload_build": "out/first-device-boot/opd2404-macos-panel-gic-routes/payload-build.json",
+      "boot_partition_readback": "out/first-device-boot/opd2404-macos-panel-gic-routes/boot-update.json",
+      "boot": "out/first-device-boot/opd2404-macos-panel-gic-routes/device/result.json",
+      "trace": "out/first-device-boot/opd2404-macos-panel-gic-routes/xnu-readback/boot-trace.json",
+      "panic_symbols": "out/first-device-boot/opd2404-macos-panel-gic-routes/xnu-readback/panic-stack-symbols.json",
+      "cpu_online": 8,
+      "global_ipi_sends": 4934,
+      "cpu_ipis": [984, 715, 811, 714, 617, 379, 328, 341],
+      "gicd_icfgr31": "0xaaaa",
+      "preemption_disabled_net_ms": 31.660,
+      "pmap_gap": "With all eight GIC routes set to edge and no excess deliveries, XNU still exceeded the preemption bound in pmap_tte_remove during user task exit. The generic non-SPTM pmap removes up to a full 32 MiB leaf-table span under one lock. Select its existing 128-leaf batch path on OPD2404, preserving L2 boundaries, reclamation and TLB synchronization.",
+      "physical_panel_verified": false
+    },
+    "caihong_macos_panel_pmap_batches": {
+      "patch": "patches/xnu/opd2404-pmap-remove-batch.patch",
+      "kernel_build": "out/first-device-boot/opd2404-macos-panel-pmap-batches/kernel-build.json",
+      "payload_build": "out/first-device-boot/opd2404-macos-panel-pmap-batches/payload-build.json",
+      "boot_partition_readback": "out/first-device-boot/opd2404-macos-panel-pmap-batches/boot-update.json",
+      "boot": "out/first-device-boot/opd2404-macos-panel-pmap-batches/device/result.json",
+      "trace": "out/first-device-boot/opd2404-macos-panel-pmap-batches/xnu-readback/boot-trace.json",
+      "panic": "out/first-device-boot/opd2404-macos-panel-pmap-batches/xnu-readback/xnu-panic.log",
+      "new_kernel_samples": 130,
+      "gicd_icfgr31": "0xaaaa",
+      "cpu_online": 1,
+      "secondary_reset_visibility_gap": "The boot CPU sets cpu_ttep in arm_vm_init. A secondary reads it with the MMU and data cache disabled. XNU explicitly cleans the per-CPU lookup entry and data, and ArmCpu cleans the reset code, ResetHandlerData and const_boot_args. Add the missing explicit clean of cpu_ttep before the PSCI call in the OPD2404 XNU path. This remains a candidate for the intermittent secondary startup failure.",
+      "physical_panel_verified": false
+    },
+    "caihong_macos_panel_secondary_ttbr": {
+      "patch": "patches/xnu/opd2404-secondary-ttbr-clean.patch",
+      "kernel_build": "out/first-device-boot/opd2404-macos-panel-secondary-ttbr/kernel-build.json",
+      "boot": "out/first-device-boot/opd2404-macos-panel-secondary-ttbr/device/result.json",
+      "boot_partition_readback": "out/first-device-boot/opd2404-macos-panel-secondary-ttbr/boot-update.json",
+      "trace": "out/first-device-boot/opd2404-macos-panel-secondary-ttbr/xnu-readback/boot-trace.json",
+      "panic": "out/first-device-boot/opd2404-macos-panel-secondary-ttbr/xnu-readback/xnu-panic.log",
+      "cpu_online": 8,
+      "global_ipi_sends": 14545,
+      "gicd_icfgr31": "0xaaaa",
+      "preemption_disabled_net_ms": 35.994,
+      "result": "TTBR writeback was present in the linked cpu_start path and all eight CPUs joined XNU in this run. WindowServer and loginwindow started. The pmap teardown diagnostic still crossed its panic threshold despite the smaller batches. Use trace mode for preemption timing only while retaining the masked-interrupt panic bound.",
+      "physical_panel_verified": false
+    },
+    "caihong_macos_panel_preemption_trace": {
+      "boot": "out/first-device-boot/opd2404-macos-panel-preemption-trace/device/result.json",
+      "boot_partition_readback": "out/first-device-boot/opd2404-macos-panel-preemption-trace/boot-update.json",
+      "trace": "out/first-device-boot/opd2404-macos-panel-preemption-trace/xnu-readback/boot-trace.json",
+      "panic": "out/first-device-boot/opd2404-macos-panel-preemption-trace/xnu-readback/xnu-panic.log",
+      "cpu_online": 8,
+      "ram_actual_bytes": 15386443776,
+      "gicd_icfgr31": "0xaaaa",
+      "frames_committed": 0,
+      "windowserver_started": true,
+      "kernelmanagerd_checked_in": true,
+      "next_transport": "The native UFS driver has a completion path for the stock level SPI 265, INTID 297. The resident bring-up had selected polling to isolate interrupt delivery. Use the standard completion path to determine whether synchronous polling is contributing to slow startup.",
+      "physical_panel_verified": false
+    },
+    "caihong_macos_panel_ufs_interrupt": {
+      "boot": "out/first-device-boot/opd2404-macos-panel-ufs-interrupt/device/result.json",
+      "boot_partition_readback": "out/first-device-boot/opd2404-macos-panel-ufs-interrupt/boot-update.json",
+      "trace": "out/first-device-boot/opd2404-macos-panel-ufs-interrupt/xnu-readback/boot-trace.json",
+      "panic": "out/first-device-boot/opd2404-macos-panel-ufs-interrupt/xnu-readback/xnu-panic.log",
+      "cpu_online": 8,
+      "frames_committed": 0,
+      "root_busy_gap": "The native completion configuration reached the same 60-second IOServiceWaitQuiet limit before kernelmanagerd checked in. Use the original per-service IOKit timeout extension on the registry root for this board's resident startup, and sample kernelmanagerd alongside the display clients.",
+      "physical_panel_verified": false
+    },
+    "caihong_macos_panel_iokit_window": {
+      "firmware_build": "out/ufs-100g/diagnostics/caihong-macos-panel-watched/boot.json",
+      "kernel_build": "out/first-device-boot/opd2404-macos-panel-iokit-window/kernel-build.json",
+      "payload_build": "out/first-device-boot/opd2404-macos-panel-iokit-window/payload-build.json",
+      "boot_partition_readback": "out/first-device-boot/opd2404-macos-panel-iokit-window/boot-update.json",
+      "boot": "out/first-device-boot/opd2404-macos-panel-iokit-window/device/result.json",
+      "iokit_root_wait_periods": 4,
+      "trace": "out/first-device-boot/opd2404-macos-panel-iokit-window/xnu-readback/boot-trace.json",
+      "trace_raw": "out/first-device-boot/opd2404-macos-panel-iokit-window/xnu-readback/boot-trace.bin",
+      "gop_copy_15_bytes": 25440000,
+      "gop_copy_15_us": 4784430,
+      "mapping_issue": "The stock FDT reserves the RAM scanout at 0xd5100000 through 0xd7bfffff. The GOP driver requested an inhibited cache mapping, and both the early console and IOKit select a device memory type for this address outside XNU's managed DRAM.",
+      "physical_panel_verified": false
+    },
+    "caihong_macos_panel_write_combine": {
+      "patch": "patches/xnu/opd2404-scanout-memory.patch",
+      "kernel_build": "out/first-device-boot/opd2404-macos-panel-write-combine/kernel-build.json",
+      "payload_build": "out/first-device-boot/opd2404-macos-panel-write-combine/payload-build.json",
+      "boot_partition_readback": "out/first-device-boot/opd2404-macos-panel-write-combine/boot-update.json",
+      "boot": "out/first-device-boot/opd2404-macos-panel-write-combine/device/result.json",
+      "scanout_pmap_object": "out/first-device-boot/opd2404-macos-panel-write-combine/scanout-pmap-object.txt",
+      "physical_range": ["0xd5100000", "0xd7c00000"],
+      "physical_range_end_exclusive": true,
+      "xnu_memory_type": "Normal, outer and inner non-cacheable",
+      "xnu_mair_index": 1,
+      "trace": "out/first-device-boot/opd2404-macos-panel-write-combine/xnu-readback/boot-trace.json",
+      "framebuffer": "out/first-device-boot/opd2404-macos-panel-write-combine/xnu-readback/scanout.png",
+      "observed_physical_panel": "White, reported by the user during this boot",
+      "retired_copies": 16,
+      "framebuffer_result": "Black background with the white Apple logo and short progress bar",
+      "panic": null,
+      "watchdog_recovery_started_seconds_after_boot": 530.51,
+      "physical_panel_verified": false
+    },
+    "caihong_macos_panel_runtime_registers": {
+      "boot": "out/first-device-boot/opd2404-macos-panel-runtime-registers/device/result.json",
+      "boot_partition_readback": "out/first-device-boot/opd2404-macos-panel-runtime-registers/boot-update.json",
+      "trace": "out/first-device-boot/opd2404-macos-panel-runtime-registers/xnu-readback/boot-trace.json",
+      "stock_awake_clocks": "out/first-device-boot/opd2404-macos-panel-runtime-registers/stock-display-clocks-awake.txt",
+      "late_mdss_gdsc": "0xf822f800",
+      "late_mdss_gdsc_state": "0x04070000",
+      "late_frame_counts": [[18767,18772],[18767,18772]],
+      "late_source_addresses": ["0xd5100000","0xd5100000"],
+      "late_source_strides_bytes": [12000,12000],
+      "gop_full_frame_copy_us_range": [1182144,4957752],
+      "physical_panel_verified": false
+    },
+    "caihong_panel_fetch_underflow": {
+      "physical_pattern_boot": "out/first-device-boot/opd2404-panel-alpha-pattern/device/result.json",
+      "physical_pattern_observation": "The user saw a black panel during the bounded firmware-only alpha pattern.",
+      "video_signature_boot": "out/first-device-boot/opd2404-panel-scanout-input/device/result.json",
+      "video_signature_log": "out/first-device-boot/opd2404-panel-scanout-input/device/opd2404-uefi.log",
+      "misr_video_input": 1,
+      "cached_cleaned_framebuffer_patterns": [["0x00000000","0x00000000"],["0x00000000","0x00000000"]],
+      "underflow_color": "0x00ff00ff",
+      "underflow_signatures": ["0x44f958aa","0x44f958aa"],
+      "display_smmu_route": "Stock streams 0x1c00 and 0x1c02 use bank 4 with translation bypass and no global fault.",
+      "stock_display_ddr_vote": "The pinned DisplayDxe creates a /icb/arbiter vector client for route 8 to 0 and issues the 32-byte request at RVA 0x55c78.",
+      "bandwidth_boot": "out/first-device-boot/opd2404-panel-ddr-vote/device/opd2404-uefi.log",
+      "bandwidth_and_clock_boot": "out/first-device-boot/opd2404-panel-clock-ddr/device/opd2404-uefi.log",
+      "bandwidth_and_clock_outcome": "The original bandwidth request returned success. The MDP clock request set the captured board ceiling of 514 MHz. The two normal video signatures remained zero for both pixel patterns after each request.",
+      "fetch_register_log": "out/first-device-boot/opd2404-panel-fetch-registers/device/opd2404-uefi.log",
+      "awake_android_registers": "out/first-device-boot/opd2404-panel-fetch-registers/stock-display-registers-awake.txt",
+      "fetch_active": "CTL0 selects both DSI interfaces, four VIG readers and four DSC encoders. It configures the four linear sources for horizontal slices at 0xd5100000. VBIF reported no pending or source error.",
+      "mixer_signatures": "out/first-device-boot/opd2404-panel-mixer-signatures/device/opd2404-uefi.log",
+      "mixer_outcome": "All four configured layer mixers stayed at MISR control 0x80000101, with the completion bit clear. Both interface MISRs completed while outputting underflow color."
+    },
+    "preserve_gdsc_candidate": {
+      "build": "out/ufs-100g/diagnostics/display-preserve-gdsc/boot.json",
+      "boot": "out/first-device-boot/opd2404-display-preserve-gdsc/result.json",
+      "log": "out/first-device-boot/opd2404-display-preserve-gdsc/opd2404-uefi.log",
+      "target": "ClockDxe normal collapse operation for the already-on primary display GDSC",
+      "gdsc_at_loader": "0x00000000",
+      "gdsc_status_at_loader": "0x00000000",
+      "watchdog_recovery_verified": true
+    },
+    "stock_firmware_exit_path": {
+      "driver": "DisplayDxe from the pinned OPD2404 stock firmware",
+      "mdp_exit_boot_rva": "0x1e6f0",
+      "panel_shutdown_flag": "0x01000000",
+      "continuous_splash_override": ":cs1",
+      "observed": "The original exit callback tears down an active panel when its shutdown bit is set. Its panel override parser clears the bit for :cs1.",
+      "override_command_accepted": "out/first-device-boot/opd2404-continuous-splash-override/fastboot-override.txt",
+      "override_trial": "out/first-device-boot/opd2404-display-continuous-splash/opd2404-uefi.log",
+      "override_trial_observation": "The bootloader accepted the command. In the following firmware handoff the display domain and status still read zero, and the stock log did not confirm application of the override.",
+      "suffix_removed_command_accepted": "out/first-device-boot/opd2404-continuous-splash-override/restore-default-display-policy.txt"
+    }
+  },
+  "earlier_desktop_verified_by_scanout": true,
+  "firmware_accepted": true,
+  "host_observed_seconds": 240,
+  "kernel_panic": null,
+  "last_scanout_capture_sample": 192,
+  "last_state_checked_at_utc": "2026-11-21T06:43:55.471687+00:00",
+  "last_verified_desktop": "evidence/opd2404-full-cpu-ram.json",
+  "live_screen_verified": false,
+  "observation": "The macOS desktop was visible in an earlier scanout capture at boot trace sample 192. The user reported that the physical panel was black at the end of that macOS session before manually restarting the tablet. The final panel state was not captured by the host.",
+  "framebuffer_capture_after_boot": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-stay-in-macos/scanout-view.png",
+  "prior_black_screen_diagnosis": {
+    "cause": null,
+    "decoded_events_matching_boot": 499574,
+    "display_power_off_transition_found": false,
+    "gop_copies_at_end_of_startup_trace": 183,
+    "gop_retirements_at_end_of_startup_trace": 183,
+    "live_panel_telemetry_available": false,
+    "native_boot_uuid": "4A6E1195E21D46DCBB81F99E056F2A74",
+    "native_events": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-stay-in-macos/prior-black-screen-events.jsonl",
+    "powerd_created_assertion_while_display_on": true,
+    "powerd_display_timer_minutes": 10,
+    "powerd_pid": 109,
+    "powerd_system_sleep_timer_minutes": 1,
+    "windowserver_exit_found": false,
+    "windowserver_initial_display_state": "on",
+    "windowserver_pid": 176
+  },
+  "resident_boot_after_replay": {
+    "android_return_observed": false,
+    "boot": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-black-screen-resident/result.json",
+    "boot_partition_readback": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-black-screen-resident/boot-update.json",
+    "boot_started_utc": "2026-11-21T07:01:51.249957+00:00",
+    "boot_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-black-screen-resident/boot-trace.json",
+    "checked_at_utc": "2026-11-21T07:09:20.075353+00:00",
+    "framebuffer": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-black-screen-resident/scanout.png",
+    "framebuffer_elapsed_ms": 400050,
+    "framebuffer_non_black_pixels": 46311,
+    "framebuffer_readback_available": true,
+    "host_observed_seconds": 445,
+    "payload_build": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-black-screen-resident/payload-build.json",
+    "physical_panel_observer": "user",
+    "physical_panel_state": "black",
+    "watchdog_recovery_observed": false
+  },
+  "sahara_observed": false,
+  "serial": "e04f9d16",
+  "startup_watchdog_window_seconds": 120,
+  "sustained_desktop_display_verified": false,
+  "user_reported_final_panel_state": "black"
+}

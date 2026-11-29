@@ -1,0 +1,18 @@
+{
+  "command": "python3 sources/UniXNU/unixnu build kernel --os macos-27 --skip-prelink",
+  "core_revision": "429d337ca53c8f88759710c4daf35bd6ff502f5f",
+  "xnu_revision": "ac9718fb1af618d5ce8678d0dc6e8a58f252216f",
+  "compiler": "clang version 24.0.0git (/var/tmp/unixnu-toolchain-z8d6egf5/llvm-project/clang 58c46bae21181fb4240cf964461bea738d96d50e)",
+  "result": "stopped while building libfirehose_kernel during native kernel bootstrap",
+  "failure": {
+    "file": "Kernel.framework/PrivateHeaders/os/base.h",
+    "macro": "OS_PTRAUTH_SIGNED_PTR_AUTH_NULL",
+    "unsupported": "fourth __ptrauth argument: authenticates-null-values",
+    "diagnostic": "__ptrauth qualifier must take between 1 and 3 arguments"
+  },
+  "log": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/logs/kernel-bootstrap.log",
+  "scope": "Shared Linux arm64e compiler compatibility, independent of OPD2404 peripheral wiring. No pointer-authentication check was removed and no macOS userspace modification was made.",
+  "kernel_built": false,
+  "macos_boot_verified": false,
+  "tests": "No further test suites were run after the user requested that they stop."
+}

@@ -1,0 +1,31 @@
+{
+  "observed_at": "2026-11-17T14:49:43.017791+00:00",
+  "scope": "Compile-time machine constants only; no kernel or device execution",
+  "source": "/root/unixnuPad/sources/xnu-ac9718fb1af618d5ce8678d0dc6e8a58f252216f",
+  "compiler": "clang version 24.0.0git (/var/tmp/unixnu-toolchain-z8d6egf5/llvm-project/clang 58c46bae21181fb4240cf964461bea738d96d50e)",
+  "patches": {
+    "sources/UniXNU/patches/xnu-12377/bcm2837-machine-config.patch": "aee609b3a399a34aecd1fdff8a96622ab520b531bc981a9bd8e1f45c458e3adf",
+    "patches/xnu/opd2404-native-16k.patch": "34a26274e6d7d3f2c5f856e89ec50bfb84f4df5933a400b93ac9b08bdeb8a6dd"
+  },
+  "results": {
+    "upstream-4k-control": {
+      "page_bytes": 4096,
+      "tcr_el1_boot": "0x22a51a251a",
+      "tg0": 0,
+      "tg1": 2,
+      "command": "/opt/unixnu-linux/llvm/bin/clang --target=aarch64-none-elf -D__arm64__=1 -DKERNEL_PRIVATE=1 -DASSEMBLER -D__ASSEMBLER__ -DARM64_BOARD_CONFIG_BCM2837=1 -ffreestanding -Werror -c -I /root/unixnuPad/out/native-16k-check/granules-7xt0imj4/xnu/osfmk -I /root/unixnuPad/out/native-16k-check/granules-7xt0imj4/xnu/pexpert -I /root/unixnuPad/out/native-16k-check/granules-7xt0imj4/xnu/EXTERNAL_HEADERS /root/unixnuPad/out/native-16k-check/upstream-4k-control.S -o /root/unixnuPad/out/native-16k-check/upstream-4k-control.o"
+    },
+    "opd2404-16k": {
+      "page_bytes": 16384,
+      "tcr_el1_boot": "0x226519a519",
+      "tg0": 2,
+      "tg1": 1,
+      "command": "/opt/unixnu-linux/llvm/bin/clang --target=aarch64-none-elf -D__arm64__=1 -DKERNEL_PRIVATE=1 -DASSEMBLER -D__ASSEMBLER__ -DARM64_BOARD_CONFIG_BCM2837=1 -ffreestanding -Werror -DXNU_BOARD_OPD2404=1 -Wno-reserved-identifier -Wno-pre-c11-compat -Wno-missing-designated-field-initializers -Wno-suggest-override -Wno-unnecessary-virtual-specifier -Wno-suggest-destructor-override -Wno-ms-bitfield-padding -c -I /root/unixnuPad/out/native-16k-check/granules-7xt0imj4/xnu/osfmk -I /root/unixnuPad/out/native-16k-check/granules-7xt0imj4/xnu/pexpert -I /root/unixnuPad/out/native-16k-check/granules-7xt0imj4/xnu/EXTERNAL_HEADERS /root/unixnuPad/out/native-16k-check/opd2404-16k.S -o /root/unixnuPad/out/native-16k-check/opd2404-16k.o"
+    }
+  },
+  "kernel_built": false,
+  "device_boot_verified": false,
+  "source_revision": "ac9718fb1af618d5ce8678d0dc6e8a58f252216f",
+  "core_revision": "429d337ca53c8f88759710c4daf35bd6ff502f5f",
+  "reproduce": "python3 scripts/check_pad_16k.py --source sources/xnu-git"
+}

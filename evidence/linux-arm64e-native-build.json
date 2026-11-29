@@ -1,0 +1,41 @@
+{
+  "llvm_revision": "58c46bae21181fb4240cf964461bea738d96d50e",
+  "llvm_patch": "toolchain/llvm-pad.patch",
+  "llvm_patch_sha256": "386ab33836b3ca442245975ca8741753e76c26514e7d23776f2df24df7db842d",
+  "compiler_version": "clang version 24.0.0git (https://github.com/llvm/llvm-project.git 58c46bae21181fb4240cf964461bea738d96d50e)",
+  "xnu_revision": "ac9718fb1af618d5ce8678d0dc6e8a58f252216f",
+  "native_kernel": "out/first-device-boot/page-reset-build/prior/native.kernel",
+  "native_kernel_bytes": 24020248,
+  "native_kernel_sha256": "4182a412d937138549f11a36051199c40f50eeb473f0d381635319023f0f8466",
+  "native_link_succeeded": true,
+  "selected_page_size": 16384,
+  "prelink_complete": true,
+  "hardware_boot_verified": false,
+  "pac_runtime_verified": false,
+  "test_suites_run": false,
+  "limitations": [
+    "The compiler rejects static authenticated-null initialization and unsupported fourth-argument options explicitly.",
+    "Native link success does not establish runtime PAC semantics, boot or a desktop."
+  ],
+  "prelinked_kernel": "out/first-device-boot/page-reset-build/prior/kernel.macho",
+  "prelinked_kernel_bytes": 142032896,
+  "prelinked_kernel_sha256": "eab139e1a84811e5f5eb0d690f624f30eb6e0728729e994d9c130f0af1c67a33",
+  "mapping_complete": true,
+  "missing": {},
+  "stubbed": {},
+  "allow_missing": false,
+  "runtime_qualified": false,
+  "loadable": false,
+  "kernelcache_sha256": "d1003b5143ffd88439b4d45b6017f587171cfe6855660bed05370a2ea5db9fe9",
+  "native_crypto_provider": "absent; retained original provider",
+  "component_hmacs": {
+    "com.apple.kec.corecrypto": "af83a7a90d19d9291c1a1799e2f38dc3a6dec2fc8ef06c1ee382ed07288211b8"
+  },
+  "prior_kernel_sha256": {
+    "native": "97688b257ea3bc38ac01d695269145f3fc6fad93b273c018223d715d3834ffe6",
+    "prelinked": "91721beba9f68ee22af3c06163f0a2082f654fd598e9811e43259fb4bd6c978f"
+  },
+  "entry_page_log": "opd2404-page-diag=1",
+  "compile_log": "out/first-device-boot/page-diagnostic-build.log",
+  "successor": "evidence/entry-page-reset-build.json"
+}

@@ -1,0 +1,18 @@
+{
+  "mode": "audited-source-storage",
+  "selected_page_size": 16384,
+  "root_policy_bundle": "evidence/root-policy-build.json",
+  "data_seed": "evidence/linux-data-seed.json",
+  "data_volume_uuid": "5EF8F1CA-1B7D-41EB-A385-0400BB00C2CD",
+  "kernel": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/storage/kernel/kernel.macho",
+  "kernel_sha256": "20aaf8b4b30a5c06abf05e4379069cf6f34c27768b4a300dabe3030a5e9b80eb",
+  "native_sha256": "cc1d0d644e4d17db9320ad18356b4cb576b52b9e84e49d986a6fa55e2215febf",
+  "mapping_complete": true,
+  "missing": {},
+  "stubbed": {},
+  "allow_missing": false,
+  "runtime_qualified": false,
+  "loadable": false,
+  "boot_verified": false,
+  "test_suites_run": false
+}

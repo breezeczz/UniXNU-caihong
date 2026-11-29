@@ -1,0 +1,35 @@
+[
+  {
+    "url": "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_macOSLMOS_SDK.pkg",
+    "product": "140-17812",
+    "path": ".cache/macos-sdk/CLTools_macOSLMOS_SDK.pkg",
+    "bytes": 55803148,
+    "catalog_sha1": "87b7c0da1fcf0e7f1f9de75f5f8e87e91e02a8d3",
+    "actual_sha1": "8bfa940e3144df1ceabeef23641471991ed0711e",
+    "actual_sha256": "07835d08fcdc4a57b930c9a7f5c91df18666d4fa246ae994c8850cfe5aab9753",
+    "selected": false,
+    "reason": "Observed package SHA-1 differs from the corresponding software-update catalog digest"
+  },
+  {
+    "url": "https://swcdn.apple.com/content/downloads/33/19/140-17812-A_21ZLMMLY4E/zu3xwktttpoe71qiawhzgzvqss6rovawsa/CLTools_macOSNMOS_SDK.pkg",
+    "product": "140-17812",
+    "path": ".cache/macos-sdk/CLTools_macOSNMOS_SDK.pkg",
+    "bytes": 61622368,
+    "catalog_sha1": "3994b1aa793317dac60a9170063edf737204e3fc",
+    "actual_sha1": "083384e9fbc228753e1007710021d9d4a5f65f50",
+    "actual_sha256": "debe353b27a13cd678b26ab216a040acf07b62c0639d8ac522df4ca07d121eb2",
+    "selected": false,
+    "reason": "Observed package SHA-1 differs from the corresponding software-update catalog digest"
+  },
+  {
+    "url": "https://swcdn.apple.com/content/downloads/53/49/142-50405-A_WOBLDDXP4W/wk3d2yw94ir1jieuddcu9b9tffxrb09bq8/CLTools_macOSNMOS_SDK.pkg",
+    "product": "142-50405",
+    "path": ".cache/macos-sdk-27/CLTools_macOSNMOS_SDK.pkg",
+    "bytes": 71479724,
+    "catalog_sha1": "1efbc3a23f56d5a794ee41714b45259f5801110e",
+    "actual_sha1": "7ecfcdbf58f8a32c3cae323a361edb8297936c62",
+    "actual_sha256": "1eb5196e069ad6e0abde1d750d967b7ea58f5b97f179dbf07aee2d00ca6c813e",
+    "selected": false,
+    "reason": "Observed package SHA-1 differs from the corresponding software-update catalog digest"
+  }
+]

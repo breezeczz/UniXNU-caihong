@@ -1,0 +1,240 @@
+{
+  "board": "OPD2404",
+  "bound_serial": "e04f9d16",
+  "stock_fdt": "out/root-diagnosis/stock-fdt.bin",
+  "stock_fdt_sha256": "9fc87348758b2a617dbcea41d7e58c21fc4c32d896cc3822b03e1087d6829f85",
+  "model": "Qualcomm Technologies, Inc. Pineapple MTP,caihong",
+  "sound_card": {
+    "path": "/soc/spf_core_platform/sound",
+    "model": "pineapple-mtp-snd-card",
+    "compatible": "qcom,pineapple-asoc-snd",
+    "asoc_codecs": [
+      "msm-stub-codec.1",
+      "lpass-cdc",
+      "wcd939x_codec"
+    ]
+  },
+  "adsp": {
+    "path": "/soc/remoteproc-adsp@03000000",
+    "compatible": "qcom,pineapple-adsp-pas",
+    "status": "ok",
+    "clock_names": [
+      "xo"
+    ],
+    "interrupts": [
+      "wdog",
+      "fatal",
+      "handover",
+      "ready",
+      "stop-ack"
+    ],
+    "memory_region_phandles": [
+      "b1",
+      "b2"
+    ],
+    "gpr": "/soc/remoteproc-adsp@03000000/glink-edge/qcom,gpr",
+    "channel": "adsp_apps"
+  },
+  "speaker_routing": {
+    "configuration": "/soc/oplus,audio-drv",
+    "vendor": "aw882xx",
+    "speaker_i2s_id": 1,
+    "codecs": [
+      "aw882xx_smartpa.4-0034",
+      "aw882xx_smartpa.4-0035",
+      "aw882xx_smartpa.4-0037",
+      "aw882xx_smartpa.7-0034",
+      "aw882xx_smartpa.7-0035",
+      "aw882xx_smartpa.7-0037"
+    ],
+    "amplifiers": [
+      {
+        "bus_alias": "i2c4",
+        "path": "/soc/qcom,qupv3_i2c_geni_se@9c0000/i2c@99c000/aw882xx_smartpa@34",
+        "address": "0x34",
+        "compatible": "awinic,aw882xx_smartpa",
+        "sound_channel": 1
+      },
+      {
+        "bus_alias": "i2c4",
+        "path": "/soc/qcom,qupv3_i2c_geni_se@9c0000/i2c@99c000/aw882xx_smartpa@35",
+        "address": "0x35",
+        "compatible": "awinic,aw882xx_smartpa",
+        "sound_channel": 3
+      },
+      {
+        "bus_alias": "i2c4",
+        "path": "/soc/qcom,qupv3_i2c_geni_se@9c0000/i2c@99c000/aw882xx_smartpa@37",
+        "address": "0x37",
+        "compatible": "awinic,aw882xx_smartpa",
+        "sound_channel": 5
+      },
+      {
+        "bus_alias": "i2c7",
+        "path": "/soc/qcom,qupv3_i2c_geni_se@9c0000/i2c@990000/aw882xx_smartpa@34",
+        "address": "0x34",
+        "compatible": "awinic,aw882xx_smartpa",
+        "sound_channel": 0
+      },
+      {
+        "bus_alias": "i2c7",
+        "path": "/soc/qcom,qupv3_i2c_geni_se@9c0000/i2c@990000/aw882xx_smartpa@35",
+        "address": "0x35",
+        "compatible": "awinic,aw882xx_smartpa",
+        "sound_channel": 2
+      },
+      {
+        "bus_alias": "i2c7",
+        "path": "/soc/qcom,qupv3_i2c_geni_se@9c0000/i2c@990000/aw882xx_smartpa@37",
+        "address": "0x37",
+        "compatible": "awinic,aw882xx_smartpa",
+        "sound_channel": 6
+      }
+    ]
+  },
+  "macos": {
+    "build": "out/power-caihong/track3-audio-v3",
+    "boot_uuid": "305D7D14-D051-4161-9506-5D46A02740D0",
+    "hw_pagesize": 16384,
+    "coreaudiod_running": true,
+    "hal_plugin": "/Library/Audio/Plug-Ins/HAL/OPD2404Audio.driver",
+    "hal_plugin_cdhash": "209a462bf6139b568b67fa12685fe097e8638383",
+    "system_profiler_audio_device_count": 1,
+    "system_profiler_default_output": "Speaker (UniXNU, 48000 Hz, 2ch out, 1ch in)",
+    "playback_qualified": true,
+    "playback_commands_verified": [
+      "afplay /System/Library/Sounds/Glass.aiff",
+      "say \"OnePlus Pad Pro macOS audio ready\"",
+      "afplay /System/Library/Sounds/Hero.aiff"
+    ],
+    "recording_qualified": false
+  },
+  "gap": "End-to-end 6-speaker macOS CoreAudio playback (ADSP adsp_apps GPR + AudioReach Secondary TDM 8-slot/32-bit sink + dedicated Apps SMMU bypass bank 0x45 + 6x AW88261 PID 0x2113 smart PAs + OPD2404Audio.driver CoreAudio HAL) is implemented and live-verified on boot 305D7D14-D051-4161-9506-5D46A02740D0 (amps=0x3f, lock=0x3f, sysst=0311 on all 6 amps, 2863/2863 periods delivered, 0 errors/resyncs, clean idle auto power-down). Microphone capture (WCD939x SoundWire TX) remains pending.",
+  "stock_signed_firmware": {
+    "adsp": {
+      "n": "adsp",
+      "sha256": "bb35fb871f9e999f94d14f9160bd99b2f76bd0e72c71e7a61e8d1c2045ccf9db",
+      "bits": 32,
+      "headers": 57,
+      "loadable": 55,
+      "span": 86507520,
+      "relocatable": true
+    },
+    "adsp_dtb": {
+      "n": "adsp_dtb",
+      "sha256": "ea9980efd7c59d0872b79dffabc07d32b05a130dbac5eee716ebba7b3f34e11b",
+      "bits": 32,
+      "headers": 3,
+      "loadable": 1,
+      "span": 57344,
+      "relocatable": true
+    }
+  },
+  "firmware_handoff": {
+    "receipt": "evidence/charger-opd2404.json",
+    "log": "out/power-caihong/late-handshake/device/opd2404-uefi.log",
+    "full_adsp_return": "Success"
+  },
+  "candidate": {
+    "version": "track3-audio-v3",
+    "physical_channel": "adsp_apps",
+    "registered_receive_intents": 20,
+    "bytes_per_intent": 512,
+    "binds_existing_transport": true,
+    "kernel_readback_name": "hw.opd2404_audio_status",
+    "ready_requires_matched_peer_reply": true,
+    "candidate_ready_observed": true,
+    "boot_uuid": "305D7D14-D051-4161-9506-5D46A02740D0",
+    "live_status": "glink=3 channel=1 ready=1 state=2 queries=1 replies=1 errors=0 timeouts=0 dsp_status=1\ndriver: stage=60 pa=0xb7000000 smmu=0x4507 bus0=0x3000021 bus1=0x3000021 i2c_fail=0 amps=0x3f lock=0x3f sysst=0311,0311,0311,0311,0311,0311 handle=0xb0eb3e18 status=0 ans=2888 sent=2863 done=2863 starts=3 stops=3 resync=0 peak=25197 svc=1 opens=1 reqs=16 clk=0/0 writes=918 vol=1000 boot_ms=268",
+    "kernel_sha256": "731c908b5694b37d51d064a9f13f67c8fc9f350136e8a4f1c60b0d12c5cdba68",
+    "boot_fat_sha256": "65ea43089f36c719be82aa00859e642e5439fd9cdd836c40ae8d1a45e7238559",
+    "addon_sha256": "af3b14e26a6ebe6c8afba7c30f707d6a2b9d72d37b42265a8dfb0c1d3a256aeb",
+    "trustcache_sha256": "280d225af572e82e33dd34a97f3cf5441e6122ecaedbb03e92a8dde2ed090025",
+    "hal_plugin_cdhash": "209a462bf6139b568b67fa12685fe097e8638383",
+    "dma_buffer_pa": "0xb7000000",
+    "smmu_bypass_bank": "0x45",
+    "smmu_sids": [
+      "0x1001",
+      "0x1081",
+      "0x1061"
+    ],
+    "audioreach_tdm": {
+      "module_id_tdm_sink": "0x0700100E",
+      "param_tdm_intf_cfg": "0x0800101B",
+      "lpaif_type": 0,
+      "intf_idx": 1,
+      "sync_mode_src": "0x00010001",
+      "slot_mask": "0xff",
+      "slot_width_nslots": "0x00200008",
+      "sample_rate_hz": 48000,
+      "data_align": 2
+    },
+    "aw882xx_acf_source": "out/audio-opd2404/aw882xx_acf.bin",
+    "acdb_cal_source": "out/audio-opd2404/acdb_cal.acdb",
+    "build": "out/power-caihong/track3-audio-v3/payload-build.json"
+  },
+  "secondary_tdm": {
+    "sound_card": "/soc/spf_core_platform/sound",
+    "secondary_pinctrl": "/soc/spf_core_platform/sec_i2s1_pinctrl",
+    "vendor_dtsi_revision": "0a4a245d2786bf25a9683cfc3839d6ee5b8562e4",
+    "vendor_dtsi_blob": "2f47f27abee15c276559c799588b3af9395923af",
+    "vendor_dtsi": "https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8650/blob/0a4a245d2786bf25a9683cfc3839d6ee5b8562e4/vendor/qcom/proprietary/audio-devicetree/oplus/caihong-23926-audio-pineapple-overlay.dtsi",
+    "controller": {
+      "qcom,mi2s-audio-intf": 0,
+      "qcom,tdm-audio-intf": 1,
+      "qcom,tdm-max-slots": 8,
+      "qcom,wsa-max-devs": 0
+    },
+    "pins": {
+      "clk": {
+        "active": {
+          "gpio": "gpio121",
+          "function": "i2s1_sck",
+          "drive_mA": 6
+        },
+        "sleep": {
+          "gpio": "gpio121",
+          "function": "gpio",
+          "drive_mA": 2
+        }
+      },
+      "ws": {
+        "active": {
+          "gpio": "gpio123",
+          "function": "i2s1_ws",
+          "drive_mA": 6
+        },
+        "sleep": {
+          "gpio": "gpio123",
+          "function": "gpio",
+          "drive_mA": 2
+        }
+      },
+      "din": {
+        "active": {
+          "gpio": "gpio122",
+          "function": "i2s1_data0",
+          "drive_mA": 6
+        },
+        "sleep": {
+          "gpio": "gpio122",
+          "function": "gpio",
+          "drive_mA": 2
+        }
+      },
+      "dout": {
+        "active": {
+          "gpio": "gpio124",
+          "function": "i2s1_data1",
+          "drive_mA": 6
+        },
+        "sleep": {
+          "gpio": "gpio124",
+          "function": "gpio",
+          "drive_mA": 2
+        }
+      }
+    },
+    "live_stream_observed": true
+  }
+}

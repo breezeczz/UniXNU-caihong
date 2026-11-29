@@ -1,0 +1,15 @@
+{
+  "full_boot_attempt": "out/first-device-boot/direct-ufs-macos-first/result.json",
+  "firmware_filesystem_probe": "out/first-device-boot/installed-ufs-fat/result.json",
+  "esp_log": "out/first-device-boot/installed-ufs-fat/opd2404-uefi.log",
+  "esp_log_sha256": "ddc0e0c5ebee52aa22ec42b8a77fca6cb8e37b0ef4bb0101f230ecc08bade511",
+  "first_android_usb_seconds": 163.86,
+  "menu_application_started": true,
+  "gpt_verified": true,
+  "firmware_mounted_install_esp": true,
+  "config_and_arm64e_header_verified": true,
+  "esp_diagnostic_log_written": true,
+  "loader_handoff_observed": false,
+  "runtime_16k_observed": false,
+  "macos_desktop_observed": false
+}

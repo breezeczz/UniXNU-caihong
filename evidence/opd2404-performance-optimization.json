@@ -1,0 +1,172 @@
+{
+  "device": {
+    "model": "OPD2404",
+    "soc": "SM8650",
+    "serial": "e04f9d16",
+    "os_profile": "macos-27.3-26C5035r",
+    "page_size_bytes": 16384
+  },
+  "installed_verified_build": {
+    "directory": "out/power-caihong/scoped-turnip-and-wc-scanout",
+    "boot_session_uuid": "BB5572C6-1014-4296-9EF9-49D4386F6B14",
+    "kernel_uuid": "7675F22F-D8EA-3B47-B214-8B024E45B4EA",
+    "kernel_sha256": "968f6761fc99a7356c78f22a2fd76d4d67260b4bd9e4c9551d07f5a347dd3fe9",
+    "boot_fat_sha256": "ffaefb9ff2297752f51ead596f2d0daa4f56b2bced34006fd95bba17fe604165",
+    "addon_sha256": "5b35c5b24aa7d94f308c9da35c593caa2dd846c985585414897ee2c388a31835",
+    "trust_sha256": "f4b2ef03675f6fa18f62239f77517cf6c48f74ba179b9841525cb487fee67717",
+    "plugin": {
+      "path": "/Library/GPUBundles/NativeAdrenoMetal.bundle/Contents/MacOS/NativeAdrenoMetal",
+      "sha256": "ac805a49988762c4788cc35077ea140ecf975fd5218c650d228d04b1e43faaa7",
+      "cdhash": "e0ba9e94c404016762d8d2ab1a419e972c53dbd6",
+      "rust_archive": "sheng-upstream-shaders (no pass-routing)"
+    },
+    "turnip": {
+      "path": "/Library/GPUBundles/NativeAdrenoMetal.bundle/Contents/MacOS/libvulkan_freedreno.dylib",
+      "sha256": "6eb0d0b61d6cc024311d797bdfb87830fb722cd4e6efe4b9a56a4eb90d8f2c10",
+      "cdhash": "00c60571c555bb6c7e39d80402d1e264f8c465e5"
+    },
+    "cache_build": "dcbd949bc47c558c87c195bf14bbaf03-4c4c443255553144a128c9756de1ba58"
+  },
+  "optimizations": {
+    "smc_sandbox_perfpower_spin": {
+      "files": [
+        "package/PadSmc.cpp"
+      ],
+      "root_cause": "macOS sandbox profiles (com.apple.PerfPowerServices.sb, WindowServer.sb, apsd.sb) allow iokit-user-client-class AppleSMCClient, whereas PadSmc previously registered CaihongGaugeClient, causing sandbox denial and a continuous 100% CPU loop in PLSMCMetricsAgent::getAllKeys.",
+      "before": {
+        "perfpowerservices_cpu_pct": 100.0,
+        "cpu_seconds_per_31s": 31.27
+      },
+      "after": {
+        "verified_boots": [
+          "4901377E",
+          "C70AA5D8",
+          "F7E96BBE-F07B-423E-93AA-9CEBF7EC8D28",
+          "082DC068-3E1D-4F2B-9883-78D8C9004D94",
+          "BB5572C6-1014-4296-9EF9-49D4386F6B14"
+        ],
+        "perfpowerservices_cpu_pct": 0.0,
+        "total_cpu_seconds_post_boot": 2.0,
+        "live_applesmcclient_connections": 3
+      }
+    },
+    "dpu_preserve_wc_direct_scanout": {
+      "files": [
+        "package/PadDpuScanout.inc",
+        "package/PadA750CacheRanges.inc",
+        "package/PadA750NativePage.h",
+        "package/PadLegacyDisplay.cpp",
+        "package/KernelSupport.c",
+        "scripts/build_pad_display.py",
+        "scripts/pad_a750_vm_sources.py"
+      ],
+      "root_cause": "NativeLegacyDisplay mapped 3000x2120 write-combined swap IOSurfaces with kIOMapCopybackCache before directSlot(), causing XNU pmap to overwrite pp_attr_table from VM_WIMG_WCOMB (6) to VM_WIMG_COPYBACK and forcing 25.51 MiB/frame (~1.30 ms/frame) of dc cvac before every DPU commit.",
+      "before": {
+        "fixed_ns_per_frame_ms": 1.30,
+        "clean_to_program_misses": "157-232",
+        "skipped_uncached_frames": 0
+      },
+      "after": {
+        "last_direct_attr": 6,
+        "skipped_uncached_pct": 100.0,
+        "boot_F7E96BBE_skipped_frames": 4052,
+        "boot_082DC068_skipped_frames": 2529,
+        "boot_BB5572C6_skipped_frames": 1983,
+        "fixed_frames": 0,
+        "fixed_ns": 0,
+        "clean_to_program_misses": 0
+      }
+    },
+    "metal_and_turnip_scoped_imports": {
+      "files": [
+        "package/PadA750Graphics.inc",
+        "patches/adreno-metal/opd2404-scoped-gpu-address.patch",
+        "patches/adreno-metal/opd2404-command-buffer-wait.patch",
+        "patches/adreno-metal/opd2404-video-surface-lifetime.patch",
+        "patches/mesa/opd2404-scoped-imports-completeness.patch",
+        "patches/mesa/opd2404-queue-finish-barrier.patch"
+      ],
+      "root_cause": "Three defects prevented scoped host-import maintenance: (1) [NBBuffer gpuAddress] and useResource:usage: disabled/unscoped GPU-owned Metal buffers and [NBCommandBuffer own:] forced write mode on read-only IOSurfaces; (2) Turnip tu_queue.cc guarded tu_darwin_collect_recorded_scopes with !autotune_cs even though autotune_cs only writes dev->global_bo->autotune_fence; (3) Turnip rejected auxiliary barrier/timestamp command buffers that touch zero host memory and rejected CPU pointers covered by multiple live native imports (IOSurface views/planes). Also dropped ARM64-slower opd2404-pass-routing.patch and signed libvulkan_freedreno.dylib into owner-trust.bundle with opd2404-queue-finish-barrier.patch.",
+      "windowserver_before_boot_082DC068": {
+        "post_boot_scoped_publish_calls": 27,
+        "steady_wake_fps": 56.86
+      },
+      "windowserver_after_boot_BB5572C6": {
+        "post_boot_scoped_publish_calls": 1427,
+        "post_boot_scoped_publish_skipped": 32767,
+        "post_boot_maint_bytes": 12578390016,
+        "post_boot_maint_ns": 507271250,
+        "wake_6s_run1": {
+          "duration_s": 6.564,
+          "direct_latches": 373,
+          "fps": 56.83,
+          "scoped_publish_calls": 185,
+          "scoped_publish_skipped": 14224,
+          "maint_bytes": 1188724736,
+          "maint_ns": 120787552,
+          "before_fence_query": 35,
+          "clean_to_program": 0,
+          "jobs_over_8ms": 198,
+          "cp_stamped_jobs": 400
+        },
+        "wake_6s_run2": {
+          "duration_s": 6.185,
+          "direct_latches": 354,
+          "fps": 57.23,
+          "scoped_publish_calls": 177,
+          "scoped_publish_skipped": 13611,
+          "maint_bytes": 1109786624,
+          "maint_ns": 104287813,
+          "before_fence_query": 44,
+          "clean_to_program": 0,
+          "jobs_over_8ms": 185,
+          "cp_stamped_jobs": 376,
+          "end_to_retire_mean_us": 65.1
+        }
+      },
+      "offscreen_steady_3000x2120_480frames": {
+        "before_boot_082DC068_default": {
+          "scoped_publish_calls": 54,
+          "maint_bytes": 70659309568,
+          "maint_ns": 2171839219,
+          "depth1_fps": [106.3, 109.0],
+          "depth3_fps": [182.5, 186.9]
+        },
+        "after_boot_BB5572C6_default": {
+          "scoped_publish_calls": 495,
+          "scoped_resolve_ok": 495,
+          "scoped_untagged_fallback": 2,
+          "maint_bytes": 27573682176,
+          "maint_ns": 1093621406,
+          "depth1_fps": [173.2, 177.1],
+          "depth3_fps": [277.9, 278.5]
+        },
+        "after_boot_BB5572C6_nocb": {
+          "scoped_publish_calls": 503,
+          "scoped_resolve_ok": 503,
+          "maint_bytes": 27532165120,
+          "maint_ns": 991822552,
+          "depth1_fps": [173.2, 174.3],
+          "depth3_fps": [279.4, 281.6]
+        },
+        "after_boot_BB5572C6_gmem": {
+          "depth1_fps": [180.6, 184.3],
+          "depth3_fps": [276.1, 283.7]
+        }
+      }
+    }
+  },
+  "remaining_bottlenecks": {
+    "software_video_decode": {
+      "process": "VTDecoderXPCService",
+      "observed_cpu_pct": "144-337%",
+      "companion_process": "WallpaperAerialsExtension (25-40% CPU)",
+      "cause": "macOS 27 live 4K 10-bit HEVC aerial wallpaper decodes in software because IRIS33 hardware VideoToolbox decode is not yet active on macOS."
+    },
+    "windowserver_aerial_compositing": {
+      "observed_jobs_over_8ms": "185/376 (29.8 Hz, matching 30 fps 4K video updates)",
+      "mean_cp_span_ms": 9.77,
+      "cause": "A750 at 903 MHz takes ~9.8 ms compositing 4K 10-bit YCbCr video frames with macOS 27 Liquid Glass blur."
+    }
+  }
+}

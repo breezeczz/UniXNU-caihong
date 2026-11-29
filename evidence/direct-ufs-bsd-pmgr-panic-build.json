@@ -1,0 +1,83 @@
+{
+  "boot": "/root/unixnuPad/out/ufs-100g/unixnu-boot-bsd-pmgr-panic.fat",
+  "root": "/root/unixnuPad/out/ufs-100g/unixnu-root.img",
+  "data": "/root/unixnuPad/out/ufs-100g/unixnu-data.apfs",
+  "memory_window_bytes": 15032385536,
+  "memory_envelope": [
+    2171469824,
+    51539607552
+  ],
+  "cpu_count": 8,
+  "android_ramdisk_included": false,
+  "data_ramdisk_included": false,
+  "device_writes_performed": false,
+  "checkpoint": "bsd-pmgr-panic",
+  "bootstrap": {
+    "tcr_el1_boot": "0x800226519a519",
+    "tg0": 2,
+    "tg1": 1,
+    "l2_block_bytes": 33554432
+  },
+  "base_kernel_sha256": "72b0650924929957cc4d3c0ddb8c807ffe3ff89460b4c1c32666eca360073a09",
+  "payload": {
+    "kernel_sha256": "4f0141bc9e94384dc38fe8803a36c3a426974c37b09e1aed992660b68f520629",
+    "payload_kernel_sha256": "4f0141bc9e94384dc38fe8803a36c3a426974c37b09e1aed992660b68f520629",
+    "adt_sha256": "d49364813675aa325f72208800eb3008d6bafaefe76d4bcfd2e7912ba73846d7",
+    "kernel_args": "-v serial=3 vc-text=1 exec-log=1 smp=1 armcpu-diagnostics=1 opd2404-page-diag=1 timebase-hz=19200000 vm_compression_limit=524288 apfs-boot-shim=1 native-source-storage=1 native-ufs-root=1 pmgr=2 offline-mobile-graphics-load=1 offline-legacy-phase=4 offline-legacy-register=1 offline-legacy-gop=1 offline-legacy-pm=1 offline-legacy-validate=1 offline-legacy-transfer=1 offline-legacy-cpu-present=1 data-persist=2",
+    "trust_cache_sha256": "91a661102c46dc128e9ed21e2230a459769d36264073eb32f9e5075767e478bf",
+    "gpu_addon_sha256": "066f5deb277fba900602be9577fdcca267c4350927b6ba10d12d037d62e0c901",
+    "data_ramdisk_sha256": null,
+    "skip_setup": false,
+    "panic_screen": false,
+    "payload_sha256": "a21fcc220a0d2c0d4278a5a5399a0817d818797f18c7e944454bf573b9563b24",
+    "payload_bytes": 1073741824,
+    "hardware_tested": false
+  },
+  "pmgr_panic_reset_delays": [
+    {
+      "delay_seconds": 1,
+      "call_site": "0xfffffff00c26e164",
+      "message": "OPD2404 PMGR: service lifecycle failed @%s:%d"
+    },
+    {
+      "delay_seconds": 4,
+      "call_site": "0xfffffff00c26e180",
+      "message": "OPD2404 PMGR: original nub publication failed @%s:%d"
+    },
+    {
+      "delay_seconds": 7,
+      "call_site": "0xfffffff00c26e19c",
+      "message": "OPD2404 PMGR: original class layout differs @%s:%d"
+    },
+    {
+      "delay_seconds": 10,
+      "call_site": "0xfffffff00c26e1b8",
+      "message": "OPD2404 PMGR: original nub/provider binding failed @%s:%d"
+    },
+    {
+      "delay_seconds": 13,
+      "call_site": "0xfffffff00c26e1d4",
+      "message": "OPD2404 PMGR: object initialization failed @%s:%d"
+    },
+    {
+      "delay_seconds": 16,
+      "call_site": "0xfffffff00c26e1f0",
+      "message": "OPD2404 PMGR: original component failed to load @%s:%d"
+    },
+    {
+      "delay_seconds": 19,
+      "call_site": "0xfffffff00c26e20c",
+      "message": "OPD2404 PMGR: cannot begin class registration @%s:%d"
+    },
+    {
+      "delay_seconds": 22,
+      "call_site": "0xfffffff00c26e228",
+      "message": "OPD2404 PMGR: class registration failed @%s:%d"
+    },
+    {
+      "delay_seconds": 25,
+      "call_site": "0xfffffff00c26e244",
+      "message": "OPD2404 PMGR: original unsupported AON behavior differs @%s:%d"
+    }
+  ]
+}

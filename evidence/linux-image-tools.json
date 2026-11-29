@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/blacktop/ipsw",
+  "version": "3.1.749",
+  "release_archive": "https://github.com/blacktop/ipsw/releases/download/v3.1.749/ipsw_3.1.749_linux_x86_64.tar.gz",
+  "archive_sha256": "5d70450175f5484c84f10b917e13319045db4bdcb137c2618322f7f0712e4d2f",
+  "binary_sha256": "267e4a50aa3022f5ac53223704ccda166ea4761ca54b88ea67f7de581315e01e",
+  "gcc_reference": {
+    "url": "https://raw.githubusercontent.com/torvalds/linux/v6.19/drivers/clk/qcom/gcc-sm8650.c",
+    "sha256": "6ee6c944603f0103fc8b133654590dd397ed8f7c90716f5e5cbc4f7250a65411"
+  }
+}

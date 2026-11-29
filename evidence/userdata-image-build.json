@@ -1,0 +1,56 @@
+{
+  "image_bytes": 17603493888,
+  "image_sha256": "35b1c581c7074c626b4b3750af93901a988425e42671f1aaeafd7fd6e13de199",
+  "manifest_sha256": "d93a00b589d64b7e0757aa40288aaa927a5364382ec5a0dd08faa3629d9a7d8b",
+  "windows": [
+    {
+      "name": "OS",
+      "offset": 1048576,
+      "size": 14493417472,
+      "sha256": "40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70"
+    },
+    {
+      "name": "SystemOS",
+      "offset": 14494466048,
+      "size": 2917138432,
+      "sha256": "14330ed990fe7022114b10718f4defe3049d49b6e5d52fd3ac71a487541cd1f3"
+    },
+    {
+      "name": "App",
+      "offset": 17411604480,
+      "size": 54525952,
+      "sha256": "797bb1e07e354e80e75d3be2658d8f586b343dbdc05cb93cb880e772ab0d23d1"
+    }
+  ],
+  "objects": [
+    {
+      "name": "OS.vroot",
+      "offset": 17466130432,
+      "size": 113229824,
+      "sha256": "f10b77a0b2f0475c296a66c69ec3c1d26598dbca3e6b09751a0b1cc31af533b0"
+    },
+    {
+      "name": "SystemOS.vroot",
+      "offset": 17579376640,
+      "size": 22790144,
+      "sha256": "48402d8eccea26cd5e226830f97a08fe3c1d8d2265bdd38977c39b761a79d608"
+    },
+    {
+      "name": "App.vroot",
+      "offset": 17602445312,
+      "size": 425984,
+      "sha256": "8e0bfe4d34f4bda99b8f04fb2dc7af157ebf587631ed093b344023c4a092ec62"
+    }
+  ],
+  "userdata_bytes": 491590316032,
+  "source": "remote",
+  "hardware_tested": false,
+  "image": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/storage/userdata/userdata-root.img",
+  "device": "OPD2404",
+  "adb_serial": "e04f9d16",
+  "installation_authorized": false,
+  "device_writes_performed": false,
+  "fastboot_serial_verified": false,
+  "android_userdata_preserved_so_far": true,
+  "installation_effect": "Writing this image to userdata would replace Android userdata."
+}

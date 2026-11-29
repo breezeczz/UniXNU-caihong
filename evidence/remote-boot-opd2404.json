@@ -1,0 +1,52 @@
+{
+  "serial": "e04f9d16",
+  "model": "OPD2404",
+  "transport": "Android paired TLS wireless debugging",
+  "android_boot_slot": "a",
+  "launcher_header_version": 2,
+  "launcher_sha256": "d289a2c4516a6356f8376cf4fbd088bf3576117ffd2b90900c653ab69d58830e",
+  "launcher_notes": "Rebuilt 2026-11-27 embedding stock OPD2404 dtbo_a (6,206,228 bytes, magic 0xd7b7ab1e) in v2 recovery_dtbo + 8 stock SoC DTBs + AVB footer so abl_a LinuxLoader.efi GetDtboImg() succeeds without dropping to Fastboot; verified across 6 consecutive wireless Android->macOS boots (bt-dualmode-v5 through bt-dualmode-v10) with automatic stock recovery_a restoration.",
+  "timed_desktop": {
+    "manifest": "out/power-caihong/touch-held-reports/payload-build.json",
+    "trace": "out/remote-boot/timed-trace/boot-trace.json",
+    "boot_token": "31876ba2c6bd1f93",
+    "processes": {
+      "WindowServer": 170,
+      "loginwindow": 174,
+      "Finder": 400,
+      "Dock": 395,
+      "SetupAssistant": 0,
+      "UserAccountUpdater": 0
+    },
+    "panic": null,
+    "display_confirmed_by_user": true,
+    "diagnostic_exit": "Qualcomm 900e, reset over bound USB",
+    "exit_record": "out/remote-boot/timed-exit.json"
+  },
+  "following_android_boot": {
+    "record": "out/remote-boot/android-return.txt",
+    "bootmode": "normal",
+    "recovery_a_restored_sha256": "329fe065b099d1072c8425e572699f3fba6c2fca26c29bbf8a0753808646ee66",
+    "wireless_debugging_reconnected": true
+  },
+  "daily_desktop": {
+    "manifest": "out/power-caihong/resident-touch-held-reports/payload-build.json",
+    "wireless_upload_readback_and_reboot": "out/remote-boot/wireless-daily.log",
+    "boot_partition_sha256": "5cc36c208363bb01209b50cf8ce312fcca5492505ea9d7c5cc534c911298375b",
+    "token": "8478eecbbad529fb",
+    "live_confirmation": "User confirmed the macOS desktop or lock screen after the wireless daily-image reboot."
+  },
+  "macos_remote_login": {
+    "user": "unixnu",
+    "ipv4_at_verification": "192.168.2.69",
+    "port": 22,
+    "workspace_ssh_config": "private/opd2404-ssh.conf",
+    "ssh_setup_manifest": "out/remote-boot/ssh-first-login/payload-build.json",
+    "verified_session": "out/remote-boot/macos-ssh-login.json",
+    "public_key_login": true,
+    "account_password_login": true,
+    "admin_group_verified": true,
+    "sudo_accepted_account_password": true,
+    "previous_settings_dialog_reason": "undetermined"
+  }
+}

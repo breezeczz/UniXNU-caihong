@@ -1,0 +1,7 @@
+[Unit]
+Description=Check unixnuPad battery while its device lease is free
+
+[Service]
+Type=oneshot
+WorkingDirectory=/root/unixnuPad
+ExecStart=/usr/bin/python3 /root/unixnuPad/scripts/pad_device_lease.py _battery-monitor

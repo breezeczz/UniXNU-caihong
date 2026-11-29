@@ -1,0 +1,70 @@
+{
+  "board": "OPD2404",
+  "soc": "SM8650",
+  "bound_serial": "e04f9d16",
+  "build": "out/power-caihong/track4-controls-v2",
+  "boot_uuid": "245E7203-8310-4CEA-B97A-B3A091FF4A9E",
+  "hw_pagesize": 16384,
+  "hw_ncpu": 8,
+  "ip": "192.168.2.10",
+  "mac": "5a:48:37:7f:e2:01",
+  "hashes": {
+    "kernel_sha256": "e4cfb504d34b2addf7a9b63f8221baf1e877dbdfc338b745a31d6b6ecd3d0e25",
+    "boot_fat_sha256": "739112160dfd2edfb76d5c3aa750f3a881be3c393edda1edded1ac7fe1c960b1",
+    "adt_sha256": "116afb86b67ea2fa5e5b482f8a7a92a06f87e2848257da7d0ee344a3e670f205",
+    "addon_sha256": "af3b14e26a6ebe6c8afba7c30f707d6a2b9d72d37b42265a8dfb0c1d3a256aeb",
+    "trustcache_sha256": "280d225af572e82e33dd34a97f3cf5441e6122ecaedbb03e92a8dde2ed090025"
+  },
+  "thermal": {
+    "controllers": [
+      { "name": "tsens0", "tm_base": "0x0c228000", "sensors": 15, "valid_mask": "0x7fff" },
+      { "name": "tsens1", "tm_base": "0x0c229000", "sensors": 16, "valid_mask": "0xffff" },
+      { "name": "tsens2", "tm_base": "0x0c22a000", "sensors": 13, "valid_mask": "0x1fff" }
+    ],
+    "live_status": "OPD2404 thermal: stage=2 n=148 d0=69.6/90.3 d1=71.8/97.4 d2=73.5/95.4 d3=76.9/97.8 cpuss=68.6/89.2 gpu=64.0/80.6 modem=56.2/65.9 other=65.7/83.3 valid=7fff,ffff,1fff over=0,0,0",
+    "sensor_dispatcher": "OPD2404 thermal-level: st=1 level=0(nominal) high=2 rounds=143 chg=26 stale=0 open=1/0/0 count=1 list=1 pid139=142",
+    "thermalmonitord_pid": 139,
+    "verified": true
+  },
+  "buttons": {
+    "pon_apid": "0x215",
+    "vol_down_apid": "0x22f",
+    "mapping_from_stock_fdt": {
+      "power": "PMK8550 PON (PPID 0x013, RT_STS bit 7, active high, linux,code 0x74)",
+      "volume_up": "PMK8550 PON RESIN (PPID 0x013, RT_STS bit 6, active high, linux,code 0x73)",
+      "volume_down": "PM8550 GPIO6 (PPID 0x18d, RT_STS bit 0, active low, linux,code 0x72)"
+    },
+    "hid_device": "PadVolumeKeys (Consumer Control 0x0C/0x01, 0xE9 Volume Increment, 0xEA Volume Decrement, DeviceOpenedByEventSystem=Yes)",
+    "live_status": "OPD2404 buttons: stage=6 pon_apid=0x215 vd_apid=0x22f mask=0x0 samples=4929 errors=0 pwr=0 wakes=0 hid=0/0 vol_up=0 vol_down=0 vol_hid=4 vol_err=0",
+    "verified": true
+  },
+  "backlight": {
+    "controllers": [
+      { "engine": "qup1_se6", "base": "0x00a98000", "i2c_addr": "0x11", "role": "ktz8866-master" },
+      { "engine": "qup1_se2", "base": "0x00a88000", "i2c_addr": "0x11", "role": "ktz8866-slave" }
+    ],
+    "original_level": 1433,
+    "test_target_level": 1283,
+    "test_readback_level": 1283,
+    "restored_level": 1433,
+    "pogo_brightness_keys_wired": true,
+    "live_status": "se=6/se=2 result=0 cur=1433 original=4fb301 level=4fb301 on=1 sleeps=1 wakes=1 sets=2 pending=0 failure=0 irq=0",
+    "verified": true
+  },
+  "trackpad_fix": {
+    "root_cause": "Prior V6 standard-hid change removed the HID Mouse/Pointer collection and emitted only a bare generic Digitizer Touch Pad (Report 5), which AppleUserHIDEventDriver parsed without moving the macOS cursor.",
+    "fix": "Restored HID Mouse + Vertical/Horizontal Scroll (Report 2, AC Pan) in PadPogoHid.inc and PadPogoTrackpad.inc with 1-finger cursor motion, physical left/right clicks, 1-finger/2-finger tap-to-click, and 2-finger natural 2D scrolling.",
+    "hid_interfaces_matched": 3,
+    "verified_matched": true
+  },
+  "regressions": {
+    "audio_afplay_rc": 0,
+    "audio_amps": "0x3f",
+    "audio_lock": "0x3f",
+    "audio_sysst": "0311,0311,0311,0311,0311,0311",
+    "cpufreq": "mode=4 stage=3 (d0..d3 + L3 active)",
+    "iris33": "phase=2 stage=6 err=0 fault=0 susp=4 res=4",
+    "touch": "stage=4 bad=0 hid=3",
+    "pogo": "stage=4 bad=0 attach=1 batt=1:62%"
+  }
+}

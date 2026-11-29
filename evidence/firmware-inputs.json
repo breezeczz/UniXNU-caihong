@@ -1,0 +1,844 @@
+{
+  "device": "OPD2404",
+  "image_sha256": "48d9af01ab249c2b366996432f758a1b4444bdd1cbe2fa4c50a989db0f70a1bb",
+  "firmware_build": "BOOT.MXF.2.1-01933-LANAI-1.78403.39",
+  "references": 121,
+  "parser_revision": "fc2e9e3a1877cdcc7fe48d10a72a1a5845ce0850",
+  "files": [
+    {
+      "path": ".cache/firmware/Binaries/caihong/MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe-section-00.efi",
+      "sha256": "ef72635cfb0c357e62b9315cf3489e56d4f9bdb2eed7fc7d4193f7cba144599b",
+      "bytes": 40960
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe-section-00.efi",
+      "sha256": "46d2dc8a9bffda669f7c9d30d690038016cccbf513b4f96c744fcf4705df9f8c",
+      "bytes": 53248
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/ButtonsDxe/ButtonsDxe-section-00.depex",
+      "sha256": "202ad9811555d98efa58563c98a3b90e94d76630feb68f92c8d7a63c46998d9d",
+      "bytes": 108
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/ButtonsDxe/ButtonsDxe-section-00.efi",
+      "sha256": "f543eae0c986652287ab8abb4dbfb7c60f158c0cf67e1cbc8bbcece3d56e05a3",
+      "bytes": 45056
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/CPRDxe/CPRDxe-section-00.depex",
+      "sha256": "4222f37e19a4b252aa185240a267b613ee5e464543e682f222a21fea7c0ed2a2",
+      "bytes": 36
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/CPRDxe/CPRDxe-section-00.efi",
+      "sha256": "1030b2ccdfb1f5a82618fc3294280b1a2b448898bb3cf774b244aa9f6b626b4b",
+      "bytes": 73728
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/ChargerExDxe/ChargerExDxe-section-00.depex",
+      "sha256": "557c754d26e2667287367a856ea5fcd584f35ab796d24a6a875d1648a4637d23",
+      "bytes": 2
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/ChargerExDxe/ChargerExDxe-section-00.efi",
+      "sha256": "c5fe4978f5ac8b8b8a3e430242c8bce71604043a2a1e6701ef7100e3bf94d02d",
+      "bytes": 32768
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/ChipInfoDxe/ChipInfoDxe-section-00.depex",
+      "sha256": "5a2204901e9095761d883230974b7d3265bb85eb6eecfd02550ce4d17ec61802",
+      "bytes": 36
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/ChipInfoDxe/ChipInfoDxe-section-00.efi",
+      "sha256": "b33467658e3fe29ed829e534d2a13ffad955bf9c0d639fb5f4015c98aa89db73",
+      "bytes": 49152
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/ClockDxe/ClockDxe-section-00.depex",
+      "sha256": "c8001e9cea134cf8205ad4167fd0ff3b8dab6ecf325c723158cc6916e4a9b1cf",
+      "bytes": 54
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/ClockDxe/ClockDxe-section-00.efi",
+      "sha256": "3917a57e4b9967ad5f08d469c69e8f276f6f7733cb1bf87913d6d1944200ffc7",
+      "bytes": 229376
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/CmdDbDxe/CmdDbDxe-section-00.depex",
+      "sha256": "557c754d26e2667287367a856ea5fcd584f35ab796d24a6a875d1648a4637d23",
+      "bytes": 2
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/CmdDbDxe/CmdDbDxe-section-00.efi",
+      "sha256": "2e3d44d2f744f6a6c7737f0df8d1e528525d21e32473d0a447466101b17a6522",
+      "bytes": 32768
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/DALSYSDxe/DALSYSDxe-section-00.depex",
+      "sha256": "445084b65f55991565be20b692e489f28006a91c3d0a050eae2a8eebdf12f563",
+      "bytes": 18
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/DALSYSDxe/DALSYSDxe-section-00.efi",
+      "sha256": "debe0bd4d06478499cd19d3da0c13b8c554ff86f85991e0ab95f8f5efc2e5bad",
+      "bytes": 438272
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/DDRInfoDxe/DDRInfoDxe-section-00.depex",
+      "sha256": "557c754d26e2667287367a856ea5fcd584f35ab796d24a6a875d1648a4637d23",
+      "bytes": 2
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/DDRInfoDxe/DDRInfoDxe-section-00.efi",
+      "sha256": "9c5627c7c2586d0a38c1b5d59292439a9983e371063067fe4c5028f85ca49b21",
+      "bytes": 45056
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/DisplayDxe/DisplayDxe-section-00.depex",
+      "sha256": "1160a8a2f29f1ca18fa4b8384384536925bac48301e59f7235e43b0aff451b62",
+      "bytes": 162
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/DisplayDxe/DisplayDxe-section-00.efi",
+      "sha256": "a458bd20922c4a5460c0687faa786f662bc118c1651f4dbc2d303f2fe42d8561",
+      "bytes": 430080
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/EnvDxe/EnvDxeEnhanced-section-00.depex",
+      "sha256": "557c754d26e2667287367a856ea5fcd584f35ab796d24a6a875d1648a4637d23",
+      "bytes": 2
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/EnvDxe/EnvDxeEnhanced-section-00.efi",
+      "sha256": "c8b377f5419877e16a6ff5f45520a4ad179327e2d5760a9b89e513dc7f16632e",
+      "bytes": 73728
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/FeatureEnablerDxe/FeatureEnablerDxe-section-00.efi",
+      "sha256": "ce092f65682e48edd8ea206d2da60ffaebd46671229ba0cc6f31f8ce518af340",
+      "bytes": 32768
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/GLinkDxe/GLinkDxe-section-00.depex",
+      "sha256": "bc412c7f953353ed9727ad256b3f5639b5424b8985f9cb2cd8201dff841b75a5",
+      "bytes": 18
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/GLinkDxe/GLinkDxe-section-00.efi",
+      "sha256": "8ff0897adfdb1010158a30cf99eedf9057045300eae474cf0b4617f07676e083",
+      "bytes": 61440
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/GpiDxe/GpiDxe-section-00.depex",
+      "sha256": "8d212b55931b8b7178a06d7d5ff305306299accdbd845743b3c58bdf2e62a45f",
+      "bytes": 216
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/GpiDxe/GpiDxe-section-00.efi",
+      "sha256": "348c8699fe379405121dcb0a11e544006d87bf683042f5fac9d5b6f1084f9f29",
+      "bytes": 86016
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/HALIOMMUDxe/HALIOMMUDxe-section-00.depex",
+      "sha256": "8d212b55931b8b7178a06d7d5ff305306299accdbd845743b3c58bdf2e62a45f",
+      "bytes": 216
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/HALIOMMUDxe/HALIOMMUDxe-section-00.efi",
+      "sha256": "75195feb7a1d5bd9a2700c4c2d90658e0e5321e347a9086be76751056031c247",
+      "bytes": 143360
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/HWIODxe/HWIODxe-section-00.depex",
+      "sha256": "51e48aff95a5c61299f0c6b7550d1e2348078025c313f63c206f4d6f5cf36477",
+      "bytes": 18
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/HWIODxe/HWIODxe-section-00.efi",
+      "sha256": "4b3c113c22f9b8aa8be580dd22a12d44e9bcb8167d2c6beded619ef0af391dea",
+      "bytes": 32768
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/I2CDxe/I2CDxe-section-00.depex",
+      "sha256": "95cfa13b1308bf157c24a44e7492c34335e9af953a0056da17fb047bdeb2dd50",
+      "bytes": 72
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/I2CDxe/I2CDxe-section-00.efi",
+      "sha256": "328ee2ce173fc732c533bdc321c107c18f009858021b9bf543f2f0fc8380ba21",
+      "bytes": 45056
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/ICBDxe/ICBDxe-section-00.depex",
+      "sha256": "c8001e9cea134cf8205ad4167fd0ff3b8dab6ecf325c723158cc6916e4a9b1cf",
+      "bytes": 54
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/ICBDxe/ICBDxe-section-00.efi",
+      "sha256": "0a1dcc821f95a689cf6065d165031b29f972548eae05f58b825d730b14344896",
+      "bytes": 53248
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/IPCCDxe/IPCCDxe-section-00.depex",
+      "sha256": "51e48aff95a5c61299f0c6b7550d1e2348078025c313f63c206f4d6f5cf36477",
+      "bytes": 18
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/IPCCDxe/IPCCDxe-section-00.efi",
+      "sha256": "d96cd5aae6f1ed0bf64405301209e3922e0effa9c6299bfafadb043f05fb1756",
+      "bytes": 36864
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/LimitsDxe/LimitsDxe-section-00.efi",
+      "sha256": "d767c57dfffe7da3c70595d5d86b471283a146096d11e6cb462f4fdb4db0eaa9",
+      "bytes": 73728
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/NpaDxe/NpaDxe-section-00.depex",
+      "sha256": "557c754d26e2667287367a856ea5fcd584f35ab796d24a6a875d1648a4637d23",
+      "bytes": 2
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/NpaDxe/NpaDxe-section-00.efi",
+      "sha256": "60f662378f77ec0970b77eb257eeefe77445c1aab608b8b959d16341741de417",
+      "bytes": 77824
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/OcdtDxe/OplusProject-section-00.depex",
+      "sha256": "51e48aff95a5c61299f0c6b7550d1e2348078025c313f63c206f4d6f5cf36477",
+      "bytes": 18
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/OcdtDxe/OplusProject-section-00.efi",
+      "sha256": "b6831c08d603e935e50b484118710821bd066a86cc2aec3692f1b9a85b72a07a",
+      "bytes": 49152
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/PILDxe/PILDxe-section-00.depex",
+      "sha256": "51e48aff95a5c61299f0c6b7550d1e2348078025c313f63c206f4d6f5cf36477",
+      "bytes": 18
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/PILDxe/PILDxe-section-00.efi",
+      "sha256": "bbb5907d871bf5c977e0dcee111e337b9accd3256e6686d6d7c6e7d1771c32c7",
+      "bytes": 126976
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/PILProxyDxe/PILProxyDxe-section-00.depex",
+      "sha256": "557c754d26e2667287367a856ea5fcd584f35ab796d24a6a875d1648a4637d23",
+      "bytes": 2
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/PILProxyDxe/PILProxyDxe-section-00.efi",
+      "sha256": "02d417b2431d8de9abf7cb1852324cab1d88a3750efbf26e0675c8c89831d5f8",
+      "bytes": 40960
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/PlatformInfoDxe/PlatformInfoDxe-section-00.depex",
+      "sha256": "51e48aff95a5c61299f0c6b7550d1e2348078025c313f63c206f4d6f5cf36477",
+      "bytes": 18
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/PlatformInfoDxe/PlatformInfoDxe-section-00.efi",
+      "sha256": "81b702bf2b75c4d918e2bbfbe9c88a2589dbf6381a889e0f24fac9075481d139",
+      "bytes": 32768
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/PmicDxe/PmicDxeLa-section-00.depex",
+      "sha256": "cc8bf8c154c79716116873363269e8c00e6f3da84e78552a0cadb22dd16050d7",
+      "bytes": 54
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/PmicDxe/PmicDxeLa-section-00.efi",
+      "sha256": "262ee4d9125cf2f1dd739d3bb71faab831eb489f9b226c20fe25982e24d5e56f",
+      "bytes": 274432
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/PmicGlinkDxe/PmicGlinkDxe-section-00.depex",
+      "sha256": "557c754d26e2667287367a856ea5fcd584f35ab796d24a6a875d1648a4637d23",
+      "bytes": 2
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/PmicGlinkDxe/PmicGlinkDxe-section-00.efi",
+      "sha256": "87d90e5a0fc9cb07268bb6ecb509fc9406acb863fa8581926ccbdeb5636873be",
+      "bytes": 53248
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/PwrUtilsDxe/PwrUtilsDxe-section-00.depex",
+      "sha256": "69f6f40457ed7a884f56e034cb84bf53bf4cb3210cc31839e0d1a5d86b460a94",
+      "bytes": 18
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/PwrUtilsDxe/PwrUtilsDxe-section-00.efi",
+      "sha256": "0f7c3d2df6dde621fb1e7c82e13af7b8b7cca2d685bacfdea0b33e26d12e3ab0",
+      "bytes": 32768
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/QcomChargerDxe/QcomChargerDxeLA-section-00.depex",
+      "sha256": "557c754d26e2667287367a856ea5fcd584f35ab796d24a6a875d1648a4637d23",
+      "bytes": 2
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/QcomChargerDxe/QcomChargerDxeLA-section-00.efi",
+      "sha256": "0d947c5effba76ee64884ffda500a9d9b2948fe594d8ffc7e6ba2a2f6c92ad62",
+      "bytes": 151552
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/RNGDxe/RngDxe-section-00.efi",
+      "sha256": "eb7c7cbce67dd4237b2c04c372507b272cf431ea1afe84f63197c03ed0fad578",
+      "bytes": 40960
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/RpmhDxe/RpmhDxe-section-00.depex",
+      "sha256": "4222f37e19a4b252aa185240a267b613ee5e464543e682f222a21fea7c0ed2a2",
+      "bytes": 36
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/RpmhDxe/RpmhDxe-section-00.efi",
+      "sha256": "36b9625eecdbe44a10022cb0745090d8064c74856cff7dc3b33dc0d22f353886",
+      "bytes": 65536
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/RscDxe/RscDxe-section-00.depex",
+      "sha256": "69f6f40457ed7a884f56e034cb84bf53bf4cb3210cc31839e0d1a5d86b460a94",
+      "bytes": 18
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/RscDxe/RscDxe-section-00.efi",
+      "sha256": "bb3c8be84a1427ca19b955cc3ccadfc7343b0b9ccd4276c03963a7904e89f768",
+      "bytes": 36864
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/SPIDxe/SPIDxe-section-00.depex",
+      "sha256": "95cfa13b1308bf157c24a44e7492c34335e9af953a0056da17fb047bdeb2dd50",
+      "bytes": 72
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/SPIDxe/SPIDxe-section-00.efi",
+      "sha256": "d9410638d96d01e5447130634bd49dcda627407f29231d7b468820d9ed55e5d3",
+      "bytes": 28672
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/SPMIDxe/SPMIDxe-section-00.depex",
+      "sha256": "557c754d26e2667287367a856ea5fcd584f35ab796d24a6a875d1648a4637d23",
+      "bytes": 2
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/SPMIDxe/SPMIDxe-section-00.efi",
+      "sha256": "3e3afe0db0e992f5c373ef1487aa1a988ad17628060228093d1ce299abd4eae9",
+      "bytes": 45056
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/SSRDxe/SSRDxe-section-00.depex",
+      "sha256": "557c754d26e2667287367a856ea5fcd584f35ab796d24a6a875d1648a4637d23",
+      "bytes": 2
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/SSRDxe/SSRDxe-section-00.efi",
+      "sha256": "aa3a6bd789b4c3ce0581dc04001273b1c451227c745cf982605445f47d94552a",
+      "bytes": 57344
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/SdccDxe/SdccDxe-section-00.depex",
+      "sha256": "96d3dcd80ec35498b71c6d2f1d0e08aab0caa5c6d8b8903d3f1d469636544f1f",
+      "bytes": 36
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/SdccDxe/SdccDxe-section-00.efi",
+      "sha256": "e64e832c62533a754ff36bdc0d95fde60398d7a237ee228cf06c5fbe1219cd17",
+      "bytes": 122880
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/ShmBridgeDxe/ShmBridgeDxeLA-section-00.efi",
+      "sha256": "ccf62f26ce8883336422bc48a33badf0f923cb95752b204c27fc3b8d32ee9285",
+      "bytes": 36864
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/SmemDxe/SmemDxe-section-00.depex",
+      "sha256": "557c754d26e2667287367a856ea5fcd584f35ab796d24a6a875d1648a4637d23",
+      "bytes": 2
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/SmemDxe/SmemDxe-section-00.efi",
+      "sha256": "dfbc42411e66a717e44113786c026d270dfde57b9c7cc87af2ac71d534696114",
+      "bytes": 40960
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/Smp2pDxe/Smp2pDxe-section-00.depex",
+      "sha256": "557c754d26e2667287367a856ea5fcd584f35ab796d24a6a875d1648a4637d23",
+      "bytes": 2
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/Smp2pDxe/Smp2pDxe-section-00.efi",
+      "sha256": "c9a36f51e2e2a69b5dcdb87b35bdb2efe35f94d8bd597ccd2dfcefdd82799361",
+      "bytes": 45056
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/TLMMDxe/TLMMDxe-section-00.depex",
+      "sha256": "51e48aff95a5c61299f0c6b7550d1e2348078025c313f63c206f4d6f5cf36477",
+      "bytes": 18
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/TLMMDxe/TLMMDxe-section-00.efi",
+      "sha256": "5eef18345f006a42f4f81eec2f89814ff92cc2af427044961d882de492d80554",
+      "bytes": 49152
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/TsensDxe/TsensDxe-section-00.depex",
+      "sha256": "51e48aff95a5c61299f0c6b7550d1e2348078025c313f63c206f4d6f5cf36477",
+      "bytes": 18
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/TsensDxe/TsensDxe-section-00.efi",
+      "sha256": "36babbd572175c54961d23335b37433fd88147a3834bd61e1f43df060a54d0c6",
+      "bytes": 40960
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/TzDxe/ScmDxeCompat-section-00.efi",
+      "sha256": "17080673bd72743fb1fb5b31531ba907ab1d6a7aa6ce0689e04f2c26a44459e0",
+      "bytes": 53248
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/TzDxe/TzDxeLA-section-00.efi",
+      "sha256": "7d687f6c8102ce5b47cd6e4bd4e3126372205c28978541f7644b3b5f74d2154f",
+      "bytes": 65536
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/UCDxe/UCDxe-section-00.efi",
+      "sha256": "51c05f568e330458bab37ea63fe9f04359a6208534ca6f7114417c4d2641f7eb",
+      "bytes": 192512
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/UFSDxe/UFSDxe-section-00.depex",
+      "sha256": "557c754d26e2667287367a856ea5fcd584f35ab796d24a6a875d1648a4637d23",
+      "bytes": 2
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/UFSDxe/UFSDxe-section-00.efi",
+      "sha256": "ba65b1f43bc0cd7a19acf114d28f93a547529a7ec250bffce77394a670b7b3b7",
+      "bytes": 143360
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/ULogDxe/ULogDxe-section-00.depex",
+      "sha256": "557c754d26e2667287367a856ea5fcd584f35ab796d24a6a875d1648a4637d23",
+      "bytes": 2
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/ULogDxe/ULogDxe-section-00.efi",
+      "sha256": "c98af7ab542dfd9a88c00afb1407516ebe5ca56526e2605d8d36af4a4d907318",
+      "bytes": 77824
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe-section-00.depex",
+      "sha256": "ee32169774c787d62e03f2d39f9f266977871fec5c433e46b4c03e29b8abd17e",
+      "bytes": 108
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe-section-00.efi",
+      "sha256": "8f2336463012f5cfc9cb6d989567de9043741e6a0415de68000af96d031c59d8",
+      "bytes": 90112
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/UsbDeviceDxe/UsbDeviceDxe-section-00.depex",
+      "sha256": "b3ce77141e4147a7450ff6460ea6130419f6320e016dfcb30b36ae6b4a278dab",
+      "bytes": 36
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/UsbDeviceDxe/UsbDeviceDxe-section-00.efi",
+      "sha256": "27d5eabb71a2148d7c3f7292d3bf03a43c93c094b2a5a0d36881075246062af7",
+      "bytes": 53248
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/UsbInitDxe/UsbInitDxe-section-00.depex",
+      "sha256": "ac68645cdf6f47e6d36bb1293073c8d53a413ddda8e9f4c4503e6cc299ec8e79",
+      "bytes": 18
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/UsbInitDxe/UsbInitDxe-section-00.efi",
+      "sha256": "5ee918877e26f3ebad52489387691fd81994b6ecd7632e3df1e2642dec044d24",
+      "bytes": 32768
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/UsbMsdDxe/UsbMsdDxe-section-00.depex",
+      "sha256": "557c754d26e2667287367a856ea5fcd584f35ab796d24a6a875d1648a4637d23",
+      "bytes": 2
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/UsbMsdDxe/UsbMsdDxe-section-00.efi",
+      "sha256": "db3eef629cce34dff110503da1c5397b601f50ef0be27f55852f6499126c9b15",
+      "bytes": 61440
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/UsbPwrCtrlDxe/UsbPwrCtrlDxe-section-00.depex",
+      "sha256": "557c754d26e2667287367a856ea5fcd584f35ab796d24a6a875d1648a4637d23",
+      "bytes": 2
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/UsbPwrCtrlDxe/UsbPwrCtrlDxe-section-00.efi",
+      "sha256": "f2e5974ba6f2a3afe0affb02f7b890c85fd270547fe3ad962899558dd0969bf2",
+      "bytes": 40960
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/UsbfnDwc3Dxe/UsbfnDwc3Dxe-section-00.depex",
+      "sha256": "0f9eac6d4550e26b4d60f2d0da7a11677e4d2a4e8c4b04c701391abfd5215699",
+      "bytes": 288
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/UsbfnDwc3Dxe/UsbfnDwc3Dxe-section-00.efi",
+      "sha256": "3304506044bdfb4e50ac521130926800f744f578105a7827b67f67a7b2d14f18",
+      "bytes": 98304
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/VcsDxe/VcsDxe-section-00.depex",
+      "sha256": "c8001e9cea134cf8205ad4167fd0ff3b8dab6ecf325c723158cc6916e4a9b1cf",
+      "bytes": 54
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/VcsDxe/VcsDxe-section-00.efi",
+      "sha256": "51ba00a8289db427bb0f9bc185b049f31c7d919dafdecad348e9ddecc309be20",
+      "bytes": 53248
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/XhciDxe/XhciDxe-section-00.efi",
+      "sha256": "36fd7017f0d324df83ccb3d7f3c2d7ca45dbc44ba91b33deea2a75c5f3c0a079",
+      "bytes": 90112
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/XhciPciEmulationDxe/XhciPciEmulationDxe-section-00.depex",
+      "sha256": "6e3f02198c4fa8c831cff254f5913e1cb682ffa122066be8813f9937cd9b64d2",
+      "bytes": 234
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/QcomPkg/Drivers/XhciPciEmulationDxe/XhciPciEmulationDxe-section-00.efi",
+      "sha256": "a31d036586c04a8e64f0593561cf4f97d5772254176d6a8bb6f07bf415a678a6",
+      "bytes": 40960
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/BDS_Menu.cfg",
+      "sha256": "1786bfcb2616efed81ac761f7dc23c63ecd260f1235683b3a67e526ed13018c8",
+      "bytes": 2944
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/PanelSimConfig.csv",
+      "sha256": "ebead6bb52bd867e95749a55235fba4a84a588aee984b37efafa38840137b4a2",
+      "bytes": 2963
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_AA567_P_3_A0004_dsc_cmd.xml",
+      "sha256": "aa9e7d3e43881c072d30dc03ea699733d6d66b14bce31bc6bd6f3ca371a9c64d",
+      "bytes": 7110
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_AA577_P_3_A0020_dsc_cmd.xml",
+      "sha256": "a4d6ea50bd61396f8449feb3df8008fada9c6d33c9aa83efb44740689b041460",
+      "bytes": 9585
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_AC545_P_1_A0006_dsc_cmd.xml",
+      "sha256": "8b50131880d652e2e23eb0067b174653920b574f8c075b4f05c144e6b30f2e67",
+      "bytes": 4941
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_AC545_P_3_A0005_dsc_cmd.xml",
+      "sha256": "022acde56958d861a1967bb8e9031e76b5664971a8b6499b9138ef39bcf8f964",
+      "bytes": 6024
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_AC545_P_3_A0005_dsc_cmd_mura.xml",
+      "sha256": "0f00e318ce3ff1ed578bba3fc6e91ce0cb29a44a6e6f579939c6a3d67ba34846",
+      "bytes": 5646
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_boe_amoled_fhd_dsc_cmd.xml",
+      "sha256": "ef479f6d5c9ba77573fc220d3af97464584b6c5f94c29fdfecdb9729502820c9",
+      "bytes": 2971
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_boe_amoled_wqhd_dsc_cmd.xml",
+      "sha256": "72b3b76be7a5a3f72e2f73f276e655744a16d5609b85ffe0e0da4b4482931f69",
+      "bytes": 3043
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_boe_amoled_wqhd_dsc_vid.xml",
+      "sha256": "8419fee454bf6f3d51e19ef7be59dc4ae2e97cade4344694702cee550953829e",
+      "bytes": 2899
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_csot_nt36532_2120_3000_dual_dsc_144hz_vid.xml",
+      "sha256": "ac5c4fee0882e612d8cfd3b2149692bbcb63214f3215a988732d9cb3f4ee7a5c",
+      "bytes": 3911
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_divo_P_3_AB781_dsc_cmd.xml",
+      "sha256": "8881f08526130102c26a1e3b747e6cb77a7d9480de4e20dd7975e20ff44564be",
+      "bytes": 7285
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_enzo_boe_ili7838e_1264_2780_dsc_cmd.xml",
+      "sha256": "93b3f91c9a7d097fa2f92544f283aa9306c6c3cc8ebd9cbd5a1f7b8ce97fd7de",
+      "bytes": 3855
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_enzo_boe_ili7838e_1264_2780_dvt_dsc_cmd.xml",
+      "sha256": "8ce6d650333f0f76aa2e83acb90ccf8213fed84bb1d34169e2df2701c5b40a89",
+      "bytes": 7580
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_enzo_boe_ili7838e_1264_2780_dvt_low_dsc_cmd.xml",
+      "sha256": "9ab312f6550db24b01a3e97532d54e91734ada9c6b8c73b7dfc23c4bab860aa5",
+      "bytes": 3901
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_enzo_boe_ili7838e_1264_2780_evt_dsc_cmd.xml",
+      "sha256": "26353a57c125245061c5096920e1069064f7e96f6e15055bcc8628f03875103f",
+      "bytes": 8454
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_enzo_boe_ili7838e_1264_2780_evt_old_dsc_cmd.xml",
+      "sha256": "26353a57c125245061c5096920e1069064f7e96f6e15055bcc8628f03875103f",
+      "bytes": 8454
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_enzo_boe_ili7838e_1264_2780_high_pre_dsc_cmd.xml",
+      "sha256": "8bcf317195ffdaf34771b41f661f0a9f4168c87a8345ab6488eb777076cc716c",
+      "bytes": 5147
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_enzo_boe_ili7838e_1264_2780_pre_pvt_dsc_cmd.xml",
+      "sha256": "59944e1139f72f9bc0a37015d29da5c93158445f9b207878f5c6bb78ca49f037",
+      "bytes": 6949
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_enzo_boe_ili7838e_1264_2780_pvt_bd_dsc_cmd.xml",
+      "sha256": "657ad04b1e193c65b1a6effb7ef1b4e457c49621e00c1b1124c47eb1ce9eecda",
+      "bytes": 7280
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_enzo_boe_ili7838e_1264_2780_pvt_dsc_cmd.xml",
+      "sha256": "c7ec35f5d3e3b9d919b490ff05c14579b3bb02ea101715310b02d60360b112c6",
+      "bytes": 7281
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_nt35652w_2000_2800_dual_dsc_144hz_vid.xml",
+      "sha256": "f9aa8eb5a356e9bdc03178a9077ad0ea6f300d47f6a09afecf98a03fc39ae869",
+      "bytes": 5071
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_nt36860_wqhd_dsc_cmd.xml",
+      "sha256": "053331ced3e3e92da8b8357d12084fa7bb81c2c525d5bc6528108696756468d9",
+      "bytes": 4432
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_nt36860_wqhd_dsc_vid.xml",
+      "sha256": "3067d24617d067e55f28ec5e6deeca5d539407b5235f6764e561cf8d76f22935",
+      "bytes": 4411
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_r66451_120hz_fhd_plus_dsc_cmd.xml",
+      "sha256": "590f2a03e2ba0a4c5cb552f899e8df9190599133f15eb0bc65accd7794548153",
+      "bytes": 3800
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_r66451_120hz_fhd_plus_dsc_cmd_demura.xml",
+      "sha256": "b97623267acd028cfd6edbbc2b17208df6ba6b617b97f658ca5a8b81731c41e6",
+      "bytes": 3964
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_r66451_120hz_fhd_plus_dsc_cmd_hdk.xml",
+      "sha256": "8fa1651ade08c01665a0a6aa107acbd039336315b8852992182fc4b7b8d607a3",
+      "bytes": 3808
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_r66451_120hz_fhd_plus_dsc_vid.xml",
+      "sha256": "eec1f54b31977830ac5401aa55903f578d32d8906e09e7762f6970aa54fc82a5",
+      "bytes": 3312
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_r66451_144hz_fhd_plus_dsc_cmd_cphy.xml",
+      "sha256": "4f9ff7b58433e0d2b5fc29776f9952f2667dfc2d0728b45cb89df1436c590140",
+      "bytes": 3780
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_r66451_144hz_fhd_plus_dsc_vid_cphy.xml",
+      "sha256": "fc9bba76029ac56f490468155c2ec007bd167ea906e686af6f187cefb9f39033",
+      "bytes": 3829
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_r66451_60hz_fhd_plus_dsc_cmd.xml",
+      "sha256": "9a01febe9c77d62a81d44e8cb9632c157fb0612adb4bdd34b2a34b992641c450",
+      "bytes": 3129
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_r66451_60hz_fhd_plus_dsc_vid.xml",
+      "sha256": "637bea0f03210b19020875f25aca226035e9c8ecc18f50fc4e75650ded898fc7",
+      "bytes": 2747
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_rumi_cwb_vga_dsc_vid.xml",
+      "sha256": "ded37cb27c3d56a5107e8fa896b6f9f751ad57b66daca180dfc0fdff75582582",
+      "bytes": 2007
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_sec_vtdr6130_144hz_fhd_plus_dsc_cmd_rfi.xml",
+      "sha256": "b7a89a03c97892f0f2f2209e4d3e60a75226452d2bf44bfd3bcd46645db04efe",
+      "bytes": 3822
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_sec_vtdr6130_144hz_fhd_plus_dsc_vid_rfi.xml",
+      "sha256": "87c551b4556c4a5dee68626f55025f9c6de948c2886c4050ea556b08caff30dd",
+      "bytes": 3429
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_secondary_truly_1080p_cmd.xml",
+      "sha256": "d7ec7b7c65bb7c25719596ba79d5b2549cfc697e36e8b7b6a9db2bcd9f2be387",
+      "bytes": 3324
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_secondary_truly_1080p_vid.xml",
+      "sha256": "989d4ae4c77b8919a18e63c6a5aa8176a98d2316362baa0e9e5a42d21e85d0a4",
+      "bytes": 3779
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_secondary_vtdr6130_144hz_fhd_plus_dsc_cmd.xml",
+      "sha256": "70ca11002dee12fba441f360b637458dac1f5f6d3ded95997580b908f99b1bf5",
+      "bytes": 3745
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_secondary_vtdr6130_144hz_fhd_plus_dsc_vid.xml",
+      "sha256": "84bc6be908c832597db1c53a3b9618e5147f3d01dfc6bbd8db3968068ca87c86",
+      "bytes": 3350
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_sharp_1080p_cmd.xml",
+      "sha256": "331988253f9be67d620299ddf5227aff7928bfe6cf420d75252310e7c72bd9fa",
+      "bytes": 2157
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_sharp_120hz_qhd_plus_dsc_cmd.xml",
+      "sha256": "2eb82782d6f84ec07be89fb5088415b377e40d40bbf57f315fb9203012667530",
+      "bytes": 5484
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_sharp_120hz_qhd_plus_dsc_vid.xml",
+      "sha256": "3828aaf3f0ab331b066f235040160ff7ffa13af22f640f3868d5635703c80eaa",
+      "bytes": 5342
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_sharp_120hz_qhdpipe_plus_dsc_vid.xml",
+      "sha256": "f0d7b3ee0b22ac0ae65737e180f478534d214ef9494bf0860a3685a5efa369d9",
+      "bytes": 5447
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_sharp_4k_dsc_cmd.xml",
+      "sha256": "18a11e50eb1d7911b17ccc07b480bf5c7f6e1c28e3a461e21f5ca172c0720d3f",
+      "bytes": 2711
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_sharp_4k_dsc_vid.xml",
+      "sha256": "38917fed641d9647b751d6eaafd45198c012d4d43c94a7bb6226333525feb218",
+      "bytes": 2628
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_truly_1080p_cmd.xml",
+      "sha256": "c9c3870f2533b5f488c12cc6568d90a2bfbd923ccd8157ca5883d21318670432",
+      "bytes": 3434
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_truly_1080p_vid.xml",
+      "sha256": "d7f5ef1df35f03c027cae6ecf56a61178e3c7b2a8786593f7727c3df35d666c5",
+      "bytes": 3904
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_truly_wqxga_cmd_splitlink.xml",
+      "sha256": "226e0b5cb315e7685a4194d1bf37f5c56354f87a968afb669da621c4f79571f6",
+      "bytes": 3550
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_truly_wqxga_dsc_cmd.xml",
+      "sha256": "7b5aea71b696ff734c3ee423f5e606a45b4c84e473e2cef2e07f110b182b48fc",
+      "bytes": 3717
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_truly_wqxga_dsc_vid.xml",
+      "sha256": "5a391e5d3972dc8d122903829185d039616a238ecfd8e295ef7ba2df3c4b0ced",
+      "bytes": 4360
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_truly_wqxga_dual_cmd.xml",
+      "sha256": "8879bd430f61dfca666d65e712203a8eb04977822e86a36665bc388f1de84a17",
+      "bytes": 3473
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_truly_wqxga_dual_vid.xml",
+      "sha256": "fd01b4abac0e88eb93e2edead53e4d5b610c1e574eacfd5bbba2a41e6b5fb40d",
+      "bytes": 3975
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_vtdr6130_120hz_fhd_plus_dsc_cmd.xml",
+      "sha256": "b7f7f2c4c068334c2af370b35aa12ac787fe99b9b703fb1faed81d887e627c9d",
+      "bytes": 3704
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_vtdr6130_120hz_fhd_plus_dsc_vid.xml",
+      "sha256": "91f1be0eff8ced9df2d7ddbdcbe0323b6cb7bb77d66d74ccf8c44af0c507fc62",
+      "bytes": 3349
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_vtdr6130_144hz_fhd_plus_dsc_cmd.xml",
+      "sha256": "355e25b3f1da3f3657c6549328f9ded782772db54dfb18e910b99ef1f4c8f9d0",
+      "bytes": 3736
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_vtdr6130_144hz_fhd_plus_dsc_cmd_demura.xml",
+      "sha256": "ec58dc4cb2c64fc26b57c682918a2c82adff03e406c11ff4716d60e0c0fe63f0",
+      "bytes": 3944
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_vtdr6130_144hz_fhd_plus_dsc_cmd_rfi.xml",
+      "sha256": "379985dfb58e827adea3f7fdaa7013435c236d987e243338aab1494726d5cedd",
+      "bytes": 3783
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_vtdr6130_144hz_fhd_plus_dsc_vid.xml",
+      "sha256": "d1fea1630560a61fde9dadaa19a01d5c81437a6b5cab251f0b4be968e4b5c70e",
+      "bytes": 3428
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_vtdr6130_144hz_fhd_plus_dsc_vid_demura.xml",
+      "sha256": "afbb7e0149a5cb36bc38a40f87e46e78cf1c35f1d0f2300e20bf6bd7bbc277cb",
+      "bytes": 3746
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_vtdr6130_60hz_fhd_plus_dsc_cmd.xml",
+      "sha256": "b382ac340e5850421cd902ab5b15e4276ccfe2a20b3c6a40810b5dacd85245cb",
+      "bytes": 3704
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/Panel_vtdr6130_60hz_fhd_plus_dsc_vid.xml",
+      "sha256": "a18c3a090ce004113ac04f3e04db3baa84da5dcbf6536985e568746e4770896b",
+      "bytes": 3349
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/QcomChargerCfg.cfg",
+      "sha256": "c5f15fc05a9b08a440379ab0101e57b5bd0a8101fca4b227af365df65a24ec6a",
+      "bytes": 9586
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/SecParti.cfg",
+      "sha256": "6970a330bd67203e7d6c05046ad5bf2f2f5e15cb239bfbbe0f33a556339d1c5e",
+      "bytes": 4984
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/uefipil.cfg",
+      "sha256": "a1303d4ff289ee8cbbc57a4f71e954ea670bb67826feea23c9c32fb9a0bafd52",
+      "bytes": 7286
+    },
+    {
+      "path": ".cache/firmware/Binaries/caihong/RawFiles/uefiplat.cfg",
+      "sha256": "8bcabffb73d3e6defaf6160e483f2c9b03eea94dfedbd0ca13d62ebe387bf1ba",
+      "bytes": 4316
+    }
+  ]
+}

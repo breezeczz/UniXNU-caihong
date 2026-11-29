@@ -1,0 +1,29 @@
+{
+  "device": "OPD2404",
+  "serial": "e04f9d16",
+  "slot": "_a",
+  "properties": {
+    "ro.boot.dtbo_idx": "3",
+    "ro.boot.dtb_idx": "4",
+    "ro.build.version.security_patch": "2026-08-01",
+    "ro.build.version.release": "16",
+    "ro.boot.prjname": "23927"
+  },
+  "vendor_boot": {
+    "source": "/dev/block/by-name/vendor_boot_a",
+    "header_version": 4,
+    "page_size": 4096,
+    "dtb_offset": 18464768,
+    "dtb_bytes": 4017487,
+    "dtb_sha256": "286f64e43d11c5559451bc16f31a2de3966f067833f217caaf51ab30fc1df22d",
+    "header_record": ".cache/firmware/stock-vendor-boot-header.bin",
+    "header_sha256": "5f88e702444f820fe6447b40b8d2ed91f5c8e100b60ed07e57690d951f7ad144",
+    "vendor_ramdisk_bytes": 18460170
+  },
+  "dtbo": {
+    "source": "/dev/block/by-name/dtbo_a",
+    "bytes": 25165824,
+    "sha256": "3b98e45fc731cb74abf76b52ba0f720812c9723ca84366c47f83c86da92226a4"
+  },
+  "read_only": true
+}

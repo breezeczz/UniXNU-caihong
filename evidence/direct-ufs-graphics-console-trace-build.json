@@ -1,0 +1,45 @@
+{
+  "boot": "/root/unixnuPad/out/ufs-100g/unixnu-boot-graphics-console-trace.fat",
+  "root": "/root/unixnuPad/out/ufs-100g/unixnu-root.img",
+  "data": "/root/unixnuPad/out/ufs-100g/unixnu-data.apfs",
+  "memory_window_bytes": 15032385536,
+  "memory_envelope": [
+    2171469824,
+    51539607552
+  ],
+  "cpu_count": 8,
+  "configured_cpu_count": 8,
+  "android_ramdisk_included": false,
+  "data_ramdisk_included": false,
+  "device_writes_performed": false,
+  "checkpoint": "graphics-console-trace",
+  "bootstrap": {
+    "tcr_el1_boot": "0x800226519a511",
+    "tg0": 2,
+    "tg1": 1,
+    "ttbr0_va_bits": 47,
+    "ttbr1_va_bits": 39,
+    "l2_block_bytes": 33554432
+  },
+  "base_kernel_sha256": "4c6b68bcf517f595222ceb233d46f77c776b90582f89e6608374ae8aa9cfb60e",
+  "payload": {
+    "kernel_sha256": "4c6b68bcf517f595222ceb233d46f77c776b90582f89e6608374ae8aa9cfb60e",
+    "payload_kernel_sha256": "4c6b68bcf517f595222ceb233d46f77c776b90582f89e6608374ae8aa9cfb60e",
+    "adt_sha256": "5835d0005d9081a9e10641f178a060723d649be0c0523efc01072bcf2c3829f0",
+    "kernel_args": "-v serial=3 exec-log=1 smp=1 armcpu-diagnostics=1 opd2404-page-diag=1 timebase-hz=19200000 vm_compression_limit=524288 apfs-boot-shim=1 native-source-storage=1 native-ufs-root=1 pmgr=2 offline-mobile-graphics-load=1 offline-legacy-phase=4 offline-legacy-register=1 offline-legacy-gop=1 offline-legacy-pm=1 offline-legacy-validate=1 offline-legacy-transfer=1 offline-legacy-cpu-present=1 cpus=8 armcpu-self-ipi=1 armcpu-spi-ipi=1 opd2404-desktop-window=1 opd2404-scanout-capture=1 offline-key-events=1 aks=1 aks-sls=3 opd2404-a750-clock-observe=1 opd2404-a750-cx-activate=1 opd2404-a750-smmu-observe=1 opd2404-a750-gmu-clocks=1 opd2404-a750-gmu-dma=1 opd2404-a750-gmu-firmware=1 opd2404-a750-hfi-start=1 opd2404-a750-gx=1 opd2404-a750-gpu-dma=1 opd2404-a750-cp=1 opd2404-a750-zap=1 opd2404-a750-client-vm=1 opd2404-a750-graphics=1 opd2404-framebuffer-power=1 vsync=120 metal-flow=2 ca-triple-buffer=1 ca-free-wakeup=1 data-persist=2 opd2404-ufs-poll=1 opd2404-boot-trace=1 gpu-addon=1",
+    "trust_cache_sha256": "aaeb9a37881b6b54072d1912cd87d16b2d72abfa2dd0b279c349b08883073988",
+    "gpu_addon_sha256": "18f20cde97bed48a77aefdc2ccb48b6a90fb8c81a3440af7681f36d1967c744b",
+    "data_ramdisk_sha256": null,
+    "skip_setup": false,
+    "panic_screen": false,
+    "payload_sha256": "b8252424b8d3f5c7c78e440952ad86a5c42fe8df608a01c75c51f35634792c64",
+    "payload_bytes": 1073741824,
+    "hardware_tested": false
+  },
+  "metal_runtime": "/root/unixnuPad/out/wifi-wcn7850/stock-runtime-current/build.json",
+  "boot_trace": {
+    "offset_bytes": 1072693248,
+    "bytes": 1048576,
+    "token": "dbfc70e7a03a107d"
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "device": "OPD2404",
+  "serial": "e04f9d16",
+  "captured_at": "2026-11-18T07:11:07.770230+00:00",
+  "lun": 0,
+  "device_node": "/dev/block/sda",
+  "logical_block_bytes": 4096,
+  "partition_table_free_lbas": 0,
+  "installed_dram_gib": 16,
+  "configured_cpu_count": 8,
+  "planned_storage_gib": 100,
+  "android_userdata": {
+    "first_lba": 3769068,
+    "current_last_lba": 123786234,
+    "planned_last_lba": 97571583,
+    "filesystem": "F2FS on /dev/block/dm-78",
+    "mounted": true,
+    "resize_f2fs_version": "1.16.0",
+    "resize_offline_decrypted_path_verified": false,
+    "stock_resize_binary_sha256": "5e59d9f07ec1f4e610b3153ecc0ac55070f4d5d6d2adf70031e435a4c7337f53",
+    "safe_shrink_path_present_in_stock_binary": true,
+    "shrink_source_reference": "https://android.googlesource.com/platform/external/f2fs-tools/+/refs/heads/main/fsck/resize.c",
+    "current_mapper_logical_sector_bytes": 4096,
+    "current_mapper_size_bytes": 491590316032,
+    "planned_userdata_bytes": 384215105536,
+    "planned_sysfs_sectors_512": 750420128,
+    "stock_resize_target": {
+      "logical_sector_bytes": 4096,
+      "sector_count": 93802516,
+      "binary_evidence": "out/ufs-100g/stock-resize.disassembly.txt",
+      "blksszget_call_rva": "0x41be0",
+      "capacity_division_rva": "0x41dd0",
+      "target_bytes_multiplication_rva": "0x52494",
+      "libf2fs_reference": "https://android.googlesource.com/platform/external/f2fs-tools/+/refs/heads/master/lib/libf2fs.c",
+      "f2fs_layout_reference": "https://raw.githubusercontent.com/torvalds/linux/master/include/linux/f2fs_fs.h",
+      "live_geometry_inspection": "scripts/inspect_pad_ufs_userdata.py",
+      "live_superblock_geometry_verified": true,
+      "evidence": "out/ufs-100g/userdata-live-inspection.json"
+    },
+    "actual_filesystem_bytes": 491590316032,
+    "project_online_shrink": {
+      "guide": "https://unixnu.com/zh/porting/dual-system-partition",
+      "read_only_preflight": "scripts/inspect_pad_ufs_userdata.py",
+      "helper": "out/ufs-100g/f2fs-shrink",
+      "helper_sha256": "188ff85fbbddd118fcb1a008e4668c41564d9313a51591a53f5f4c31607c6a13",
+      "source": "sources/UniXNU/scripts/dual_sys/f2fs-shrink.c",
+      "source_sha256": "8e4a756951f691849a4c95d0a775d26cdafaa9dd638aeb8b417425ce74b91aa7",
+      "android_kernel_release_captured": "Linux localhost 6.1.141-android14-11-o-g5cdab3b518c1 #1 SMP PREEMPT Tue Jun 30 05:53:43 UTC 2026 aarch64 Toybox",
+      "vendor_reference_with_ioctl": "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/fs/f2fs/file.c",
+      "on_device_geometry_preflight_verified": true,
+      "running_kernel_ioctl_verified": true,
+      "recovery_decryption_verified": true,
+      "resize_performed": true,
+      "android_live_evidence": "out/ufs-100g/userdata-shrink-preflight.json",
+      "android_symbol_table_has_resize_handler": true,
+      "android_available_blocks": 116252475,
+      "android_available_block_bytes": 4096,
+      "requested_f2fs_blocks": 93801984,
+      "expected_shrunken_f2fs_blocks": 93802255,
+      "expected_shrunken_f2fs_bytes": 384214036480,
+      "observed_at": "2026-11-18T12:16:22.853151+00:00",
+      "recovery_verified_at": "2026-11-18T14:07:08.235826+00:00",
+      "recovery": "OrangeFox R12.0 / stock OPD2404 kernel",
+      "recovery_build_id": "421ba5a3-ac7a-438a-b980-8b5728095b5a",
+      "recovery_stage": "out/ufs-100g/recovery/qualified/plan.json",
+      "recovery_evidence": "out/ufs-100g/recovery/qualified.log",
+      "resize_log": "out/ufs-100g/recovery/qualified/apply.log",
+      "gpt_write_and_readback_log": "out/ufs-100g/recovery/qualified/gpt.log",
+      "after_restart_validation_log": "out/ufs-100g/install.log",
+      "recovery_helper_sha256": "6c2e1fa59e13a7203c8bc1ddbc903ed59bbe6513338a4a7ecc88b153c901e8ca",
+      "recovery_timestamp_difference": {
+        "byte_offset_in_packed_superblock": 1920,
+        "width": 4,
+        "primary": 1795010035,
+        "backup": 3366,
+        "all_other_bytes_match": true,
+        "checksum_feature_present": false,
+        "reference": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/jaegeuk/f2fs-tools/+/refs/tags/v1.15.0/fsck/mount.c"
+      },
+      "observed_post_reboot_f2fs_blocks": 93802255
+    },
+    "stock_recovery": {
+      "artifact": "out/ufs-100g/recovery/stock-recovery-a.img",
+      "sha256": "329fe065b099d1072c8425e572699f3fba6c2fca26c29bbf8a0753808646ee66",
+      "partition": "/dev/block/sde28",
+      "slot": "_a",
+      "stock_firmware": "OPD2404_16.0.5.1201(CN01)",
+      "header_version": 4,
+      "contains_standalone_kernel": false,
+      "debuggable": false,
+      "adb_secure": true,
+      "is_twrp": false,
+      "resize_recovery_qualified": false
+    }
+  },
+  "partitions": [
+    {
+      "name": "unixnu-boot",
+      "first_lba": 97571584,
+      "last_lba": 97833727,
+      "gib": 1,
+      "gpt_partition_number": 15,
+      "gpt_type_guid": "C12A7328-F81F-11D2-BA4B-00A0C93EC93B",
+      "gpt_partition_guid": "E77BE55D-BEA4-5089-8DE2-0025333870D4"
+    },
+    {
+      "name": "unixnu-root",
+      "first_lba": 97833728,
+      "last_lba": 102290175,
+      "gib": 17,
+      "gpt_partition_number": 16,
+      "gpt_type_guid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
+      "gpt_partition_guid": "90887E94-3549-51E8-A742-6A6E91927FA4"
+    },
+    {
+      "name": "unixnu-data",
+      "first_lba": 102290176,
+      "last_lba": 123785983,
+      "gib": 82,
+      "gpt_partition_number": 17,
+      "gpt_type_guid": "7C3457EF-0000-11AA-AA11-00306543ECAC",
+      "gpt_partition_guid": "B85721A4-69D1-566B-A819-82D37F634618"
+    }
+  ],
+  "tail_alignment_lbas": 251,
+  "source": "Serial-bound Android sgdisk --print /dev/block/sda and /data mount information",
+  "partition_write_performed": false,
+  "native_runtime_verified": false,
+  "gpt_host_artifacts": [
+    {
+      "file": "out/ufs-100g/original-gpt-primary.bin",
+      "sha256": "3c8d4a4a277af9e8a7abb9df9682b1d5b7dea68497b86938d9c29bca1035cac2",
+      "runs": [
+        {
+          "lba": 0,
+          "bytes": 12288
+        }
+      ]
+    },
+    {
+      "file": "out/ufs-100g/original-gpt-secondary.bin",
+      "sha256": "96d5a9597731a191b1a82a551744dbc019a35b376bef2f318e286718482d5d46",
+      "runs": [
+        {
+          "lba": 123786235,
+          "bytes": 4096
+        },
+        {
+          "lba": 123786239,
+          "bytes": 4096
+        }
+      ]
+    },
+    {
+      "file": "out/ufs-100g/planned-gpt-primary.bin",
+      "sha256": "5ce84bb334e2819d54a2d798fb5a1ef6e2a46685bfb9302296ce94c86840ab52",
+      "runs": [
+        {
+          "lba": 0,
+          "bytes": 12288
+        }
+      ]
+    },
+    {
+      "file": "out/ufs-100g/planned-gpt-secondary.bin",
+      "sha256": "8a7b01e173aba4be2d3e9478df01d11306a9c5ea8cf2f8576fc8ef29e6152fe3",
+      "runs": [
+        {
+          "lba": 123786235,
+          "bytes": 4096
+        },
+        {
+          "lba": 123786239,
+          "bytes": 4096
+        }
+      ]
+    }
+  ],
+  "gpt_host_sfdisk_readback": true,
+  "gpt_full_backup_and_prepared_windows": "out/ufs-100g/split/reviewed/gpt-layout.json",
+  "gpt_applied": true,
+  "gpt_primary_and_backup_readback_verified": true,
+  "kernel_partition_ranges_verified_after_reboot": true,
+  "recovery_partition": {
+    "slot_a_stock_readback_backup": "out/ufs-100g/recovery/stock-recovery-a.img",
+    "slot_a_recovery_install_log": "out/ufs-100g/recovery/recovery-a-install.log",
+    "recovery_source": "https://sourceforge.net/projects/oneplus-pad-2-caihong/files/recovery/OrangeFox-R12.0-Unofficial-caihong.img/download",
+    "slot_a_available_for_restore": true,
+    "stock_recovery_restored": true,
+    "other_slot_touched": false,
+    "stock_recovery_readback_matches": true,
+    "restoration_evidence": "out/ufs-100g/recovery/stock-recovery-restore.log"
+  },
+  "installation": {
+    "images_written_and_readback_verified": true,
+    "ufs_install_receipt": "out/ufs-100g/install.json",
+    "android_rebooted_and_userdata_geometry_verified": true,
+    "android_validation": "out/ufs-100g/android-after-install.json",
+    "observed_at": "2026-11-18T14:22:47.784577+00:00",
+    "macos_boot_verified": false
+  }
+}

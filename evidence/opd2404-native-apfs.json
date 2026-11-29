@@ -1,0 +1,451 @@
+{
+  "board": "OnePlus OPD2404 / SM8650",
+  "bound_serial": "e04f9d16",
+  "os_build": "26C5035r",
+  "live": {
+    "boot_uuid": "156C24F6-D0C0-40E0-B126-1B6933E487A6",
+    "page_size": 16384,
+    "root_mount": "/dev/disk2s1",
+    "root_is_snapshot": false,
+    "active_apfs_volume_groups": 0,
+    "containers": [
+      {
+        "container": "79F45B3D-B2A6-4497-8467-1CFF475F2415",
+        "device": "disk2",
+        "volumes": [
+          {
+            "name": "FizzSeedUpdate26C5035r.arm64eSystemCryptex",
+            "uuid": "6678E466-2F88-4C56-9408-DC7361BAA0BA",
+            "roles": [],
+            "sealed": null
+          }
+        ]
+      },
+      {
+        "container": "B244661B-B62C-4072-AD6D-0B913C7489E7",
+        "device": "disk3",
+        "volumes": [
+          {
+            "name": "Data",
+            "uuid": "5EF8F1CA-1B7D-41EB-A385-0400BB00C2CD",
+            "roles": [
+              "Data"
+            ],
+            "sealed": null
+          }
+        ]
+      },
+      {
+        "container": "A64DE7D8-3B94-4C9E-8AAF-A1C82B668B44",
+        "device": "disk5",
+        "volumes": [
+          {
+            "name": "AppCryptex",
+            "uuid": "F2AEA010-C8EB-4AF8-92A9-4B90781CD668",
+            "roles": [],
+            "sealed": null
+          }
+        ]
+      },
+      {
+        "container": "A7672058-6BF2-44D4-AE1F-CBF9CF814C0D",
+        "device": "disk7",
+        "volumes": [
+          {
+            "name": "Macintosh HD",
+            "uuid": "84581E99-85BE-4957-AC53-2947E887B3E4",
+            "roles": [
+              "System"
+            ],
+            "sealed": null
+          }
+        ]
+      }
+    ],
+    "apfs_boot_util": {
+      "origin": "inherited owner bind mount",
+      "sha256": "640ac4e2671d9d3ba692f5c71a07dfb0c512f9a8dbaa1ce79853eb1453662a84",
+      "bytes": 33520
+    },
+    "mount_receipt": "out/power-caihong/hid-standard-observations/apfs-mount-v6.txt",
+    "groups_receipt": "out/power-caihong/hid-standard-observations/apfs-volume-groups-v6.plist",
+    "desktop_receipt": "out/power-caihong/hid-standard-observations/resident-at-v11.txt"
+  },
+  "original_system": {
+    "asset": "out/build/ipsw/26C5035r/141-22233-021.dmg",
+    "volume_uuid": "84581E99-85BE-4957-AC53-2947E887B3E4",
+    "apfs_boot_util_bytes": 325280,
+    "apfs_boot_util_sha256": "60955567a4d5f82bb953cc391fd2ecd471d76e910c0cb4e5e70fed30a76b8931",
+    "number_of_snapshots": 0,
+    "receipt": "out/power-caihong/hid-standard-observations/apfs-system-image-v6.txt",
+    "live_read_only_second_mount": "Resource busy; the IPSW member was inspected on Linux."
+  },
+  "official_restore_inputs": {
+    "product_build": "26C5035r",
+    "restore_identity_class": "k114cap",
+    "assets": {
+      "SystemVolume": {
+        "member": "Firmware/141-22233-021.dmg.aea.root_hash",
+        "local": "out/build/ipsw/26C5035r/141-22233-021.dmg.aea.root_hash",
+        "bytes": 229,
+        "sha256": "a5b7765a61ce908c1b228109865a665e9f4699f8b1636decfd0458f3fd83c786",
+        "build_manifest_digest": "cfffaf4d1d5c49f5d6a86e48ec6e588dbbd6d7007efc6e5b5c564282c933b0a9990e17dbb1bb534aaad599486fbad76e",
+        "manifest_digest_matches_whole_file_sha384": true
+      },
+      "Ap,SystemVolumeCanonicalMetadata": {
+        "member": "Firmware/141-22233-021.dmg.aea.mtree",
+        "local": "out/build/ipsw/26C5035r/141-22233-021.dmg.aea.mtree",
+        "bytes": 79018205,
+        "sha256": "1b6698c1482d4f02b58623a422b71075db8ed99ff7894bb6b50d78ed5a7d9196",
+        "build_manifest_digest": "a16e1fd4ac81bc64fffffa8589905aa3e6f0705f52957c06342a92d9be6f6178e2206693e3ca41a96525ff49f847d3ef",
+        "manifest_digest_matches_whole_file_sha384": true
+      }
+    },
+    "signed_installed_snapshot_verified": false,
+    "restore_identity_inventory": {
+      "receipt": "out/power-caihong/hid-standard-observations/apfs-restore-identity.json",
+      "profile_product": "Mac17,11",
+      "device_classes": 66,
+      "supported_product_types": 66,
+      "matches_opd2404": false,
+      "note": "The Apple restore manifest contains Mac hardware identities. The UniXNU source profile selects k114cap. No matching OnePlus restore identity is listed."
+    }
+  },
+  "staging": {
+    "device_boot_uuid": "156C24F6-D0C0-40E0-B126-1B6933E487A6",
+    "disk_image": "/Users/unixnu/Library/UniXNU/OPD2404-native-install/26C5035r.asif",
+    "physical_store": "disk8s1",
+    "container_uuid": "29EF1DC3-B9A3-475E-8827-6EFCE50F54A6",
+    "archive": "out/ufs-100g/native-apfs-v11/26C5035r.asif",
+    "archive_sha256": "b0e80ce20eabe9bf58e7f9b9d46097bce0af37cfb086a8f0fbcb6134854be806",
+    "file_bytes": 16777216,
+    "virtual_device_bytes": 88046829568,
+    "container_bytes": 88046788608,
+    "roles": {
+      "Data": "0871DEAE-B7AA-420E-8D02-72A254E6100D",
+      "System": "898037FF-44CB-42A1-809C-04AE6A7559DC",
+      "Preboot": "5DABE966-4AE6-4EC8-AAFD-2098B7F2F862",
+      "VM": "6FBD4F01-CDD9-4478-B695-93EC74EC4770",
+      "Recovery": "5F9B0D3B-3A90-4A8E-BBA8-DDDFB7C99C50"
+    },
+    "volume_group_uuid": "0871DEAE-B7AA-420E-8D02-72A254E6100D",
+    "root_snapshot_present": false,
+    "source_system_installed": false,
+    "contains_live_user_data": false,
+    "installed_on_ufs": false
+  },
+  "staging_group_receipt": "out/power-caihong/hid-standard-observations/apfs-stage-groups-v11.plist",
+  "staging_roles_receipt": "out/power-caihong/hid-standard-observations/apfs-stage-containers-v11.plist",
+  "candidate": {
+    "version": "v11",
+    "archive": "out/power-caihong/hid-standard-native-apfs-v11/payload-build.json",
+    "sha256": "c45dfde3982f823fad0a5860027786300863cf8c7e9a2aef0175bbf5d5aec86a",
+    "system_helper_override_in_addon": false,
+    "archived_helper_in_trust": false,
+    "forced_keystore_state_in_profile": false,
+    "verified_boot_on_target": false,
+    "eligible_for_native_install": false,
+    "kernel_review": "V11 retained protected-open and APFS authentication overrides, as well as launch-constraint and IOKit access-policy changes."
+  },
+  "open_dependencies": [
+    "The verified IPSW only lists Mac restore identities. Apple ASR copied the standalone System but failed personalization on OPD2404. Installation requires an applicable Apple-authorized configuration with a verifiable sealed root snapshot.",
+    "Qualify native UFS publication, System/Data group selection and APFS seal on the bound tablet. V12 implements a raw block provider. Preserve the active Data during migration.",
+    "The current target provides no verified native key-store integration for this profile. Normal local login and Apple service transactions on V11 are unqualified.",
+    "The Linux host has no USB enumeration for the bound tablet to start the new carrier."
+  ],
+  "sources": {
+    "apfs_roles": "https://support.apple.com/en-bh/guide/security/seca6147599e/web",
+    "ssv": "https://support.apple.com/guide/security/signed-system-volume-security-secd698747c9/web",
+    "personalization": "https://support.apple.com/guide/security/secf683e0b36/web"
+  },
+  "public_full_installer_listing": {
+    "receipt": "out/power-caihong/hid-standard-observations/available-native-installers-v11.txt",
+    "matching_full_installer_listed": false,
+    "catalog_status": "softwareupdate returned 0 and listed no full installer for this session"
+  },
+  "restore_environment": {
+    "component": "RestoreRamDisk",
+    "member": "141-22079-021.dmg",
+    "bytes": 385875995,
+    "sha256": "c1a9ff0be65d2ed6f272ee5a285b97be0a6d5413906a997a6a784fab29f8b897",
+    "build_manifest_sha384_matched": true,
+    "inventory": "out/power-caihong/hid-standard-observations/apfs-restore-inventory-v11.txt",
+    "restore_tool": "System/Library/Filesystems/apfs.fs/Contents/Resources/apfs_sealvolume",
+    "system_volume_payload": "IM4P/isys",
+    "signed_restored_snapshot_observed": false
+  },
+  "asr_live_source_attempt": {
+    "source": "/dev/disk7s1",
+    "target": "/dev/disk9",
+    "target_backing_file": "/Users/unixnu/Library/UniXNU/OPD2404-native-install/26C5035r.asif",
+    "target_attachment": "out/power-caihong/hid-standard-observations/apfs-restore-attachment.plist",
+    "log": "out/power-caihong/hid-standard-observations/apfs-native-asr.log",
+    "outcome": "ASR accepted both endpoints, then failed to create the source replication stream with Operation not permitted. Passing --erase with the container target cleared the five volumes in this empty staging file.",
+    "recovery": {
+      "method": "Ejected the damaged file, set it aside, restored the archived master, checked SHA-256 and reattached the master read-only without mounting.",
+      "master_sha256": "b0e80ce20eabe9bf58e7f9b9d46097bce0af37cfb086a8f0fbcb6134854be806",
+      "restored_group": "0871DEAE-B7AA-420E-8D02-72A254E6100D",
+      "restored_roles": [
+        "System",
+        "Data",
+        "Preboot",
+        "VM",
+        "Recovery"
+      ],
+      "receipt": "out/power-caihong/hid-standard-observations/apfs-restored-master-attachment.plist"
+    }
+  },
+  "asr_offline_source_attempt": {
+    "image_member": "out/build/ipsw/26C5035r/141-22233-021.dmg",
+    "bytes": 14493417472,
+    "raw_image_and_scanned_logical_sha256": "40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70",
+    "scan_info": "out/power-caihong/hid-standard-observations/apfs-offline-asr-info.plist",
+    "udif_verification": "out/power-caihong/hid-standard-observations/apfs-offline-udif-verify.log",
+    "restorer": "Apple Software Restore on the bound V6 desktop",
+    "source_format": "UDRO with ASR SHA-256 scan metadata",
+    "target_backing_file": "/Users/unixnu/Library/UniXNU/OPD2404-native-install/system-restore-work.asif",
+    "target_container_uuid": "273359B3-F98F-4BDE-877C-E8AE67894A37",
+    "restored_system_uuid": "C9CD2A45-93A6-4E41-B2D1-B980E92E0FCB",
+    "volume_role": [
+      "System"
+    ],
+    "bytes_in_use": 13839880192,
+    "system_version": "26C5035r",
+    "system_helper_sha256": "60955567a4d5f82bb953cc391fd2ecd471d76e910c0cb4e5e70fed30a76b8931",
+    "system_helper_strict_codesign_exit": 0,
+    "content_receipt": "out/power-caihong/hid-standard-observations/apfs-offline-restored-contents.txt",
+    "asr_exit": 1,
+    "replicated_percent": 100,
+    "personalized": false,
+    "reported_firmware": "No OpenFirmware, iBoot or EFI.",
+    "personalization_error": "Couldn't personalize volume /Volumes/Macintosh HD - State not recoverable",
+    "log": "out/power-caihong/hid-standard-observations/apfs-offline-asr-restore.log",
+    "sealed": "No",
+    "snapshot": {
+      "LimitingContainerShrink": true,
+      "Purgeable": true,
+      "RevertTo": false,
+      "RootTo": false,
+      "SnapshotName": "live_D9599C96-380C-4829-9364-A2C0E3AEE836",
+      "SnapshotUUID": "D9599C96-380C-4829-9364-A2C0E3AEE836",
+      "SnapshotXID": 44
+    },
+    "snapshots_receipt": "out/power-caihong/hid-standard-observations/apfs-offline-work-snapshots.plist",
+    "volume_group_count": 0,
+    "subsequent_add_data_sibling_exit": 1,
+    "subsequent_add_data_sibling_diskutil_error": -69624,
+    "siblings_receipt": "out/power-caihong/hid-standard-observations/apfs-offline-work-pair.log",
+    "result": "Copied System volume retained in its detached working image. Signed system installation and device boot were not achieved.",
+    "desktop_after": "out/power-caihong/hid-standard-observations/apfs-post-restore-desktop.json"
+  },
+  "ufs_layout_template": {
+    "path": "/Users/unixnu/Library/UniXNU/OPD2404-native-install/26C5035r-ufs-layout.asif",
+    "ASIF_virtual_disk_bytes": 88046870528,
+    "container_bytes": 88046829568,
+    "guest_apfs_offset_bytes": 20480,
+    "ufs_logical_sector_bytes": 4096,
+    "ufs_first_lba": 102290176,
+    "ufs_last_lba": 123785983,
+    "container_uuid": "29EF1DC3-B9A3-475E-8827-6EFCE50F54A6",
+    "volume_group": {
+      "APFSVolumeGroupUUID": "0871DEAE-B7AA-420E-8D02-72A254E6100D",
+      "Volumes": [
+        {
+          "DeviceIdentifier": "disk9s2",
+          "DiskUUID": "0871DEAE-B7AA-420E-8D02-72A254E6100D",
+          "NoBrowseRole": false,
+          "Role": "Data"
+        },
+        {
+          "DeviceIdentifier": "disk9s3",
+          "DiskUUID": "898037FF-44CB-42A1-809C-04AE6A7559DC",
+          "NoBrowseRole": false,
+          "Role": "System"
+        }
+      ]
+    },
+    "roles": {
+      "Data": "0871DEAE-B7AA-420E-8D02-72A254E6100D",
+      "System": "898037FF-44CB-42A1-809C-04AE6A7559DC",
+      "Preboot": "5DABE966-4AE6-4EC8-AAFD-2098B7F2F862",
+      "VM": "6FBD4F01-CDD9-4478-B695-93EC74EC4770",
+      "Recovery": "5F9B0D3B-3A90-4A8E-BBA8-DDDFB7C99C50"
+    },
+    "system_populated": false,
+    "installed_on_ufs": false,
+    "archive": "out/ufs-100g/native-apfs-v11/26C5035r-ufs-layout.asif",
+    "archive_sha256": "525d745ae0f8b520be89908691eef161c12f07530afd11c4eb3efa12bef8031f",
+    "file_bytes": 19972096,
+    "geometry_receipt": "out/power-caihong/hid-standard-observations/apfs-ufs-layout-geometry.json",
+    "original_template_apfs_bytes": 88046788608,
+    "note": "The board driver expects a raw APFS container at UFS partition offset zero. The ASIF holds a virtual GPT disk. Only the inner APFS extent matches the partition size. The empty volume group shares UUIDs with its original template."
+  },
+  "standard_install": {
+    "boot_sha256": null,
+    "reason": "Apple ASR could not personalize the System. No sealed installation and matching native Boot payload exist for this board."
+  },
+  "native_kernel": {
+    "version": "v13",
+    "archive": "out/power-caihong/native-media-v13",
+    "kernel_sha256": "21deb2bbd07c40a46636af05fadee768a7a03cb328e06f2e7ad97022930cd019",
+    "linked_bootstrap": {
+      "tcr_el1_boot": "0x800226519a511",
+      "tg0": 2,
+      "tg1": 1,
+      "ttbr0_va_bits": 47,
+      "ttbr1_va_bits": 39,
+      "l2_block_bytes": 33554432
+    },
+    "xnu_revision": "ac9718fb1af618d5ce8678d0dc6e8a58f252216f",
+    "selected_patch_count": 116,
+    "inspected_source_functions": {
+      "VNOP_IOCTL": {
+        "matches_pinned_xnu_source": true,
+        "source": "bsd/vfs/kpi_vfs.c"
+      },
+      "openat_dprotected_np": {
+        "matches_pinned_xnu_source": true,
+        "source": "bsd/vfs/vfs_syscalls.c"
+      },
+      "open_dprotected_np": {
+        "matches_pinned_xnu_source": true,
+        "source": "bsd/vfs/vfs_syscalls.c"
+      },
+      "mac_proc_check_launch_constraints": {
+        "matches_pinned_xnu_source": true,
+        "source": "security/mac_process.c"
+      },
+      "is_io_service_open_extended": {
+        "matches_pinned_xnu_source": true,
+        "source": "iokit/Kernel/IOUserClient.cpp"
+      },
+      "is_io_registry_entry_set_properties": {
+        "matches_pinned_xnu_source": true,
+        "source": "iokit/Kernel/IOUserClient.cpp"
+      }
+    },
+    "source_patch_receipt": "out/power-caihong/native-media-v13/xnu-inputs.json",
+    "early_security_init": {},
+    "mapping_complete": true,
+    "allow_missing": false,
+    "missing": {},
+    "stubbed": {},
+    "loadable": false,
+    "verified_on_device": false,
+    "eligible_boot_payload": false,
+    "security_frameworks_in_closure": [
+      "com.apple.driver.AppleMobileFileIntegrity",
+      "com.apple.security.sandbox"
+    ],
+    "device_boot_policy": "No verified native firmware/Preboot handoff for this board. The OS profile still contains Mac-specific restore properties. Its metadata cannot establish an OPD2404 secure-boot state.",
+    "storage": "The board exposes the GPT partition as raw 4096-byte blocks, including blank media. APFS recognition and authentication happen above the block provider. Publication and mounting on V13 hardware are unverified.",
+    "checked_gpt_entry": {
+      "slot": 17,
+      "attributes": 0,
+      "type_guid": "7c3457ef-0000-11aa-aa11-00306543ecac",
+      "unique_guid": "b85721a4-69d1-566b-a819-82d37f634618",
+      "first_lba": 102290176,
+      "last_lba": 123785983
+    },
+    "gpt_receipts": [
+      "out/ufs-100g/split/reviewed/gpt-primary.after",
+      "out/ufs-100g/split/reviewed/gpt-backup.after"
+    ],
+    "driver_input_sha256": "88a49919590e38830bcbbd599b88d5ad06591a42adfc4714b4bb597ae575305a",
+    "gpt_parser_sha256": "bc17e7b366edc33b7806999936605ac4121011219fe6a5dfa96abd535a2d805b"
+  },
+  "prior_native_kernel": {
+    "version": "v12",
+    "archive": "out/power-caihong/native-container-v12",
+    "kernel_sha256": "fbcdcf4ae733baec0da8759947146ffc596623babb71d65c64c7d085f84abecb",
+    "linked_bootstrap": {
+      "tcr_el1_boot": "0x800226519a511",
+      "tg0": 2,
+      "tg1": 1,
+      "ttbr0_va_bits": 47,
+      "ttbr1_va_bits": 39,
+      "l2_block_bytes": 33554432
+    },
+    "xnu_revision": "ac9718fb1af618d5ce8678d0dc6e8a58f252216f",
+    "selected_patch_count": 116,
+    "inspected_source_functions": {
+      "VNOP_IOCTL": {
+        "matches_pinned_xnu_source": true,
+        "source": "bsd/vfs/kpi_vfs.c"
+      },
+      "openat_dprotected_np": {
+        "matches_pinned_xnu_source": true,
+        "source": "bsd/vfs/vfs_syscalls.c"
+      },
+      "open_dprotected_np": {
+        "matches_pinned_xnu_source": true,
+        "source": "bsd/vfs/vfs_syscalls.c"
+      },
+      "mac_proc_check_launch_constraints": {
+        "matches_pinned_xnu_source": true,
+        "source": "security/mac_process.c"
+      },
+      "is_io_service_open_extended": {
+        "matches_pinned_xnu_source": true,
+        "source": "iokit/Kernel/IOUserClient.cpp"
+      },
+      "is_io_registry_entry_set_properties": {
+        "matches_pinned_xnu_source": true,
+        "source": "iokit/Kernel/IOUserClient.cpp"
+      }
+    },
+    "source_patch_receipt": "out/power-caihong/native-container-v12/xnu-inputs.json",
+    "early_security_init": {},
+    "mapping_complete": true,
+    "allow_missing": false,
+    "missing": {},
+    "stubbed": {},
+    "loadable": false,
+    "verified_on_device": false,
+    "eligible_boot_payload": false,
+    "security_frameworks_in_closure": [
+      "com.apple.driver.AppleMobileFileIntegrity",
+      "com.apple.security.sandbox"
+    ],
+    "device_boot_policy": "No verified native firmware/Preboot handoff for this board. The OS profile still contains Mac-specific restore properties. Its metadata cannot establish an OPD2404 secure-boot state.",
+    "storage": "One raw 82 GiB APFS container, published after GPT and APFS geometry checks. Normal direct-UFS startup reads no image manifests and links no owner block verification or RAM disk sources in the UFS archive. Mount, seal validation and volume group selection are unqualified."
+  },
+  "preboot_review": {
+    "receipt": "out/power-caihong/hid-standard-observations/native-preboot-inventory.json",
+    "template_preboot": "empty",
+    "restored_work_preboot": "absent",
+    "read_only": true,
+    "both_detached": true,
+    "platform_requirements_reference": "https://support.apple.com/guide/security/secac71d5623/web"
+  },
+  "firmware_handoff_review": {
+    "observed_at": "2026-11-25T11:36:30.118871+00:00",
+    "scope": "Live V6 registry and the assembled board firmware source. V13 remains a host artifact.",
+    "boot_uuid": "156C24F6-D0C0-40E0-B126-1B6933E487A6",
+    "runtime_registry": {
+      "IODeviceTree": {
+        "node_count": 24,
+        "exact_node_names": {
+          "chosen": 1,
+          "efi": 0,
+          "iboot": 0,
+          "sep": 0
+        }
+      },
+      "IOService": {
+        "node_count": 438,
+        "observed_keystore_services": [
+          "Native keystore state service"
+        ],
+        "apple_sep_manager_class_count": 0
+      }
+    },
+    "board_boot_args": "sources/uefi-caihong/BoardDarwinBoot/DarwinBootPkg/Driver/BootArgs.h",
+    "board_boot_args_sha256": "1d6b172a306bf5d3fc409d22bd7e674d166e5fde92652c4135de5c79f3eddd16",
+    "board_loader": "sources/uefi-caihong/BoardDarwinBoot/DarwinBootPkg/Driver/DarwinBoot.c",
+    "board_loader_sha256": "652e9c9a4895ffd783211ac9fd981a3b8de2537bec189827361f81b8826532db",
+    "source_observation": "The ARM boot arguments carry the device tree. The EDK2 loader exits boot services before transferring control. This source does not establish that the running OS has an Apple boot-policy handoff.",
+    "local_policy_readback": "Unverified. The signed bputil display operation requires root and noninteractive sudo required a password. No policy modification was requested.",
+    "documented_mac_boot": "https://support.apple.com/en-cn/guide/security/secac71d5623/web"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "source": "Gunyah virtual watchdog expiration while the firmware waited without petting it",
+  "firmware_capture": "out/first-device-boot/ufs-watchdog-handoff-qualify/opd2404-uefi.log",
+  "physical_receipt": "out/first-device-boot/ufs-watchdog-handoff-qualify/result.json",
+  "sahara_reset_acknowledged": true,
+  "android_returned": true,
+  "android_boot_reason": [
+    "bootloader",
+    "bootloader"
+  ],
+  "boot_id_after": "9d8d4276-0e6b-48b2-8ef3-d8e0350c4128",
+  "firmware_software_fallback_observed": false,
+  "protected_xnu_attempt": {
+    "receipt": "out/first-device-boot/ufs-watchdog-protected-xnu/result.json",
+    "log": "out/first-device-boot/ufs-watchdog-protected-xnu/opd2404-uefi.log",
+    "watchdog_bite_ms": 32000,
+    "watchdog_kept_armed_at_handoff": true,
+    "automatic_android_return": true,
+    "page_checkpoint_observed": false
+  },
+  "kernel_entry": {
+    "result": "out/first-device-boot/ufs-watchdog-protected-kernel-entry/result.json",
+    "firmware_log": "out/first-device-boot/ufs-watchdog-protected-kernel-entry/opd2404-uefi.log",
+    "first_android_enumeration_after_seconds": 30.91,
+    "sahara_seen": false,
+    "checkpoint": "The substituted entry branch waited three seconds and invoked PSCI at XNU entry."
+  },
+  "host_recovery": {
+    "fixed_python_selection": "scripts/run_pad_firmware_probe.py",
+    "old_runner_dependency_error": "out/first-device-boot/ufs-watchdog-protected-pre-mmu/result.json",
+    "old_runner_fallback_via_host": "out/first-device-boot/ufs-watchdog-protected-pre-mmu/sahara-reset.json",
+    "new_16k_build_automatic_reset": "out/first-device-boot/ufs-watchdog-native-16k-runtime/sahara-reset.json",
+    "new_16k_build_android_boot_completed": true
+  },
+  "regular_boot_recovery": {
+    "receipt": "out/first-device-boot/ufs-watchdog-native-16k-normal-boot/result.json",
+    "firmware_log": "out/first-device-boot/ufs-watchdog-native-16k-normal-boot/opd2404-uefi.log",
+    "sahara_reset": "out/first-device-boot/ufs-watchdog-native-16k-normal-boot/sahara-reset.json",
+    "firmware": "/root/unixnuPad/out/ufs-100g/diagnostics/watchdog-handoff-boot/boot.img",
+    "sahara_first_enumeration": 64.52,
+    "android_first_enumeration": 82.61,
+    "android_returned": true,
+    "user_intervention_required": false
+  },
+  "latest_disconnect": {
+    "receipt": "out/first-device-boot/ufs-watchdog-native-16k-after-platform-notify-init-iig/result.json",
+    "fastboot_accepted": true,
+    "watchdog_crash_usb_seen": false,
+    "android_returned": false,
+    "installed_checkpoint": "after-platform-notify-init",
+    "usb_recheck": "The bound tablet did not respond to ADB or Fastboot. The USB2 port and its USB3 peer both reported not attached. The USB2 root hub advertised no per-port power switching."
+  },
+  "earlier_dxe_coverage": {
+    "image": "out/ufs-100g/diagnostics/watchdog-dxe-boot/boot.img",
+    "manifest": "out/ufs-100g/diagnostics/watchdog-dxe-boot/boot.json",
+    "image_sha256": "cc147d379fec19a3d5089c6f5ae085fe92bc80a3b4a9fe4fddc94c75545ea3b0",
+    "build_succeeded": true,
+    "armed_in_board_dxe_by_design": true,
+    "refreshed_at_handoff_by_design": true,
+    "on_device_verified": true,
+    "initial_boot_verification": {
+      "receipt": "out/first-device-boot/ufs-watchdog-dxe-after-platform-notify-init-iig/result.json",
+      "log": "out/first-device-boot/ufs-watchdog-dxe-after-platform-notify-init-iig/opd2404-uefi.log",
+      "watchdog_armed_in_board_dxe_observed": true,
+      "watchdog_armed_at_exit_boot_services_observed": true,
+      "first_android_enumeration_after_seconds": 31.57,
+      "reset_source": "PSCI checkpoint after IOSystemStateNotification::initialize",
+      "watchdog_expiry_observed": false
+    },
+    "regular_boot_recovery": {
+      "receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-iig/result.json",
+      "log": "out/first-device-boot/ufs-watchdog-dxe-macos-iig/opd2404-uefi.log",
+      "sahara_reset": "out/first-device-boot/ufs-watchdog-dxe-macos-iig/sahara-reset.json",
+      "image_sha256": "cc147d379fec19a3d5089c6f5ae085fe92bc80a3b4a9fe4fddc94c75545ea3b0",
+      "first_crash_enumeration_seconds": 64.37,
+      "first_android_enumeration_seconds": 82.91,
+      "user_intervention_required": false
+    }
+  },
+  "guarded_boot_with_firmware_ufs_context": {
+    "receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-inherited-smmu-normal/result.json",
+    "firmware_log": "out/first-device-boot/ufs-watchdog-dxe-macos-inherited-smmu-normal/opd2404-uefi.log",
+    "sahara_reset": "out/first-device-boot/ufs-watchdog-dxe-macos-inherited-smmu-normal/sahara-reset.json",
+    "sahara_first_enumeration": 64.34,
+    "android_first_enumeration": 82.45,
+    "android_returned": true,
+    "user_intervention_required": false
+  }
+}

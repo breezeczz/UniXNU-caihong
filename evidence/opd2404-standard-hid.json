@@ -1,0 +1,805 @@
+{
+  "date": "2026-11-25",
+  "board": "OnePlus OPD2404",
+  "soc": "SM8650",
+  "bound_serial": "e04f9d16",
+  "runs": {
+    "v1": {
+      "build": "out/power-caihong/hid-standard-dualmode/payload-build.json",
+      "install": "out/power-caihong/hid-standard-observations/install.log",
+      "runtime": "out/power-caihong/hid-standard-observations/boot-input.txt",
+      "boot_sha256": "b4a6aae63d1095df2b215f545c0bd9f7fa861b0bfa2fdabc45724667f8fe87f0",
+      "kernel_sha256": "7468aa57f9a229a4d40437248e6bb18f9c73269fb576c833355c60dc8d9c65db",
+      "boot_uuid": "2C7E072D-487E-4998-B40A-5C76CBA19C32",
+      "pagesize": 16384,
+      "osbuild": "26C5035r"
+    },
+    "v2": {
+      "build": "out/power-caihong/hid-standard-dualmode-v2/payload-build.json",
+      "install": "out/power-caihong/hid-standard-observations/install-v2.log",
+      "runtime": "out/power-caihong/hid-standard-observations/boot-v2.txt",
+      "boot_sha256": "3443fb2a73d516cd7a65ab1218d7fa8acd0a97d614831e6649c03cbf5f12a4f6",
+      "kernel_sha256": "0ce8522242dcd845f98a3f08f887906e54b7daa5f2e05576daffcd8c6d7ac5f1",
+      "boot_uuid": "7EF0A48E-0CC6-4086-95B4-8AD792369D31",
+      "pagesize": 16384,
+      "osbuild": "26C5035r"
+    },
+    "v3": {
+      "build": "out/power-caihong/hid-standard-dualmode-v3/payload-build.json",
+      "install": "out/power-caihong/hid-standard-observations/install-v3.log",
+      "runtime": "out/power-caihong/hid-standard-observations/boot-v3.txt",
+      "boot_sha256": "73dc4b8e6e165ed54e3798b844bb4ad025d2a573f052d03415d5b45c522815cf",
+      "kernel_sha256": "ff236ea565bd05b73cc95e7d957f44c7c3eb53e82b784afd25aa27f614d8c933",
+      "boot_uuid": "3A6247B9-AD2C-45E9-A57C-AF23188E4CDB",
+      "pagesize": 16384,
+      "osbuild": "26C5035r"
+    },
+    "v4": {
+      "build": "out/power-caihong/hid-standard-dualmode-v4/payload-build.json",
+      "install": "out/power-caihong/hid-standard-observations/install-v4.log",
+      "runtime": "out/power-caihong/hid-standard-observations/boot-v4.txt",
+      "boot_sha256": "71f7d9fa79152eaefcf89f8c767bc28b354fcf81e434028a5339af4f1cbb7cef",
+      "kernel_sha256": "d943447b6b0b0c489127f117a9f5dafea6f46e158a7b085e999cde7722f79704",
+      "boot_uuid": "6AE8FB20-C0E7-41C7-BC7C-F060F6F00DD3",
+      "pagesize": 16384,
+      "osbuild": "26C5035r"
+    },
+    "v5": {
+      "build": "out/power-caihong/hid-standard-dualmode-v5/payload-build.json",
+      "install": "out/power-caihong/hid-standard-observations/install-v5.log",
+      "runtime": "out/power-caihong/hid-standard-observations/boot-v5.txt",
+      "wake_observation": "out/power-caihong/hid-standard-observations/stable-v5.txt",
+      "boot_sha256": "fdc6a7c6ac58a9bf08c88d5cfa21f748e234a690f96a88f7ec4dc4d2db91e6ba",
+      "kernel_sha256": "e5997a3f67fe9f764edb76ad8dd9e2f07fd9410018e7201300a9e0017ccf3ed2",
+      "boot_uuid": "EA1A8223-4004-4725-8E66-0879B90B92D1",
+      "pagesize": 16384,
+      "osbuild": "26C5035r",
+      "image_readback_match": true,
+      "selected_page_size": 16384,
+      "bootstrap_granules": {
+        "tg0": 2,
+        "tg1": 1
+      },
+      "coverd_cdhash": "3ac30eaf4cacf8c8bd7f78cc9187f238b0e04d6e",
+      "prelink_missing": {},
+      "prelink_stubbed": {},
+      "source_sha256": {
+        "package/PadTouchGpio.inc": "c5e542d516aed61d032f960bdbcd816a60e2ab7e348b0bcffca08ede8155e020",
+        "package/PadTouchHid.cpp": "e4c4e829cdee9d997c5db30d7c2dc76a0e89795eee3a309896d7612002f848b3",
+        "package/PadTouchTransport.cpp": "23b048d495b2b789554ca6a4e7bbad8e3715b4772eb612f637d103cd65ad217b",
+        "package/PadPogoTrackpad.inc": "39ff0df31906ad658c3b3607ba3691c2bf58f61558ed8b58cddaf91f91f5bcf4",
+        "package/PadPogoHid.inc": "5ccc33ff40117ec7457353faa314e7a332e73afb03c0aa7e5c26b4de21fecb33",
+        "package/PadPogoUart.inc": "f66ef258e27e2acd3dbbf0d1dd3e26c9a7193289f5fd656cfe8526823650235d",
+        "package/PadCoverProtocol.h": "f5ae1fc51a8e397b55a52af5eaefe75e0ba1b063ef8dd8def3ce2f2ebbe3a652",
+        "package/coverd/unixnu-coverd.c": "d2ed055db55a049c34ea51b2230a297336f8cede3a4c30222119cb2707e88c73",
+        "package/KernelSupport.c": "2c320da340388105264f98194f9e9d768c3765cc494d039d00377554bcf432f4",
+        "package/PadBattery.cpp": "8607f36761b21cb6a4aff3205e691bb949b9cdc5820220ea0c8a87a05995f809",
+        "scripts/stage_pad_dualmode.py": "7ffe44162fac2715ddabd79a00af6e1b5efac7e9e855e7971f5eb3bc78c5ee49",
+        "scripts/pad_touch_hid_build.py": "e363a5dab991fe406eb55b38abef98c83eb5915d9b32226915627ccafb312245",
+        "scripts/prepare_pad_touch_inputs.py": "08b06fd9047975ac52016bde3b0cf87f4d5e756e7fcfe745495eb6c3287d79b5",
+        "scripts/build_pad_storage_payload.py": "a3324a80eb51b30a47f182ff0902c48e2874d47832bb3af227a0a1bba2c447b5",
+        "scripts/pad_remote_boot.py": "cea5d4ec80e144901fca9e27e5f5a3cfa1a206f4cddd98b2f675748f4a1b9c8b"
+      }
+    },
+    "v6": {
+      "build": "out/power-caihong/hid-standard-dualmode-v6/payload-build.json",
+      "install": "out/power-caihong/hid-standard-observations/install-v6.log",
+      "runtime": "out/power-caihong/hid-standard-observations/boot-v6.txt",
+      "wake_observation": "out/power-caihong/hid-standard-observations/stable-v6.txt",
+      "boot_sha256": "c95bfe1226e0730496989b2da05ba1cb879f04df27052ee66d657437d0ad0d30",
+      "kernel_sha256": "4481c0fd3d1baf7a7a5e1b621b62f8892755e64772fb0f5feb86324fbd8b5454",
+      "boot_uuid": "156C24F6-D0C0-40E0-B126-1B6933E487A6",
+      "pagesize": 16384,
+      "osbuild": "26C5035r",
+      "image_readback_match": true,
+      "selected_page_size": 16384,
+      "bootstrap_granules": {
+        "tg0": 2,
+        "tg1": 1
+      },
+      "coverd_cdhash": "7625feb47c46e79cc3795637b175e64068401c27",
+      "prelink_missing": {},
+      "prelink_stubbed": {},
+      "source_sha256": {
+        "package/PadTouchGpio.inc": "b1e1319739e8018ecfae36cf7b98195ca4ac9d05836e84845e43854d0544276a",
+        "package/PadTouchHid.cpp": "6c26202512e5eba6e17cec44a6d6fb2a447df21d45dc12f7b1c8c1d08dcc3d6b",
+        "package/PadTouchTransport.cpp": "1a8f8bc892a31839bece6e0585ae14f9cc6521f8019d1a3a4ab4415bc7f545f5",
+        "package/PadPogoTrackpad.inc": "39ff0df31906ad658c3b3607ba3691c2bf58f61558ed8b58cddaf91f91f5bcf4",
+        "package/PadPogoHid.inc": "5ccc33ff40117ec7457353faa314e7a332e73afb03c0aa7e5c26b4de21fecb33",
+        "package/PadPogoUart.inc": "f66ef258e27e2acd3dbbf0d1dd3e26c9a7193289f5fd656cfe8526823650235d",
+        "package/PadCoverProtocol.h": "f5ae1fc51a8e397b55a52af5eaefe75e0ba1b063ef8dd8def3ce2f2ebbe3a652",
+        "package/coverd/unixnu-coverd.c": "3145b7ec7e06caa65b3e4dc3a2318b4ed097b11b2bb0877adfbd2da06a135d53",
+        "package/KernelSupport.c": "2c320da340388105264f98194f9e9d768c3765cc494d039d00377554bcf432f4",
+        "package/PadBattery.cpp": "8607f36761b21cb6a4aff3205e691bb949b9cdc5820220ea0c8a87a05995f809",
+        "scripts/stage_pad_dualmode.py": "7ffe44162fac2715ddabd79a00af6e1b5efac7e9e855e7971f5eb3bc78c5ee49",
+        "scripts/pad_touch_hid_build.py": "e363a5dab991fe406eb55b38abef98c83eb5915d9b32226915627ccafb312245",
+        "scripts/prepare_pad_touch_inputs.py": "08b06fd9047975ac52016bde3b0cf87f4d5e756e7fcfe745495eb6c3287d79b5",
+        "scripts/build_pad_storage_payload.py": "a3324a80eb51b30a47f182ff0902c48e2874d47832bb3af227a0a1bba2c447b5",
+        "scripts/pad_remote_boot.py": "cea5d4ec80e144901fca9e27e5f5a3cfa1a206f4cddd98b2f675748f4a1b9c8b"
+      },
+      "legacy_launcher": "The archived wireless launch used its existing Magisk post-fs-data recovery-restore hook. These runtime receipts apply to that profile.",
+      "legacy_service_receipt": "out/power-caihong/hid-standard-observations/legacy-audit-v6.txt",
+      "apfs_mount_receipt": "out/power-caihong/hid-standard-observations/apfs-mount-v6.txt"
+    }
+  },
+  "source_sha256": {
+    "board.toml": "237abb4f4b3ea7fce192cf9495eceb32996e3bd40631e0940ca8b3ef789265f3",
+    "package/KernelSupport.c": "a8f6615564129fc72b6bde5c52ef8633a1df4caa2cd13505b9da18a5aff374e3",
+    "package/PadBattery.cpp": "8607f36761b21cb6a4aff3205e691bb949b9cdc5820220ea0c8a87a05995f809",
+    "package/PadCoverProtocol.h": "f5ae1fc51a8e397b55a52af5eaefe75e0ba1b063ef8dd8def3ce2f2ebbe3a652",
+    "package/PadLegacyDisplay.cpp": "44d5d60b01629e0e966edc20cd12c6bceaa72625d48581c65e4acb006862df95",
+    "package/PadPanelPen.inc": "0a8286dd3103f718ac0e60d3b849074de05866be00594ae6c52a5ddfc15fa95a",
+    "package/PadPmicGlink.cpp": "11443bae5112c75e3a787a052e190d07aeeb0e3db11d881af5376faeaf9b15b8",
+    "package/PadPogoHid.inc": "61533e2b1b157d958ed62dca792690e56b401b9eee2457202e4c29af89e8e241",
+    "package/PadPogoTrackpad.inc": "bffac647e70648829bc1240d0236244210fc3fe5bfd8c0e6e86ee36506ac17fb",
+    "package/PadPogoUart.inc": "f43d0af539b035237447012ff643c59edf56a367c709a3d1349318a2774f4da0",
+    "package/PadTouchGpio.inc": "320d7e164a7f9fc8c4273564a138044fe3c47202aa8abd47c247452526d0fdb9",
+    "package/PadTouchHid.cpp": "8798de1f5f0c0a4821fd3c23af0ae967e7bc636795443066e647345d1b263e86",
+    "package/PadTouchPointer.inc": "41b6feb5310b603c33ab03f43406d0473837e3328e75cf2463a9c8ede7d39833",
+    "package/PadTouchTransport.cpp": "1a8f8bc892a31839bece6e0585ae14f9cc6521f8019d1a3a4ab4415bc7f545f5",
+    "package/PadUfsBootTrace.inc": "993cfb07d7631a5a07df67ce5ba314cb15db846703d4ce0d9d12a40025cf0cfb",
+    "package/coverd/unixnu-coverd.c": "3145b7ec7e06caa65b3e4dc3a2318b4ed097b11b2bb0877adfbd2da06a135d53",
+    "scripts/build_pad_boot_runtime.py": "7c9d89cf806a876c337b59a66bd460467931b303a0893b8b137fce282b790942",
+    "scripts/build_pad_display.py": "b4512ffae533d34f6ce60566210425d8052846cb1ffbb327e264ae28fba61f34",
+    "scripts/build_pad_storage_kernel.py": "7735c8eaa9b4cea22ac88697c32a05cb44765a74c2a69284ab871f5115d3e45d",
+    "scripts/build_pad_storage_payload.py": "8f5379cee136a62c5c77f3cf5a3acef5608ea492488149c074afb626fb8c7ecf",
+    "scripts/build_pad_storage_runtime.py": "f323499bc8da9b916963c5cd2aedc4965c375d1bc8b77d7ec5b40893f2e3301b",
+    "scripts/pad_remote_boot.py": "94b13f87a27316b1075a05a393b848e0f80e7f252110ff97fdfcdf9e8d393ddd",
+    "scripts/pad_remote_boot.sh": "a74924ce7892112ef5ec65def042f5d267fb88c3a65ee8ebfa63e2400fb44b8c",
+    "scripts/pad_touch_hid_build.py": "bbe1549282997303edc7f8a8e247ab9f0d6256fb68aee45a456165879a25675b",
+    "scripts/prepare_pad_touch_inputs.py": "08b06fd9047975ac52016bde3b0cf87f4d5e756e7fcfe745495eb6c3287d79b5",
+    "scripts/stage_pad_charger.py": "b7b77b7639933a28588ff04d37608efff4f6c89ef836a1c5216da76f82498d98",
+    "scripts/stage_pad_dualmode.py": "ce307fa63073243b3c948a34b3d5bf10fa0607611a445c4ad6ab6a21f304dfde",
+    "sources/UniXNU-sheng/package/ShengGpr.c": "c4f498f07e2cb601b593e64a8d32474a21d6a87375618e1a67b99d52c5d3160e",
+    "sources/UniXNU-sheng/package/ShengGpr.h": "a274dded1f4d1e2709b9f966759bcb1f57d12747ee0f57743dea1fa97d95d23e"
+  },
+  "observation_directory": "out/power-caihong/hid-standard-observations",
+  "source_references": {
+    "panel_driver": ".cache/pad-stock-source/nvt_drivers_nt36532_noflash.c",
+    "stock_pinctrl": "out/root-diagnosis/stock-fdt.bin",
+    "stock_boot": "out/power-caihong/hid-standard-observations/stock-touch-current.txt",
+    "hid_driver": "out/build/feeds/IOHIDFamily-f53ac321/IOHIDFamily/IOHIDDevice.cpp",
+    "keyboard_controller": ".cache/pad-stock-source/pogo_keyboard/touchpad.c",
+    "hid_over_gatt": "https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/HOGP_v1.0/out/en/index-en.html",
+    "security_manager": "https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-62/out/en/host/security-manager-specification.html",
+    "stock_panel_irq_proc": "https://raw.githubusercontent.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8650/0a4a245d2786bf25a9683cfc3839d6ee5b8562e4/vendor/oplus/kernel/touchpanel/oplus_touchscreen_v2/touchpanel_proc.c",
+    "usb_hid": "https://www.usb.org/hid",
+    "fastboot": "https://android.googlesource.com/platform/system/core/+/refs/heads/main/fastboot/README.md",
+    "wired_keyboard_controller": ".cache/pad-stock-source/pogo_keyboard/pogo_keyboard_core.c",
+    "stock_pen_driver": "https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8650/blob/0a4a245d2786bf25a9683cfc3839d6ee5b8562e4/vendor/oplus/kernel/touchpanel/oplus_touchscreen_v2/Novatek/NT36532_noflash/nvt_drivers_nt36532_noflash.c",
+    "digitizer_usage_table": "https://www.usb.org/sites/default/files/hut1_5.pdf"
+  },
+  "desktop": {
+    "chip": "Qualcomm Snapdragon 8 Gen 3",
+    "cores": 8,
+    "receipt": "out/power-caihong/hid-standard-observations/platform.txt",
+    "latest_receipt": "out/power-caihong/hid-standard-observations/desktop-latest-v6.txt"
+  },
+  "wired_power_source": {
+    "name": "OnePlus Pad Pro Keyboard",
+    "independent_reader": "pmset -g accps",
+    "observed_percent": [
+      66,
+      65,
+      64,
+      63
+    ],
+    "tablet_percent": 100,
+    "control_center_view_verified": false,
+    "latest_receipt": "out/power-caihong/hid-standard-observations/stable-v6.txt"
+  },
+  "input": {
+    "finger_collections": {
+      "panel": 10,
+      "keyboard_cover": 5
+    },
+    "receipt": "out/power-caihong/hid-standard-observations/digitizers-v3.json",
+    "physical_trackpad_gesture_verified": false,
+    "physical_touchscreen_click_verified_on_these_boots": false,
+    "pointer_compatibility_on_cover_qualified": false,
+    "touch_protocol": "0xf1, checksum validation before HID delivery",
+    "wireless_qualification": "The physically identified cover requested authenticated bonding in both v5 and v6. v6 logged the peer OOB and key-size fields. No encrypted bond, macOS GATT Report Map or wireless HID notification was observed.",
+    "implementation": "IOHIDDevice report descriptors and AppleUserHIDEventDriver; board contact reports use independent application collections with the physical one-wire VID/PID.",
+    "stock_hid_over_gatt": {
+      "verified_radio": "out/power-caihong/cover-wireless-handoff/wireless-hid-profile.json",
+      "independent_radio_now": "out/power-caihong/hid-standard-observations/cover-air-v4.json",
+      "method": "Host observed 414 updates carrying advertising data for the accessory bound by the physical contact identity in 40 seconds. Host did not request a connection."
+    },
+    "touch_boot_sequence": {
+      "probe": "firmware-data-0 from the bound tablet FDT; 0x01",
+      "production": "ODM Huaxing package; 0x1e",
+      "event_protocol": "0xf1",
+      "pid": "0x5f91",
+      "stock": "out/power-caihong/hid-standard-observations/stock-touch-current.txt",
+      "awake_failure": "out/power-caihong/hid-standard-observations/awake-v3.txt",
+      "v5": {
+        "receipt": "out/power-caihong/hid-standard-observations/stable-v5.txt",
+        "display_asleep": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "recoveries": [
+          3,
+          4,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "recovery_deferred": [
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "packets": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "contacts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "mode_acknowledgments": 7,
+        "watchdog_code": "0xfd",
+        "sample": "One native 25-second display assertion within a 30-second observation. All three recovery attempts in the awake interval were exhausted. No accepted HID frame."
+      },
+      "v6": {
+        "stock_irq": "out/power-caihong/hid-standard-observations/stock-irq-idle-v6.txt",
+        "stock_resume": "out/power-caihong/hid-standard-observations/stock-resume-v6.txt",
+        "stock_power": "out/power-caihong/hid-standard-observations/stock-power-v6.txt",
+        "wake_observation": "out/power-caihong/hid-standard-observations/stable-v6.txt",
+        "samples": 13,
+        "native_display_assertion_seconds": 45,
+        "suspend_acks": 3,
+        "resumes": 2,
+        "resume_errors": 0,
+        "watchdogs": 0,
+        "checksum_errors": 0,
+        "recoveries": 0,
+        "panel_irqs": 0,
+        "hid_accepted": 0,
+        "notes": "Stock reported the panel GPIO low while awake with the IRQ enabled and no delivered IRQ on all eight CPUs in five consecutive snapshots. v5 read the steady low line speculatively and classified the idle reads as faults. v6 consumes a latched interrupt or a sampled falling edge and restores production firmware after display wake. No physical contact was confirmed in this window."
+      }
+    },
+    "standard_controller_view": "out/power-caihong/hid-standard-observations/radio-v4.txt",
+    "wireless_negotiation": {
+      "receipt": "out/power-caihong/hid-standard-observations/boot-v6.txt",
+      "io_capability": 3,
+      "peer_authreq": 5,
+      "local_pairing_failed_reason": 3,
+      "description": "Peer declares NoInputNoOutput and requests bonding with MITM protection. The implemented unauthenticated association cannot satisfy the request. The available trace does not identify the required authenticated provisioning method.",
+      "stock_attach_notice": {
+        "source": ".cache/pad-stock-source/pogo_keyboard/pogo_keyboard_core.c",
+        "function": "pogo_keyboard_connect_send_uevent",
+        "fields": [
+          "pogopin_status",
+          "mac_addr",
+          "keyboard_ble_name",
+          "report_sn"
+        ],
+        "scope": "This uevent identifies the attached accessory to stock userspace. The kernel source does not establish an authenticated association scheme from those fields."
+      },
+      "peer_oob": 0,
+      "peer_key_size": 16,
+      "stock_radio_observation": "out/power-caihong/hid-standard-observations/stock-cover-radio-v6.txt",
+      "stock_accessory_service": "out/power-caihong/hid-standard-observations/stock-cover-service-v6.txt"
+    },
+    "prior_known_panel_delivery": {
+      "receipt": "out/power-caihong/touch-summary-irq/xnu/xnu-boot.log",
+      "packets": 9346,
+      "hid_accepted": 9256,
+      "pointer_down": 15,
+      "pointer_up": 15,
+      "scope": "Historical kernel on this device. The present boot reports zero accepted frames."
+    },
+    "touch_transport": {
+      "current": "Board GPIO SPI",
+      "native_dma_record": "evidence/opd2404-touch-transport.json",
+      "gap": "The stock GENI FIFO interface is disabled. GPII0 requires an owned SMMU context and stream mapping."
+    },
+    "resident_v6_late_sample": {
+      "receipt": "out/power-caihong/hid-standard-observations/physical-input-v6-late.txt",
+      "boot_uuid": "156C24F6-D0C0-40E0-B126-1B6933E487A6",
+      "panel_irq": 33,
+      "panel_packets": 33,
+      "contact_records": 29,
+      "accepted": 8,
+      "rejected": 0,
+      "pointer_down": 4,
+      "pointer_up": 4,
+      "pointer_errors": 0,
+      "pogo_trackpad_reports": 299,
+      "pogo_contact_records": 296,
+      "pogo_lifts": 3,
+      "pogo_errors": 0,
+      "pogo_keyboard_down": 12,
+      "pogo_keyboard_up": 12,
+      "frontend": "AppleUserHIDEventDriver matched the SPI digitizer (13/4) and the serial trackpad (13/5).",
+      "screen_locked_at_sample": true,
+      "visible_click_effect_verified": false,
+      "identified_trackpad_gesture": false
+    },
+    "stock_pen_accessory": {
+      "stock_fdt": "out/root-diagnosis/stock-fdt.bin",
+      "charger": "/soc/qcom,qupv3_i2c_geni_se@9c0000/i2c@98c000/pencil-wireless-charger@41",
+      "charger_compatible": "oplus,wls-charger-cps8601",
+      "boost": "/soc/qcom,pmic_glink/qcom,wireless_pen_hboost",
+      "vendor_revision": "0a4a245d2786bf25a9683cfc3839d6ee5b8562e4",
+      "vendor_source": "vendor/oplus/kernel/charger/wireless_pen/oplus_cps8601.c",
+      "qualifier": "The charger tracks attachment. The touchscreen separately consumes a connected-pen indication. A real macOS pen report and authenticated accessory connection are unverified."
+    }
+  },
+  "performance": {
+    "launch": {
+      "lockedBefore": true,
+      "beforeProcesses": 1,
+      "gracefulExitRequested": true,
+      "launchRequested": true,
+      "processMs": 192,
+      "windowMs": 2075,
+      "pid": 2073,
+      "lockedAfter": true
+    },
+    "launch_receipt": "out/power-caihong/hid-standard-observations/settings-launch.txt",
+    "endpoint": "First layer-zero Settings window larger than 100 x 100, observed through CGWindowList after normal process termination; locked session. Interaction time unmeasured.",
+    "safari_receipt": "out/power-caihong/hid-standard-observations/launch-services.txt",
+    "safari": "Original AppCryptex helpers fail AMFI launch constraints. No trust policy or per-service changes were made for these errors.",
+    "previous_frequency_measurement": "out/power-caihong/system-baseline/xnu/xnu-boot.log",
+    "final_settings_sample": {
+      "lockedBefore": true,
+      "beforeProcesses": 1,
+      "gracefulExitRequested": true,
+      "launchRequested": true,
+      "processMs": 186,
+      "windowMs": 1934,
+      "pid": 1202,
+      "lockedAfter": true
+    },
+    "final_settings_receipt": "out/power-caihong/hid-standard-observations/settings-v4.txt",
+    "apple_services": {
+      "receipt": "out/power-caihong/hid-standard-observations/apple-services-v5.txt",
+      "app_cryptex_sealed": true,
+      "accountsd": "running",
+      "cloudd": "running",
+      "appstoreagent": "running",
+      "apsd": "running",
+      "SafariLaunchAgent": "spawn scheduled",
+      "icloud_login_qualified_on_v5": false,
+      "app_store_transaction_qualified_on_v5": false,
+      "v6": {
+        "receipt": "out/power-caihong/hid-standard-observations/safari-signatures-v6.txt",
+        "app_cryptex_sealed": true,
+        "strict_codesign_exit": {
+          "SafariLaunchAgent": 0,
+          "com.apple.Safari.History": 0
+        },
+        "launchd": "SafariLaunchAgent failed its launch constraint",
+        "icloud_login_verified": false,
+        "app_store_transaction_verified": false
+      }
+    }
+  },
+  "qualification": "Bound OPD2404 hardware. No test suite or artificial HID input used. The user has not confirmed physical screen, trackpad, or detached keyboard actions during these observations. Runtime page size and GUI processes verified independently from the image.",
+  "candidates": {
+    "v7": {
+      "build": "out/power-caihong/hid-standard-dualmode-v7/payload-build.json",
+      "kernel_build": "out/power-caihong/hid-standard-dualmode-v7/kernel-build.json",
+      "build_log": "out/power-caihong/hid-standard-observations/kernel-v7.log",
+      "packaging_log": "out/power-caihong/hid-standard-observations/package-v7.log",
+      "kernel_sha256": "36cb354feeeffbfad040438d581243078491fab80383f2c2b8aa7f4a350e371c",
+      "boot_sha256": "bdd851703e0375376824428e21baa39fbce4207d8f707f9d9cb79c2f369bbef2",
+      "host_image_readback": true,
+      "selected_page_size": 16384,
+      "bootstrap_granules": {
+        "tg0": 2,
+        "tg1": 1
+      },
+      "prelink_missing": {},
+      "prelink_stubbed": {},
+      "device_install_verified": false,
+      "device_boot_verified": false,
+      "source_sha256": {
+        "package/KernelSupport.c": "2c320da340388105264f98194f9e9d768c3765cc494d039d00377554bcf432f4",
+        "package/PadBattery.cpp": "8607f36761b21cb6a4aff3205e691bb949b9cdc5820220ea0c8a87a05995f809",
+        "package/PadCoverProtocol.h": "f5ae1fc51a8e397b55a52af5eaefe75e0ba1b063ef8dd8def3ce2f2ebbe3a652",
+        "package/PadPogoHid.inc": "61533e2b1b157d958ed62dca792690e56b401b9eee2457202e4c29af89e8e241",
+        "package/PadPogoTrackpad.inc": "39ff0df31906ad658c3b3607ba3691c2bf58f61558ed8b58cddaf91f91f5bcf4",
+        "package/PadPogoUart.inc": "1d69e416869815d7f3b572fb0c51be889978012d487f2077fed2177e76ce3780",
+        "package/PadTouchGpio.inc": "b1e1319739e8018ecfae36cf7b98195ca4ac9d05836e84845e43854d0544276a",
+        "package/PadTouchHid.cpp": "6c26202512e5eba6e17cec44a6d6fb2a447df21d45dc12f7b1c8c1d08dcc3d6b",
+        "package/PadTouchPointer.inc": "41b6feb5310b603c33ab03f43406d0473837e3328e75cf2463a9c8ede7d39833",
+        "package/PadTouchTransport.cpp": "1a8f8bc892a31839bece6e0585ae14f9cc6521f8019d1a3a4ab4415bc7f545f5",
+        "package/coverd/unixnu-coverd.c": "3145b7ec7e06caa65b3e4dc3a2318b4ed097b11b2bb0877adfbd2da06a135d53",
+        "scripts/build_pad_display.py": "e96e5ef9878daed42c4a38833bcf80719d31421abe2b880e0d6f2f842cfff910",
+        "scripts/build_pad_storage_kernel.py": "7735c8eaa9b4cea22ac88697c32a05cb44765a74c2a69284ab871f5115d3e45d",
+        "scripts/build_pad_storage_payload.py": "a3324a80eb51b30a47f182ff0902c48e2874d47832bb3af227a0a1bba2c447b5",
+        "scripts/pad_remote_boot.py": "9a6330e281524316943ab0c85ad4fff6756e3fda119b74766fe0110698f7ab61",
+        "scripts/pad_touch_hid_build.py": "e363a5dab991fe406eb55b38abef98c83eb5915d9b32226915627ccafb312245",
+        "scripts/prepare_pad_touch_inputs.py": "08b06fd9047975ac52016bde3b0cf87f4d5e756e7fcfe745495eb6c3287d79b5",
+        "scripts/stage_pad_charger.py": "b7b77b7639933a28588ff04d37608efff4f6c89ef836a1c5216da76f82498d98",
+        "scripts/stage_pad_dualmode.py": "de29040b94f56d602b2ecfda4222ce23d0bb7a7b0f482b65b3e4ed482b0b60c1"
+      },
+      "hid": {
+        "compiled_descriptor_sha256": "ad94e359d83836a8b928356997754171c6c587930a7f7ef6057a3969d999078b",
+        "compiled_descriptor_bytes": 491,
+        "embedded_kernel_matches": 1,
+        "top_level_application_usages": [
+          [
+            1,
+            6
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            13,
+            5
+          ]
+        ],
+        "output_reports": [
+          {
+            "id": 1,
+            "bytes_with_report_id": 2,
+            "usage_page": 8,
+            "usage": 2,
+            "bit_offset": 1
+          }
+        ],
+        "touchpad_disabled_property": "CaihongTouchpadDisabled",
+        "hardware_indicator_verified": false
+      },
+      "profile": {
+        "absentd_in_addon": false,
+        "absentd_owner_cdhash_in_trust": false,
+        "acm_fastsim_in_fat_config": false,
+        "board_uid_aes_override_selected": false,
+        "fairplay_in_prelinked_closure": false,
+        "kernel_components_in_closure": 90
+      },
+      "standard_boot": {
+        "method": "serial-bound Fastboot boot via USB",
+        "firmware": "out/power-caihong/late-pil.img",
+        "runtime_pending": true
+      }
+    },
+    "v8": {
+      "build": "out/power-caihong/hid-standard-dualmode-v8/payload-build.json",
+      "kernel_build": "out/power-caihong/hid-standard-dualmode-v8/kernel-build.json",
+      "build_log": "out/power-caihong/hid-standard-observations/kernel-v8.log",
+      "packaging_log": "out/power-caihong/hid-standard-observations/package-v8.log",
+      "kernel_sha256": "04527c6a255d212a6a36c539600248cbda210edb0635e52c287401330d44b6e4",
+      "boot_sha256": "8aafd5f5629d8336f263b31ba6dfb57975f026fdbf9664098e1bc8bcb2301e7b",
+      "host_image_readback": true,
+      "selected_page_size": 16384,
+      "bootstrap_granules": {
+        "tg0": 2,
+        "tg1": 1
+      },
+      "prelink_missing": {},
+      "prelink_stubbed": {},
+      "device_install_verified": false,
+      "device_boot_verified": false,
+      "source_sha256": {
+        "package/KernelSupport.c": "a8f6615564129fc72b6bde5c52ef8633a1df4caa2cd13505b9da18a5aff374e3",
+        "package/PadBattery.cpp": "8607f36761b21cb6a4aff3205e691bb949b9cdc5820220ea0c8a87a05995f809",
+        "package/PadCoverProtocol.h": "f5ae1fc51a8e397b55a52af5eaefe75e0ba1b063ef8dd8def3ce2f2ebbe3a652",
+        "package/PadPmicGlink.cpp": "11443bae5112c75e3a787a052e190d07aeeb0e3db11d881af5376faeaf9b15b8",
+        "package/PadPogoHid.inc": "61533e2b1b157d958ed62dca792690e56b401b9eee2457202e4c29af89e8e241",
+        "package/PadPogoTrackpad.inc": "39ff0df31906ad658c3b3607ba3691c2bf58f61558ed8b58cddaf91f91f5bcf4",
+        "package/PadPogoUart.inc": "1d69e416869815d7f3b572fb0c51be889978012d487f2077fed2177e76ce3780",
+        "package/PadTouchGpio.inc": "b1e1319739e8018ecfae36cf7b98195ca4ac9d05836e84845e43854d0544276a",
+        "package/PadTouchHid.cpp": "6c26202512e5eba6e17cec44a6d6fb2a447df21d45dc12f7b1c8c1d08dcc3d6b",
+        "package/PadTouchPointer.inc": "41b6feb5310b603c33ab03f43406d0473837e3328e75cf2463a9c8ede7d39833",
+        "package/PadTouchTransport.cpp": "1a8f8bc892a31839bece6e0585ae14f9cc6521f8019d1a3a4ab4415bc7f545f5",
+        "package/coverd/unixnu-coverd.c": "3145b7ec7e06caa65b3e4dc3a2318b4ed097b11b2bb0877adfbd2da06a135d53",
+        "scripts/build_pad_display.py": "917904f87977f2394bd5c80d0da6c84be40540d57145cc256b8cc2a7b89f9eac",
+        "scripts/build_pad_storage_kernel.py": "7735c8eaa9b4cea22ac88697c32a05cb44765a74c2a69284ab871f5115d3e45d",
+        "scripts/build_pad_storage_payload.py": "a3324a80eb51b30a47f182ff0902c48e2874d47832bb3af227a0a1bba2c447b5",
+        "scripts/pad_remote_boot.py": "9a6330e281524316943ab0c85ad4fff6756e3fda119b74766fe0110698f7ab61",
+        "scripts/pad_touch_hid_build.py": "e363a5dab991fe406eb55b38abef98c83eb5915d9b32226915627ccafb312245",
+        "scripts/prepare_pad_touch_inputs.py": "08b06fd9047975ac52016bde3b0cf87f4d5e756e7fcfe745495eb6c3287d79b5",
+        "scripts/stage_pad_charger.py": "b7b77b7639933a28588ff04d37608efff4f6c89ef836a1c5216da76f82498d98",
+        "scripts/stage_pad_dualmode.py": "de29040b94f56d602b2ecfda4222ce23d0bb7a7b0f482b65b3e4ed482b0b60c1",
+        "sources/UniXNU-sheng/package/ShengGpr.c": "c4f498f07e2cb601b593e64a8d32474a21d6a87375618e1a67b99d52c5d3160e",
+        "sources/UniXNU-sheng/package/ShengGpr.h": "a274dded1f4d1e2709b9f966759bcb1f57d12747ee0f57743dea1fa97d95d23e"
+      },
+      "hid": {
+        "compiled_descriptor_sha256": "ad94e359d83836a8b928356997754171c6c587930a7f7ef6057a3969d999078b",
+        "compiled_descriptor_bytes": 491,
+        "embedded_kernel_matches": 1,
+        "top_level_application_usages": [
+          [
+            1,
+            6
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            13,
+            5
+          ]
+        ],
+        "output_reports": [
+          {
+            "id": 1,
+            "bytes_with_report_id": 2,
+            "usage_page": 8,
+            "usage": 2,
+            "bit_offset": 1
+          }
+        ],
+        "touchpad_disabled_property": "CaihongTouchpadDisabled",
+        "hardware_indicator_verified": false
+      },
+      "profile": {
+        "absentd_in_addon": false,
+        "absentd_owner_cdhash_in_trust": false,
+        "acm_fastsim_in_fat_config": false,
+        "board_uid_aes_override_selected": false,
+        "fairplay_in_prelinked_closure": false,
+        "kernel_components_in_closure": 90
+      },
+      "standard_boot": {
+        "method": "serial-bound Fastboot boot via USB",
+        "firmware": "out/power-caihong/late-pil.img",
+        "runtime_pending": true,
+        "device_availability": "out/power-caihong/hid-standard-observations/usb-candidate-v8.json"
+      },
+      "audio_inventory": "evidence/opd2404-audio-inventory.json"
+    },
+    "v9": {
+      "build": "out/power-caihong/hid-standard-dualmode-v9/payload-build.json",
+      "kernel_build": "out/power-caihong/hid-standard-dualmode-v9/kernel-build.json",
+      "build_log": "out/power-caihong/hid-standard-observations/kernel-v9.log",
+      "packaging_log": "out/power-caihong/hid-standard-observations/package-v9.log",
+      "kernel_sha256": "f85fde648d28aaf738b468805ba2eee91f3b7bdbe6909218d59e1b4b9ec43011",
+      "boot_sha256": "a689ee70f1ec07990973c8c8107ec5bb1801f5679e99812ac617c06e570cda00",
+      "host_image_readback": true,
+      "selected_page_size": 16384,
+      "bootstrap_granules": {
+        "tg0": 2,
+        "tg1": 1
+      },
+      "prelink_missing": {},
+      "prelink_stubbed": {},
+      "device_install_verified": false,
+      "device_boot_verified": false,
+      "source_sha256": {
+        "package/KernelSupport.c": "a8f6615564129fc72b6bde5c52ef8633a1df4caa2cd13505b9da18a5aff374e3",
+        "package/PadBattery.cpp": "8607f36761b21cb6a4aff3205e691bb949b9cdc5820220ea0c8a87a05995f809",
+        "package/PadCoverProtocol.h": "f5ae1fc51a8e397b55a52af5eaefe75e0ba1b063ef8dd8def3ce2f2ebbe3a652",
+        "package/PadPanelPen.inc": "0a8286dd3103f718ac0e60d3b849074de05866be00594ae6c52a5ddfc15fa95a",
+        "package/PadPmicGlink.cpp": "11443bae5112c75e3a787a052e190d07aeeb0e3db11d881af5376faeaf9b15b8",
+        "package/PadPogoHid.inc": "61533e2b1b157d958ed62dca792690e56b401b9eee2457202e4c29af89e8e241",
+        "package/PadPogoTrackpad.inc": "bffac647e70648829bc1240d0236244210fc3fe5bfd8c0e6e86ee36506ac17fb",
+        "package/PadPogoUart.inc": "f43d0af539b035237447012ff643c59edf56a367c709a3d1349318a2774f4da0",
+        "package/PadTouchGpio.inc": "320d7e164a7f9fc8c4273564a138044fe3c47202aa8abd47c247452526d0fdb9",
+        "package/PadTouchHid.cpp": "8798de1f5f0c0a4821fd3c23af0ae967e7bc636795443066e647345d1b263e86",
+        "package/PadTouchPointer.inc": "41b6feb5310b603c33ab03f43406d0473837e3328e75cf2463a9c8ede7d39833",
+        "package/PadTouchTransport.cpp": "1a8f8bc892a31839bece6e0585ae14f9cc6521f8019d1a3a4ab4415bc7f545f5",
+        "package/coverd/unixnu-coverd.c": "3145b7ec7e06caa65b3e4dc3a2318b4ed097b11b2bb0877adfbd2da06a135d53",
+        "scripts/build_pad_display.py": "917904f87977f2394bd5c80d0da6c84be40540d57145cc256b8cc2a7b89f9eac",
+        "scripts/build_pad_storage_kernel.py": "7735c8eaa9b4cea22ac88697c32a05cb44765a74c2a69284ab871f5115d3e45d",
+        "scripts/build_pad_storage_payload.py": "a3324a80eb51b30a47f182ff0902c48e2874d47832bb3af227a0a1bba2c447b5",
+        "scripts/pad_remote_boot.py": "94b13f87a27316b1075a05a393b848e0f80e7f252110ff97fdfcdf9e8d393ddd",
+        "scripts/pad_remote_boot.sh": "a74924ce7892112ef5ec65def042f5d267fb88c3a65ee8ebfa63e2400fb44b8c",
+        "scripts/pad_touch_hid_build.py": "bbe1549282997303edc7f8a8e247ab9f0d6256fb68aee45a456165879a25675b",
+        "scripts/prepare_pad_touch_inputs.py": "08b06fd9047975ac52016bde3b0cf87f4d5e756e7fcfe745495eb6c3287d79b5",
+        "scripts/stage_pad_charger.py": "b7b77b7639933a28588ff04d37608efff4f6c89ef836a1c5216da76f82498d98",
+        "scripts/stage_pad_dualmode.py": "de29040b94f56d602b2ecfda4222ce23d0bb7a7b0f482b65b3e4ed482b0b60c1",
+        "sources/UniXNU-sheng/package/ShengGpr.c": "c4f498f07e2cb601b593e64a8d32474a21d6a87375618e1a67b99d52c5d3160e",
+        "sources/UniXNU-sheng/package/ShengGpr.h": "a274dded1f4d1e2709b9f966759bcb1f57d12747ee0f57743dea1fa97d95d23e"
+      },
+      "hid": {
+        "compiled_descriptor_sha256": "ad94e359d83836a8b928356997754171c6c587930a7f7ef6057a3969d999078b",
+        "compiled_descriptor_bytes": 491,
+        "embedded_kernel_matches": 1,
+        "top_level_application_usages": [
+          [
+            1,
+            6
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            13,
+            5
+          ]
+        ],
+        "output_reports": [
+          {
+            "id": 1,
+            "bytes_with_report_id": 2,
+            "usage_page": 8,
+            "usage": 2,
+            "bit_offset": 1
+          }
+        ],
+        "touchpad_disabled_property": "CaihongTouchpadDisabled",
+        "hardware_indicator_verified": false
+      },
+      "profile": {
+        "absentd_in_addon": false,
+        "absentd_owner_cdhash_in_trust": false,
+        "acm_fastsim_in_fat_config": false,
+        "board_uid_aes_override_selected": false,
+        "fairplay_in_prelinked_closure": false,
+        "kernel_components_in_closure": 90
+      },
+      "standard_boot": {
+        "method": "serial-bound Fastboot boot via USB",
+        "firmware": "out/power-caihong/late-pil.img",
+        "runtime_pending": true
+      },
+      "qualification": "Superseded host build. Its inherited APFS overlay and software key-state profile preclude native deployment."
+    },
+    "v11": {
+      "build": "out/power-caihong/hid-standard-native-apfs-v11/payload-build.json",
+      "kernel_build": "out/power-caihong/hid-standard-native-apfs-v11/kernel-build.json",
+      "build_log": "out/power-caihong/hid-standard-observations/kernel-v11.log",
+      "packaging_log": "out/power-caihong/hid-standard-observations/package-v11.log",
+      "kernel_sha256": "8c00d31a363aecb5d6294f57bfed84d57408bb59ee506e8bc0b0ec8293c3dc50",
+      "boot_sha256": "c45dfde3982f823fad0a5860027786300863cf8c7e9a2aef0175bbf5d5aec86a",
+      "host_image_readback": true,
+      "selected_page_size": 16384,
+      "bootstrap_granules": {
+        "tg0": 2,
+        "tg1": 1
+      },
+      "prelink_missing": {},
+      "prelink_stubbed": {},
+      "device_install_verified": false,
+      "device_boot_verified": false,
+      "source_sha256": {
+        "board.toml": "237abb4f4b3ea7fce192cf9495eceb32996e3bd40631e0940ca8b3ef789265f3",
+        "package/KernelSupport.c": "a8f6615564129fc72b6bde5c52ef8633a1df4caa2cd13505b9da18a5aff374e3",
+        "package/PadBattery.cpp": "8607f36761b21cb6a4aff3205e691bb949b9cdc5820220ea0c8a87a05995f809",
+        "package/PadCoverProtocol.h": "f5ae1fc51a8e397b55a52af5eaefe75e0ba1b063ef8dd8def3ce2f2ebbe3a652",
+        "package/PadLegacyDisplay.cpp": "44d5d60b01629e0e966edc20cd12c6bceaa72625d48581c65e4acb006862df95",
+        "package/PadPanelPen.inc": "0a8286dd3103f718ac0e60d3b849074de05866be00594ae6c52a5ddfc15fa95a",
+        "package/PadPmicGlink.cpp": "11443bae5112c75e3a787a052e190d07aeeb0e3db11d881af5376faeaf9b15b8",
+        "package/PadPogoHid.inc": "61533e2b1b157d958ed62dca792690e56b401b9eee2457202e4c29af89e8e241",
+        "package/PadPogoTrackpad.inc": "bffac647e70648829bc1240d0236244210fc3fe5bfd8c0e6e86ee36506ac17fb",
+        "package/PadPogoUart.inc": "f43d0af539b035237447012ff643c59edf56a367c709a3d1349318a2774f4da0",
+        "package/PadTouchGpio.inc": "320d7e164a7f9fc8c4273564a138044fe3c47202aa8abd47c247452526d0fdb9",
+        "package/PadTouchHid.cpp": "8798de1f5f0c0a4821fd3c23af0ae967e7bc636795443066e647345d1b263e86",
+        "package/PadTouchPointer.inc": "41b6feb5310b603c33ab03f43406d0473837e3328e75cf2463a9c8ede7d39833",
+        "package/PadTouchTransport.cpp": "1a8f8bc892a31839bece6e0585ae14f9cc6521f8019d1a3a4ab4415bc7f545f5",
+        "package/PadUfsBootTrace.inc": "993cfb07d7631a5a07df67ce5ba314cb15db846703d4ce0d9d12a40025cf0cfb",
+        "package/coverd/unixnu-coverd.c": "3145b7ec7e06caa65b3e4dc3a2318b4ed097b11b2bb0877adfbd2da06a135d53",
+        "scripts/build_pad_boot_runtime.py": "7c9d89cf806a876c337b59a66bd460467931b303a0893b8b137fce282b790942",
+        "scripts/build_pad_display.py": "b4512ffae533d34f6ce60566210425d8052846cb1ffbb327e264ae28fba61f34",
+        "scripts/build_pad_storage_kernel.py": "7735c8eaa9b4cea22ac88697c32a05cb44765a74c2a69284ab871f5115d3e45d",
+        "scripts/build_pad_storage_payload.py": "8f5379cee136a62c5c77f3cf5a3acef5608ea492488149c074afb626fb8c7ecf",
+        "scripts/build_pad_storage_runtime.py": "f323499bc8da9b916963c5cd2aedc4965c375d1bc8b77d7ec5b40893f2e3301b",
+        "scripts/pad_remote_boot.py": "94b13f87a27316b1075a05a393b848e0f80e7f252110ff97fdfcdf9e8d393ddd",
+        "scripts/pad_remote_boot.sh": "a74924ce7892112ef5ec65def042f5d267fb88c3a65ee8ebfa63e2400fb44b8c",
+        "scripts/pad_touch_hid_build.py": "bbe1549282997303edc7f8a8e247ab9f0d6256fb68aee45a456165879a25675b",
+        "scripts/prepare_pad_touch_inputs.py": "08b06fd9047975ac52016bde3b0cf87f4d5e756e7fcfe745495eb6c3287d79b5",
+        "scripts/stage_pad_charger.py": "b7b77b7639933a28588ff04d37608efff4f6c89ef836a1c5216da76f82498d98",
+        "scripts/stage_pad_dualmode.py": "ce307fa63073243b3c948a34b3d5bf10fa0607611a445c4ad6ab6a21f304dfde",
+        "sources/UniXNU-sheng/package/ShengGpr.c": "c4f498f07e2cb601b593e64a8d32474a21d6a87375618e1a67b99d52c5d3160e",
+        "sources/UniXNU-sheng/package/ShengGpr.h": "a274dded1f4d1e2709b9f966759bcb1f57d12747ee0f57743dea1fa97d95d23e"
+      },
+      "hid": {
+        "compiled_descriptor_sha256": "ad94e359d83836a8b928356997754171c6c587930a7f7ef6057a3969d999078b",
+        "compiled_descriptor_bytes": 491,
+        "embedded_kernel_matches": 1,
+        "top_level_application_usages": [
+          [
+            1,
+            6
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            13,
+            5
+          ]
+        ],
+        "output_reports": [
+          {
+            "id": 1,
+            "bytes_with_report_id": 2,
+            "usage_page": 8,
+            "usage": 2,
+            "bit_offset": 1
+          }
+        ],
+        "touchpad_disabled_property": "CaihongTouchpadDisabled",
+        "hardware_indicator_verified": false,
+        "pen_descriptor_sha256": "ba57ff7e555b0338af75f5e8fba2dc06810f6eb2aa1b6428939f20f8afd81900",
+        "pen_descriptor_bytes": 83,
+        "pen_input_bytes_with_id": 10,
+        "pen_range_rotated": [
+          29999,
+          21199
+        ],
+        "pressure_max": 16383,
+        "tilt_degrees": [
+          -60,
+          60
+        ],
+        "pen_device_report_verified": false,
+        "pen_scan_activation_source_verified": false,
+        "pogo_liftoff": "Explicit slot updates and firmware 05/02 idle heartbeat, retaining mechanical buttons."
+      },
+      "profile": {
+        "absentd_in_addon": false,
+        "absentd_owner_cdhash_in_trust": false,
+        "acm_fastsim_in_fat_config": false,
+        "board_uid_aes_override_selected": false,
+        "fairplay_in_prelinked_closure": false,
+        "kernel_components_in_closure": 90,
+        "apfs_helper_in_addon": false,
+        "apfs_helper_in_trust": false,
+        "apfs_helper_enabled": false,
+        "software_keystore_objects_in_linked_display_archive": false,
+        "forced_lock_state_in_boot_arguments": false
+      },
+      "standard_boot": {
+        "method": "serial-bound Fastboot boot via USB",
+        "firmware": "out/power-caihong/late-pil.img",
+        "runtime_pending": true,
+        "legacy_hook_install_entrypoints": false,
+        "device_install_verified": false,
+        "qualified_on_current_layout": false,
+        "device_availability": "out/power-caihong/hid-standard-observations/usb-candidate-v11.json",
+        "native_layout_evidence": "evidence/opd2404-native-apfs.json",
+        "eligible_for_native_install": false,
+        "review": "Source input review found inherited kernel authorization substitutions. The V11 build is retained for historical identification."
+      },
+      "audio_inventory": "evidence/opd2404-audio-inventory.json"
+    },
+    "v12": {
+      "kernel_build": "out/power-caihong/native-container-v12/kernel-build.json",
+      "hardware_boot": false,
+      "touch_suspend": "Matches the NT36532 stock command ordering. Sleep packets cannot enter the ordinary contact path after an unacknowledged mode change.",
+      "native_apfs": "evidence/opd2404-native-apfs.json",
+      "coreaudio_playback_verified": false
+    }
+  }
+}

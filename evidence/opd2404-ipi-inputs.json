@@ -1,0 +1,70 @@
+{
+  "serial": "e04f9d16",
+  "stock_routes": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keystore-state/stock-gic-ipi-routes.json",
+  "live_boot_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keybag-buffer-lifetime/boot-trace.json",
+  "live_gicd_typer": "0x16b001f",
+  "implemented_intid_max": 1019,
+  "unused_in_stock_fdt": [
+    1008,
+    1009,
+    1010,
+    1011,
+    1012,
+    1013,
+    1014,
+    1015
+  ],
+  "route_delivery_observed": true,
+  "primary_only_observed": true,
+  "secondary_start_observed": false,
+  "candidate_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-dual-a520-spi-ipi/boot-trace.json",
+  "candidate_recovery": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-dual-a520-spi-ipi/result.json",
+  "candidate_live_irq": {
+    "sample": 105,
+    "signals_sent": 1,
+    "timer": [
+      82204,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ipi": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "gicd_typer": "0x16b001f",
+    "secondary_requested": 1,
+    "secondary_running": 0
+  },
+  "eight_core_verified_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-eight-core-ram-aperture/boot-trace.json",
+  "eight_core_live_timer": [
+    108412,
+    106778,
+    205706,
+    192985,
+    170812,
+    117710,
+    111847,
+    141746
+  ],
+  "eight_core_live_ipi": [
+    135305,
+    112351,
+    199575,
+    189351,
+    175044,
+    146878,
+    133714,
+    135288
+  ]
+}

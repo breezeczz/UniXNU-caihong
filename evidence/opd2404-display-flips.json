@@ -1,0 +1,581 @@
+{
+  "device": "OPD2404",
+  "serial": "e04f9d16",
+  "physical_observations": [
+    {
+      "run": "opd2404-macos-power-ubc-resident",
+      "user_report": "\u5c4f\u5e55\u5361\u5728\u8bfb\u6761\u9875\u9762"
+    },
+    {
+      "run": "opd2404-macos-dual-dsi-video",
+      "user_report": "\u8fd9\u6b21\u6709\u663e\u793a\u4e86\u7684\u3002\u4f46\u662f\u753b\u9762\u5f88\u5361\uff0c\u5f88\u591a\u6495\u88c2",
+      "displayed_content": "Unspecified by observer; the matching internal capture shows the login screen."
+    }
+  ],
+  "baseline": {
+    "trace": "out/first-device-boot/opd2404-macos-dual-dsi-video/xnu/boot-trace.json",
+    "early_frame": {
+      "image": "desktop_scanout.ppm",
+      "sample": 107,
+      "frame": 97,
+      "width": 256,
+      "height": 181,
+      "non_black_pixels": 737,
+      "elapsed_ms": 33164
+    },
+    "copy_duration_us": {
+      "sample_count": 42,
+      "minimum": 2539,
+      "median": 17694.0,
+      "maximum": 29481
+    },
+    "gpu": "423:423",
+    "cpu": 8,
+    "ram_bytes": 15386443776,
+    "page_bytes": 16384,
+    "panic": null
+  },
+  "panel": {
+    "android_snapshot": "out/first-device-boot/opd2404-macos-dual-dsi-video/android-panel-awake.txt",
+    "android_registers": "out/first-device-boot/opd2404-macos-dual-dsi-video/android-dsi-host-awake.txt",
+    "legacy_signature": "The generic register at 0x140 returned 0xffffffff under Android and XNU. The SM8650 vendor catalogue routes v2.8 to the v2.2 hardware operation at DSI offsets 0x364/0x368. The stock one-frame capture returned 0x1c25b0d9 and 0xda9421bb.",
+    "source_revision": "0a4a245d2786bf25a9683cfc3839d6ee5b8562e4"
+  },
+  "presentation": {
+    "splash_base": "0xd5100000",
+    "splash_bytes": 45088768,
+    "first_stride": 12000,
+    "second_base": "0xd6944000",
+    "second_stride": 9024,
+    "width": 3000,
+    "height": 2120,
+    "source": "package/PadDpuScanout.inc",
+    "hardware_result": {
+      "trace": "out/first-device-boot/opd2404-macos-flip-reservation/xnu/boot-trace.json",
+      "sample": {
+        "sample": 194,
+        "elapsed_ms": 119220,
+        "stage": 4,
+        "submitted": 748,
+        "latched": 748,
+        "slow": 0,
+        "latch_us": 10386
+      },
+      "runs_over_50ms": 0,
+      "latched_registers": [
+        {
+          "panel_sample": 0,
+          "first_two_pipe_bases": "d5100000,d5100000",
+          "first_two_strides": "12000,12000"
+        },
+        {
+          "panel_sample": 1,
+          "first_two_pipe_bases": "d5100000,d5100000",
+          "first_two_strides": "12000,12000"
+        },
+        {
+          "panel_sample": 2,
+          "first_two_pipe_bases": "d6944000,d6944000",
+          "first_two_strides": "9024,9024"
+        }
+      ],
+      "final_frame": "out/first-device-boot/opd2404-macos-flip-reservation/xnu/scanout.png",
+      "frame_content": "macOS login screen with wallpaper",
+      "cpu": 8,
+      "ram": {
+        "sample": 194,
+        "actual_bytes": 15386443776,
+        "max_bytes": 15386443776,
+        "outside_adopted_pages": 32490,
+        "outside_refused_pages": 0,
+        "page_bytes": 16384,
+        "outside_eligible_bytes": 532316160
+      },
+      "gpu": {
+        "clients": "44:40",
+        "known_fence": "1",
+        "fence": "1072:1072"
+      },
+      "windowserver_exit": [
+        {
+          "sample": 113,
+          "process": "SecurityAgent",
+          "pid": 323,
+          "status": 0,
+          "namespace": 0,
+          "reason": 0
+        },
+        {
+          "sample": 120,
+          "process": "WindowServer",
+          "pid": 188,
+          "status": 6,
+          "namespace": 2,
+          "reason": 6
+        },
+        {
+          "sample": 120,
+          "process": "loginwindow",
+          "pid": 170,
+          "status": 0,
+          "namespace": 0,
+          "reason": 0
+        }
+      ],
+      "kernel_panic": null,
+      "optical_tearing_after_fix": null,
+      "observed_completed_flips_per_second_85_115s": 8.7,
+      "copy_timing": "The first hardware-flip build used semicolon-separated instructions in Apple-target inline assembly and its constant copy-time samples are excluded.",
+      "restarted_compositor": {
+        "boot_uuid": "2DD3BDA7-501C-4942-A661-B0F895990C38",
+        "pid": 188,
+        "report": "out/first-device-boot/opd2404-macos-flip-reservation/desktop-reports/matching-WindowServer-2026-11-17-083947.ips",
+        "correlated_log": "out/first-device-boot/opd2404-macos-flip-reservation/display-logs/windowserver-textures.json",
+        "operation": "SkyLight capturing a window list, creating a 3000 x 2120 Metal render destination from an IOSurface (MTLPixelFormatBGRA8Unorm, usage 5).",
+        "result": "Metal returned no texture, then SkyLight called AbortWithTextureInfo. This report does not establish which import stage failed."
+      }
+    },
+    "gpu_fenced_hardware_result": {
+      "trace": "out/first-device-boot/opd2404-macos-flip-fences/telemetry/xnu/boot-trace.json",
+      "boot_uuid": "E3BF7704-040C-4F44-A528-28ECD73139CE",
+      "physical_flips": {
+        "sample": 194,
+        "elapsed_ms": 119205,
+        "stage": 4,
+        "submitted": 703,
+        "latched": 703,
+        "slow": 0,
+        "latch_us": 16316,
+        "view_hits": 697,
+        "view_misses": 6,
+        "map_us": 1,
+        "flush_us": 899
+      },
+      "observed_copy_median_us": 9768,
+      "mapping_median_us": 1,
+      "cache_flush_median_us": 933,
+      "latch_median_us": 12710,
+      "gpu": {
+        "clients": "0:0",
+        "known_fence": "1",
+        "fence": "2:2"
+      },
+      "actual_latched_frames_per_second_26_40s": 10.2,
+      "actual_latched_frames_per_second_85_115s": 9.0,
+      "cpu": 8,
+      "ram_bytes": 15386443776,
+      "cpu_page_bytes": 16384,
+      "panic": null,
+      "sessions": [
+        {
+          "sample": 108,
+          "pids": {
+            "WindowServer": 166,
+            "loginwindow": 171,
+            "Finder": 382,
+            "Dock": 377,
+            "SetupAssistant": 0,
+            "UserAccountUpdater": 0
+          }
+        },
+        {
+          "sample": 140,
+          "pids": {
+            "WindowServer": 621,
+            "loginwindow": 626,
+            "Finder": 0,
+            "Dock": 0,
+            "SetupAssistant": 0,
+            "UserAccountUpdater": 0
+          }
+        }
+      ],
+      "optical_tearing_after_fix": null,
+      "interactive_desktop_verified": false,
+      "diagnostic_report": "out/first-device-boot/opd2404-macos-flip-fences/telemetry/display-logs/WindowServer-2026-11-17-083950.ips",
+      "metal_surface_log": "out/first-device-boot/opd2404-macos-flip-fences/telemetry/display-logs/surface-events.json",
+      "metal_table": "out/first-device-boot/opd2404-macos-flip-fences/telemetry/display-logs/metal-table.txt",
+      "gpu_memory_observation": "WindowServer PID 166 reported BoAlloc kIOReturnNoMemory and a failed no-copy import of x420 (3840x2160). Its last published table showed 30 cached imports occupying 708 MiB. SkyLight then failed to make a separate BGRA8 3000x2120 capture destination. No refusal stage was logged for that final surface.",
+      "uptime_at_windowserver_exit_seconds": 67,
+      "resource_ownership": "The shared NativeAdreno memory backend visits and sizes span arrays per 4 KiB GPU leaf. The OPD2404 compile view can use exact physical runs reported by prepared IOMemoryDescriptors, keeping native CPU page ownership and the existing 4 KiB SMMU, pool exclusion and I/O address checks."
+    },
+    "native_gpu_runs": {
+      "summary": "out/first-device-boot/opd2404-macos-native-gpu-runs/presentation-summary.json",
+      "trace": "out/first-device-boot/opd2404-macos-native-gpu-runs/xnu/boot-trace.json",
+      "span_source": "package/PadA750Segments.inc",
+      "active_flip_rate_26_40s": 10.34,
+      "copy_median_us": 10473.5,
+      "duration_ms": 119164,
+      "flips": 227,
+      "gpu_fences": "548:548",
+      "peak_allocated_mib": 1661,
+      "peak_imported_kib": 1773376,
+      "kernel_allocation_failures": 0,
+      "kernel_import_failures": 0,
+      "kernel_panic": null,
+      "session": "WindowServer 179, loginwindow 169, Finder 376 and Dock 371. No WindowServer exit in the 119-second record. Initial capture shows the native sign-in screen. Last capture is black after the final flip at about 60 seconds."
+    },
+    "owned_wc": {
+      "summary": "out/first-device-boot/opd2404-macos-owned-gpu-cache/presentation-summary.json",
+      "result": "Only one frame latched. The GPU fence stopped reporting progress after the original render server lost its context. WindowServer restarted repeatedly. System pages requested with write-combined cache attributes are unsuitable for the default OPD2404 path. Restored explicit maintenance."
+    }
+  },
+  "first_flip_boot": {
+    "trace": "out/first-device-boot/opd2404-macos-atomic-flip/xnu/boot-trace.json",
+    "ready_stage": {
+      "sample": 65,
+      "elapsed_ms": 16078,
+      "stage": 3,
+      "submitted": 0,
+      "latched": 0,
+      "slow": 0,
+      "latch_us": 0
+    },
+    "outcome": "The four firmware scanout pipes matched. Secondary mapping or timer initialization did not complete and presentation continued via the original GOP path.",
+    "corrected_host_signatures": [
+      {
+        "panel_sample": 0,
+        "link": 0,
+        "crc": "88d77e27"
+      },
+      {
+        "panel_sample": 0,
+        "link": 1,
+        "crc": "f1ab0e33"
+      },
+      {
+        "panel_sample": 2,
+        "link": 0,
+        "crc": "74724b97"
+      },
+      {
+        "panel_sample": 2,
+        "link": 1,
+        "crc": "624c4d2c"
+      }
+    ],
+    "last_frame": {
+      "image": "desktop_scanout.ppm",
+      "sample": 107,
+      "frame": 104,
+      "width": 256,
+      "height": 181,
+      "non_black_pixels": 737,
+      "elapsed_ms": 33170
+    },
+    "storage_error": "APFS could not map a single compressed-file page. The UBC mapping returned KERN_NO_SPACE (3), 16,384 bytes requested; 439 mapping failures recorded.",
+    "panic_log": "out/first-device-boot/opd2404-macos-atomic-flip/xnu/xnu-panic.log"
+  },
+  "gpu_power": {
+    "stock_frequency_abi": "out/first-device-boot/opd2404-macos-flip-fences/stock-performance.txt",
+    "board_input": "evidence/a750-platform-inputs.json",
+    "vendor_source": "out/gpu-a750-inputs/oneplus-0a4a245d/adreno_gen7.c",
+    "shared_governor_reference": "sources/UniXNU-sheng/package/GpuPowerProbe.cpp",
+    "thermal_source": "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/drivers/thermal/qcom/tsens-v2.c",
+    "speed_bin_common_points_mhz": [
+      231,
+      310,
+      366,
+      422,
+      500,
+      578,
+      629,
+      680,
+      720,
+      770,
+      834
+    ],
+    "policy": "The board bootstrap used the stock 231 MHz idle vote for all workloads. The board governor reads the OEM GPU busy counter and all eight stock GPU TSENS channels, requests matching clock and DDR votes via HFI, and falls to the stock floor when hot or unavailable. The four lowest common stock OPPs are enabled until battery-current limiting is ported.",
+    "implementation": "package/PadA750Dcvs.inc",
+    "runtime_verified": true,
+    "measured": {
+      "source": "out/first-device-boot/opd2404-macos-stock-gx/xnu/boot-trace.json",
+      "highest_firmware_acknowledged_mhz": 422,
+      "successful_level_changes": 66,
+      "errors": 0,
+      "maximum_sampled_gpu_temperature_deci_c": 729,
+      "measured_pll_frequency": false
+    }
+  },
+  "stock_gx": {
+    "summary": "out/first-device-boot/opd2404-macos-stock-gx/presentation-summary.json",
+    "latched": 196,
+    "submitted": 196,
+    "latched_over_50ms": 0,
+    "flips_per_second_at_26_to_40_seconds": 10.75,
+    "kernel_upl_error": "out/first-device-boot/opd2404-macos-stock-gx/xnu/xnu-panic.log",
+    "shared_va_at_first_upl_failure": {
+      "bytes": 228081664,
+      "free_bytes": 38584320,
+      "largest_hole_bytes": 34570240,
+      "entry_count": 2107,
+      "largest_tag": 85,
+      "largest_tag_bytes": 134217728
+    }
+  },
+  "relocated_primary_aperture": {
+    "summary": "out/first-device-boot/opd2404-macos-ddr-aperture/presentation-summary.json",
+    "implementation": "patches/xnu/opd2404-main-ram-aperture.patch",
+    "elapsed_ms": 143580,
+    "shared_va_bytes": 5664178176,
+    "usable_ram_bytes": 15386443776,
+    "native_page_bytes": 16384,
+    "cores": 8,
+    "submitted": 260,
+    "latched": 260,
+    "gpu_fences": "497:497",
+    "fps_26_40s": 11.09,
+    "panic": null,
+    "desktop_capture": "out/first-device-boot/opd2404-macos-ddr-aperture/xnu/desktop_scanout.png",
+    "observed": "The macOS sign-in clock and account field appeared at 32.6 s. Finder, Dock, loginwindow and WindowServer were present. Last capture was black at 139.7 s. Physical input and unlocked composition remain unconfirmed."
+  },
+  "coherent_gpu_owned_buffers": {
+    "vendor_policy": "https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8650/blob/0a4a245d2786bf25a9683cfc3839d6ee5b8562e4/vendor/qcom/opensource/graphics-kernel/kgsl_iommu.c",
+    "implementation": "package/PadA750Coherence.inc",
+    "upstream_reference": "sources/UniXNU-sheng/package/GpuPowerProbe.cpp",
+    "summary": "out/first-device-boot/opd2404-macos-gpu-snoop/presentation-summary.json",
+    "trace": "out/first-device-boot/opd2404-macos-gpu-snoop/xnu/boot-trace.json",
+    "qualification": {
+      "stage": "3",
+      "nc": "0:1024:0",
+      "wb": "1024:0:1024"
+    },
+    "user_online": 8,
+    "usable_ram_bytes": 15386443776,
+    "native_pages": 16384,
+    "elapsed_ms": 127043,
+    "submitted": 308,
+    "latched": 308,
+    "late_over_50_ms": 0,
+    "fence": "573:573",
+    "fps_26_40s": 15.89,
+    "cached_system_gpu_maintenance_kib": 0,
+    "latest_kernel_panic": null,
+    "presented": "The captured sign-in screen has a native clock and an account field. The screen blanked after idle. Finder, Dock, loginwindow and WindowServer remained present.",
+    "resident": {
+      "install": "out/first-device-boot/opd2404-macos-gpu-snoop/resident/boot-update.json",
+      "launch": "out/first-device-boot/opd2404-macos-gpu-snoop/resident/device/result.json",
+      "bootloader_accepted": true,
+      "end_of_observation": "Bound tablet returned to Android with a new boot ID",
+      "live_desktop_remotely_verified": false,
+      "device_readback": "out/first-device-boot/opd2404-macos-gpu-snoop/resident/device-readback/result.json",
+      "summary": "out/first-device-boot/opd2404-macos-gpu-snoop/resident/presentation-summary.json",
+      "physical_report": "Operator saw a normally drawn, animated lock screen with a low frame rate. Touches had no visible effect, and the screen later went black.",
+      "unlocked_desktop_confirmed": false,
+      "elapsed_ms": 220186,
+      "frame_rate_26_to_40_seconds": 17.54,
+      "flips": 334,
+      "last_flip_ms": 56362,
+      "fences": "681:681",
+      "kernel_panic": null,
+      "windowserver_exited": false
+    }
+  },
+  "upstream_740": {
+    "checked_at_utc": "2026-11-21T15:17Z",
+    "target": "Adreno750v2 / SM8650 / OPD2404",
+    "reference_device": "Adreno740 / SM8550 / sheng",
+    "pinned_commit": "1c9029bc3216a39d9e514ba41dee12e95e8f3598",
+    "public_repo": "https://github.com/UniXNU/Adreno740/tree/be70fb13ed19d5fdf139d27977da6f54078cf50a",
+    "tree_at_both_commits": "bb0a8f19c6da0e6d0f9c00aebfbdd52f4d8f0ae5",
+    "public_archive_files_compared": 112,
+    "content_mismatches": 0,
+    "shared_runtime_inputs": [
+      "NativeAdrenoRing.cpp",
+      "NativeAdrenoSubmit.cpp",
+      "NativeAdrenoPublish.cpp",
+      "NativeAdrenoUserClient.cpp",
+      "NativeAdrenoVm.cpp",
+      "NativeAdrenoMemory.cpp",
+      "AdrenoMetal"
+    ],
+    "board_build": "scripts/build_pad_a750_dma.py",
+    "board_differences": [
+      "Native XNU CPU pages are 16 KiB. GPU SMMU leaves are 4 KiB.",
+      "The 7.9.1 firmware, HFI messages, clock and bandwidth votes, and IRQs are selected from this board.",
+      "Four active VIG pipes scan 3000x2120 over two DSI links. Each offscreen update is latched through CTL0."
+    ],
+    "direct_scanout_dependency": {
+      "driver": "sources/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp",
+      "source_fdt_sha256": "9fc87348758b2a617dbcea41d7e58c21fc4c32d896cc3822b03e1087d6829f85",
+      "display_iommu_client": "/soc/qcom,smmu_sde_unsec_cb",
+      "display_sid": "0x1c00",
+      "mask": "0x2",
+      "board_observation": "package/PadDpuHandoff.inc",
+      "runtime_observed": false
+    }
+  },
+  "display_domain_handoff": {
+    "trace": "out/first-device-boot/opd2404-macos-nt36532/xnu/boot-trace.json",
+    "stream_ids": [
+      "0x1c00",
+      "0x1c02"
+    ],
+    "observed": {
+      "sample": 22,
+      "fields": {
+        "stage": "2",
+        "hits": "1,1",
+        "slots": "4,4",
+        "smr": "80021c00,80021c00",
+        "route": "00000004,00000004",
+        "control": "000000e0",
+        "tcr": "00000000"
+      }
+    },
+    "result": "Both stock display stream IDs select entry 4 and context bank 4. Its SCTLR is 0xe0, with M clear. The board has not installed a display IOVA mapping. All four scanout pipes continue to fetch only from the allocated splash reservation."
+  },
+  "touch_enabled_lock_screen": {
+    "summary": "out/first-device-boot/opd2404-macos-nt36532-normal/presentation-summary.json",
+    "kernel": "66bc419af7433cf42bcb508e780c61cdf945908b726b15052aa97347e1b69589",
+    "frames": 324,
+    "gpu_fences": "581:581",
+    "frame_rate_26_to_40_seconds": 15.04,
+    "best_fully_sampled_moving_window": {
+      "from_ms": 30899,
+      "to_ms": 31901,
+      "hz": 28.94
+    },
+    "panel_scan_counter_hz": 59.8,
+    "online_userspace_cpus": 8,
+    "usable_ram_bytes": 15386443776,
+    "native_cpu_page_bytes": 16384,
+    "hid_reports_accepted": 55,
+    "unlocked_desktop_physically_confirmed": false
+  },
+  "packed_scanout_cost": {
+    "method": "Most recent per-frame copy time at a changed GOP copy count, sampled between 25 and 55 seconds into each boot. One transfer per capture is timed. Samples do not cover every frame.",
+    "baseline_by_copy_count_parity": [
+      {
+        "trace": "out/first-device-boot/opd2404-macos-nt36532-normal/resident/xnu/boot-trace.json",
+        "even": {
+          "sample_count": 15,
+          "median_us": 10390
+        },
+        "odd": {
+          "sample_count": 8,
+          "median_us": 23094.0
+        }
+      },
+      {
+        "trace": "out/first-device-boot/opd2404-macos-panel-pointer/xnu/boot-trace.json",
+        "even": {
+          "sample_count": 13,
+          "median_us": 10115
+        },
+        "odd": {
+          "sample_count": 12,
+          "median_us": 23249.0
+        }
+      },
+      {
+        "trace": "out/first-device-boot/opd2404-macos-panel-wake/xnu/boot-trace.json",
+        "even": {
+          "sample_count": 14,
+          "median_us": 10291.0
+        },
+        "odd": {
+          "sample_count": 9,
+          "median_us": 23225
+        }
+      }
+    ],
+    "buffers": "Alternating 3000 x 2120 BGRX framebuffer and RGB888 tail, submitted atomically across all four VIG pipes.",
+    "candidate": "package/PadDpuScanout.inc splits the BGRX-to-RGB888 row packing across the workloop and a kernel callback, with a synchronous fallback and a barrier before latch.",
+    "hardware_performance_verified": false,
+    "candidate_build": "out/first-device-boot/opd2404-macos-parallel-pack/kernel-build.json",
+    "candidate_payload": "out/first-device-boot/opd2404-macos-parallel-pack/payload-build.json",
+    "candidate_kernel_sha256": "03fecff9397605e1095cdb395f0d9ec629f36bcc75da83df480ea2c32cf586cf",
+    "device_write_performed": false
+  },
+  "console_frame_capture": {
+    "build": "out/first-device-boot/opd2404-macos-console-capture/payload-build.json",
+    "kernel_sha256": "e746a7bca6bb2fb1a79e856299fa108ce0b34854b049432ff6552dc8219ef1bc",
+    "boot_sha256": "e32cac419a5a6d4e2da76f2bcce0091518b1f8d6716acd76e94a28c319bdba11",
+    "token": "0a7f83b4f9885809",
+    "resident": true,
+    "source": [
+      "package/PadLegacyDisplay.cpp",
+      "package/PadUfsBootTrace.inc",
+      "scripts/read_pad_boot_trace.py"
+    ],
+    "image_checked": "Read the resident property and hashed both the kernel and ADT in the saved FAT. Both hashes match the manifest.",
+    "earlier_image": "out/first-device-boot/opd2404-macos-panel-pointer/xnu/desktop_scanout.ppm",
+    "earlier_image_result": "The original 256 x 181 lock wallpaper has 46275 illuminated pixels at frame 308. The previous save policy required twice that many to replace it. The updated host reader reproduced its original pixels.",
+    "capture": "The new trace stores sample time and seat state with each frame. Preserving a post-unlock frame requires an active completed login, two explicit native unlocked values, a later completed frame, and nonblank pixels.",
+    "conversion": "Includes the parallel RGB888 copy described in packed_scanout_cost.",
+    "installed": false,
+    "hardware_wake_confirmed": false,
+    "unlocked_desktop_confirmed": false
+  },
+  "gpu_fence_retry": {
+    "baseline": [
+      {
+        "trace": "out/first-device-boot/opd2404-macos-panel-pointer/xnu/boot-trace.json",
+        "scanout_prepare_calls": 123196,
+        "completed_page_flips": 363,
+        "last_gpu_fence": "775:775"
+      },
+      {
+        "trace": "out/first-device-boot/opd2404-macos-panel-wake/xnu/boot-trace.json",
+        "scanout_prepare_calls": 41596,
+        "completed_page_flips": 285,
+        "last_gpu_fence": "386:386"
+      },
+      {
+        "trace": "out/first-device-boot/opd2404-macos-nt36532-normal/resident/xnu/boot-trace.json",
+        "scanout_prepare_calls": 47969,
+        "completed_page_flips": 320,
+        "last_gpu_fence": "603:603"
+      }
+    ],
+    "source": "scripts/build_pad_display.py",
+    "mechanism": "The previous board path rechecked the IOSurface and performed scanout ownership preparation before each 200 microsecond GPU poll. For the same validated pending swap, the new path checks the existing GPU fence first. Once it retires, it performs the normal surface checks and acquires scanout. New swaps still validate the surface before first checking their fence.",
+    "board_poll_interval_us": 1000,
+    "build": "out/first-device-boot/opd2404-macos-fence-poll/payload-build.json",
+    "kernel_sha256": "6efeed84bbd3bc47520740943d5e3ab7b09ff1225c2acfb6c9c242528e46e291",
+    "boot_sha256": "b0f53918ea0d8b64454016926b853a5e51b91409606fbba01c5957a7bf669466",
+    "trace_token": "5369455842522536",
+    "included": [
+      "Parallel RGB888 scanout",
+      "PADBTFB2 console frame capture",
+      "board display power and physical HID wake"
+    ],
+    "payload_check": "Read the kernel and ADT from the saved FAT, verified their hashes, the FAT hash, the trace token and the resident property. The build selects all eight CPUs and 16 KiB pages.",
+    "hardware_performance_verified": false,
+    "installed": false,
+    "later_hardware_capture": {
+      "trace": "out/first-device-boot/opd2404-pogo-trackpad/xnu/boot-trace.json",
+      "kernel_sha256": "bd52fc6ddc2d3443d1724a4a9982290f94847758d5a27f684013f38c520852e2",
+      "early_animation": {
+        "first_elapsed_ms": 26183,
+        "first_latched": 37,
+        "last_elapsed_ms": 38937,
+        "last_latched": 239,
+        "frame_rate_hz": 15.84
+      },
+      "final_flips": {
+        "sample": 193,
+        "elapsed_ms": 143546,
+        "stage": 4,
+        "submitted": 502,
+        "latched": 502,
+        "slow": 0,
+        "latch_us": 12590,
+        "view_hits": 498,
+        "view_misses": 3,
+        "map_us": 2,
+        "flush_us": 1832
+      },
+      "final_copy_timing": {
+        "sample": 193,
+        "copies": 501,
+        "last_us": 3993,
+        "parallel": 166,
+        "inline_tail": 85
+      },
+      "capture_state": "locked",
+      "low_frame_rate_resolved": false
+    }
+  }
+}

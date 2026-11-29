@@ -1,0 +1,357 @@
+{
+  "lease_request": "2008b496-2ecb-4ba0-8ead-0df1d1552610",
+  "observed_at": "2026-11-17T14:35:49.159043+00:00",
+  "device_key": "unixnupad",
+  "adb_serial": "e04f9d16",
+  "source": "out/porting-survey-01/survey.json",
+  "properties": {
+    "ro.product.model": "OPD2404",
+    "ro.product.device": "OP5D77L1",
+    "ro.product.manufacturer": "OnePlus",
+    "ro.soc.model": "SM8650",
+    "ro.soc.manufacturer": "QTI",
+    "ro.board.platform": "pineapple",
+    "ro.build.fingerprint": "OnePlus/OPD2404/OP5D77L1:16/UKQ1.231108.001/U.247d78a_a3a1b_629cb:user/release-keys",
+    "ro.build.version.release": "16",
+    "ro.build.version.sdk": "36",
+    "ro.vendor.build.fingerprint": "OnePlus/OPD2404/OP5D77L1:16/UKQ1.231108.001/U.247d78a_a3a1b_629cb:user/release-keys",
+    "ro.boot.hardware": "qcom",
+    "ro.boot.bootloader": "",
+    "ro.boot.verifiedbootstate": "orange",
+    "ro.boot.flash.locked": "0",
+    "ro.boot.slot_suffix": "_a",
+    "ro.boot.ddrinfo": "",
+    "ro.boot.prjname": "23927",
+    "ro.boot.project_name": ""
+  },
+  "facts": {
+    "android_page_bytes": 4096,
+    "display": "2120x3000",
+    "linux_cpu_parts": [
+      "0xd80",
+      "0xd80",
+      "0xd81",
+      "0xd81",
+      "0xd81",
+      "0xd81",
+      "0xd81",
+      "0xd82"
+    ],
+    "linux_pac_features": [
+      "paca",
+      "pacg"
+    ],
+    "linux_memtotal_kib": 15894432,
+    "userdata_block_device": "/dev/block/sda14"
+  },
+  "queries": [
+    {
+      "name": "kernel",
+      "exit_code": 0,
+      "result": "captured",
+      "reason": null,
+      "sha256": "24e2d400e3adae4faf8443928b1bc4fa35a718998932328d6907489b2cbfcb69"
+    },
+    {
+      "name": "page-size",
+      "exit_code": 0,
+      "result": "captured",
+      "reason": null,
+      "sha256": "25ac87b7309b7946b51c32e824793ff48b56b735efa16875cf33e4ba67523d91"
+    },
+    {
+      "name": "cpuinfo",
+      "exit_code": 0,
+      "result": "captured",
+      "reason": null,
+      "sha256": "3b13259fb292e3f5d17d50a4f438a64dbd99677fe5f5d1d1d9ee846e7d1dd1b5"
+    },
+    {
+      "name": "meminfo",
+      "exit_code": 0,
+      "result": "captured",
+      "reason": null,
+      "sha256": "6fba585b3d284285e60ce3f8ab62826f4c5dfbac6236d1eb7d9edc381184bf7a"
+    },
+    {
+      "name": "iomem",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "interrupts",
+      "exit_code": 0,
+      "result": "captured",
+      "reason": null,
+      "sha256": "4eae2b4113b5bd2e04dfe7b80e36869057d42a89d3ff5d9377ca2c5462df99ee"
+    },
+    {
+      "name": "partitions",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "partition-links",
+      "exit_code": 0,
+      "result": "captured",
+      "reason": null,
+      "sha256": "1d6053a32d3de87ad5373267e4aa571bf44bbf62bf5ed262a54d78c64daaf060"
+    },
+    {
+      "name": "input-devices",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "display-size",
+      "exit_code": 0,
+      "result": "captured",
+      "reason": null,
+      "sha256": "ca85690f860b7e9a3cccee3a7c3b9a61b63699ae1b89d4486d0ca8e11ce7eebc"
+    },
+    {
+      "name": "display-density",
+      "exit_code": 0,
+      "result": "captured",
+      "reason": null,
+      "sha256": "c4d910beb2bd2a0e1934a659e6f50c1ce400c0186723be9ba5dacf57bc99b11e"
+    },
+    {
+      "name": "framebuffer-size",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "framebuffer-stride",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "framebuffer-bpp",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cmdline",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "bootconfig",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "kernel-config",
+      "exit_code": 0,
+      "result": "captured",
+      "reason": null,
+      "sha256": "7de099e7467fb0609bec7e3989b76519af33ed3ac028388e094d55697d09e30d"
+    },
+    {
+      "name": "fdt",
+      "exit_code": 0,
+      "result": "unavailable",
+      "reason": "no flattened device tree returned",
+      "sha256": "974950a34bcdab1f9a924747e41918bd0af38800cfcbfd5b42b5720615c487f7"
+    },
+    {
+      "name": "cpu0-id_aa64mmfr0_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu0-id_aa64isar1_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu0-id_aa64isar2_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu1-id_aa64mmfr0_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu1-id_aa64isar1_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu1-id_aa64isar2_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu2-id_aa64mmfr0_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu2-id_aa64isar1_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu2-id_aa64isar2_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu3-id_aa64mmfr0_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu3-id_aa64isar1_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu3-id_aa64isar2_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu4-id_aa64mmfr0_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu4-id_aa64isar1_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu4-id_aa64isar2_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu5-id_aa64mmfr0_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu5-id_aa64isar1_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu5-id_aa64isar2_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu6-id_aa64mmfr0_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu6-id_aa64isar1_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu6-id_aa64isar2_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu7-id_aa64mmfr0_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu7-id_aa64isar1_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu7-id_aa64isar2_el1",
+      "exit_code": 1,
+      "result": "unavailable",
+      "reason": "empty output",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "device-tree",
+      "exit_code": 0,
+      "result": "unavailable",
+      "reason": "no device-tree property files pulled",
+      "sha256": "bdab6cd2a401b5bf62a528d406d86cd9eb8d1eb70bf10f397e2331bfe91e0e2f"
+    }
+  ],
+  "limits": [
+    "No stock FDT was captured; adb exec-out returned an error message with exit 0.",
+    "No device tree files were pulled despite pull exit 0.",
+    "Linux reports PAC features but XNU EL1 key access and instruction execution have not been tested.",
+    "Physical DRAM layout and userdata geometry remain unmeasured.",
+    "No macOS build or boot and no XNU 16 KiB execution have been verified."
+  ]
+}

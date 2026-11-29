@@ -1,0 +1,58 @@
+[
+  {
+    "slot": 320,
+    "pc": "0xfffffe000ac1a5e8",
+    "function": [
+      "__ZN29IOMobileFramebufferUserClient20supported_frame_infoEjPyPA64_cS0_"
+    ],
+    "salts": [
+      52641,
+      48496
+    ],
+    "window_start": "0xfffffe000ac1a5c8",
+    "bytes_hex": "f40302aaf50300aaff0700f9006c40f9100040f9f10300aa31b4f9f2301ac1da114081d21002118b080240f9e2330091e423009110aef7f210093fd7e80f40b9880200f9e80b40b9680200f9a8ca03b9fd7b43a9f44f42a9f65741a9ff030191ff0f5fd65f2403d5",
+    "assembly": "\tmov\tx20, x2\n\tmov\tx21, x0\n\tstr\txzr, [sp, #8]\n\tldr\tx0, [x0, #216]\n\tldr\tx16, [x0]\n\tmov\tx17, x0\n\tmovk\tx17, #52641, lsl #48\n\tautda\tx16, x17\n\tmov\tx17, #2560                      // =0xa00\n\tadd\tx16, x16, x17\n\tldr\tx8, [x16]\n\tadd\tx2, sp, #12\n\tadd\tx4, sp, #8\n\tmovk\tx16, #48496, lsl #48\n\tblraa\tx8, x16\n\tldr\tw8, [sp, #12]\n\tstr\tx8, [x20]\n\tldr\tw8, [sp, #8]\n\tstr\tx8, [x19]\n\tstr\tw8, [x21, #968]\n\tldp\tx29, x30, [sp, #48]\n\tldp\tx20, x19, [sp, #32]\n\tldp\tx22, x21, [sp, #16]\n\tadd\tsp, sp, #64\n\tretab\n\thint\t#34\n"
+  },
+  {
+    "slot": 361,
+    "pc": "0xfffffe000ac1ad00",
+    "function": [
+      "__ZN29IOMobileFramebufferUserClient14factory_portalEPv"
+    ],
+    "salts": [
+      52641,
+      13707
+    ],
+    "window_start": "0xfffffe000ac1ace0",
+    "bytes_hex": "110a1fd75f2403d5086c40f9027440f9100140f9f10308aa31b4f9f2301ac1da116981d21002118b090240f9e30310aaf00309aae00308aaf10303aa71b1e6f2110a1fd75f2403d57f2303d5f44fbea9fd7b01a9fd430091f30301aa006c40f9100040f9f10300aa",
+    "assembly": "\tbraa\tx16, x17\n\thint\t#34\n\tldr\tx8, [x0, #216]\n\tldr\tx2, [x0, #232]\n\tldr\tx16, [x8]\n\tmov\tx17, x8\n\tmovk\tx17, #52641, lsl #48\n\tautda\tx16, x17\n\tmov\tx17, #2888                      // =0xb48\n\tadd\tx16, x16, x17\n\tldr\tx9, [x16]\n\tmov\tx3, x16\n\tmov\tx16, x9\n\tmov\tx0, x8\n\tmov\tx17, x3\n\tmovk\tx17, #13707, lsl #48\n\tbraa\tx16, x17\n\thint\t#34\n\tpacibsp\n\tstp\tx20, x19, [sp, #-32]!\n\tstp\tx29, x30, [sp, #16]\n\tadd\tx29, sp, #16\n\tmov\tx19, x1\n\tldr\tx0, [x0, #216]\n\tldr\tx16, [x0]\n\tmov\tx17, x0\n"
+  },
+  {
+    "slot": 320,
+    "pc": "0xfffffe000ac1c5f8",
+    "function": [
+      "__ZN29IOMobileFramebufferUserClient22s_supported_frame_infoEPS_PvP25IOExternalMethodArguments"
+    ],
+    "salts": [
+      52641,
+      48496
+    ],
+    "window_start": "0xfffffe000ac1c5d8",
+    "bytes_hex": "f10300aa31b4f9f2301ac1daf10310aaf147c1da1f0211eb40000054408e38d408022891090245f9e2330091e4230091f10308aa11aef7f231093fd7e9234129882600a969ca03b9fd7b42a9f44f41a9ffc30091ff0f5fd65f2403d5481040f9010140b9006c40f9",
+    "assembly": "\tmov\tx17, x0\n\tmovk\tx17, #52641, lsl #48\n\tautda\tx16, x17\n\tmov\tx17, x16\n\txpacd\tx17\n\tcmp\tx16, x17\n\tb.eq\t#8\n\tbrk\t#0xc472\n\tadd\tx8, x16, #2560\n\tldr\tx9, [x16, #2560]\n\tadd\tx2, sp, #12\n\tadd\tx4, sp, #8\n\tmov\tx17, x8\n\tmovk\tx17, #48496, lsl #48\n\tblraa\tx9, x17\n\tldp\tw9, w8, [sp, #8]\n\tstp\tx8, x9, [x20]\n\tstr\tw9, [x19, #968]\n\tldp\tx29, x30, [sp, #32]\n\tldp\tx20, x19, [sp, #16]\n\tadd\tsp, sp, #48\n\tretab\n\thint\t#34\n\tldr\tx8, [x2, #32]\n\tldr\tw1, [x8]\n\tldr\tx0, [x0, #216]\n"
+  },
+  {
+    "slot": 318,
+    "pc": "0xfffffe000ac33e10",
+    "function": [
+      "__ZZN25IOMobileFramebufferLegacy19set_notify_tag_maskE22IOMFB_NotificationTypeP18IOMFBNotifyRequestjEN3$_08__invokeEP8OSObjectPvS6_S6_S6_"
+    ],
+    "salts": [
+      52641,
+      46214
+    ],
+    "window_start": "0xfffffe000ac33df0",
+    "bytes_hex": "f65741a9f85fc4a8ff0f5fd65f2403d5100040f9f10300aa31b4f9f2301ac1da113e81d21002118b080240f9e40310aaf00308aaf10304aad190f6f2110a1fd75f2403d57f2303d5fd7bbfa9fd030091e00301aae10302aa96eaff9700008052fd7bc1a8ff0f5fd6",
+    "assembly": "\tldp\tx22, x21, [sp, #16]\n\tldp\tx24, x23, [sp], #64\n\tretab\n\thint\t#34\n\tldr\tx16, [x0]\n\tmov\tx17, x0\n\tmovk\tx17, #52641, lsl #48\n\tautda\tx16, x17\n\tmov\tx17, #2544                      // =0x9f0\n\tadd\tx16, x16, x17\n\tldr\tx8, [x16]\n\tmov\tx4, x16\n\tmov\tx16, x8\n\tmov\tx17, x4\n\tmovk\tx17, #46214, lsl #48\n\tbraa\tx16, x17\n\thint\t#34\n\tpacibsp\n\tstp\tx29, x30, [sp, #-16]!\n\tmov\tx29, sp\n\tmov\tx0, x1\n\tmov\tx1, x2\n\tbl\t#-21928\n\tmov\tw0, #0                          // =0x0\n\tldp\tx29, x30, [sp], #16\n\tretab\n"
+  }
+]

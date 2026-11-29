@@ -1,0 +1,945 @@
+{
+  "serial": "e04f9d16",
+  "model": "Adreno750v2",
+  "chip_id": "0x43051401",
+  "stock_fdt": {
+    "exit_code": 0,
+    "bytes": 1131247,
+    "sha256": "9fc87348758b2a617dbcea41d7e58c21fc4c32d896cc3822b03e1087d6829f85",
+    "file": "out/root-diagnosis/stock-fdt.bin",
+    "stderr": ""
+  },
+  "vendor_revision": "0a4a245d2786bf25a9683cfc3839d6ee5b8562e4",
+  "vendor_catalog_sha256": "08293f60e0be8b3a16ec0b800588d700f54b34d2e9e32e64aac115f05548c8f3",
+  "vendor_scheduler": "adreno_gen7_9_0_hwsched_gpudev",
+  "resources": {
+    "gpu": {
+      "path": "/soc/qcom,kgsl-3d0@3d00000",
+      "regions": [
+        {
+          "base": 63963136,
+          "bytes": 262144,
+          "name": "kgsl_3d0_reg_memory"
+        },
+        {
+          "base": 64360448,
+          "bytes": 12288,
+          "name": "cx_dbgc"
+        },
+        {
+          "base": 64290816,
+          "bytes": 65536,
+          "name": "rscc"
+        },
+        {
+          "base": 64610304,
+          "bytes": 8192,
+          "name": "cx_misc"
+        },
+        {
+          "base": 277872640,
+          "bytes": 524288,
+          "name": "qdss_gfx"
+        },
+        {
+          "base": 268730368,
+          "bytes": 32768,
+          "name": "qdss_etr"
+        },
+        {
+          "base": 279990272,
+          "bytes": 4096,
+          "name": "qdss_tmc"
+        }
+      ],
+      "interrupts": [
+        0,
+        300,
+        4
+      ],
+      "interrupt_names": [
+        "kgsl_3d0_irq"
+      ]
+    },
+    "gmu": {
+      "path": "/soc/qcom,gmu@3d69000",
+      "regions": [
+        {
+          "base": 64389120,
+          "bytes": 225280,
+          "name": "gmu"
+        },
+        {
+          "base": 187170816,
+          "bytes": 65536,
+          "name": "gmu_pdc"
+        },
+        {
+          "base": 64225280,
+          "bytes": 65536,
+          "name": "gmu_ao_blk_dec0"
+        }
+      ],
+      "interrupts": [
+        0,
+        304,
+        4,
+        0,
+        305,
+        4
+      ],
+      "interrupt_names": [
+        "hfi",
+        "gmu"
+      ]
+    },
+    "smmu": {
+      "path": "/soc/kgsl-smmu@3da0000",
+      "regions": [
+        {
+          "base": 64618496,
+          "bytes": 262144,
+          "name": "base"
+        },
+        {
+          "base": 64905216,
+          "bytes": 64,
+          "name": "tcu-base"
+        }
+      ],
+      "interrupts": [
+        0,
+        673,
+        4,
+        0,
+        677,
+        4,
+        0,
+        678,
+        4,
+        0,
+        679,
+        4,
+        0,
+        680,
+        4,
+        0,
+        681,
+        4,
+        0,
+        682,
+        4,
+        0,
+        683,
+        4,
+        0,
+        684,
+        4,
+        0,
+        685,
+        4,
+        0,
+        686,
+        4,
+        0,
+        687,
+        4,
+        0,
+        422,
+        4,
+        0,
+        476,
+        4,
+        0,
+        574,
+        4,
+        0,
+        575,
+        4,
+        0,
+        576,
+        4,
+        0,
+        577,
+        4,
+        0,
+        659,
+        4,
+        0,
+        661,
+        4,
+        0,
+        664,
+        4,
+        0,
+        665,
+        4,
+        0,
+        666,
+        4,
+        0,
+        668,
+        4,
+        0,
+        669,
+        4,
+        0,
+        699,
+        4
+      ],
+      "interrupt_names": []
+    },
+    "gpucc": {
+      "path": "/soc/clock-controller@3d90000",
+      "regions": [
+        {
+          "base": 64552960,
+          "bytes": 38912
+        }
+      ],
+      "interrupts": [],
+      "interrupt_names": []
+    },
+    "gcc": {
+      "path": "/soc/clock-controller@100000",
+      "regions": [
+        {
+          "base": 1048576,
+          "bytes": 2048512
+        }
+      ],
+      "interrupts": [],
+      "interrupt_names": []
+    },
+    "zap": {
+      "path": "/reserved-memory/gpu_microcode_region@9b09a000",
+      "regions": [
+        {
+          "base": 2601099264,
+          "bytes": 8192
+        }
+      ],
+      "interrupts": [],
+      "interrupt_names": []
+    },
+    "cx_gdsc": {
+      "path": "/soc/qcom,gdsc@3d99108",
+      "regions": [
+        {
+          "base": 64590088,
+          "bytes": 4
+        }
+      ],
+      "interrupts": [],
+      "interrupt_names": []
+    },
+    "cx_hardware": {
+      "path": "/soc/syscon@3d99168",
+      "regions": [
+        {
+          "base": 64590184,
+          "bytes": 4
+        }
+      ],
+      "interrupts": [],
+      "interrupt_names": []
+    },
+    "gx_gdsc": {
+      "path": "/soc/qcom,gdsc@3d9905c",
+      "regions": [
+        {
+          "base": 64589916,
+          "bytes": 4
+        }
+      ],
+      "interrupts": [],
+      "interrupt_names": []
+    },
+    "command_db": {
+      "path": "/reserved-memory/aop_cmd_db_region@81c60000",
+      "regions": [
+        {
+          "base": 2177236992,
+          "bytes": 131072
+        }
+      ],
+      "interrupts": [],
+      "interrupt_names": []
+    }
+  },
+  "cx_parent": {
+    "regulator": "/soc/rsc@17a00000/drv@2/rpmh-regulator-cxlvl/regulator-pm-v8-s8-level",
+    "arc_resource": "cx.lvl",
+    "rsc": {
+      "base": 396492800,
+      "bytes": 65536,
+      "name": "drv-2"
+    },
+    "drv_id": 2,
+    "tcs_offset": 3328,
+    "tcs_config": [
+      2,
+      3,
+      0,
+      2,
+      1,
+      2,
+      3,
+      0,
+      4,
+      1
+    ],
+    "proxy_level": 384
+  },
+  "clocks": {
+    "gmu": [
+      {
+        "name": "gmu_clk",
+        "provider": "/soc/clock-controller@3d90000",
+        "specifier": [
+          4
+        ]
+      },
+      {
+        "name": "cxo_clk",
+        "provider": "/soc/clock-controller@3d90000",
+        "specifier": [
+          6
+        ]
+      },
+      {
+        "name": "axi_clk",
+        "provider": "/soc/clock-controller@100000",
+        "specifier": [
+          14
+        ]
+      },
+      {
+        "name": "memnoc_clk",
+        "provider": "/soc/clock-controller@100000",
+        "specifier": [
+          37
+        ]
+      },
+      {
+        "name": "ahb_clk",
+        "provider": "/soc/clock-controller@3d90000",
+        "specifier": [
+          0
+        ]
+      },
+      {
+        "name": "hub_clk",
+        "provider": "/soc/clock-controller@3d90000",
+        "specifier": [
+          21
+        ]
+      }
+    ],
+    "smmu": [
+      {
+        "name": "gpu_cc_hlos1_vote_gpu_smmu",
+        "provider": "/soc/clock-controller@3d90000",
+        "specifier": [
+          18
+        ]
+      },
+      {
+        "name": "gcc_gpu_memnoc_gfx",
+        "provider": "/soc/clock-controller@100000",
+        "specifier": [
+          37
+        ]
+      },
+      {
+        "name": "gcc_gpu_snoc_dvm_gfx",
+        "provider": "/soc/clock-controller@100000",
+        "specifier": [
+          38
+        ]
+      },
+      {
+        "name": "gpu_cc_ahb",
+        "provider": "/soc/clock-controller@3d90000",
+        "specifier": [
+          0
+        ]
+      }
+    ],
+    "gpucc": [
+      {
+        "name": "bi_tcxo",
+        "provider": "/soc/rsc@17a00000/drv@2/clock-controller",
+        "specifier": [
+          0
+        ]
+      },
+      {
+        "name": "gpll0_out_main",
+        "provider": "/soc/clock-controller@100000",
+        "specifier": [
+          35
+        ]
+      },
+      {
+        "name": "gpll0_out_main_div",
+        "provider": "/soc/clock-controller@100000",
+        "specifier": [
+          36
+        ]
+      }
+    ]
+  },
+  "gpucc_supplies": {
+    "vdd_cx-supply": {
+      "regulator": "/soc/rsc@17a00000/drv@2/rpmh-regulator-cxlvl/regulator-pm-v8-s8-level",
+      "arc_resource": "cx.lvl",
+      "proxy_level": 384
+    },
+    "vdd_mx-supply": {
+      "regulator": "/soc/rsc@17a00000/drv@2/rpmh-regulator-mxlvl/regulator-pm-v8-s3-level",
+      "arc_resource": "mx.lvl",
+      "proxy_level": 384
+    },
+    "vdd_mxc-supply": {
+      "regulator": "/soc/rsc@17a00000/drv@2/rpmh-regulator-mxclvl/regulator-pm-v6d-s3-level",
+      "arc_resource": "mxc.lvl",
+      "proxy_level": 384
+    }
+  },
+  "gmu_levels": [
+    {
+      "hz": 260000000,
+      "arc_level": 64
+    },
+    {
+      "hz": 625000000,
+      "arc_level": 128
+    }
+  ],
+  "hub_clock_hz": 200000000,
+  "gpu_boot_levels": [
+    {
+      "bin": "qcom,gpu-pwrlevels-0",
+      "index": 11,
+      "hz": 231000000,
+      "arc_level": 52,
+      "ddr_index": 1
+    },
+    {
+      "bin": "qcom,gpu-pwrlevels-1",
+      "index": 13,
+      "hz": 231000000,
+      "arc_level": 52,
+      "ddr_index": 1
+    },
+    {
+      "bin": "qcom,gpu-pwrlevels-2",
+      "index": 11,
+      "hz": 231000000,
+      "arc_level": 52,
+      "ddr_index": 1
+    }
+  ],
+  "gpu_common_opps": [
+    {
+      "hz": 231000000,
+      "arc_level": 52,
+      "ddr_index": 1,
+      "acd": 3358547965
+    },
+    {
+      "hz": 310000000,
+      "arc_level": 56,
+      "ddr_index": 1,
+      "acd": 3358351357
+    },
+    {
+      "hz": 366000000,
+      "arc_level": 60,
+      "ddr_index": 3,
+      "acd": 3224264701
+    },
+    {
+      "hz": 422000000,
+      "arc_level": 64,
+      "ddr_index": 5,
+      "acd": 3224199165
+    },
+    {
+      "hz": 500000000,
+      "arc_level": 80,
+      "ddr_index": 5,
+      "acd": 3224002557
+    },
+    {
+      "hz": 578000000,
+      "arc_level": 128,
+      "ddr_index": 5,
+      "acd": 2284609533
+    },
+    {
+      "hz": 629000000,
+      "arc_level": 144,
+      "ddr_index": 6,
+      "acd": 2284478461
+    },
+    {
+      "hz": 680000000,
+      "arc_level": 192,
+      "ddr_index": 7,
+      "acd": 2284478461
+    },
+    {
+      "hz": 720000000,
+      "arc_level": 224,
+      "ddr_index": 7,
+      "acd": 2284478461
+    },
+    {
+      "hz": 770000000,
+      "arc_level": 256,
+      "ddr_index": 7,
+      "acd": 2284478461
+    },
+    {
+      "hz": 834000000,
+      "arc_level": 320,
+      "ddr_index": 8,
+      "acd": 2284478461
+    }
+  ],
+  "gpu_android_opps": {
+    "source": "out/first-device-boot/opd2404-wifi-display-performance/android-gpu-opps.txt",
+    "sha256": "8cec928fc8ce51c9802d85e2ded0fb4dc5b13ba8eed24e4679a9c9b28bb4446d",
+    "bins": [
+      "qcom,gpu-pwrlevels-0",
+      "qcom,gpu-pwrlevels-2"
+    ],
+    "points": [
+      {
+        "hz": 231000000,
+        "arc_level": 52,
+        "ddr_index": 1,
+        "acd": 3358547965
+      },
+      {
+        "hz": 310000000,
+        "arc_level": 56,
+        "ddr_index": 1,
+        "acd": 3358351357
+      },
+      {
+        "hz": 366000000,
+        "arc_level": 60,
+        "ddr_index": 3,
+        "acd": 3224264701
+      },
+      {
+        "hz": 422000000,
+        "arc_level": 64,
+        "ddr_index": 5,
+        "acd": 3224199165
+      },
+      {
+        "hz": 500000000,
+        "arc_level": 80,
+        "ddr_index": 5,
+        "acd": 3224002557
+      },
+      {
+        "hz": 578000000,
+        "arc_level": 128,
+        "ddr_index": 5,
+        "acd": 2284609533
+      },
+      {
+        "hz": 629000000,
+        "arc_level": 144,
+        "ddr_index": 6,
+        "acd": 2284478461
+      },
+      {
+        "hz": 680000000,
+        "arc_level": 192,
+        "ddr_index": 7,
+        "acd": 2284478461
+      },
+      {
+        "hz": 720000000,
+        "arc_level": 224,
+        "ddr_index": 7,
+        "acd": 2284478461
+      },
+      {
+        "hz": 770000000,
+        "arc_level": 256,
+        "ddr_index": 7,
+        "acd": 2284478461
+      },
+      {
+        "hz": 834000000,
+        "arc_level": 320,
+        "ddr_index": 8,
+        "acd": 2284478461
+      },
+      {
+        "hz": 903000000,
+        "arc_level": 384,
+        "ddr_index": 9,
+        "acd": 2284478461
+      }
+    ]
+  },
+  "gpu_thermal_zones": [
+    {
+      "zone": "/soc/thermal-zones/gpuss-0",
+      "controller": "/soc/tsens2@c22a000",
+      "registers": [
+        {
+          "base": 203595776,
+          "bytes": 511
+        },
+        {
+          "base": 203571200,
+          "bytes": 511
+        }
+      ],
+      "sensor": 1,
+      "trip_millicelsius": 95000,
+      "hysteresis_millicelsius": 5000
+    },
+    {
+      "zone": "/soc/thermal-zones/gpuss-1",
+      "controller": "/soc/tsens2@c22a000",
+      "registers": [
+        {
+          "base": 203595776,
+          "bytes": 511
+        },
+        {
+          "base": 203571200,
+          "bytes": 511
+        }
+      ],
+      "sensor": 2,
+      "trip_millicelsius": 95000,
+      "hysteresis_millicelsius": 5000
+    },
+    {
+      "zone": "/soc/thermal-zones/gpuss-2",
+      "controller": "/soc/tsens2@c22a000",
+      "registers": [
+        {
+          "base": 203595776,
+          "bytes": 511
+        },
+        {
+          "base": 203571200,
+          "bytes": 511
+        }
+      ],
+      "sensor": 3,
+      "trip_millicelsius": 95000,
+      "hysteresis_millicelsius": 5000
+    },
+    {
+      "zone": "/soc/thermal-zones/gpuss-3",
+      "controller": "/soc/tsens2@c22a000",
+      "registers": [
+        {
+          "base": 203595776,
+          "bytes": 511
+        },
+        {
+          "base": 203571200,
+          "bytes": 511
+        }
+      ],
+      "sensor": 4,
+      "trip_millicelsius": 95000,
+      "hysteresis_millicelsius": 5000
+    },
+    {
+      "zone": "/soc/thermal-zones/gpuss-4",
+      "controller": "/soc/tsens2@c22a000",
+      "registers": [
+        {
+          "base": 203595776,
+          "bytes": 511
+        },
+        {
+          "base": 203571200,
+          "bytes": 511
+        }
+      ],
+      "sensor": 5,
+      "trip_millicelsius": 95000,
+      "hysteresis_millicelsius": 5000
+    },
+    {
+      "zone": "/soc/thermal-zones/gpuss-5",
+      "controller": "/soc/tsens2@c22a000",
+      "registers": [
+        {
+          "base": 203595776,
+          "bytes": 511
+        },
+        {
+          "base": 203571200,
+          "bytes": 511
+        }
+      ],
+      "sensor": 6,
+      "trip_millicelsius": 95000,
+      "hysteresis_millicelsius": 5000
+    },
+    {
+      "zone": "/soc/thermal-zones/gpuss-6",
+      "controller": "/soc/tsens2@c22a000",
+      "registers": [
+        {
+          "base": 203595776,
+          "bytes": 511
+        },
+        {
+          "base": 203571200,
+          "bytes": 511
+        }
+      ],
+      "sensor": 7,
+      "trip_millicelsius": 95000,
+      "hysteresis_millicelsius": 5000
+    },
+    {
+      "zone": "/soc/thermal-zones/gpuss-7",
+      "controller": "/soc/tsens2@c22a000",
+      "registers": [
+        {
+          "base": 203595776,
+          "bytes": 511
+        },
+        {
+          "base": 203571200,
+          "bytes": 511
+        }
+      ],
+      "sensor": 8,
+      "trip_millicelsius": 95000,
+      "hysteresis_millicelsius": 5000
+    }
+  ],
+  "gpu_ddr_kbps": [
+    0,
+    2136718,
+    3000000,
+    6074218,
+    6671875,
+    8171875,
+    10687500,
+    12449218,
+    14398437,
+    16500000
+  ],
+  "smmu_context_policy": {
+    "stream_id": 0,
+    "stream_mask": 1023,
+    "actlr": 811,
+    "global_irq_count": 1,
+    "dma_coherent": true
+  },
+  "streams": {
+    "/soc/qcom,kgsl-iommu@3da0000/gfx3d_user": {
+      "stream_id": 0,
+      "mask": 0
+    },
+    "/soc/qcom,kgsl-iommu@3da0000/gfx3d_lpac": {
+      "stream_id": 1,
+      "mask": 0
+    },
+    "/soc/qcom,kgsl-iommu@3da0000/gfx3d_secure": {
+      "stream_id": 2,
+      "mask": 0
+    },
+    "/soc/qcom,gmu@3d69000": {
+      "stream_id": 5,
+      "mask": 0
+    }
+  },
+  "assets": {
+    "gen70900_aqe.fw": {
+      "path": "out/gpu-a750-inputs/gen70900_aqe.fw",
+      "bytes": 33176,
+      "sha256": "25237c161d727b8ea92b4beb837a31651b44ea78bfc34d95672af8f346a45825"
+    },
+    "gen70900_sqe.fw": {
+      "path": "out/gpu-a750-inputs/gen70900_sqe.fw",
+      "bytes": 85364,
+      "sha256": "f756bafe5f69a87161c7c53385386374a791861a574c244e845baba677993842"
+    },
+    "gmu_gen70900.bin": {
+      "path": "out/gpu-a750-inputs/gmu_gen70900.bin",
+      "bytes": 78588,
+      "sha256": "9685f62c42543befcaee68d25355e16bf55cdb0d573bddcc9f6633f59eec3f72"
+    },
+    "gen70900_zap.mbn": {
+      "path": "out/gpu-a750-inputs/gen70900_zap.mbn",
+      "bytes": 12088,
+      "sha256": "58cecde3fc126ed4ee6c4874ff84bb514854ced2807118ea4ccb452e77db13fb"
+    },
+    "msm_kgsl.ko": {
+      "path": "out/gpu-a750-inputs/msm_kgsl.ko",
+      "bytes": 3300176,
+      "sha256": "8f7869de784e2a5fe0f07567171b81f278e5fc5a7d7502ae3f90356050dc03ec"
+    }
+  },
+  "gmu_blocks": [
+    {
+      "file_offset": 0,
+      "gmu_address": 0,
+      "bytes": 0,
+      "type": 1,
+      "value": 476
+    },
+    {
+      "file_offset": 16,
+      "gmu_address": 16384,
+      "bytes": 0,
+      "type": 1,
+      "value": 77808
+    },
+    {
+      "file_offset": 32,
+      "gmu_address": 512,
+      "bytes": 0,
+      "type": 1,
+      "value": 14396
+    },
+    {
+      "file_offset": 48,
+      "gmu_address": 1048576,
+      "bytes": 0,
+      "type": 1,
+      "value": 109432
+    },
+    {
+      "file_offset": 64,
+      "gmu_address": 2097152,
+      "bytes": 0,
+      "type": 1,
+      "value": 76928
+    },
+    {
+      "file_offset": 80,
+      "gmu_address": 3145728,
+      "bytes": 0,
+      "type": 1,
+      "value": 150520
+    },
+    {
+      "file_offset": 96,
+      "gmu_address": 268451840,
+      "bytes": 0,
+      "type": 1,
+      "value": 11960
+    },
+    {
+      "file_offset": 112,
+      "gmu_address": 268464128,
+      "bytes": 0,
+      "type": 1,
+      "value": 3972
+    },
+    {
+      "file_offset": 128,
+      "gmu_address": 268468188,
+      "bytes": 0,
+      "type": 1,
+      "value": 24
+    },
+    {
+      "file_offset": 144,
+      "gmu_address": 1610612736,
+      "bytes": 0,
+      "type": 7,
+      "value": 4096
+    },
+    {
+      "file_offset": 160,
+      "gmu_address": 1610616832,
+      "bytes": 0,
+      "type": 7,
+      "value": 4096
+    },
+    {
+      "file_offset": 176,
+      "gmu_address": 0,
+      "bytes": 476,
+      "type": 4022250974,
+      "value": 4022250974,
+      "payload_sha256": "5364043d9c121f718c8f8e29436d1be4ddb0c58343a0c57005c5bcefb426862c"
+    },
+    {
+      "file_offset": 668,
+      "gmu_address": 16384,
+      "bytes": 77808,
+      "type": 4022250974,
+      "value": 4022250974,
+      "payload_sha256": "f462fc24a13a7bc41038efb102095219cec36d6c07b363a241baedaffa97d50d"
+    },
+    {
+      "file_offset": 78492,
+      "gmu_address": 268468120,
+      "bytes": 40,
+      "type": 4022250974,
+      "value": 4022250974,
+      "payload_sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+    },
+    {
+      "file_offset": 78548,
+      "gmu_address": 268468188,
+      "bytes": 24,
+      "type": 4022250974,
+      "value": 4022250974,
+      "payload_sha256": "bd291af86afa62716e467d4d10647b90cfe7eb10bcb4a7222ebdd991ee888cc4"
+    }
+  ],
+  "zap_layout": {
+    "metadata": {
+      "header_bytes": 148,
+      "hash_offset": 8192,
+      "hash_bytes": 3896,
+      "bytes": 4044
+    },
+    "load": {
+      "firmware_offset": 4096,
+      "segment_address": 4096,
+      "file_bytes": 1072,
+      "memory_bytes": 1072,
+      "relocated_bytes": 4096
+    },
+    "physical_base": 2601099264,
+    "physical_bytes": 8192
+  },
+  "hardware_probe_performed": false,
+  "xnu_driver_qualified": false,
+  "metal_qualified": false,
+  "priority_ring_inputs": {
+    "chip_id": "0x43051401",
+    "stock_hwsched_record_bytes": 4308992,
+    "linux_drm_msm_host_ring_record_bytes": 3657728,
+    "sheng_adreno740_record_bytes": 4292608,
+    "sheng_record_stride_bytes": 4292608,
+    "stock_bytes_beyond_sheng_stride": 16384,
+    "board_kernel_buffer_count": 5,
+    "board_second_priority_ring_enabled": false,
+    "evidence_paths": {
+      "out/gpu-a750-inputs/oneplus-0a4a245d/adreno-gpulist.h": "08293f60e0be8b3a16ec0b800588d700f54b34d2e9e32e64aac115f05548c8f3",
+      "out/gpu-a750-inputs/linux-v7.0-adreno-catalog.c": "3f7d10139a5e53e082c40b60828162f1971f0d491b02aecc9c09f60f69083d91",
+      "sources/UniXNU/drivers/Adreno740/NativeAdrenoGpuContext.h": "8fcaeea172fc07c04da1ca07faaa87e51315696950492e8153d86306efef719e",
+      "scripts/pad_a750_vm_sources.py": "2f052d091fbc564a6ca8fe11117e8b60047ea60098fa28e67fa30eccc95b5621",
+      "package/PadA750Graphics.inc": "2403815507f5df27c7a270b876a77da45dc0707ecb586a9e52daa29891756955"
+    },
+    "scope": "The vendor firmware scheduler and the upstream Linux host-ring implementation publish different record sizes for this chip. sheng uses its A740 ring layout. The current OPD2404 adapter publishes a single ring. No latency or causal attribution to scheduling follows from these source sizes."
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "source_vendor_sha256": "286f64e43d11c5559451bc16f31a2de3966f067833f217caaf51ab30fc1df22d",
+  "source_dtbo_sha256": "3b98e45fc731cb74abf76b52ba0f720812c9723ca84366c47f83c86da92226a4",
+  "base_records": 8,
+  "selected_dtb_index": 4,
+  "selected_dtbo_index": 3,
+  "base_sha256": "3eee44496dff364963f506c4667486b6d439b996005bb18d8bf5ba4e48262b3e",
+  "overlay_sha256": "74971414020c1613b0ad9cb72bcc1fb47266f51136776dcea560bd4709015f92",
+  "composed_sha256": "4591e1dd6d90df4352d9922837fdf161b9d035e86e20916f524afdf346db1361",
+  "identity_comparison": {
+    "compatible": {
+      "composed": "71636f6d2c70696e656170706c652d6d74700071636f6d2c70696e656170706c650071636f6d2c70696e656170706c65702d6d74700071636f6d2c70696e656170706c65700071636f6d2c6d747000",
+      "live": "71636f6d2c70696e656170706c652d6d74700071636f6d2c70696e656170706c650071636f6d2c70696e656170706c65702d6d74700071636f6d2c70696e656170706c65700071636f6d2c6d747000"
+    },
+    "qcom,msm-id": {
+      "composed": "0000022d000200000000024100020000",
+      "live": "0000022d000200000000024100020000"
+    },
+    "qcom,board-id": {
+      "composed": "0000000800000000",
+      "live": "0000000800000000"
+    },
+    "qcom,pmic-id": {
+      "composed": "",
+      "live": ""
+    }
+  },
+  "output": ".cache/firmware/caihong.dtb",
+  "hardware_boot_verified": false,
+  "root_metadata": "Exact original root property bytes from the selected Qualcomm DTBO."
+}

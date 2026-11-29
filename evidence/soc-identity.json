@@ -1,0 +1,17 @@
+{
+  "soc_id": {
+    "exit_code": 0,
+    "value": "577",
+    "stderr": ""
+  },
+  "soc_serial": {
+    "exit_code": 0,
+    "value": "3763313942",
+    "stderr": ""
+  },
+  "soc_revision": {
+    "exit_code": 0,
+    "value": "2.0",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "os_profile": "macos-27.3-26C5035r",
+  "images": {
+    "SystemOS": {
+      "component": "Cryptex1,SystemOS",
+      "image": "out/build/ipsw/26C5035r/141-22145-021.dmg",
+      "image_bytes": 2917138432,
+      "sha256": "14330ed990fe7022114b10718f4defe3049d49b6e5d52fd3ac71a487541cd1f3",
+      "volume_uuid": "6678E466-2F88-4C56-9408-DC7361BAA0BA",
+      "content_modified": false,
+      "hardware_mount_verified": true,
+      "hardware_mount_evidence": {
+        "trace": "out/first-device-boot/ufs-watchdog-dxe-macos-init-fault/boot-trace.bin",
+        "samples": [
+          3
+        ],
+        "profile": "single-CPU polled UFS"
+      }
+    },
+    "App": {
+      "component": "Cryptex1,AppOS",
+      "image": "out/build/ipsw/26C5035r/141-22106-021.dmg",
+      "image_bytes": 54525952,
+      "sha256": "797bb1e07e354e80e75d3be2658d8f586b343dbdc05cb93cb880e772ab0d23d1",
+      "volume_uuid": "F2AEA010-C8EB-4AF8-92A9-4B90781CD668",
+      "content_modified": false,
+      "hardware_mount_verified": true,
+      "hardware_mount_evidence": {
+        "trace": "out/first-device-boot/ufs-watchdog-dxe-macos-init-fault/boot-trace.bin",
+        "samples": [
+          8,
+          9,
+          10
+        ],
+        "profile": "single-CPU polled UFS"
+      }
+    },
+    "OS": {
+      "component": "OS",
+      "image": "out/build/ipsw/26C5035r/141-22233-021.dmg",
+      "image_bytes": 14493417472,
+      "sha256": "40d8282eb8650da9b4d7437a981764c48d47ee4bdc5b8b362248f25ecbce0e70",
+      "volume_uuid": "84581E99-85BE-4957-AC53-2947E887B3E4",
+      "content_modified": false,
+      "hardware_mount_verified": true,
+      "hardware_mount_evidence": {
+        "trace": "out/first-device-boot/ufs-watchdog-dxe-macos-init-fault/boot-trace.bin",
+        "samples": [
+          2,
+          3
+        ],
+        "profile": "single-CPU polled UFS"
+      }
+    }
+  },
+  "device_writes_performed": true,
+  "desktop_verified": false
+}

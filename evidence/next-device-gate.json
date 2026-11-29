@@ -1,0 +1,1823 @@
+{
+  "a750_compositor_gap": {
+    "a750_gmu_loader_inputs": "out/gpu-a750-inputs/gmu-loader/a750-gmu-inputs.json",
+    "available_reference": "sources/UniXNU/drivers/Adreno740",
+    "board_gpu": "Adreno750v2",
+    "board_pipeline_cache_export": {
+      "reason": "The bounded OPD2404 Boot trace has no disk cache export area. The optional shared selector keeps its existing failure result.",
+      "status": "unavailable"
+    },
+    "chip_id": "0x43051401",
+    "clock_observation_candidate": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-clock-observe/result.json",
+    "clock_observation_kernel_sha256": "c5628cfb31c64dfa3704808d689e3f79cbd2b45e7323f0801add95df5dde8a69",
+    "clock_observation_samples": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-clock-observe/boot-trace.json",
+    "clock_observation_source": "package/PadA750ClockObserve.inc",
+    "clock_values_observed": true,
+    "cpu_dma_page_gap": {
+      "board_plan": "Use 16 KiB owned wired kernel memory and the existing ArmSmmu4K table, context and stream kit for GMU DMA. The shared GPU userspace BO allocator still requires a separate 16 KiB port.",
+      "reason": "NativeAdrenoQueryCpu4K requires PAGE_SIZE, kernel page, kernel map page and both TCR granules to be 4 KiB. CPU pmap accounting also uses 4 KiB page indices.",
+      "scope": "Shared Adreno740 CPU allocator and pmap cache accounting",
+      "source": "sources/UniXNU/drivers/Adreno740/NativeAdrenoCpu.cpp",
+      "userspace_bo_ownership": "Keep the public GPU IOVA contract at 4 KiB. Round owned backing up to native 16 KiB before wiring, cache-mode changes or page release, account for padding in ownership and alias checks, and preserve already-mapped imports without changing their cache mode. Native pmap page numbers must use the kernel page shift. The 4 KiB pool is unsuitable for sharing among owners on this profile."
+    },
+    "cx_activation_kernel_sha256": "dbe3e193b3c5bfd59e51ce5ccb5df1885f7b4b712b2820852aea37b6a83c784a",
+    "cx_activation_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-cx-activate/a750-cx-activation.json",
+    "cx_parent_address": "0x00030000",
+    "cx_parent_resource": "cx.lvl",
+    "cx_parent_voter": "APPs RPMh RSC DRV 2 on this FDT",
+    "cx_power_on_observed": true,
+    "cx_status_physical": "0x03d99168",
+    "cx_stock_level_index": 7,
+    "default_entry": "out/first-device-boot/ufs-watchdog-dxe-macos-windowserver-abort/windowserver-compositor-call.txt",
+    "default_selection": "out/first-device-boot/ufs-watchdog-dxe-macos-windowserver-abort/default-compositor-selection.txt",
+    "default_software_compositor_requires_completed_metal_discovery": true,
+    "gmu_260mhz_configuration_observed": true,
+    "gmu_clock_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-gmu-clocks/boot-trace.json",
+    "gmu_clocks_observed": true,
+    "gmu_dma_allocation_qualified": true,
+    "gmu_dma_context_candidate": {
+      "asid": 1,
+      "bank": 1,
+      "sid": 5,
+      "slot": 5
+    },
+    "gmu_dma_first_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-gmu-firmware/boot-trace.json",
+    "gmu_firmware_readback_mismatch": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-hfi-start/boot-trace.json",
+    "gmu_firmware_ready_observed": true,
+    "gmu_firmware_ready_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-gmu-dma-cpu-map/boot-trace.json",
+    "gmu_firmware_repeatable": false,
+    "gmu_icache_copy_mismatch": {
+      "iova": "0x5f00",
+      "new_mapping": "CPU cached, explicitly clean the full firmware allocation to PoC before releasing reset",
+      "receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-gmu-gen7/boot-trace.json"
+    },
+    "gmu_icache_publication_observed": true,
+    "gmu_iokit_cache_option_gap": {
+      "board_plan": "Use an unmapped pageable descriptor and a separate explicit write-combined CPU mapping with its own map options.",
+      "receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-gmu-dma-wired/xnu-panic.log",
+      "scope": "XNU IOKit pageable descriptor and automatic CPU mapping option collision"
+    },
+    "gmu_reset_readback_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-gmu-reset-dma/boot-trace.json",
+    "gop_progress": {
+      "boot_stage": "-1",
+      "client_pid": "142",
+      "copies": "0",
+      "frames": "0",
+      "retirements": "0",
+      "timesync_interface": "1",
+      "watchdog_refreshes": "12",
+      "watchdog_service": "1"
+    },
+    "gpu_addon_installed_on_data": true,
+    "gpu_client_vm_initial_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-client-vm/boot-trace.json",
+    "gpu_client_vm_observed": true,
+    "gpu_client_vm_result": {
+      "fence": "2:2",
+      "fsr": "00000000",
+      "phase": "5",
+      "result": "00000000",
+      "ttbr0": "2000899c50000,100008abe00000,2000899c50000",
+      "word": "50414476"
+    },
+    "gpu_cp_aperture_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-cp-aperture/boot-trace.json",
+    "gpu_cp_aperture_reference": "sources/UniXNU-sheng/package/GpuPowerProbe.cpp",
+    "gpu_cp_bv_rptr_readback": true,
+    "gpu_cp_cgc_p2s_readback": "00000003",
+    "gpu_cp_cgc_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-cp-clock-gating/boot-trace.json",
+    "gpu_cp_clock_snapshot": {
+      "gx_gfx3d": "0x00000001",
+      "gx_gmu": "0x80000000"
+    },
+    "gpu_cp_commands_observed": true,
+    "gpu_cp_first_candidate": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-cp-start/boot-trace.json",
+    "gpu_cp_last_persisted_phase": 6,
+    "gpu_cp_result": {
+      "clocks": "00000001,80000000",
+      "fault": "00000000",
+      "fsr": "00000000",
+      "intr": "00000000",
+      "phase": "4",
+      "protect": "00000000",
+      "rbbm": "00000001",
+      "result": "00000000",
+      "rp": "0000000a",
+      "scm": "0,0,1,0",
+      "status3": "00000000",
+      "wp": "0000000a"
+    },
+    "gpu_cp_scm_returns": {
+      "aperture": 0,
+      "availability": 0,
+      "available": true,
+      "init": 0
+    },
+    "gpu_cp_sqe_enable_completed": true,
+    "gpu_cp_staged_candidate": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-cp-staged/boot-trace.json",
+    "gpu_cp_success_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-cp-stock-s1/boot-trace.json",
+    "gpu_dma_context_observed": true,
+    "gpu_dma_context_plan": {
+      "asid": 2,
+      "context_irq": 709,
+      "scope": "Normal GPU command processor. LPAC SID 1 and secure SID 2 remain inactive.",
+      "sid": 0,
+      "slot": 0,
+      "smmu_bank": 0
+    },
+    "gpu_dma_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-gpu-dma/boot-trace.json",
+    "gpu_first_fence_retired": true,
+    "gpu_live_table_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-live-tables/boot-trace.json",
+    "gpu_live_table_result": {
+      "actlr": "0000032b",
+      "alloc": "5",
+      "hash": "1",
+      "irq": "0000a003",
+      "leaves": "32",
+      "live": "0",
+      "phase": "4",
+      "program": "5:13",
+      "rbbm": "00000001",
+      "result": "00000000",
+      "route": "4:4:2",
+      "sqe": "00000000",
+      "status3": "00000000",
+      "tables": "4",
+      "tcr": "80803519",
+      "ttbr0": "2000898d44000"
+    },
+    "gpu_metal_native_first_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-metal-service/boot-trace.json",
+    "gpu_metal_native_linked": true,
+    "gpu_native_bo_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-native-bo/boot-trace.json",
+    "gpu_native_bo_result": {
+      "cpu": "16384",
+      "fence": "2:2",
+      "fsr": "00000000",
+      "gpu": "4096",
+      "map": "0",
+      "phase": "5",
+      "physical": "8a9ec8000",
+      "result": "00000000",
+      "unmap": "0",
+      "word": "50414475"
+    },
+    "gpu_power_management_and_restart_qualified": false,
+    "gpu_progress": {
+      "clients": "2:1",
+      "fence": "24:24",
+      "known_fence": "1"
+    },
+    "gpu_service_published": true,
+    "gpu_sqe_image_staged": true,
+    "gpu_zap_result": {
+      "auth": "0:0",
+      "fence": "1:1",
+      "fsr": "00000000",
+      "memory": "0:0",
+      "meta": "0:0",
+      "phase": "7",
+      "result": "00000000"
+    },
+    "gx_oob_acknowledged": true,
+    "gx_power_on_observed": true,
+    "gx_power_owner": "GMU",
+    "hfi_and_gx_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-hfi-core-response/boot-trace.json",
+    "hfi_cache_publication_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-metal-hfi-poc/boot-trace.json",
+    "hfi_controller_ready_observed": true,
+    "hfi_encoding_gap": {
+      "board_inputs": "out/gpu-a750-inputs/gmu-loader/a750-gmu-inputs.json",
+      "original_driver": "https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8650/blob/0a4a245d2786bf25a9683cfc3839d6ee5b8562e4/vendor/qcom/opensource/graphics-kernel/adreno_gen7_hfi.c",
+      "reason": "The captured HFI version is 0x20060001. The OnePlus driver selects H2F_MSG_TABLE (15) for that version, while the shared startup encoder emits the earlier fixed-layout performance message (4). Linux v7.0 continues to use the fixed layout for A7xx. The board will try the original firmware profile using the shared queue and vote helpers after the transport is ready.",
+      "scope": "Gen7 performance table selected by original HFI 2.6.1",
+      "shared_encoder": "sources/UniXNU/kits/AdrenoFirmware/AdrenoHfiStartup.c"
+    },
+    "hfi_first_cache_line_observed": {
+      "ack": "00000000",
+      "cmd": "0,0,0,0,0,0,0",
+      "db": "0",
+      "debug": "0,0,00000000",
+      "error": "00000000",
+      "header": "00000000",
+      "packet": "00000000,00000000,00000000,00000000",
+      "qtbl": "0,0,0,0,0",
+      "reset": "00000001",
+      "response": "00000001,00000a01,0,0",
+      "result": "5",
+      "skipped": "0",
+      "skipped_code": "00000000",
+      "skipped_header": "00000000",
+      "stage": "1",
+      "table": "0",
+      "version": "20060001"
+    },
+    "hfi_first_cache_line_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-metal-service/boot-trace.json",
+    "hfi_first_command_corrupt": {
+      "ack": "00000000",
+      "db": "0",
+      "debug": "0,0,00000000",
+      "error": "00000000",
+      "header": "00000000",
+      "packet": "00000000,00000000,00000000,00000000",
+      "reset": "00000000",
+      "response": "00000000,00000000,0,0",
+      "result": "5",
+      "skipped": "0",
+      "skipped_code": "00000000",
+      "skipped_header": "00000000",
+      "stage": "1",
+      "table": "0",
+      "version": "20060001"
+    },
+    "hfi_irq_handshake_observed": true,
+    "hfi_partial_startup_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-gmu-icache-poc/boot-trace.json",
+    "hfi_performance_and_bandwidth_acknowledged": true,
+    "hfi_queue_layout_gap": {
+      "header": "out/gpu-a750-inputs/oneplus-0a4a245d/adreno_hfi.h",
+      "original_first_ring_byte": 848,
+      "original_table_size_dwords": 210,
+      "reason": "Original non-hardware-scheduler mode uses three enabled rings, reserves seventeen headers and measures table size in dwords. Shared transport uses byte-size and 4 KiB-spaced ring starts. The cold-start fault may be independent of this layout difference.",
+      "scope": "Original Gen7 firmware 2.6.1 HFI command, response and debug queue layout",
+      "shared_source": "sources/UniXNU/kits/AdrenoFirmware/AdrenoHfi.c",
+      "shared_table_bytes_field": 168,
+      "source": "out/gpu-a750-inputs/oneplus-0a4a245d/adreno_gen7_hfi.c"
+    },
+    "hfi_queue_layout_observed": true,
+    "hfi_startup_acknowledged": true,
+    "hub_branch_enable_observed": false,
+    "hub_clock_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-hub-smmu/a750-hub-observation.json",
+    "hub_source_and_divider_observed": true,
+    "iommu_gpu_context_live": {
+      "actlr": "0000032b",
+      "alloc": "5",
+      "hash": "1",
+      "irq": "0000a003",
+      "leaves": "32",
+      "phase": "4",
+      "program": "5:13",
+      "rbbm": "00000001",
+      "result": "00000000",
+      "route": "4:4:2",
+      "sqe": "00000000",
+      "status3": "00000000",
+      "tcr": "80803519",
+      "ttbr0": "2000898e0c000"
+    },
+    "linux_firmware_reference": {
+      "checks": {
+        "gen70900_aqe.fw": {
+          "reference_sha256": "25237c161d727b8ea92b4beb837a31651b44ea78bfc34d95672af8f346a45825",
+          "tablet_matches": true
+        },
+        "gen70900_sqe.fw": {
+          "reference_sha256": "f756bafe5f69a87161c7c53385386374a791861a574c244e845baba677993842",
+          "tablet_matches": true
+        },
+        "gen70900_zap.mbn": {
+          "reference_sha256": "04aced0ce55bea7c0c231e275e2d02c385085a7376606638596b2be8599adba1",
+          "tablet_matches": false
+        },
+        "gmu_gen70900.bin": {
+          "reference_sha256": "9685f62c42543befcaee68d25355e16bf55cdb0d573bddcc9f6633f59eec3f72",
+          "tablet_matches": true
+        }
+      },
+      "device_firmware": "Use the original tablet images. Linux reference ZAP differs.",
+      "revision": "1304566db9cc447ec4192f50e7d4053426b0c295",
+      "source": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/1304566db9cc447ec4192f50e7d4053426b0c295/"
+    },
+    "live_command_db_version": 1,
+    "macos_accelerator_linux_build": {
+      "linked_and_published": false,
+      "receipt": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/storage-ufs/tree/build/adreno740-accelerator/build-report.json",
+      "sha256": "9682adcc871b5d4a5392766bb2bc94114c2990f28872adad6915d68061c7d025"
+    },
+    "mainline_reference": "https://github.com/torvalds/linux/blob/v7.0/drivers/gpu/drm/msm/adreno/a6xx_catalog.c",
+    "mainline_same_chip": "ADRENO_7XX_GEN3 / a7xx_gpu_funcs / same stock SQE, GMU and ZAP",
+    "metal_device_timeout_seconds": 30,
+    "mx_parent_address": "0x00030010",
+    "mx_parent_vote_acknowledged": true,
+    "native_pmap_audit_gap": {
+      "board_source": "patches/xnu/opd2404-adreno-pmap-audit.patch",
+      "handling": "Select the real project's pmap audit under the direct OPD2404 build, using the current kernel's native ppnum_t and locked PV entries. No placeholder return.",
+      "reason": "The shared BO release code refers to an optional weak pmap audit. The arm64e static KC cannot encode the unresolved authenticated function pointer.",
+      "reference": "sources/UniXNU-sheng/patches/xnu-12377/zzzz-sheng-ipados27-bringup.patch"
+    },
+    "next_gmu_component_gap": "Existing ShengGmu validates a hard-coded A740 chip and firmware profile. A750 uses separate validated Gen3 hardware inputs while reusing common firmware, DMA and HFI helpers.",
+    "original_cm3_startup_gap": {
+      "receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-hfi-readback/boot-trace.json",
+      "scope": "A750 stock Gen7 CM3-ready polling, GMU2HOST mask and GBIF halt release",
+      "seen_fault": "0x00008000",
+      "shared_fault_bit": 23,
+      "source": "out/gpu-a750-inputs/oneplus-0a4a245d",
+      "stock_deadline_ms": 100,
+      "stock_fault_bit": 15
+    },
+    "original_hfi_version": "0x20060001",
+    "original_metal_discovery": "out/first-device-boot/ufs-watchdog-dxe-macos-windowserver-abort/metal-discovery.txt",
+    "original_pre_gmu_dependencies": {
+      "gpu_ddr_initial_vote": {
+        "flow": [
+          "MASTER_GFX3D",
+          "SLAVE_LLCC",
+          "MASTER_LLCC",
+          "SLAVE_EBI1"
+        ],
+        "hlos_bcms": [
+          "SH1",
+          "SH0",
+          "MC0",
+          "ACV"
+        ],
+        "kbps": 2136718
+      },
+      "scm_cx_registers": "The original first-boot driver asks the documented GPU_INIT_REGS service for the graphics and thermal sensor registers before starting CM3.",
+      "scope": "Recorded from original platform sources. Sustained driver ownership of these resources is pending.",
+      "stock_first_boot": "out/gpu-a750-inputs/oneplus-0a4a245d/adreno_gen7_hwsched.c",
+      "stock_interconnect": "out/gpu-a750-inputs/oneplus-5ae55a3a/pineapple-interconnect.c"
+    },
+    "original_sky_light": "macOS 27.3-26C5035r dyld_shared_cache_arm64e",
+    "owner": "Board-specific A750 hardware support; shared component ownership would need discussion and evidence before changes.",
+    "persistent_clock_record_candidate": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-clock-persistent/result.json",
+    "physical_clock_snapshot": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-clock-persistent/a750-clock-observation.json",
+    "platform_inputs": "evidence/a750-platform-inputs.json",
+    "power_parent_snapshot": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-rpmh-observe/a750-rpmh-observation.json",
+    "quartzcore_abort_stack": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-metal-hfi-poc/windowserver-stack.txt",
+    "quartzcore_library_error": "library: no library bytes",
+    "quartzcore_library_error_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-quartzcore-error/boot-trace.json",
+    "quartzcore_metallib_retry_device_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-quartzcore-read/boot-trace.json",
+    "quartzcore_metallib_retry_patch": "patches/adreno-metal/opd2404-metallib-read.patch",
+    "quartzcore_metallib_retry_payload": "out/gpu-a750-inputs/linux-metal-metallib/build.json",
+    "quartzcore_metallib_retry_windowserver_pid": 142,
+    "quartzcore_original_library_inputs": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-metal-hfi-poc/quartzcore-library-inputs.json",
+    "registered_metal_device": false,
+    "rsc_active_completion_irq_mask": "0x1",
+    "rsc_drv_id": "0x00030200",
+    "runtime_source": "out/first-device-boot/ufs-watchdog-dxe-macos-windowserver-abort/windowserver-abort-symbols.json",
+    "shared_component_gap": "Existing command submission, IOGPU publication and Metal plumbing are based on A740. OPD2404 A750v2 GMU, firmware, GPU clock/power and command processor initialization need qualified A750 operations.",
+    "smmu_active_context_count": 0,
+    "smmu_ahb_enable_observed": false,
+    "smmu_all_slots_faulted": true,
+    "smmu_clock_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-smmu-observe/a750-smmu-observation.json",
+    "smmu_context_bank_count": 22,
+    "smmu_dma_survey": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-dma-survey/a750-smmu-dma-survey.json",
+    "smmu_geometry_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-smmu-window/a750-smmu-geometry.json",
+    "smmu_global_regs_observed": true,
+    "smmu_hlos_vote_observed": true,
+    "smmu_next_source": "package/PadA750SmmuObserve.inc",
+    "smmu_stream_count": 24,
+    "software_compositor_capability_verified": false,
+    "stock_clock_revision": "5ae55a3a975b160f547ee790105335d4596ab2f6",
+    "stock_compatible": "qcom,adreno-gpu-gen7-9-1",
+    "stock_gpu_revision": "0a4a245d2786bf25a9683cfc3839d6ee5b8562e4",
+    "stock_gpu_s1_geometry": {
+      "candidate_streams": [
+        0,
+        1
+      ],
+      "configured_input_bits": 39,
+      "cpu_page_bytes": 16384,
+      "driver": "out/gpu-a750-inputs/oneplus-5ae55a3a/arm-smmu.c",
+      "dt_path": "/soc/kgsl-smmu@3da0000",
+      "gpu_smmu_page_bytes": 4096,
+      "input_capability_bits": 48,
+      "linux_reference": "out/gpu-a750-inputs/linux-firmware-1304566/sm8650-v7.0.dtsi",
+      "observed_input_bits": 39,
+      "observed_streams": [
+        0,
+        1
+      ],
+      "property": "qcom,use-3-lvl-tables",
+      "secure_sid": 2
+    },
+    "stock_inputs": "out/root-diagnosis/stock-fdt.bin",
+    "stock_vendor_manifest": "https://github.com/OnePlusOSS/kernel_manifest/blob/oneplus/sm8650/oneplus_pad_pro_b.xml",
+    "zap_cpu_page_ownership": {
+      "covering_native_cpu_page": [
+        "0x9b098000",
+        "0x9b09c000"
+      ],
+      "neighbour": "The lower 8 KiB belongs to the stock IPA GSI firmware region. Future CPU mapping must limit loads and zeroing to the stock ZAP bytes.",
+      "record": "evidence/a750-platform-inputs.json",
+      "scope": "Original signed GPU PAS firmware reservation",
+      "stock_zap_interval": [
+        "0x9b09a000",
+        "0x9b09c000"
+      ]
+    }
+  },
+  "account_updater": {
+    "boot_uuid": "0100AB9F8CE945E08412CA95538BA4B6",
+    "last_observed_plugin": "com.apple.controlcenter.updater",
+    "loginwindow_events": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-gop-controller-power/account-update-events.json",
+    "loginwindow_pid": 147,
+    "native_dsc_strings": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-gop-controller-power/full-original-dsc-strings.json",
+    "updater_events": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-gop-controller-power/user-account-updater-events.json",
+    "updater_pid": 302
+  },
+  "adb_serial": "e04f9d16",
+  "android_ramdisk_included": false,
+  "android_returned": true,
+  "android_userdata_resize_verified": true,
+  "authorization_gate": false,
+  "authorized_physical_scope": "All task-required operations on this bound tablet, per the active user goal; no further permission question.",
+  "boot_image_readback": "out/ufs-100g/boot-update.json",
+  "bootloader_accepted_temporary_boot": true,
+  "bsd_checkpoints": {
+    "after-bsd-bufferinit": "out/first-device-boot/ufs-watchdog-dxe-macos-iig-after-bsd-bufferinit/result.json",
+    "after-bsd-pmgr": "out/first-device-boot/ufs-watchdog-dxe-macos-iig-after-bsd-pmgr/result.json",
+    "after-pmgr-nub-create": "out/first-device-boot/ufs-watchdog-dxe-macos-iig-after-pmgr-nub-create/result.json",
+    "after-pmgr-original-load": "out/first-device-boot/ufs-watchdog-dxe-macos-iig-after-pmgr-original-load/result.json",
+    "after-ufs-attach": "out/first-device-boot/ufs-watchdog-dxe-macos-iig-after-ufs-attach/result.json",
+    "before-bsd": "out/first-device-boot/ufs-watchdog-dxe-macos-iig-before-bsd/result.json",
+    "before-pmgr-nub-create": "out/first-device-boot/ufs-watchdog-dxe-macos-iig-before-pmgr-nub-create/result.json",
+    "before-ufs-attach": "out/first-device-boot/ufs-watchdog-dxe-macos-iig-before-ufs-attach/result.json",
+    "bsd-pmgr-panic": "out/first-device-boot/ufs-watchdog-dxe-macos-iig-bsd-pmgr-panic/result.json"
+  },
+  "completion_proven": false,
+  "configured_cpu_count": 8,
+  "continuation_record": "evidence/caihong-bringup-resume.json",
+  "corrected_handoff_probe": "out/first-device-boot/installed-ufs-handoff/result.json",
+  "current_firmware_candidate": "/root/unixnuPad/out/ufs-100g/diagnostics/watchdog-dxe-boot/boot.img",
+  "current_first_macos_boot": "out/first-device-boot/direct-ufs-macos-first/result.json",
+  "current_gate": "The user reported a physical black panel at the end of the previous macOS session. The bounded follow-up captured the desktop in GOP memory at 376.954 seconds. A new stay-running macOS payload was accepted and the host observed no recovery or Android return over 445 seconds. The current physical panel state and black-screen cause remain undetermined.",
+  "currently_installed_boot": {
+    "bytes": 1073741824,
+    "checkpoint": "graphics-console-trace",
+    "configured_cpu_count": 8,
+    "kernel_sha256": "b53f380923502d5348948cd8ac06401aa744ed957f2dfaa7b21c4f737480da7e",
+    "readback_verified": true,
+    "serial": "e04f9d16",
+    "sha256": "008bdf734910191b2bf28d1faff00cb775badc8fc6b2bb0e0b082460cff20eae",
+    "stay_in_macos": true,
+    "target": "/dev/block/sda15"
+  },
+  "data_mount_observed": true,
+  "data_ramdisk_included": false,
+  "desktop_observed": true,
+  "desktop_processes": {
+    "desktop_visible": false,
+    "last_sample": 121,
+    "loginwindow_pid": 104,
+    "loginwindow_sample": 51,
+    "trace": "out/first-device-boot/ufs-watchdog-dxe-macos-lockdown-state/boot-trace.bin",
+    "watchdog_recovery": "out/first-device-boot/ufs-watchdog-dxe-macos-lockdown-state/sahara-reset.json",
+    "windowserver_evopen_sample": 110,
+    "windowserver_exec_sample": 70,
+    "windowserver_pid": 115
+  },
+  "desktop_verification": "evidence/macos-desktop-on-device.json",
+  "desktop_window_result": {
+    "desktop_visible": false,
+    "gop_copies": 0,
+    "gop_frames": 0,
+    "gop_last_client": "IOMFB_FDR_Loader",
+    "gop_last_client_pid": 44,
+    "gop_retirements": 0,
+    "last_sample": 106,
+    "loginwindow_pid": 109,
+    "panic": "out/first-device-boot/ufs-watchdog-dxe-macos-desktop-window/xnu-panic.log",
+    "receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-desktop-window/result.json",
+    "trace": "out/first-device-boot/ufs-watchdog-dxe-macos-desktop-window/boot-trace.json",
+    "watchdog_daemon_exit_signal": 5,
+    "watchdog_refreshes": 4,
+    "windowserver_pid": 119
+  },
+  "display_checkpoints": {
+    "additional_hyp_read": {
+      "android_recovery": "out/first-device-boot/ufs-watchdog-dxe-macos-validate-at-attach-after-early-display-resumed/result.json",
+      "bytes": 8192,
+      "diagnostic_status": "Opaque without a usable fault report. The extra region reader was removed.",
+      "receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-validate-at-attach-after-early-display/sahara-reset.json",
+      "transport_recovery": "The first RESET write timed out. The serial-bound host drained a zero-length packet and obtained a Sahara RESET acknowledgement on retry.",
+      "user_intervention_required": false
+    },
+    "after-class-size": "out/first-device-boot/ufs-watchdog-dxe-macos-validate-at-attach-after-class-size/result.json",
+    "after-class-size-first-android-seconds": 32.17,
+    "after-display-allocation": "out/first-device-boot/ufs-watchdog-dxe-macos-after-display-allocation/result.json",
+    "after-display-metaclasses": "out/first-device-boot/ufs-watchdog-dxe-macos-after-display-metaclasses/result.json",
+    "after-early-display": "out/first-device-boot/ufs-watchdog-dxe-macos-after-early-display/result.json",
+    "after-first-metacast": "out/first-device-boot/ufs-watchdog-dxe-macos-validate-at-attach-after-first-metacast/result.json",
+    "after-late-display": "out/first-device-boot/ufs-watchdog-dxe-macos-after-late-display/result.json",
+    "after-original-family-load": "out/first-device-boot/ufs-watchdog-dxe-macos-after-mobile-graphics-load/result.json",
+    "baseline-before-console-call": "out/first-device-boot/ufs-watchdog-dxe-macos-baseline-before-display-console-call/result.json",
+    "before-display-allocation": "out/first-device-boot/ufs-watchdog-dxe-macos-before-display-allocation/result.json",
+    "before-initial-simd": "out/first-device-boot/ufs-watchdog-dxe-macos-before-display-simd/result.json",
+    "before-late-display": "out/first-device-boot/ufs-watchdog-dxe-macos-before-late-display/result.json",
+    "compiler_experiment_reverted": true,
+    "cpacr_el1_fpen_permits_el1": true,
+    "cpacr_reset_first_android_seconds": 39.39,
+    "display-synchronous-fault": "out/first-device-boot/ufs-watchdog-dxe-macos-display-synchronous-fault/result.json",
+    "display-vtable": "out/first-device-boot/ufs-watchdog-dxe-macos-validate-at-attach-display-vtable/result.json",
+    "display-vtable-first-android-seconds": 32.47,
+    "display_allocation_first_android_seconds": 32.47,
+    "display_allocation_returned_nonnull": true,
+    "first_android_seconds": 32.17,
+    "gop_publication_verified": false,
+    "interrupted-before-display-init": {
+      "android_boot_id_after": "c1268311-67b3-4e40-bd6e-3150a9650046",
+      "callback_reachability_measured": false,
+      "recovery": "out/first-device-boot/ufs-watchdog-dxe-macos-validate-at-attach-before-display-init/sahara-resume.json",
+      "run": "out/first-device-boot/ufs-watchdog-dxe-macos-validate-at-attach-before-display-init/result.json"
+    },
+    "live_display_vptr_and_method_signatures_match": true,
+    "minimal-after-early-display": "out/first-device-boot/ufs-watchdog-dxe-macos-minimal-after-early-display/result.json",
+    "no-metacast-after-early-display": "out/first-device-boot/ufs-watchdog-dxe-macos-no-metacast-after-early-display/result.json",
+    "no-metacast-before-display-init": "out/first-device-boot/ufs-watchdog-dxe-macos-no-metacast-before-display-init/result.json",
+    "original_family_load_status": 0,
+    "panic_capture": {
+      "cold_entry_3_second_first_android_seconds": 30.91,
+      "display_stage_at_panic": 0,
+      "entered_xnu_panic_handler": true,
+      "fixed_probe": "out/first-device-boot/ufs-watchdog-dxe-macos-minimal-display-startup-panic-fixed/result.json",
+      "fixed_probe_first_android_seconds": 31.56,
+      "panic_message_captured": false,
+      "superseded_probe": "out/first-device-boot/ufs-watchdog-dxe-macos-minimal-display-startup-panic/result.json",
+      "superseded_probe_problem": "The unselected branch overwrote x3 before returning to the original handler. This result does not identify a panic."
+    },
+    "post_mod_load_reset_first_android_seconds": 32.77,
+    "post_mod_load_status": 0,
+    "scalar-after-display-allocation": "out/first-device-boot/ufs-watchdog-dxe-macos-scalar-after-display-allocation/result.json",
+    "scalar-after-display-console": "out/first-device-boot/ufs-watchdog-dxe-macos-scalar-after-display-console/result.json",
+    "scalar-before-display-console": "out/first-device-boot/ufs-watchdog-dxe-macos-scalar-before-display-console/result.json",
+    "scalar-before-display-console-call": "out/first-device-boot/ufs-watchdog-dxe-macos-scalar-before-display-console-call/result.json",
+    "scalar_display_compilation_advanced_boot": false,
+    "scalar_kernel_sha256": "90a14bf9e445df4a92cdbe2fe1f5644deb8bc72798b38f59e86979d334d968dd",
+    "scoped_exception_locations": [
+      "_native_legacy_display_probe",
+      "_PE_current_console"
+    ],
+    "scoped_exception_observed": false,
+    "validate-at-attach-after-display-allocation": "out/first-device-boot/ufs-watchdog-dxe-macos-validate-at-attach-after-display-allocation/result.json",
+    "validate-at-attach-after-early-display": "out/first-device-boot/ufs-watchdog-dxe-macos-validate-at-attach-after-early-display/result.json",
+    "validate-at-attach-kernel": "f7ebcac827f764d0d1de8ee8b128c893ec05819ed42c7c898d72038a31c6a754"
+  },
+  "display_mode_compatibility": {
+    "actual_desktop_observed": false,
+    "actual_mode_response_observed": true,
+    "block": 65,
+    "kernel_selector": 79,
+    "mode_logs": [
+      {
+        "boot_uuid": "57DD0A9F6EE44926986F6127475CCF40",
+        "library": "/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight",
+        "message": "[ Display:Mode       ]   current mode:   <CADisplayMode 3000 x 2120 internal_panel (fixed)>",
+        "pid": 146,
+        "process": "/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer",
+        "timestamp": "2026-11-17T16:39:12.629004800Z"
+      },
+      {
+        "boot_uuid": "57DD0A9F6EE44926986F6127475CCF40",
+        "library": "/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight",
+        "message": "[ Display:Mode       ]   preferred mode: <CADisplayMode 3000 x 2120 internal_panel (fixed)>",
+        "pid": 146,
+        "process": "/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer",
+        "timestamp": "2026-11-17T16:39:12.629005056Z"
+      },
+      {
+        "boot_uuid": "57DD0A9F6EE44926986F6127475CCF40",
+        "library": "/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight",
+        "message": "[ Display:Mode       ]   current mode:   <CADisplayMode 3000 x 2120 internal_panel (fixed)>",
+        "pid": 344,
+        "process": "/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer",
+        "timestamp": "2026-11-17T16:39:14.529564416Z"
+      },
+      {
+        "boot_uuid": "57DD0A9F6EE44926986F6127475CCF40",
+        "library": "/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight",
+        "message": "[ Display:Mode       ]   preferred mode: <CADisplayMode 3000 x 2120 internal_panel (fixed)>",
+        "pid": 344,
+        "process": "/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer",
+        "timestamp": "2026-11-17T16:39:14.529564672Z"
+      }
+    ],
+    "native_mode_events": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-current-display-mode/current-mode-session-events.json",
+    "original_opaque_signed_slot": 333,
+    "original_slot_discriminator": "0x09f0",
+    "original_userspace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keybag-buffer-lifetime/IOMobileFramebufferGetDigitalOutMode.txt",
+    "output_bytes": 44,
+    "prepared_gop_pixels": [
+      3000,
+      2120
+    ]
+  },
+  "display_wait": {
+    "board_patch": "patches/xnu/opd2404-display-wait-trace.patch",
+    "candidate_kernel_sha256": "b28c5e352b574d693466b99c2d711b810f4599ad2d39d01d0ccfd9f71382a72d",
+    "candidate_probe": "out/first-device-boot/ufs-watchdog-dxe-macos-display-wait/result.json",
+    "clocksyncd_exec_sample": 101,
+    "clocksyncd_pid": 154,
+    "symbols": "out/first-device-boot/ufs-watchdog-dxe-macos-display-wait/display-wait-symbols.json",
+    "timesync_interface_lookup_count": 0,
+    "timesync_mach_fallback_sample": 7,
+    "trace": "out/first-device-boot/ufs-watchdog-dxe-macos-display-wait/boot-trace.bin",
+    "user_wait_sample": 108,
+    "userspace_wait_verified": true,
+    "wait_symbol": "-[TSXDaemonServiceClient getSyncEntityManagerProxy]",
+    "windowserver_exec_sample": 70,
+    "windowserver_pid": 140
+  },
+  "dual_a520": {
+    "android_boot_id_after": "c9a52a31-e157-4b0d-ac58-c7499f9c2bb0",
+    "firmware_handoff": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-dual-a520/opd2404-uefi.log",
+    "kernel_trace_samples": 0,
+    "result": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-dual-a520/result.json",
+    "startup_ipi": "project ArmCpu GIC SGI 0"
+  },
+  "earlier_dxe_watchdog": {
+    "armed_in_board_dxe_by_design": true,
+    "build_succeeded": true,
+    "image": "out/ufs-100g/diagnostics/watchdog-dxe-boot/boot.img",
+    "image_sha256": "cc147d379fec19a3d5089c6f5ae085fe92bc80a3b4a9fe4fddc94c75545ea3b0",
+    "initial_boot_verification": {
+      "first_android_enumeration_after_seconds": 31.57,
+      "log": "out/first-device-boot/ufs-watchdog-dxe-after-platform-notify-init-iig/opd2404-uefi.log",
+      "receipt": "out/first-device-boot/ufs-watchdog-dxe-after-platform-notify-init-iig/result.json",
+      "reset_source": "PSCI checkpoint after IOSystemStateNotification::initialize",
+      "watchdog_armed_at_exit_boot_services_observed": true,
+      "watchdog_armed_in_board_dxe_observed": true,
+      "watchdog_expiry_observed": false
+    },
+    "manifest": "out/ufs-100g/diagnostics/watchdog-dxe-boot/boot.json",
+    "on_device_verified": true,
+    "refreshed_at_handoff_by_design": true,
+    "regular_boot_recovery": {
+      "first_android_enumeration_seconds": 82.91,
+      "first_crash_enumeration_seconds": 64.37,
+      "image_sha256": "cc147d379fec19a3d5089c6f5ae085fe92bc80a3b4a9fe4fddc94c75545ea3b0",
+      "log": "out/first-device-boot/ufs-watchdog-dxe-macos-iig/opd2404-uefi.log",
+      "receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-iig/result.json",
+      "sahara_reset": "out/first-device-boot/ufs-watchdog-dxe-macos-iig/sahara-reset.json",
+      "user_intervention_required": false
+    }
+  },
+  "evidence": [
+    "out/first-device-boot/preboot.json",
+    "out/first-device-boot/reboot-bootloader.json",
+    "out/first-device-boot/usb-before.json",
+    "out/first-device-boot/usb-port-recovery.json"
+  ],
+  "explicit_esp_and_kernel_header_verified": true,
+  "extended_compositor_window": {
+    "cause": "The existing TimeSync provider only enables for the original value 1.",
+    "corrected_profile_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-compositor-timesync/boot-trace.json",
+    "duration_flag": "opd2404-desktop-window-seconds=180",
+    "enable_flag": "opd2404-desktop-window=1",
+    "failed_profile_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-compositor-window/boot-trace.json",
+    "gop": {
+      "boot_stage": "254",
+      "client_pid": "150",
+      "copies": "0",
+      "frames": "0",
+      "prepare": "0",
+      "retirements": "0",
+      "swap_reason": "4",
+      "swaps": "2416",
+      "timesync_interface": "1",
+      "transfer_status": "ffffffff",
+      "transfers": "0",
+      "watchdog_refreshes": "21",
+      "watchdog_service": "1"
+    },
+    "gop_firmware_refresh_hz": 60,
+    "gop_logical_wake_source": "package/PadLegacyFramebufferPower.inc",
+    "gop_logical_wake_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-gop-logical-wake/boot-trace.json",
+    "graphics": {
+      "clients": "4:2",
+      "fence": "2424:2424",
+      "known_fence": "1"
+    },
+    "iomfb_api_power_panic": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-gop-power-client/xnu-panic.log",
+    "iomfb_api_power_stacks": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-gop-power-client/windowserver-main-stacks.json",
+    "iomfb_api_power_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-gop-power-client/boot-trace.json",
+    "iomfb_methods_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-display-methods/boot-trace.json",
+    "iomfb_notification_selector": 72,
+    "iomfb_notification_status": "00000000",
+    "iomfb_original_dispatch": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-windowserver-main/iomfb-dispatch-26C5035r.json",
+    "iomfb_power_return": "00000000",
+    "iomfb_request_power_result": "e00002c7",
+    "iomfb_request_power_selector": 12,
+    "iomfb_vsync_sent": 0,
+    "iomfb_vsync_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-gop-vsync/boot-trace.json",
+    "pre_vsync_notifications": 0,
+    "timesync_interface": 1,
+    "windowserver_main_gpu_progress": {
+      "clients": "6:3",
+      "fence": "16:16",
+      "known_fence": "1"
+    },
+    "windowserver_main_thread_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-windowserver-main/windowserver-main-stacks.json",
+    "windowserver_watchdog": {
+      "last_checkin_age_s": 40,
+      "pid": 142,
+      "replacement_pid": 693,
+      "uptime_s": 212.74852
+    }
+  },
+  "external_change_required": null,
+  "fastboot_screen_confirmed": true,
+  "fastboot_serial_observed": true,
+  "firmware_bytes": 2334720,
+  "firmware_device_record": "evidence/firmware-probe-device.json",
+  "firmware_files_evidence": "evidence/direct-ufs-firmware-files.json",
+  "firmware_gop_observed": true,
+  "firmware_image": "/root/unixnuPad/out/ufs-100g/diagnostics/watchdog-handoff-boot/boot.img",
+  "firmware_sha256": "35bb5047c57977b87df72b3fe93da9fab24d09707814fed6e182c9f047677cf8",
+  "firmware_ufs_observed": true,
+  "first_login_on_device": {
+    "account_update_completed": true,
+    "desktop_processes": {
+      "pids": {
+        "Dock": 539,
+        "Finder": 544,
+        "SetupAssistant": 0,
+        "UserAccountUpdater": 0,
+        "WindowServer": 159,
+        "loginwindow": 147
+      },
+      "sample": 208
+    },
+    "desktop_visible": false,
+    "gop_captured_frame": 48,
+    "gop_final_copies": 68,
+    "native_events": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-user-account-updater/session-launch-events.json",
+    "observed_scanout": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-user-account-updater/scanout.png"
+  },
+  "full_cpu_ram_verification": "evidence/opd2404-full-cpu-ram.json",
+  "goal": "Enter the actual macOS desktop on OPD2404 with native 16 KiB CPU pages, using only board adaptation and project runtime facilities.",
+  "goal_turn_audit": {
+    "consecutive_goal_turns_with_usb_blocker": 0,
+    "current_turn": "progress",
+    "previous_turn": "progress"
+  },
+  "gpt_applied": true,
+  "gpt_host_artifacts_verified": true,
+  "headless_entry_record": "evidence/entry-page-reset-build.json",
+  "host_port_power_switching": "Host root hub reports no port power switching. Software disable/enable was previously ineffective.",
+  "host_recovery": {
+    "android_result": "out/first-device-boot/ufs-watchdog-dxe-macos-host-recovery/result.json",
+    "independent_recovery_acknowledgement_verified": false,
+    "operation": "Bound Gunyah watchdog and Sahara recovery",
+    "record": "out/first-device-boot/ufs-watchdog-dxe-macos-host-recovery/sahara-reset.json",
+    "result": "Sahara reset acknowledged; Android then completed boot through the same serial.",
+    "resume_after_timeout": {
+      "initial_usb_route": "1-4",
+      "new_boot_sent": false,
+      "receipt": "out/first-device-boot/ufs-watchdog-native-16k-after-platform-notify-init-iig-resume/result.json",
+      "same_tablet_reappeared": false,
+      "script": "scripts/run_pad_firmware_probe.py"
+    },
+    "systemd_template": "systemd/unixnupad-watchdog-recovery@.service",
+    "udev_rule": "systemd/90-unixnupad-watchdog.rules"
+  },
+  "image_install_progress": "out/ufs-100g/install.json",
+  "init_fault": {
+    "cache_slide": "0x13c64000",
+    "caller_pointer_mask": "0x7ffffffffff8",
+    "class_symbol_evidence": "out/first-device-boot/ufs-watchdog-dxe-macos-init-fault/fault-class-address.txt",
+    "disassembly": "out/first-device-boot/ufs-watchdog-dxe-macos-init-fault/fault-caller-disassembly.txt",
+    "esr": "0x92000004",
+    "far": "0x21820155cbd8",
+    "image": "/usr/lib/libobjc.A.dylib",
+    "matching_symbol": "_OBJC_METACLASS_$_NSObject",
+    "panic": "out/first-device-boot/ufs-watchdog-dxe-macos-init-fault/xnu-panic.log",
+    "pc": "0x19406d3ec",
+    "strip_to_39_bits_and_unslide": "0x1ed8f8bd8",
+    "symbol": "realizeClassWithoutSwift",
+    "unslid_pc": "0x1804093ec"
+  },
+  "inline_metal_lowering": {
+    "desktop_sessions": [
+      {
+        "pids": {
+          "Dock": 0,
+          "Finder": 0,
+          "SetupAssistant": 0,
+          "WindowServer": 126,
+          "loginwindow": 122
+        },
+        "sample": 105
+      },
+      {
+        "pids": {
+          "Dock": 0,
+          "Finder": 0,
+          "SetupAssistant": 0,
+          "WindowServer": 0,
+          "loginwindow": 122
+        },
+        "sample": 180
+      },
+      {
+        "pids": {
+          "Dock": 0,
+          "Finder": 0,
+          "SetupAssistant": 0,
+          "WindowServer": 254,
+          "loginwindow": 122
+        },
+        "sample": 191
+      }
+    ],
+    "desktop_verified": false,
+    "flags": 2,
+    "gop": {
+      "boot_stage": "254",
+      "client_pid": "254",
+      "copies": "5",
+      "frames": "0",
+      "prepare": "10",
+      "retirements": "5",
+      "swap_reason": "0",
+      "swaps": "5",
+      "timesync_interface": "1",
+      "transfer_status": "00000000",
+      "transfers": "5",
+      "watchdog_refreshes": "21",
+      "watchdog_service": "1"
+    },
+    "gpu": {
+      "clients": "6:4",
+      "fence": "88:88",
+      "known_fence": "1"
+    },
+    "last_screen": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-inline-lowering/scanout.png",
+    "loginwindow_latest_stack": {
+      "frames": [
+        {
+          "pc": "0x181aeea70",
+          "symbol": "_kevent_id + 8",
+          "unslid": "0x18054aa70"
+        },
+        {
+          "pc": "0x186b5cb84",
+          "symbol": "__dispatch_kq_poll + 216",
+          "unslid": "0x1855b8b80"
+        },
+        {
+          "pc": "0x186b5d560",
+          "symbol": "__dispatch_event_loop_wait_for_ownership + 380",
+          "unslid": "0x1855b955c"
+        },
+        {
+          "pc": "0x186b497dc",
+          "symbol": "___DISPATCH_WAIT_FOR_QUEUE__ + 428",
+          "unslid": "0x1855a57d8"
+        },
+        {
+          "pc": "0x186b49328",
+          "symbol": "__dispatch_sync_f_slow + 140",
+          "unslid": "0x1855a5324"
+        },
+        {
+          "pc": "0x1b6afc4bc",
+          "symbol": "-[SUHelperProxy isAuthorizedForRights:] + 124",
+          "unslid": "0x1b55584b8"
+        },
+        {
+          "pc": "0x1c1127884",
+          "symbol": "+[SUOSUMacBuddyController updateFromFactoryVersionRequired:withError:] + 88",
+          "unslid": "0x1bfb83880"
+        },
+        {
+          "pc": "0x1a8111960",
+          "symbol": "-[SASoftwareUpdateManager requiresDeferredMandatoryUpdate] + 200",
+          "unslid": "0x1a6b6d95c"
+        },
+        {
+          "pc": "0x1a810a7d0",
+          "symbol": "-[SALaunchController launchReason] + 168",
+          "unslid": "0x1a6b667cc"
+        },
+        {
+          "pc": "0x1a810a710",
+          "symbol": "-[SALaunchController needsToRun] + 140",
+          "unslid": "0x1a6b6670c"
+        },
+        {
+          "pc": "0x1045d893c"
+        },
+        {
+          "pc": "0x1045c3f84"
+        },
+        {
+          "pc": "0x1045c0fa8"
+        },
+        {
+          "pc": "0x1045c0c10"
+        }
+      ],
+      "hint": 16,
+      "name": "loginwindow",
+      "pid": 122,
+      "sample": 212,
+      "slide": "0x15a4000",
+      "state": "0x1",
+      "thread": "0x203"
+    },
+    "runtime_granules": [
+      {
+        "tcr_el1": "0x800226519a511",
+        "tg0": 2,
+        "tg1": 1
+      }
+    ],
+    "trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-inline-lowering/boot-trace.json"
+  },
+  "installed_dram_gib": 16,
+  "iouserresources_matching": {
+    "board_patch": "patches/xnu/opd2404-dockchannel-match.patch",
+    "boot_stage": -1,
+    "candidate_kernel_sha256": "1e3cdf28fdf270b0b74221ba08410d1b7890002a8b084de126fca08892b2f0bb",
+    "candidate_log": "out/first-device-boot/ufs-watchdog-dxe-macos-software-aes/boot-trace.bin",
+    "candidate_probe": "out/first-device-boot/ufs-watchdog-dxe-macos-dockchannel-match/result.json",
+    "causal_change_verified": true,
+    "exact_candidate_verified": true,
+    "gop_copies": 0,
+    "gop_frames": 0,
+    "gop_retirements": 0,
+    "original_driverkit_personality": "out/first-device-boot/ufs-watchdog-dxe-macos-software-aes/driverkit-dockchannel-match.json",
+    "panic": "out/first-device-boot/ufs-watchdog-dxe-macos-software-aes/xnu-panic.log",
+    "physical_result": "out/first-device-boot/ufs-watchdog-dxe-macos-dockchannel-match/boot-trace.json",
+    "selection_sample": 114,
+    "source": "sources/xnu-ac9718fb1af618d5ce8678d0dc6e8a58f252216f/iokit/Kernel/IOService.cpp",
+    "watchdog_refreshes": 12,
+    "watchdog_service": 1
+  },
+  "kernel_abi_repaired": "evidence/direct-ufs-kernel-abi.json",
+  "kernel_bootstrap_alignment": "evidence/direct-ufs-bootstrap-l2.json",
+  "keybag_configuration": {
+    "configuration_selector_observed": false,
+    "desktop_processes": {
+      "Dock": 0,
+      "Finder": 0,
+      "SetupAssistant": 0,
+      "WindowServer": 405,
+      "loginwindow": 387
+    },
+    "original_session_logs": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keybag-configuration/session-login-errors.json",
+    "panic": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keybag-configuration/xnu-panic.log",
+    "retired_frames": 6,
+    "scanout": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keybag-configuration/scanout.png",
+    "trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keybag-configuration/boot-trace.json"
+  },
+  "keystore_out_of_line": {
+    "android_boot_id_after": "259ec2d8-34ca-495e-ab72-6739e1bd67fc",
+    "native_panic": true,
+    "observed_vnodes": {
+      "allocated": 15557,
+      "dead": 0,
+      "desired": 227423,
+      "free": 9318,
+      "peak_allocated": 15557,
+      "sample": 121
+    },
+    "panic": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-macos-vnode-budget/xnu-panic.log",
+    "panic_symbols": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-macos-vnode-budget/panic-stack-symbols.json",
+    "physical_scanout": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-macos-vnode-budget/scanout.png",
+    "stable_authd_pid": 182,
+    "successor_android_boot_id": "ea7e0967-85ff-4e93-b6a9-d263d00454d3",
+    "successor_exits": [
+      {
+        "namespace": 0,
+        "pid": 245,
+        "process": "SecurityAgent",
+        "reason": 0,
+        "sample": 147,
+        "status": 0
+      },
+      {
+        "namespace": 20,
+        "pid": 145,
+        "process": "WindowServer",
+        "reason": 1,
+        "sample": 151,
+        "status": 9
+      },
+      {
+        "namespace": 0,
+        "pid": 136,
+        "process": "loginwindow",
+        "reason": 0,
+        "sample": 152,
+        "status": 0
+      },
+      {
+        "namespace": 20,
+        "pid": 330,
+        "process": "WindowServer",
+        "reason": 1,
+        "sample": 212,
+        "status": 9
+      },
+      {
+        "namespace": 0,
+        "pid": 329,
+        "process": "loginwindow",
+        "reason": 0,
+        "sample": 212,
+        "status": 0
+      },
+      {
+        "namespace": 0,
+        "pid": 350,
+        "process": "SecurityAgent",
+        "reason": 0,
+        "sample": 221,
+        "status": 0
+      }
+    ],
+    "successor_panic_observed": false,
+    "successor_scanout": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keybag-buffer-lifetime/scanout.png",
+    "successor_vnodes": {
+      "allocated": 25377,
+      "dead": 0,
+      "desired": 227423,
+      "free": 16068,
+      "peak_allocated": 25377,
+      "sample": 225
+    },
+    "trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-macos-vnode-budget/boot-trace.json",
+    "validated_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keybag-buffer-lifetime/boot-trace.json"
+  },
+  "keystore_state": {
+    "android_boot_id_after": "066d48eb-564c-4a2d-b881-9e44672cae2d",
+    "calls": 138,
+    "client_abi": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keystore-state/applekeystore-active-selector-paths.txt",
+    "desktop_pids": {
+      "Dock": 0,
+      "Finder": 0,
+      "SetupAssistant": 0,
+      "WindowServer": 625,
+      "loginwindow": 1018
+    },
+    "exit_records": [
+      {
+        "namespace": 20,
+        "pid": 142,
+        "process": "WindowServer",
+        "reason": 1,
+        "sample": 176,
+        "status": 9
+      },
+      {
+        "namespace": 0,
+        "pid": 131,
+        "process": "loginwindow",
+        "reason": 0,
+        "sample": 187,
+        "status": 0
+      },
+      {
+        "namespace": 0,
+        "pid": 723,
+        "process": "loginwindow",
+        "reason": 0,
+        "sample": 209,
+        "status": 0
+      }
+    ],
+    "graphics_fences_retired": 549,
+    "observed_successful_selectors": [
+      0,
+      7,
+      10,
+      11,
+      17
+    ],
+    "observed_unsupported_selectors": [
+      31,
+      74,
+      78
+    ],
+    "physical_frame_copies": 6,
+    "physical_scanout": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keystore-state/scanout.png",
+    "trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keystore-state/boot-trace.json",
+    "windowserver_spin": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keystore-state/data-crash/WindowServer_2026-11-17-084216_MacBook-Pro.userspace_watchdog_timeout.spin"
+  },
+  "last_boot_trace_observation": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-black-screen-replay/boot-trace.json",
+  "last_device_operation": {
+    "argv": [
+      "adb",
+      "-s",
+      "e04f9d16",
+      "shell",
+      "-T",
+      "getprop ro.product.model; getprop ro.boot.serialno; getprop sys.boot_completed; cat /proc/sys/kernel/random/boot_id"
+    ],
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "OPD2404\ne04f9d16\n1\n2ff784a6-12b7-4fc4-b972-c8ab7cdfdb63\n"
+  },
+  "last_observed_usb_path": "1-4",
+  "latest_connection": "out/first-device-boot/ufs-watchdog-dxe-macos-ufs-transport-smmu-handoff/result.json",
+  "latest_fastboot_probe": "out/first-device-boot/fastboot-recovered/result.json",
+  "latest_launchd_exit": {
+    "launchd_early_boot_complete": true,
+    "namespace": 2,
+    "panic": "out/first-device-boot/ufs-watchdog-dxe-macos-init-abort/xnu-panic.log",
+    "signal": 6,
+    "unwind_error": 0
+  },
+  "latest_probe": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-black-screen-resident/result.json",
+  "latest_probe_bound_android_recovered": false,
+  "latest_probe_resume": "out/first-device-boot/ufs-watchdog-dxe-macos-init-tcr-resume/result.json",
+  "latest_reconnected_android": {
+    "android_boot_id": "679f05db-bc5a-4388-a193-151139e11091",
+    "checked_at": "2026-11-19T02:59:16.687555+00:00",
+    "device_model": "OPD2404",
+    "serial": "e04f9d16",
+    "sys_boot_completed": true,
+    "usb_port": "1-4"
+  },
+  "latest_usb_events": "out/first-device-boot/fastboot-recovered/usb-events.log",
+  "latest_verified_checkpoint": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-session-exits/boot-trace.json",
+  "latest_watchdog_recovery": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-cp-staged/result.json",
+  "launchd_exec_observed": true,
+  "linux_iig_abi": {
+    "compiler_builtin_available": false,
+    "confirmation": {
+      "first_android_enumeration_after_seconds": 31.57,
+      "log": "out/first-device-boot/ufs-watchdog-dxe-after-platform-notify-init-iig/opd2404-uefi.log",
+      "receipt": "out/first-device-boot/ufs-watchdog-dxe-after-platform-notify-init-iig/result.json",
+      "reset_source": "PSCI checkpoint after IOSystemStateNotification::initialize",
+      "watchdog_armed_at_exit_boot_services_observed": true,
+      "watchdog_armed_in_board_dxe_observed": true,
+      "watchdog_expiry_observed": false
+    },
+    "diagnostic_boot": "out/first-device-boot/ufs-watchdog-native-16k-after-platform-notify-init-iig/result.json",
+    "fixed_create_impl": "0xfffffff00c1f1a5c",
+    "fixed_dispatch_call": "0xfffffff00c0f5e08",
+    "fixed_kernel_sha256": "72b0650924929957cc4d3c0ddb8c807ffe3ff89460b4c1c32666eca360073a09",
+    "iorpc_handler_tag": "0xbcad",
+    "kernel_generator_adapter": "scripts/pad_kernel_iig.py",
+    "kernel_sha256": "f6b8fa77cf5e55a12732d071e0521450f26952fb42f68bf59b22279ebfb88510",
+    "member_tag": "0xa2a5",
+    "runtime_repair_verified": true
+  },
+  "live_user_va_geometry": {
+    "diagnostic_cpus": 1,
+    "diagnostic_ufs_polling": true,
+    "native_cpu_page_bytes": 16384,
+    "tcr_el1": "0x800226519a511",
+    "tg0": 2,
+    "tg1": 1,
+    "trace": "out/first-device-boot/ufs-watchdog-dxe-macos-user-va/xnu-boot.log",
+    "ttbr0_va_bits": 47,
+    "ttbr1_va_bits": 39
+  },
+  "lockdown_mode_sysctl_gap": {
+    "candidate_kernel_sha256": "1fff659009eb1ce87d03091b062628fe5ddf473b7cc0596d51c51c47ebd9b7cd",
+    "change": "OPD2404 read-only 64-bit sysctl returning the existing kernel lockdown mode state.",
+    "existing_oid": "security.mac.lockdown_mode_state",
+    "kernel_provider": "bsd/kern/lockdown_mode.c",
+    "launchd_caller": "out/first-device-boot/ufs-watchdog-dxe-macos-init-abort/launchd-abort-caller.txt",
+    "libsystem_darwin_disassembly": "out/first-device-boot/ufs-watchdog-dxe-macos-init-abort/launchd-abort-cache-disassembly.txt",
+    "patch": "patches/xnu/opd2404-lockdown-state-abi.patch",
+    "repair_attempt": "out/first-device-boot/ufs-watchdog-dxe-macos-lockdown-state/result.json",
+    "runtime_evidence": "out/first-device-boot/ufs-watchdog-dxe-macos-lockdown-state/boot-trace.json",
+    "runtime_repair_verified": true,
+    "scope": "Compatibility between the UniXNU selected XNU source and original macOS 26C5035r libsystem_darwin",
+    "stack": "out/first-device-boot/ufs-watchdog-dxe-macos-init-abort/launchd-abort-symbols.txt",
+    "sysctl_name_from_cache": "out/first-device-boot/ufs-watchdog-dxe-macos-init-abort/launchd-lockdown-query-strings.txt",
+    "userspace_oid": "security.mac.lockdown_mode_state_public",
+    "userspace_result_bytes": 8
+  },
+  "login_peer_identity": {
+    "authorization_status": -60008,
+    "authorization_status_name": "errAuthorizationInternal",
+    "decoded_xpc_status": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keystore-state/xpc-peer-identity.json",
+    "latest_cross_peer_lookup_errors_observed": false,
+    "latest_launchd_events": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-login-peer-lookup/authd-launchd-neighbours.json",
+    "latest_native_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-login-peer-lookup/login-peer-resolved-events.json",
+    "native_loginwindow_pid": 136,
+    "observed_platform_signature": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keystore-state/SecurityAgent-original-signature.txt",
+    "original_arm64e_cdhash": "5ae1fea9249028bcb402523f449e36bdfaaf1db6",
+    "original_authenticated_console": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keybag-buffer-lifetime/latest-login-events.json",
+    "original_log_events": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keystore-state/session-latest-auth-related.json",
+    "original_root_trust_cache": "out/build/ipsw/26C5035r/141-22233-021.dmg.aea.trustcache",
+    "payload_trust_bundle": "out/gpu-a750-inputs/linux-metal-metallib/owner-trust.bundle",
+    "required_identity": "identifier \"com.apple.SecurityAgent\" and anchor apple",
+    "stable_authd_pid": 182,
+    "xpc_status": -67065,
+    "xpc_status_name": "errSecCSNoSuchCode"
+  },
+  "long_session_360s": {
+    "desktop_sessions": [
+      {
+        "pids": {
+          "Dock": 0,
+          "Finder": 0,
+          "SetupAssistant": 0,
+          "WindowServer": 138,
+          "loginwindow": 131
+        },
+        "sample": 103
+      },
+      {
+        "pids": {
+          "Dock": 0,
+          "Finder": 0,
+          "SetupAssistant": 0,
+          "WindowServer": 0,
+          "loginwindow": 437
+        },
+        "sample": 136
+      },
+      {
+        "pids": {
+          "Dock": 0,
+          "Finder": 0,
+          "SetupAssistant": 0,
+          "WindowServer": 442,
+          "loginwindow": 437
+        },
+        "sample": 142
+      },
+      {
+        "pids": {
+          "Dock": 0,
+          "Finder": 0,
+          "SetupAssistant": 0,
+          "WindowServer": 442,
+          "loginwindow": 856
+        },
+        "sample": 164
+      },
+      {
+        "pids": {
+          "Dock": 0,
+          "Finder": 0,
+          "SetupAssistant": 0,
+          "WindowServer": 0,
+          "loginwindow": 856
+        },
+        "sample": 175
+      },
+      {
+        "pids": {
+          "Dock": 0,
+          "Finder": 0,
+          "SetupAssistant": 0,
+          "WindowServer": 981,
+          "loginwindow": 856
+        },
+        "sample": 181
+      },
+      {
+        "pids": {
+          "Dock": 0,
+          "Finder": 0,
+          "SetupAssistant": 0,
+          "WindowServer": 981,
+          "loginwindow": 1596
+        },
+        "sample": 208
+      },
+      {
+        "pids": {
+          "Dock": 0,
+          "Finder": 0,
+          "SetupAssistant": 0,
+          "WindowServer": 1608,
+          "loginwindow": 1596
+        },
+        "sample": 214
+      }
+    ],
+    "desktop_verified": false,
+    "gop": {
+      "boot_stage": "254",
+      "client_pid": "1608",
+      "copies": "12",
+      "frames": "0",
+      "prepare": "24",
+      "retirements": "12",
+      "swap_reason": "0",
+      "swaps": "12",
+      "timesync_interface": "1",
+      "transfer_status": "00000000",
+      "transfers": "12",
+      "watchdog_refreshes": "42",
+      "watchdog_service": "1"
+    },
+    "gpu": {
+      "clients": "16:15",
+      "fence": "646:646",
+      "known_fence": "1"
+    },
+    "log": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-long-session/data-crash/install.log",
+    "runtime_granules": [
+      {
+        "tcr_el1": "0x800226519a511",
+        "tg0": 2,
+        "tg1": 1
+      }
+    ],
+    "scanout": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-long-session/scanout.png",
+    "watchdog": [
+      {
+        "pid": 442,
+        "report": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-long-session/data-crash/WindowServer-2026-11-17-084257.ips",
+        "termination": {
+          "code": 1,
+          "details": [
+            "(1 monitored services unresponsive): checkin with service: WindowServer (0 induced crashes) returned not alive with context:",
+            "unresponsive work processor(s): WindowServer main thread is_alive_func returned unhealthy : 0x1|3:3:0|00080000:34065000:00842022",
+            "40 seconds since last successful checkin, 9 total successful checkins since 190 seconds ago"
+          ],
+          "flags": 0,
+          "indicator": "monitoring timed out for service",
+          "namespace": "WATCHDOG"
+        },
+        "uptime_seconds": 250
+      },
+      {
+        "pid": 981,
+        "report": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-long-session/data-crash/WindowServer-2026-11-17-084438.ips",
+        "termination": {
+          "code": 1,
+          "details": [
+            "(1 monitored services unresponsive): checkin with service: WindowServer (0 induced crashes) returned not alive with context:",
+            "is_alive_func returned unhealthy : 0x1|3:3:0|04064200:34065000:00842022",
+            "40 seconds since last successful checkin, 14 total successful checkins since 290 seconds ago"
+          ],
+          "flags": 0,
+          "indicator": "monitoring timed out for service",
+          "namespace": "WATCHDOG"
+        },
+        "uptime_seconds": 350
+      }
+    ]
+  },
+  "macos_vnode_pressure": "evidence/macos-vnode-pressure.json",
+  "metal_linux_runtime": {
+    "board_payload_integration_pending": false,
+    "bridge_archive_metadata": ".cache/pad-metal-linux/tree/build/adreno-metal-bridge/macos27/libadreno_metal_bridge.a.json",
+    "bridge_archive_sha256": "be23e72122fb654ff8af1985c5ff2873f0c3a8798ae31823f00f6cb679e980e0",
+    "bridge_archive_verified": true,
+    "bridge_compile_log": ".cache/pad-metal-linux/tree/build/adreno-metal-bridge/build-macos27.log",
+    "bundle_arm64e_chained_pointer_format": 12,
+    "component_revision": "8c7f9502de593c04a1003690f4a9441fe88551e8",
+    "host_payload_integration_verified": true,
+    "host_plugin_link_and_signature_verified": true,
+    "host_turnip_built": true,
+    "kernel_gpu_service_pending": false,
+    "linker_backend": "LLVM ld64.lld-24, signed LLVM APT snapshot 51d7f08b16b6",
+    "payload_build_receipt": "out/gpu-a750-inputs/linux-metal-payload/boot-payload-build.json",
+    "payload_inputs": "out/gpu-a750-inputs/linux-metal-payload/build.json",
+    "physical_gpu_service_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-metal-hfi-poc/boot-trace.json",
+    "physical_windowserver_presentation_verified": false,
+    "plugin_build_metadata": "out/gpu-a750-inputs/linux-metal-plugin-build.json",
+    "runtime_build_verified": true,
+    "rust": "isolated Rust 1.98.0 with rust-src in .cache/pad-metal-linux",
+    "scope": "Linux cross-build of the pinned existing AdrenoMetal macOS bridge and bundle",
+    "sdk": "workspace arm64e compiler and original macOS SDK inputs",
+    "sdk_extracted": "Apple CLTools macOS 27.2 SDK in .cache/pad-metal-linux/sdk-extract",
+    "sdk_verification_receipt": "out/gpu-a750-inputs/linux-macos-sdk-verification.json",
+    "translator_revision": "46e7cc96a284150bdf19b4a6a7890b0a8bc0ef71"
+  },
+  "native_ufs_checkpoints": {
+    "after-inherited-host-bringup": "out/first-device-boot/ufs-watchdog-dxe-macos-inherited-smmu-after-host-bringup/result.json",
+    "after-inherited-ufs-attach": "out/first-device-boot/ufs-watchdog-dxe-macos-inherited-smmu-after-attach/result.json",
+    "after-root-mount": "out/first-device-boot/ufs-watchdog-dxe-macos-inherited-smmu-after-root-mount/result.json",
+    "after-smmu": "out/first-device-boot/ufs-watchdog-dxe-macos-ufs-transport-after-smmu/result.json",
+    "after-ufs-attach": "out/first-device-boot/ufs-watchdog-dxe-macos-rtc-readiness-after-ufs-attach/result.json",
+    "after-ufs-host-bringup": "out/first-device-boot/ufs-watchdog-dxe-macos-ufs-transport-after-host-bringup/result.json",
+    "before-root-mount": "out/first-device-boot/ufs-watchdog-dxe-macos-inherited-smmu-before-root-mount/result.json",
+    "before-root-selection": "out/first-device-boot/ufs-watchdog-dxe-macos-inherited-smmu-before-root-selection/result.json",
+    "before-smmu": "out/first-device-boot/ufs-watchdog-dxe-macos-ufs-transport-before-smmu/result.json",
+    "before-ufs-attach": "out/first-device-boot/ufs-watchdog-dxe-macos-rtc-readiness-before-ufs-attach/result.json",
+    "before-ufs-data-start": "out/first-device-boot/ufs-watchdog-dxe-macos-rtc-readiness-before-ufs-data-start/result.json",
+    "before-ufs-host-bringup": "out/first-device-boot/ufs-watchdog-dxe-macos-ufs-transport-before-host-bringup/result.json",
+    "before-ufs-source-create": "out/first-device-boot/ufs-watchdog-dxe-macos-rtc-readiness-before-ufs-source-create/result.json",
+    "guarded-normal-after-smmu-fix": "out/first-device-boot/ufs-watchdog-dxe-macos-inherited-smmu-normal/result.json",
+    "smmu-conflict": "out/first-device-boot/ufs-watchdog-dxe-macos-ufs-transport-smmu-conflict/result.json",
+    "smmu-panic": "out/first-device-boot/ufs-watchdog-dxe-macos-ufs-transport-smmu-panic/result.json"
+  },
+  "observed_at": "2026-11-18T15:42:14.171953+00:00",
+  "owner_desktop_data": {
+    "bytes_written": 611319808,
+    "desktop_verified": false,
+    "install_receipt": "out/ufs-100g/desktop-data-setup/data-install.json",
+    "local_account": "unixnu",
+    "partition": "/dev/block/sda17",
+    "prepared_profile": "out/ufs-100g/desktop-data-setup/desktop-data.apfs.json",
+    "prior_account_count": 0,
+    "prior_complete_backup": "out/ufs-100g/desktop-data-setup/device-data.apfs",
+    "profile_policy": "Existing UniXNU macOS Data seed account and automatic login",
+    "serial": "e04f9d16",
+    "session_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-login-session/boot-trace.json",
+    "verified_write_ranges": 78
+  },
+  "partition_plan": "evidence/ufs-100g-plan.json",
+  "partition_write_performed": true,
+  "payload_artifacts": "evidence/direct-ufs-payload-build.json",
+  "physical_boot_observed": true,
+  "physical_firmware_code_observed": true,
+  "physical_xnu_entry_observed": true,
+  "platform_checkpoints": {
+    "after-platform-install": "out/first-device-boot/ufs-watchdog-native-16k-after-platform-install/result.json",
+    "after-platform-mapper": "out/first-device-boot/ufs-watchdog-native-16k-after-platform-mapper/result.json",
+    "after-platform-notify-create": "out/first-device-boot/ufs-watchdog-native-16k-after-platform-notify-create/result.json",
+    "after-platform-notify-init": "out/first-device-boot/ufs-watchdog-native-16k-after-platform-notify-init/result.json",
+    "after-platform-ranges": "out/first-device-boot/ufs-watchdog-native-16k-after-platform-ranges/result.json",
+    "before-platform-install": "out/first-device-boot/ufs-watchdog-native-16k-before-platform-install/result.json",
+    "before-platform-notify-create": "out/first-device-boot/ufs-watchdog-native-16k-before-platform-notify-create/result.json",
+    "before-platform-notify-init": "out/first-device-boot/ufs-watchdog-native-16k-before-platform-notify-init/result.json",
+    "platform-entry": "out/first-device-boot/ufs-watchdog-native-16k-platform-entry/result.json",
+    "platform-match-worker": "out/first-device-boot/ufs-watchdog-native-16k-platform-match-worker/result.json",
+    "platform-pm-entry": "out/first-device-boot/ufs-watchdog-native-16k-platform-pm-entry/result.json",
+    "platform-power-domain-start": "out/first-device-boot/ufs-watchdog-native-16k-platform-power-domain-start/result.json",
+    "platform-probe-candidates": "out/first-device-boot/ufs-watchdog-native-16k-platform-probe-candidates/result.json",
+    "platform-selected-driver": "out/first-device-boot/ufs-watchdog-native-16k-platform-selected-driver/result.json",
+    "platform-start-candidate": "out/first-device-boot/ufs-watchdog-native-16k-platform-start-candidate/result.json",
+    "platform-uuid-crypto-state": "out/first-device-boot/ufs-watchdog-native-16k-platform-uuid-crypto-state/result.json"
+  },
+  "pmgr_nub_dispatch": {
+    "board_build_fix": "scripts/build_pad_pmgr.py",
+    "call_address_before_repair": "0xfffffff0098ebc34",
+    "canonical_boot_attempt": "out/first-device-boot/ufs-watchdog-dxe-macos-pmgr-queries/result.json",
+    "canonical_kernel_sha256": "7b989b10b208abc17aff654d2f95b2442868e4365829c9a2865f50437f389924",
+    "first_android_enumeration_seconds": 31.57,
+    "hardware_repair_verified": true,
+    "old_target": "PadPlatformPower::padGuard18412 -> unavailable(370)",
+    "original_callback": "ApplePMGR::inBringupMode()",
+    "original_read_only_query_slots": [
+      343,
+      370,
+      400
+    ],
+    "pointer_discriminator": "0xbc0e",
+    "post_ufs_attempt": "out/first-device-boot/ufs-watchdog-dxe-macos-pmgr-queries-after-ufs-attach/result.json",
+    "published_observation_value": 2,
+    "slot": 370,
+    "success_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-pmgr-queries-after-bsd-pmgr/result.json",
+    "vtable_offset": "0xb90"
+  },
+  "post_pmgr_checkpoints": {
+    "after-bsd-iokit-time": "out/first-device-boot/ufs-watchdog-dxe-macos-pmgr-queries-after-bsd-iokit-time/result.json",
+    "after-bsd-rtc-wait": "out/first-device-boot/ufs-watchdog-dxe-macos-pmgr-queries-after-bsd-rtc-wait/result.json",
+    "before-ufs-attach": "out/first-device-boot/ufs-watchdog-dxe-macos-pmgr-queries-before-ufs-attach/result.json"
+  },
+  "prepared_next_firmware": {
+    "active_return": {
+      "image": "out/ufs-100g/diagnostics/ufs-active-return/boot.img",
+      "manifest": "out/ufs-100g/diagnostics/ufs-active-return/boot.json",
+      "temporary_boot_observed": true
+    },
+    "descriptor_return": {
+      "delay_seconds": {
+        "dxe_exception": 8,
+        "error": 4,
+        "stock_assertion": 14,
+        "success": 0
+      },
+      "image": "out/ufs-100g/diagnostics/ufs-descriptor-return/boot.img",
+      "manifest": "out/ufs-100g/diagnostics/ufs-descriptor-return/boot.json",
+      "sha256": "83ae4e7e9179ab13631c2229c82ee7f98c625fbeb19aa37f9706a55d26e6ffda",
+      "temporary_boot_observed": true
+    },
+    "gpt_read_after_settle": {
+      "follows_project_storage_resume_delay": "sources/ShengUfs/NativeUfs.cpp:1448",
+      "image": "out/ufs-100g/diagnostics/ufs-ready-settle/boot.img",
+      "manifest": "out/ufs-100g/diagnostics/ufs-ready-settle/boot.json",
+      "temporary_boot_observed": true
+    },
+    "gpt_read_bounded": {
+      "image": "out/ufs-100g/diagnostics/ufs-ready-bounded/boot.img",
+      "manifest": "out/ufs-100g/diagnostics/ufs-ready-bounded/boot.json",
+      "temporary_boot_observed": true
+    },
+    "tur_return_bounded": {
+      "image": "out/ufs-100g/diagnostics/ufs-tur-return/boot.img",
+      "manifest": "out/ufs-100g/diagnostics/ufs-tur-return/boot.json",
+      "temporary_boot_observed": true
+    }
+  },
+  "prepared_next_kernel_checkpoint": {
+    "installed": false,
+    "manifest": "evidence/direct-ufs-before-display-console-call-build.json",
+    "name": "before-display-console-call",
+    "payload": "out/ufs-100g/unixnu-boot-before-display-console-call.fat"
+  },
+  "prepared_user_va_candidate": {
+    "device_boot": "out/first-device-boot/ufs-watchdog-dxe-macos-user-va/result.json",
+    "linked_geometry": "out/ufs-100g/user-va-candidate/linked-geometry.json",
+    "patch": "patches/xnu/opd2404-user-va.patch",
+    "payload": "out/ufs-100g/user-va-candidate/payload-build.json",
+    "physical_boot_verified": true
+  },
+  "references": [
+    "https://wiki.oddsolutions.us/devices/caihong/install/variant1/",
+    "https://source.android.com/docs/setup/test/running#unlock-the-bootloader"
+  ],
+  "requested_next_action": "Observe the current release's real AppleKeyStoreState calls and authenticated desktop session.",
+  "requested_storage_gib": 100,
+  "root_mount_observed": true,
+  "rtc_readiness": {
+    "board_patch": "patches/xnu/opd2404-rtc-readiness.patch",
+    "canonical_kernel_sha256": "558fabed84f2422d8c6aaa20cdc4580124a47004b859f95c330e1929a0ac244a",
+    "first_android_enumeration_seconds": 31.58,
+    "hardware_repair_verified": true,
+    "last_pre_fix_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-pmgr-queries-after-bsd-rtc-wait/result.json",
+    "macos_adt_rtc_node_present": false,
+    "macos_hardware_rtc_qualified": false,
+    "stock_android_rtc": "rtc-pm8xxx c42d000.qcom,spmi:qcom,pmk8550@0:rtc@6100",
+    "stock_rtc_hctosys": true,
+    "success_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-rtc-readiness-before-ufs-attach/result.json"
+  },
+  "runtime_16k_observed": true,
+  "runtime_page_probe": "/root/unixnuPad/out/ufs-100g/diagnostics/watchdog-handoff-protect/boot.img",
+  "saved_state_fault": {
+    "android_first_usb_seconds": 33.68,
+    "classification": "Saved-state ESR exception class selected the five-second PSCI reset. Android first enumerated after 33.68 seconds, within 0.12 seconds of the calibrated expectation. No Sahara crash enumeration occurred.",
+    "format_identification": "out/first-device-boot/ufs-watchdog-dxe-macos-panic-format-1/panic-identification.json",
+    "meaning": "Data abort taken without a change of exception level",
+    "native_esr_class": "0x25",
+    "pc_probe": "out/first-device-boot/ufs-watchdog-dxe-macos-panic-pc-1/result.json",
+    "result": "out/first-device-boot/ufs-watchdog-dxe-macos-panic-fault/result.json"
+  },
+  "scanout_format": {
+    "bgra_device_result": {
+      "black_pixels": 46333,
+      "desktop_verified": false,
+      "gop": {
+        "boot_stage": "254",
+        "client_pid": "120",
+        "copies": "5",
+        "frames": "0",
+        "prepare": "10",
+        "retirements": "5",
+        "swap_reason": "0",
+        "swaps": "5",
+        "timesync_interface": "1",
+        "transfer_status": "00000000",
+        "transfers": "5",
+        "watchdog_refreshes": "21",
+        "watchdog_service": "1"
+      },
+      "last_capture": {
+        "frame": 5,
+        "height": 181,
+        "image": "scanout.ppm",
+        "sample": 220,
+        "width": 256
+      },
+      "pixel_count": 46336,
+      "probe": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-current-page-bgra/result.json",
+      "scanout": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-current-page-bgra/scanout.png",
+      "tcr_el1": "0x800226519a511",
+      "tg0": 2,
+      "tg1": 1,
+      "trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-current-page-bgra/boot-trace.json"
+    },
+    "current_format_selection": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-gop-surface-layout/quartzcore-current-page-bgra-receipt.json",
+    "observed": {
+      "allocation_bytes": 52625408,
+      "descriptor_bytes": 52625408,
+      "fourcc": "&w4a",
+      "height": 2120,
+      "planes": 1,
+      "stride_bytes": 3008,
+      "width": 3000
+    },
+    "previous_fixup": {
+      "applied": 1,
+      "gop": {
+        "boot_stage": "254",
+        "client_pid": "143",
+        "copies": "0",
+        "frames": "0",
+        "prepare": "0",
+        "retirements": "0",
+        "swap_reason": "4",
+        "swaps": "3126",
+        "timesync_interface": "1",
+        "transfer_status": "ffffffff",
+        "transfers": "0",
+        "watchdog_refreshes": "21",
+        "watchdog_service": "1"
+      },
+      "parsed": 1,
+      "trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-scanout/boot-trace.json"
+    }
+  },
+  "session_authorization": {
+    "account_verification": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-long-session/device-account-state.json",
+    "keybag_errors": [],
+    "login_authorization_events": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-long-session/session-authorization-events.json",
+    "missing_credential_manager_state_under_investigation": true,
+    "original_logs": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-long-session/session-login-errors.json",
+    "xnu_exit_records": [
+      {
+        "namespace": 0,
+        "pid": 133,
+        "process": "loginwindow",
+        "reason": 0,
+        "sample": 137,
+        "status": 0
+      },
+      {
+        "namespace": 2,
+        "pid": 141,
+        "process": "WindowServer",
+        "reason": 6,
+        "sample": 145,
+        "status": 6
+      },
+      {
+        "namespace": 0,
+        "pid": 387,
+        "process": "loginwindow",
+        "reason": 0,
+        "sample": 171,
+        "status": 0
+      },
+      {
+        "namespace": 0,
+        "pid": 444,
+        "process": "WindowServer",
+        "reason": 0,
+        "sample": 180,
+        "status": 0
+      },
+      {
+        "namespace": 0,
+        "pid": 746,
+        "process": "loginwindow",
+        "reason": 0,
+        "sample": 222,
+        "status": 0
+      }
+    ]
+  },
+  "software_aes_provider_gap": {
+    "board_integration": [
+      "scripts/build_pad_display.py",
+      "package/PadLegacyDisplay.cpp"
+    ],
+    "build": "out/first-device-boot/ufs-watchdog-dxe-macos-software-aes/kernel-build.json",
+    "missing": "The existing SoftwareAES component builds without a matching macOS ABI link or runtime provider registration in the OPD2404 fileset.",
+    "panic": "out/first-device-boot/ufs-watchdog-dxe-macos-watchdog-stage/xnu-panic.log",
+    "physical_matching_after_integration": "out/first-device-boot/ufs-watchdog-dxe-macos-software-aes/xnu-panic.log",
+    "physical_provider_verified": false,
+    "reference_abi": "sources/UniXNU-sheng/scripts/software-aes-26C5035r.json",
+    "reference_provider": "sources/UniXNU-sheng/package/SoftwareAesProbe.cpp",
+    "scope": "SoftwareAES runtime provider for the retained original AppleImage4 on OPD2404",
+    "trace": "out/first-device-boot/ufs-watchdog-dxe-macos-watchdog-stage/boot-trace.json"
+  },
+  "stay_in_macos_boot": "evidence/opd2404-stay-in-macos.json",
+  "stock_recovery_restored": true,
+  "task_required_partition_write_authorized": true,
+  "test_suites_run": false,
+  "timesync_clock_identity": {
+    "archive_build_log": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/storage-ufs/logs/archive-13-build_pad_display.log",
+    "authenticated_slots": 400,
+    "board_probe": "package/PadTimeSyncEthernet.cpp",
+    "candidate_kernel_sha256": "475d04d63ebfccb2f655602946bb6d7d81272cd80820e2ab6d67a813e20f6892",
+    "candidate_probe": "out/first-device-boot/ufs-watchdog-dxe-macos-timesync-interface/result.json",
+    "clock_identifier_sample": 7,
+    "compiled_interface_state": 1,
+    "native_clock_sources": [
+      "architectural virtual counter",
+      "original TimeSyncTranslationMach"
+    ],
+    "original_bindings": 134,
+    "original_client_registration_sample": 104,
+    "original_fixture": "sources/UniXNU-sheng/scripts/net-ether-26C5035r.json",
+    "original_header_commit": "bb910e2b458939f6b1f53c0fa6907f258b431ea4",
+    "owner": "OPD2404 board adaptation using original IOEthernetController ABI",
+    "physical_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-timesync-interface/boot-trace.bin",
+    "provider_name": "en0",
+    "provider_verified": true,
+    "radio": "qcom,cnss-kiwi",
+    "radio_qualified": false,
+    "reference": "sources/UniXNU/docs/porting/macos.md",
+    "scope": "Publish a software Ethernet identity with carrier down until a physical transport exists. Leave original kernel TimeSync and macOS volumes intact."
+  },
+  "uefi_image_sent": true,
+  "ufs_installation_preflight": {
+    "partition_write_performed": false,
+    "physical_inspection_performed": true,
+    "record": "out/ufs-100g/userdata-live-inspection.json",
+    "resize_target_sectors": 93802516,
+    "script": "scripts/inspect_pad_ufs_userdata.py",
+    "sector_bytes": 4096
+  },
+  "ufs_payloads_installed_and_verified": true,
+  "ufs_smmu_handoff": {
+    "after_inherited_host_bringup": "out/first-device-boot/ufs-watchdog-dxe-macos-inherited-smmu-after-host-bringup/result.json",
+    "bank": 0,
+    "board_adaptation": "package/PadUfsSmmu.h",
+    "conflict_reason_timing_seconds": 39.38,
+    "firmware_register_log": "out/first-device-boot/ufs-watchdog-dxe-macos-ufs-transport-smmu-handoff/opd2404-uefi.log",
+    "firmware_register_receipt": "out/first-device-boot/ufs-watchdog-dxe-macos-ufs-transport-smmu-handoff/result.json",
+    "group": 0,
+    "inherited_host_bringup_first_android_seconds": 31.87,
+    "inherits_only_verified_identity_context": true,
+    "kernel_adoption_verified": true,
+    "masked_stream_group": false,
+    "observed_problem": "conflicting UFS stream mapping",
+    "reference_psci_delay_seconds": 3,
+    "reference_timing_seconds": 31.57,
+    "register_field_reference": "https://raw.githubusercontent.com/torvalds/linux/master/drivers/iommu/arm/arm-smmu/arm-smmu.h",
+    "registers": {
+      "cba2r": "0x00000001",
+      "cbar": "0x0001f000",
+      "cr0": "0x00260406",
+      "id0": "0x4c017e6b",
+      "id1": "0x60000047",
+      "id2": "0x00005111",
+      "s2cr": "0x00000000",
+      "sctlr": "0x0a9f00e0",
+      "smr": "0x80000060"
+    },
+    "route_interpretation": "Firmware group 0 matches only stream 0x60 and routes it to bank 0. The live context has stage 1 disabled, stage 2 bypass and 64-bit inputs.",
+    "route_timing_seconds": 31.57,
+    "route_type": 0,
+    "stream": "0x60",
+    "watchdog_recovery": "out/first-device-boot/ufs-watchdog-dxe-macos-ufs-transport-after-smmu/result.json"
+  },
+  "updated_at": "2026-11-21T00:50:30.231260+00:00",
+  "usb_recheck": {
+    "android_visible": true,
+    "fastboot_visible": false,
+    "observed_at": "2026-11-19T01:01:58.590300+00:00",
+    "sahara_visible": false,
+    "usb2_route_state": "configured",
+    "usb3_peer_state": "not attached"
+  },
+  "user_observation": "The tablet was on the unlocked Fastboot screen. The user changed to the cable previously used for xigua. The tablet then enumerated as 18d1:d00d with serial e04f9d16.",
+  "watchdog_provider_gap": {
+    "binding_evidence": "out/first-device-boot/ufs-watchdog-dxe-macos-watchdog-service/xnu-boot.log",
+    "boot_stage_write_observed": false,
+    "candidate": "package/PadWatchdog.cpp",
+    "candidate_abi_report": "out/build/opd2404/macos-27.3-26C5035r/opd2404_macos/storage-ufs/tree/build/opd2404-watchdog/build-report.json",
+    "next_failing_dependency": {
+      "board_adapter_scope": "The Gunyah watchdog service records the numeric boot stage for watchdogd and the Boot trace.",
+      "boot_argument": "-wdt_no_pmu",
+      "boot_stage_write": "out/first-device-boot/ufs-watchdog-dxe-macos-watchdog-no-pmu/watchdogd-pmu-method.txt",
+      "flag_runtime_verified_ineffective": true,
+      "flag_variant_check": "out/first-device-boot/ufs-watchdog-dxe-macos-watchdog-no-pmu/pmu-flag-parse.txt",
+      "match_disassembly": "out/first-device-boot/ufs-watchdog-dxe-macos-watchdog-service/watchdogd-service-match.txt",
+      "name": "IOPMUPrimary",
+      "panic": "out/first-device-boot/ufs-watchdog-dxe-macos-watchdog-service/xnu-panic.log",
+      "property": "out/first-device-boot/ufs-watchdog-dxe-macos-watchdog-service/watchdogd-pmu-property.txt"
+    },
+    "observed_failure": "connect_to_kext() unexpectedly failed - unable to lookup watchdog KEXT service",
+    "original_service": "IOWatchdog in com.apple.driver.AppleARMWatchdogTimer",
+    "panic": "out/first-device-boot/ufs-watchdog-dxe-macos-watchdogd-fault/xnu-panic.log",
+    "physical_firmware_transport": "Gunyah status and pet SMCs observed at EL1, with five successful refreshes",
+    "physical_qualification": "out/first-device-boot/ufs-watchdog-dxe-macos-watchdog-service/result.json",
+    "provider_binding_verified": true,
+    "scope": "macOS 26C5035r IOWatchdog provider on the OPD2404 board",
+    "watchdogd_restart_loop_cleared": true
+  },
+  "windowserver_abort": {
+    "abort_cause_verified": true,
+    "abort_sample": 165,
+    "abort_symbol": "___WSSystemCanCompositeWithMetal_block_invoke",
+    "abort_symbols": "out/first-device-boot/ufs-watchdog-dxe-macos-windowserver-abort/windowserver-abort-symbols.json",
+    "exit_signal": 6,
+    "gop_copies": 0,
+    "hidd_exec_uptime": 69.030045,
+    "hidd_pid": 171,
+    "physical_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-windowserver-abort/boot-trace.bin",
+    "restarted_pid": 224,
+    "trace": "out/first-device-boot/ufs-watchdog-dxe-macos-timesync-interface/boot-trace.bin",
+    "unwind_error": 0,
+    "uptime": 113.333518,
+    "wait_function": "_IOHIDEventSystemCreate",
+    "wait_sample": 108,
+    "wait_symbols": "out/first-device-boot/ufs-watchdog-dxe-macos-timesync-interface/display-wait-symbols.json",
+    "windowserver_pid": 130
+  },
+  "windowserver_command_scheduling": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-login-session/metal-command-scheduling.json",
+  "windowserver_health": {
+    "bound_boot_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keybag-buffer-lifetime/boot-trace.json",
+    "controller_and_panel_update_observed": false,
+    "controller_and_panel_update_prepared": true,
+    "controller_state_offset": "0x21d4",
+    "display_power_abi": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-current-display-mode/original-iomfb-power-info-fields.txt",
+    "empty_preferred_mode": true,
+    "invalid_current_mode_pixels": [
+      16383,
+      16383
+    ],
+    "latest_display_refresh_arms": 0,
+    "latest_display_refresh_notifications": 0,
+    "latest_display_refresh_started": true,
+    "latest_first_party_events": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-current-display-mode/current-mode-session-events.json",
+    "latest_kernel_trace": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-current-display-mode/boot-trace.json",
+    "latest_scanout": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-current-display-mode/scanout.png",
+    "native_events": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keybag-buffer-lifetime/latest-compositor-events.json",
+    "native_panel_reported_unready": true,
+    "panel_state_offset": "0x21d8",
+    "scanout": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keybag-buffer-lifetime/scanout.png",
+    "swap_gate_kernel_code": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-current-display-mode/original-iomfb-swap-wait-gated.txt",
+    "visible_desktop": false,
+    "watchdog_spin_reports": [
+      "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keybag-buffer-lifetime/data-crash/WindowServer_2026-11-17-084122_MacBook-Pro.userspace_watchdog_timeout.spin",
+      "out/first-device-boot/ufs-watchdog-dxe-macos-a750-keybag-buffer-lifetime/data-crash/WindowServer_2026-11-17-084307_MacBook-Pro.userspace_watchdog_timeout.spin"
+    ]
+  },
+  "xnu_vm_page_size_observed": true
+}

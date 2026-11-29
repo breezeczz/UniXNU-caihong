@@ -1,0 +1,107 @@
+{
+  "target": "OPD2404 (caihong, SM8650 / Adreno 750v2 0x43051401)",
+  "adb_serial": "e04f9d16",
+  "architecture": "Route 3: Zero-m2v / Zero-Vulkan Native Metal (Apple AIR -> air-to-nir -> Mesa 85fda3b36405 static ir3 compiler -> native A750 PM4 -> NativeAdrenoABI v2)",
+  "page_size_bytes": 16384,
+  "cpus_online": 8,
+  "build": {
+    "version": "native-metal-r3-v12",
+    "boot_build_dir": "out/power-caihong/native-metal-r3-v12",
+    "boot_fat_sha256": "3320396b5ba207ae9a7df7299ef6cb9b683a91cb65086b6e033d7dcaa52116dd",
+    "kernel_sha256": "f5a25dccb7fa5037aa17780ce254f85c6bfe0659feeff530d2b9cbc0e33066c7",
+    "addon_sha256": "80947f945589f5e3d66ac64793b679e3595d213a073ced1d9f1fb11d3a386bcb",
+    "trustcache_sha256": "b5cf0ad3116e7ea99ab9d39906bec2ba88c148668d2f2ef9b862b96f4b6720fb",
+    "bundle_path": "/Library/GPUBundles/NativeAdrenoMetal.bundle/Contents/MacOS/NativeAdrenoMetal",
+    "bundle_sha256": "847d01a5c1ef9532208c02698bde638339564091fd9a4292351c7eeab93ff73c",
+    "bundle_cdhash": "bfa2f1c43785b966ed1c4d02f7cee926a56816a6",
+    "bundle_bytes": 13725888,
+    "pac_audit": {
+      "retab": 4530,
+      "blraa": 402,
+      "braa": 421,
+      "blraaz": 842,
+      "braaz": 67,
+      "blr": 0,
+      "xpaci": 0
+    },
+    "zero_vulkan_zero_m2v_verified": true
+  },
+  "root_cause_fixes_verified": [
+    {
+      "id": 1,
+      "area": "RenderBox NoCopy buffer pinning & RO IO-coherent wallpaper snoop",
+      "file": "drivers/PadNativeMetal/objc/NativeAdrenoMetalV2/NativeAdrenoMetalV2.mm",
+      "summary": "Round kernel pin length up to 4 KiB for page-aligned non-4K-multiple newBufferWithBytesNoCopy allocations (fixes RenderBox 215040-byte precondition failure) and enable gpu_access_mask=1 RO IO-coherent snoop for read-only wallpaper textures and buffers."
+    },
+    {
+      "id": 2,
+      "area": "QuartzCore PBGRA_Xghc NaN black squares",
+      "file": "drivers/PadNativeMetal/objc/NativeAdrenoMetalV2/NativeAdrenoMetalV2.mm",
+      "summary": "Return YES from isFramebufferReadSupported so macOS 27.3 QuartzCore compiles PBGRA_Xghfc with framebuffer fetch enabled instead of PBGRA_Xghc hitting Apple AIR NaN fallback (select has_dest_0==0 -> qnan -> solid black)."
+    },
+    {
+      "id": 3,
+      "area": "Adreno 750 (a7xx_gen3) consecutive-draw ST6_CONSTANTS loss",
+      "file": "drivers/PadNativeMetal/objc/NativeAdrenoMetalV2/NativeAdrenoMetalV2.mm",
+      "summary": "Re-emit non-empty VS/FS/CS immediate constant words and embedded constant-data UBO bindings after SP_UPDATE_CNTL on every draw/dispatch instead of only on pipeline switches, fixing disappearing 2nd+ consecutive draws of the same pipeline."
+    },
+    {
+      "id": 4,
+      "area": "Adreno 750 CCU / Blit-Cache / UCHE barrier coherency",
+      "file": "drivers/PadNativeMetal/cpp/pm4-a740/src/ib_writer.cpp",
+      "summary": "Add CCU_RESOLVE_CLEAN, CP_WAIT_FOR_IDLE between CCU clean/invalidate and A750 CACHE_CLEAN/CACHE_INVALIDATE7, and full barriers in Sysmem pass begin/end and GMEM epilogue."
+    },
+    {
+      "id": 5,
+      "area": "RenderBox / IconRendering nil fragmentFunction with color attachments",
+      "file": "drivers/PadNativeMetal/objc/NativeAdrenoMetalV2/NativeAdrenoMetalV2.mm",
+      "summary": "Allow MTLRenderPipelineDescriptor with fragmentFunction == nil even when colorAttachments have valid pixelFormats (synthesizing empty depth/stencil-only FS and forcing color_write_mask=0, blend_enable=0), fixing Liquid Glass stencil-mask icon generation (Calculator, Weather, Terminal, Music) and eliminating iconservicesagent transparent-image faults."
+    }
+  ],
+  "live_hardware_verification": {
+    "device_name": "Qualcomm Adreno 750 (NativeMetal)",
+    "isFramebufferReadSupported": true,
+    "vulkan_or_m2v_processes_loaded": 0,
+    "test_3d_ubwc": "PASS (BGRA=191,128,64,255 expected=191,128,64,255)",
+    "test_compute": "PASS (mismatches=0/4096)",
+    "test_coreimage": "PASS (RGBA=51,153,204,255)",
+    "car_reproducer_gmem_5x_plus_sysmem_1x": {
+      "total_scene_runs": 24,
+      "black_pixel_failures": 0,
+      "scenes": {
+        "sub+text+icon": {"black": 0, "red": 12294, "white": 9739, "blue": 40903},
+        "sub+icon": {"black": 0, "red": 12294, "white": 9136, "blue": 41904},
+        "text+icon": {"black": 0, "red": 0, "white": 9739, "blue": 55064},
+        "sub+filter": {"black": 0, "red": 1144, "white": 0, "blue": 30739}
+      }
+    },
+    "liquid_glass_icons_fresh_v12": {
+      "Calculator": {"opaque_px": 44156, "colorful_px": 1032, "visual_check": "PASS"},
+      "Weather": {"opaque_px": 44156, "colorful_px": 40531, "visual_check": "PASS (minor cloud shadow-box tint noted)"},
+      "Terminal": {"opaque_px": 44156, "colorful_px": 0, "visual_check": "PASS"},
+      "Music": {"opaque_px": 44156, "colorful_px": 0, "visual_check": "PASS"}
+    },
+    "wallpaper_420v_and_cabackdroplayer_blur": "PASS (visually verified)",
+    "bench_3000x2120_3d_fps": 2992.9,
+    "bench_3000x2120_3d_ms_per_frame": 0.33,
+    "bench_cametallayer_3000x2120_fps": 120.3,
+    "bench_cametallayer_3000x2120_avg_ms": 8.31,
+    "bench_cametallayer_3000x2120_p50_ms": 8.37,
+    "bench_cametallayer_3000x2120_p95_ms": 9.31,
+    "display_mode": "3000x2120 @ 120 Hz (IOMobileFramebuffer Swap Layers BGRA 3000x2120)",
+    "ioreg_counters": {
+      "ResetEpoch": 0,
+      "DeadlineExpiries": 0,
+      "RingTimeouts": 0,
+      "JobsOver8MS_delta_during_benchmark": 0,
+      "SnoopedImports": 60,
+      "SnoopedBytes": 522641408,
+      "ReadCleanRO": 0,
+      "ReadCleanRW": 0,
+      "CPStampedJobs": 6699,
+      "FenceIRQs": 6697
+    },
+    "post_boot_nmv2_oslog_errors": 0,
+    "post_boot_iconservicesagent_faults": 0
+  }
+}

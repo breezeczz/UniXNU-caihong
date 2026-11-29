@@ -1,0 +1,101 @@
+{
+  "device": "OPD2404",
+  "platform": "caihong / SM8650",
+  "serial": "e04f9d16",
+  "sources": {
+    "oneplus_platform": "https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8650/blob/0a4a245d2786bf25a9683cfc3839d6ee5b8562e4/vendor/qcom/opensource/video-driver/driver/platform/pineapple/src/msm_vidc_pineapple.c",
+    "oneplus_driver_commit": "0a4a245d2786bf25a9683cfc3839d6ee5b8562e4",
+    "oneplus_kernel_commit": "5ae55a3a975b160f547ee790105335d4596ab2f6",
+    "sheng_component_tree": "dc91a26cc350277cce578e21286ba26cae0ffdf0",
+    "common_platform_revision": "2dc650ca76ae38715cd0712e60a44b14fe251745",
+    "hfi_definitions_sha256": "4caef320905199464babd26a7cb381866f5420e08a13b542c105a6e845c6463a"
+  },
+  "firmware": {
+    "android_path": "/vendor/firmware/vpu33_4v.mbn",
+    "size": 2339528,
+    "sha256": "87d9f9eb6b0ec74815f89aba9050b4be33de713416e8ce136e733e17b2cc18c6",
+    "local_copy": "out/power-caihong/oneplus/vpu33_4v.mbn",
+    "format": "ELF32"
+  },
+  "board_report": "out/power-caihong/iris33-inputs/report.json",
+  "stock_android": {
+    "results": {
+      "avc": {
+        "encoder": "c2.qti.avc.encoder",
+        "decoder": "c2.qti.avc.decoder",
+        "hardware_accelerated_flag_checked": true,
+        "verified_frames": 4,
+        "timestamps_and_luma_checked": true,
+        "fixture": "out/power-caihong/iris33-android/avc.bin",
+        "bytes": 568,
+        "sha256": "3e8d18dfd16139e60b08e16803120556cd2aa4943fcbefcf8227e6c3526e30c8",
+        "independent_decode": {
+          "codec_name": "h264",
+          "width": 320,
+          "height": 192,
+          "pix_fmt": "yuv420p",
+          "nb_read_frames": "4"
+        },
+        "decoded_frame_md5": [
+          "b37aa3be1214af2671ee328aa5694521",
+          "5f95a9d485e5edbedc0c84952a56f7ab",
+          "5e37047331d5f44ea3cd57dcb97ba447",
+          "7c3fd1703a1a84231f7a92b214ab7fa4"
+        ]
+      },
+      "hevc": {
+        "encoder": "c2.qti.hevc.encoder",
+        "decoder": "c2.qti.hevc.decoder",
+        "hardware_accelerated_flag_checked": true,
+        "verified_frames": 4,
+        "timestamps_and_luma_checked": true,
+        "fixture": "out/power-caihong/iris33-android/hevc.bin",
+        "bytes": 1035,
+        "sha256": "efd3987bba3943eb27bc27cf2d01e4b5f708f6b86a108bc1e6cc62b443d59314",
+        "independent_decode": {
+          "codec_name": "hevc",
+          "width": 320,
+          "height": 192,
+          "pix_fmt": "yuv420p",
+          "nb_read_frames": "4"
+        },
+        "decoded_frame_md5": [
+          "47920ea364031df023dc8ffec78f6681",
+          "013032adc810a1a5bd28f308f217d996",
+          "b8f222f2eae78fc870f405c01fe7ea91",
+          "546f80f7320e45e540d6bac392f4c23b"
+        ]
+      }
+    },
+    "log": "out/power-caihong/iris33-android/hardware.log",
+    "capture_source": "out/power-caihong/iris33-android/CodecCapture.java"
+  },
+  "macos": {
+    "profile": "27.3 (26C5035r)",
+    "boot_trace": "out/power-caihong/iris33-firmware/xnu/boot-trace.json",
+    "token": "8750d8c078e9b821",
+    "firmware_probe": [
+      {
+        "sample": 17,
+        "fields": {
+          "firmware_errno": 0,
+          "phdrs": 22,
+          "loads": 15,
+          "span": 8388608,
+          "meta": 5564,
+          "pas_rc": 0,
+          "pas_supported": 1,
+          "cmd_matches": 0,
+          "pixel_matches": 0
+        }
+      }
+    ],
+    "reached_finder": true,
+    "daily_payload_restoration": "out/power-caihong/iris33-firmware/restore.json",
+    "pas_image_authenticated": false,
+    "hfi_system_init_acknowledged": false,
+    "hardware_decode_verified": false,
+    "hardware_encode_verified": false,
+    "videotoolbox_hardware_verified": false
+  }
+}

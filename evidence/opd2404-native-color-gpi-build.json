@@ -1,0 +1,51 @@
+{
+  "board": "OPD2404 / caihong",
+  "serial": "e04f9d16",
+  "scope": "Host build and FAT content inspection",
+  "image": "out/first-device-boot/opd2404-macos-native-display-handoff/boot.fat",
+  "image_sha256": "b7d9fcbb586a2774105cdfcf839e6124797d78507b9f670d367d3a691fa268a2",
+  "kernel_sha256": "c1de50f81e4e0a741d2228a3a9a522e7a7ddd3349e373e3a42196fd70ce44f32",
+  "adt_sha256": "8ec90942ef0129cab5a5b3038cb3ee18aebca763902827c0d71e262e121b0353",
+  "product_artwork_display_gamut": "sRGB",
+  "compiled_default_color_space_is_srgb": true,
+  "cpu_count": 8,
+  "selected_page_bytes": 16384,
+  "bootstrap_tg0": 2,
+  "bootstrap_tg1": 1,
+  "signed_userspace_text_fixups": [],
+  "gpu_runtime_sha256": "5566c82f7ca2ae2c1c0124415b601c259448945ba969dd95e4f3e92c1117f4e2",
+  "diagnostic_window_seconds": 95,
+  "gpi0_context_addresses": {
+    "tx": "0xa10000",
+    "rx": "0xa10080",
+    "event": "0xa11000"
+  },
+  "gpi_smmu_stream": "0xb6",
+  "source_comparison": {
+    "prior_unmodified_selection": "out/first-device-boot/ufs-watchdog-dxe-macos-a750-gop-surface-layout/xnu-boot.log",
+    "prior_resident_manifest": "out/first-device-boot/opd2404-macos-panel-bias-resident/payload-build.json",
+    "stock_gpi_sources": "evidence/opd2404-touch-transport.json"
+  },
+  "previous_unforced_surface": {
+    "fourcc": "&w4a",
+    "planes": 1,
+    "stride": 3008,
+    "allocation": 52625408,
+    "width": 3000,
+    "height": 2120,
+    "rejected_by_driver": true
+  },
+  "installed": false,
+  "hardware_verified": false,
+  "edid_feature_support_byte": "0x06",
+  "firmware_handoff_timing_id": 1000,
+  "firmware_handoff_color_id": 100,
+  "earlier_timing_observation": {
+    "file": "out/first-device-boot/opd2404-macos-panel-bias/xnu/boot-trace.bin",
+    "valid_mode_samples": 189,
+    "published_timings": 1,
+    "published_colors": 1,
+    "active_timing_id": 0
+  },
+  "original_resident_fat_sha256": "008744c75988375ed2a2ee0cc8f32942147520f6431bbf5b0352020a8d2734bb"
+}

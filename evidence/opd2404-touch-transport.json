@@ -1,0 +1,742 @@
+{
+  "device": "OPD2404",
+  "serial": "e04f9d16",
+  "kernel_sha256": "04ea7e2192d0210905193c216f2e0ff87c7fc0d633f595bb8eb3302f7b503b1f",
+  "boot": "out/first-device-boot/opd2404-macos-touch-transport/device/result.json",
+  "boot_readback": "out/first-device-boot/opd2404-macos-touch-transport/boot-update.json",
+  "trace": "out/first-device-boot/opd2404-macos-touch-transport/xnu/boot-trace.json",
+  "component_commit": "eac47baefe6a5d2368a70351e6ad1b6361bedbe2",
+  "source_observation": {
+    "sample": 25,
+    "fields": {
+      "stage": "5",
+      "result": "0",
+      "vote": "433c0200,473c0200",
+      "branches": "00004000,00004000,00000000,00000000,00004000",
+      "pins": "00000001,00000001,00000001,00000201,00000001,00000001",
+      "wrapper": "300d0000",
+      "revision": "00000102",
+      "protocol": "1",
+      "if_disable": "00000001",
+      "fifo": "16,32"
+    }
+  },
+  "android_driver": "spi_geni",
+  "android_touch_device": "spi0.0 (spi:nf_nt36532), input touchpanel",
+  "stock_gpio_layout": {
+    "fdt_base": "0xf000000",
+    "gpio_reg_prefix": "0x100000",
+    "per_gpio_stride": "0x1000",
+    "qlanes": [
+      48,
+      49,
+      50,
+      51
+    ],
+    "qup_mux_function": 1,
+    "reset_gpio": 161,
+    "irq_gpio": 162,
+    "irq_target_shift": 8
+  },
+  "transport": {
+    "board_fdt": "out/root-diagnosis/stock-fdt.bin",
+    "se": "0xa90000",
+    "wrapper": "0xac0000",
+    "gpi_node": "/soc/qcom,gpi-dma@a00000",
+    "gpi_window": [
+      "0xa00000",
+      "0x60000"
+    ],
+    "gpi_dma_stream": "0xb6",
+    "qup_wrapper_stream": "0xa3",
+    "gpi_ee_offset": "0x10000",
+    "dma_specifiers_after_phandle": {
+      "tx": [
+        0,
+        4,
+        1,
+        64,
+        2
+      ],
+      "rx": [
+        1,
+        4,
+        1,
+        64,
+        2
+      ]
+    },
+    "gpi_dma_pool": [
+      "0x100000",
+      "0x100000"
+    ],
+    "request": "TX channel 0 and RX channel 1, SE 4, SPI protocol 1, 64 transfer entries per channel. The stock decoder extracts (2 & 0x1e) >> 1 == 1, selecting static GPI instance 0 and event priority 0.",
+    "gpi_dynamic_instance_mask": "0x0c",
+    "gpi_static_instance_mask": "0x03",
+    "gpi_instance": 0,
+    "static_instance_contexts": {
+      "tx_context0": "0xa10000",
+      "rx_context0": "0xa10080",
+      "event_context0": "0xa11000",
+      "state_bits": [
+        20,
+        23
+      ],
+      "gic_spi": 279,
+      "gic_intid": 311,
+      "runtime_observation": null
+    }
+  },
+  "refs": {
+    "spi": "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/drivers/spi/spi-msm-geni.c",
+    "pinmux": "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/drivers/pinctrl/qcom/pinctrl-pineapple.c",
+    "clock": "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/drivers/clk/qcom/gcc-pineapple.c",
+    "project": "sources/UniXNU/docs/porting/input.md",
+    "stock_gpi": "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/drivers/dma/qcom/msm_gpi.c",
+    "stock_gpi_binding": "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/include/linux/msm_gpi.h",
+    "stock_registers": "https://github.com/OnePlusOSS/android_kernel_oneplus_sm8650/blob/5ae55a3a975b160f547ee790105335d4596ab2f6/drivers/dma/qcom/msm_gpi_mmio.h"
+  },
+  "result": "XNU read GENI protocol 1 (SPI), firmware revision 0x102, and FIFO_IF_DISABLE=1 with all five QUP branches running. The stock select_xfer_mode requires GENI_GPI_DMA in this configuration. There is no GPI transfer backend in the selected QcomGeniSpi revision. The QUP and GPI DMA masters use different FDT streams. No touch controller transfer or HID delivery was observed.",
+  "owner": "Board wiring and channel selection belong to caihong. The reusable GPI transport belongs with the Qualcomm GENI component.",
+  "contact_event_observed": false,
+  "kernel_component_selection": {
+    "catalog": "QcomGeniSpi",
+    "build_recipe": "scripts/build_pad_source_storage.py",
+    "production_build": "out/first-device-boot/opd2404-macos-panel-bias-resident/component-selection-build.json",
+    "verified_match_to_device_kernel": "2959143b9a833bcaa57437f693c973a1058497b750c7555e99cb6c6b64bf5029"
+  },
+  "next_build": "evidence/opd2404-native-color-gpi-build.json",
+  "gpi_handoff": {
+    "trace": "out/first-device-boot/opd2404-macos-metal-surfaces/xnu/boot-trace.json",
+    "kernel_sha256": "c1de50f81e4e0a741d2228a3a9a522e7a7ddd3349e373e3a42196fd70ce44f32",
+    "capture": {
+      "sample": 25,
+      "fields": {
+        "stage": "5",
+        "result": "0",
+        "vote": "433c0200,473c0200",
+        "branches": "00004000,00004000,00000000,00000000,00004000",
+        "pins": "00000001,00000001,00000001,00000201,00000001,00000001",
+        "wrapper": "300d0000",
+        "revision": "00000102",
+        "protocol": "1",
+        "if_disable": "00000001",
+        "fifo": "16,32",
+        "gpi_read": "1",
+        "gpi_ctx": "00000000,00000000,00000000",
+        "stream_scanned": "1",
+        "scr0": "002e0406",
+        "sid_b6_matches": "0",
+        "smr": "00000000",
+        "s2cr": "00000000"
+      },
+      "gpi0_state_codes": {
+        "tx": 0,
+        "rx": 0,
+        "event": 0
+      },
+      "gpi_stream_match": "absent"
+    },
+    "observation": "The three GPII0 contexts reported state 0. The SMMU stream-match scan found no entry for 0xb6. No transfer or contact was observed.",
+    "mapping_dependency": {
+      "provider": "sources/UniXNU/kits/ArmSmmu4K/ArmSmmu4KStreams.h",
+      "requirement": "Its attach operation requires the platform to allocate and own an inactive context bank and an exact stream-match slot. The observed absence of a 0xb6 match does not allocate either resource.",
+      "stock_policy": "The board FDT contains qcom,handoff-smrs = <0x1c00 0x02> for apps-smmu. The GPI client DMA pool spans 0x100000 through 0x1fffff.",
+      "cpu_granule_bytes": 16384,
+      "smmu_table_granule_bytes": 4096,
+      "stock_android_domain": {
+        "group": "3",
+        "type": "DMA",
+        "devices": [
+          "a00000.qcom,gpi-dma"
+        ],
+        "reserved_regions": [
+          "0x0000000000000000 0x00000000000fffff reserved",
+          "0x0000000000200000 0xffffffffffffffff reserved",
+          "0x0000000008000000 0x00000000080fffff msi"
+        ],
+        "source": "bound Android sysfs, /sys/bus/platform/devices/a00000.qcom,gpi-dma/iommu_group"
+      }
+    },
+    "latest_resource_observation": {
+      "boot": "out/first-device-boot/opd2404-macos-power-ubc-resident/xnu/boot-trace.json",
+      "data": {
+        "stage": "5",
+        "result": "0",
+        "vote": "433c0200,473c0200",
+        "branches": "00004000,00004000,00000000,00000000,00004000",
+        "pins": "00000001,00000001,00000001,00000201,00000001,00000001",
+        "wrapper": "300d0000",
+        "revision": "00000102",
+        "protocol": "1",
+        "if_disable": "00000001",
+        "fifo": "16,32",
+        "gpi_read": "1",
+        "gpi_ctx": "00000000,00000000,00000000",
+        "stream_scanned": "1",
+        "scr0": "00260406",
+        "sid_b6_matches": "0",
+        "smr": "00000000",
+        "s2cr": "00000000",
+        "id0": "4c017e6b",
+        "id1": "60000047",
+        "gfsr": "00000000",
+        "invalid_fault_slots": "101",
+        "first_invalid_fault": "00000006"
+      },
+      "assessment": "The inherited apps SMMU has 101 unused faulting stream slots and zero global fault status. Its 71 context banks and the GPI stream still require platform allocation and an isolated DMA mapping."
+    }
+  },
+  "android_event_protocol": {
+    "boot_id": "cd80c786-97e9-4f9e-b2c4-276480e68cfa",
+    "source": "stock kernel log, novatek,nf_nt36532 at 9.220912 seconds",
+    "pid": "0x5F91",
+    "fw_ver": "0x1E",
+    "fw_type": "0x01",
+    "fw_eventbuf_prot": "0xF1",
+    "format": "nvt_get_touch_points_high_reso in the vendor NT36532 driver",
+    "macos_contact_verified": true
+  },
+  "macos_hid_interface": {
+    "fixture": "sources/UniXNU-sheng/scripts/hid-device-26C5035r.json",
+    "stock_kernelcache_sha256": "d1003b5143ffd88439b4d45b6017f587171cfe6855660bed05370a2ea5db9fe9",
+    "vtable_first_method": "0xfffffe00085ef6e0",
+    "verified_arm64e_slots": 334,
+    "check": "All 334 fixture entries match the stock target, IA key, address diversity and 16-bit discriminator. Hardware contact and IOHIDDevice registration on this board are still pending."
+  },
+  "macos_spi_touch_identity": {
+    "source": "out/first-device-boot/opd2404-macos-nt36532/xnu/boot-trace.json",
+    "transport": "Dedicated GPIO48-51, SPI mode 0, 1 us minimum half-cycle, CS0. GPIO161 reset release. Reuse the selected NvtProtocol bus and read methods.",
+    "register": "0x1fb104",
+    "id_tail_hex": "326503",
+    "firmware_info_before_download": {
+      "stage": "2",
+      "reset": "1",
+      "trim": "326503",
+      "fw": "46",
+      "protocol": "94",
+      "packets": "0",
+      "contacts": "0",
+      "bad": "0"
+    },
+    "assessment": "The chip ID matches the stock trim table. The inherited firmware information failed the complement check. Zero event packets were consumed. GPIOs returned to their original configuration.",
+    "macos_panic": null,
+    "terminal": "Bound tablet returned to Android with a new boot ID"
+  },
+  "macos_hid_block_abi_gap": {
+    "ownership": "isolated Linux arm64e compiler and board kernel build configuration",
+    "capture": "out/first-device-boot/opd2404-macos-nt36532-hid/xnu/xnu-panic.log",
+    "symbols": "out/first-device-boot/opd2404-macos-nt36532-hid/xnu/panic-symbols.json",
+    "latest_touch": {
+      "stage": "4",
+      "reset": "1",
+      "trim": "326503",
+      "fw": "00",
+      "protocol": "00",
+      "packets": "0",
+      "contacts": "0",
+      "bad": "0",
+      "id": "326503",
+      "dl_stage": "0",
+      "dl_rc": "0",
+      "hid": "0",
+      "hid_rc": "00000000",
+      "accepted": "0",
+      "rejected": "0"
+    },
+    "observation": "The stock IOHIDFamily DriverKit caller emits address-discriminated, signed block descriptors (DA, 0xc0bb). The native libclosure object was compiled without descriptor authentication. The fault occurred in Block_copy during OSAction::SetAbortedHandler. Firmware download had started at the last recorded sample; HID initialization and packet delivery were not yet recorded.",
+    "correction": "Enable clang signed block descriptor code generation in every board arm64e macOS kernel producer and consumer, and retain XNU descriptor authentication and signing on copy."
+  },
+  "macos_hid_initialization": {
+    "trace": "out/first-device-boot/opd2404-macos-hid-blocks/xnu/boot-trace.json",
+    "physical_contact_confirmed": false,
+    "fields": {
+      "stage": "3",
+      "reset": "1",
+      "trim": "326503",
+      "fw": "01",
+      "protocol": "f1",
+      "packets": "0",
+      "contacts": "0",
+      "bad": "2203",
+      "id": "326503",
+      "dl_stage": "0",
+      "dl_rc": "0",
+      "attempt": "1",
+      "written": "205968",
+      "fw_inv": "fe",
+      "pid": "5f91",
+      "hid": "3",
+      "hid_rc": "00000000",
+      "accepted": "0",
+      "rejected": "0",
+      "consumers": "7"
+    },
+    "duration_ms": 119450,
+    "panic": null,
+    "consumer_bits": {
+      "1": "IOHIDInterface",
+      "2": "IOHIDEventDriver",
+      "4": "IOHIDEventService"
+    },
+    "libclosure_build": "out/first-device-boot/opd2404-macos-hid-blocks/libclosure-abi.json"
+  },
+  "production_firmware": {
+    "serial": "e04f9d16",
+    "stock_path": "/odm/firmware/tp/23926/FW_NT36532_HUAXING.img",
+    "container_file": ".cache/firmware/novatek/opd2404-huaxing-nt36532.img",
+    "container_bytes": 250064,
+    "container_sha256": "3e7ce017a2f8353f212a380eaa5d072135ba4e54a6690686a9aa3f7d37a751e1",
+    "payload_offset": 80,
+    "payload_bytes": 249856,
+    "payload_sha256": "44ab4753f5470eec8ee9d9032c20dd5cc7c93a92cd63bbc0deae6b122a775135",
+    "version": 30,
+    "panel_product": "5f91",
+    "android_log": "out/first-device-boot/opd2404-macos-hid-blocks/android-touch-firmware.log",
+    "parser": "out/first-device-boot/opd2404-macos-hid-blocks/production-firmware.json"
+  },
+  "macos_production_firmware": {
+    "trace": "out/first-device-boot/opd2404-macos-touch-production/xnu/boot-trace.json",
+    "android_startup": "out/first-device-boot/opd2404-macos-touch-production/stock-touch-start.log",
+    "fields": {
+      "stage": "3",
+      "reset": "1",
+      "trim": "326503",
+      "fw": "1e",
+      "protocol": "f1",
+      "packets": "0",
+      "contacts": "0",
+      "bad": "43",
+      "id": "326503",
+      "dl_stage": "0",
+      "dl_rc": "0",
+      "attempt": "1",
+      "written": "212888",
+      "fw_inv": "e1",
+      "pid": "5f91",
+      "heartbeat": "0",
+      "wdt": "3534",
+      "idle": "0",
+      "sum": "f4",
+      "irq_hi": "71",
+      "hid": "3",
+      "hid_rc": "00000000",
+      "accepted": "0",
+      "rejected": "0",
+      "consumers": "7"
+    },
+    "panic": null,
+    "window": 119440,
+    "observed": "The production image returned 1e/e1, PID 5f91, event protocol f1. The kernel HID interface, event driver and event service matched. The vendor WDT pattern (first six bytes FD or FE) dominated the input stream. Zero checksummed touch packets were submitted."
+  },
+  "macos_contact_delivery": {
+    "trace": "out/first-device-boot/opd2404-macos-nt36532-normal/xnu/boot-trace.json",
+    "kernel": "66bc419af7433cf42bcb508e780c61cdf945908b726b15052aa97347e1b69589",
+    "fields": {
+      "stage": "3",
+      "reset": "1",
+      "trim": "326503",
+      "fw": "1e",
+      "protocol": "f1",
+      "packets": "56",
+      "contacts": "54",
+      "bad": "1",
+      "id": "326503",
+      "dl_stage": "0",
+      "dl_rc": "0",
+      "attempt": "1",
+      "written": "212888",
+      "fw_inv": "e1",
+      "pid": "5f91",
+      "heartbeat": "0",
+      "wdt": "0",
+      "idle": "0",
+      "sum": "f4",
+      "irq_hi": "0",
+      "sense": "2",
+      "edges": "56",
+      "state": "a3",
+      "acks": "4",
+      "recovery": "0",
+      "fault_code": "00",
+      "fault_state": "00",
+      "hid": "3",
+      "hid_rc": "00000000",
+      "accepted": "55",
+      "rejected": "0",
+      "consumers": "7"
+    },
+    "first_contact_sample_ms": 20616,
+    "last_changed_contact_sample_ms": 21119,
+    "report_counts_are_not_tap_counts": true,
+    "elapsed_ms": 103069,
+    "panic": null,
+    "userspace_sessions": [
+      {
+        "sample": 108,
+        "pids": {
+          "WindowServer": 180,
+          "loginwindow": 171,
+          "Finder": 376,
+          "Dock": 369,
+          "SetupAssistant": 0,
+          "UserAccountUpdater": 0
+        }
+      }
+    ],
+    "windowserver_exits": [],
+    "physical_unlock_confirmed": false,
+    "axis_alignment_verified": false,
+    "sensor_axes": "raw portrait X in 0..21199 and Y in 0..29999. This candidate maps landscape X=rawY and Y=21199-rawX.",
+    "changes": "Original ODM production package 1e, single-byte vendor reset-state clear, acknowledged stock landscape edge/game/filter controls, fast report reads, stock 8 mA unbiased GPIO162 input and latched falling-edge reporting. The host observed genuine driver reports but has no telemetry of macOS visual response to individual touches.",
+    "resident": {
+      "same_kernel_verified": true,
+      "boot_readback_verified": true,
+      "keepalive_adt_value": 1,
+      "bootloader_accepted": true,
+      "boot_time_utc": "2026-11-21T16:00:12.358412+00:00",
+      "observation": "out/first-device-boot/opd2404-macos-nt36532-normal/resident/continued-observation/result.json",
+      "terminal": "Android returned with a different boot ID after owner restart.",
+      "usb_after_fastboot": {},
+      "live_desktop_remotely_observed": false,
+      "user_report": "The owner saw an apparent freeze and manually rebooted.",
+      "verified_return": "out/first-device-boot/opd2404-macos-nt36532-normal/resident/user-reboot/result.json",
+      "trace": "out/first-device-boot/opd2404-macos-nt36532-normal/resident/xnu/boot-trace.json",
+      "last_sample_ms": 280177,
+      "first_after_blank_touch_ms": 147254,
+      "touch_reports": 56,
+      "accepted": 56,
+      "hid_consumers": 7,
+      "physical_key_presses": 3,
+      "power_requests": 3,
+      "last_flip": {
+        "sample": 125,
+        "elapsed_ms": 57086,
+        "stage": 4,
+        "submitted": 320,
+        "latched": 320,
+        "slow": 0,
+        "latch_us": 13906,
+        "view_hits": 316,
+        "view_misses": 3,
+        "map_us": 1,
+        "flush_us": 1158
+      },
+      "last_capture": {
+        "image": "scanout.ppm",
+        "sample": 205,
+        "frame": 320,
+        "width": 256,
+        "height": 181,
+        "non_black_pixels": 2,
+        "elapsed_ms": 160143
+      },
+      "last_fence": "603:603",
+      "panic": null,
+      "visible_wake_confirmed": false,
+      "display_log": "out/first-device-boot/opd2404-macos-nt36532-normal/resident/display-logs/wake-events.json",
+      "macos_display_observation": "loginwindow PID 169 requested display idle following a display-sleep result. WindowServer PID 166 completed the transition to off, and powerd recorded Off. The retained event excerpt shows no subsequent on transition."
+    }
+  },
+  "macos_desktop_pointer": {
+    "source": "package/PadTouchPointer.inc",
+    "trace": "out/first-device-boot/opd2404-macos-panel-pointer/xnu/boot-trace.json",
+    "frame": {
+      "image": "desktop_scanout.ppm",
+      "sample": 131,
+      "frame": 308,
+      "width": 256,
+      "height": 181,
+      "non_black_pixels": 46275,
+      "elapsed_ms": 61513
+    },
+    "view": "out/first-device-boot/opd2404-macos-panel-pointer/xnu/desktop_scanout.png",
+    "loginwindow_mouse_action_log": "out/first-device-boot/opd2404-macos-panel-pointer/display-logs/wake-events.json",
+    "digitizer_reports": 425,
+    "primary_down": 27,
+    "primary_up": 27,
+    "pointer_reports": 207,
+    "pointer_errors": 0,
+    "hid_consumers": 7,
+    "last_finger_change_ms": 69796,
+    "display_off_request_ms": 100499,
+    "display_driver_accepted_off": false,
+    "power_key_presses": 0,
+    "panic": null,
+    "physical_alignment_verified": false,
+    "unlocked_desktop_verified": false,
+    "loginwindow_mouse_up_actions": 5
+  },
+  "macos_display_wake": {
+    "source": [
+      "package/PadLegacyFramebufferPower.inc",
+      "package/PadDpuScanout.inc",
+      "package/PadTouchHid.cpp",
+      "package/PadTouchPointer.inc",
+      "package/PadPowerButton.cpp"
+    ],
+    "trace": "out/first-device-boot/opd2404-macos-panel-wake/xnu/boot-trace.json",
+    "requests": [
+      {
+        "elapsed_ms": 502,
+        "off": "0",
+        "on": "0",
+        "other": "0",
+        "stage": "2",
+        "ordinal": "1",
+        "rc": "00000000",
+        "controller": "0",
+        "panel": "0"
+      },
+      {
+        "elapsed_ms": 8038,
+        "off": "0",
+        "on": "1",
+        "other": "0",
+        "stage": "5",
+        "ordinal": "1",
+        "rc": "00000000",
+        "controller": "1",
+        "panel": "1"
+      },
+      {
+        "elapsed_ms": 56767,
+        "off": "1",
+        "on": "1",
+        "other": "0",
+        "stage": "5",
+        "ordinal": "0",
+        "rc": "00000000",
+        "controller": "1",
+        "panel": "1"
+      }
+    ],
+    "physical_supply_policy": "UEFI retains panel power and the video timings. The board clears both owned scanout buffers and acknowledges logical presentation sleep to IOMobileFramebuffer. It admits new rendered pixels on the next on request.",
+    "physical_inputs": {
+      "touch_packets": 0,
+      "pmic_presses": 0
+    },
+    "wake_after_physical_input_verified": false,
+    "last_frame": {
+      "sample": 125,
+      "elapsed_ms": 56767,
+      "stage": 4,
+      "submitted": 285,
+      "latched": 285,
+      "slow": 0,
+      "latch_us": 16168,
+      "view_hits": 281,
+      "view_misses": 3,
+      "map_us": 1,
+      "flush_us": 1336
+    },
+    "fences": "386:386",
+    "last_sample_ms": 143520,
+    "panic": null,
+    "windowserver_exits": [],
+    "resident": {
+      "boot_readback": "out/first-device-boot/opd2404-macos-panel-wake/resident-console/boot-update.json",
+      "boot_sha256": "a16356e454bbbb216435cec381e4afb6a0f079b7b876ccee2e247fde54e3ad64",
+      "kernel_sha256": "1bb996476a4ffd6fae97c02d55410f28b100b6fadbf42a44005c0ecf71b69da6",
+      "launch": "out/first-device-boot/opd2404-macos-panel-wake/resident-console/device/result.json",
+      "boot_time_utc": "2026-11-21T16:23:56.120917+00:00",
+      "stay_in_macos": true,
+      "changes_since_bounded_run": "Adds read-only active-seat, login-completed and lock booleans from the original IORegistry. No console identities are recorded.",
+      "live_desktop_remotely_observed": false,
+      "host_observation_seconds": 225,
+      "terminal": "Observation ended without a verified return to Android",
+      "verified_return_to_android": false,
+      "latest_return_receipt": "out/first-device-boot/opd2404-macos-panel-wake/resident-console/return-receipt/result.json",
+      "latest_observation_end_seconds_after_boot": 1364
+    },
+    "resident_return": {
+      "serial": "e04f9d16",
+      "kernel": "1bb996476a4ffd6fae97c02d55410f28b100b6fadbf42a44005c0ecf71b69da6",
+      "token": "ad4333f83d729f0a",
+      "trace": "out/first-device-boot/opd2404-macos-panel-wake/resident-console/xnu/boot-trace.json",
+      "last_elapsed_ms": 3086975,
+      "panic_records": 0,
+      "wake_reports": 4,
+      "wake_releases": 4,
+      "last_display_power": {
+        "off": "4",
+        "on": "5",
+        "other": "0",
+        "stage": "5",
+        "ordinal": "1",
+        "rc": "00000000",
+        "controller": "1",
+        "panel": "1",
+        "active_seat": "1",
+        "login_done": "1",
+        "screen_locked": "1",
+        "io_locked": "1"
+      },
+      "scanout_flips_latched": 996,
+      "last_console_locked": true
+    }
+  },
+  "native_lock_timeline": {
+    "time_source": "Boot-relative Mach continuous seconds. The stock timesync record uses 625/12 ns per tick. unifiedlog_iterator 0.7.0 treats this ratio as 1. All selected events follow their boot’s final clock sync; the decoder timestamps were unscaled relative to that anchor, then converted at 19.2 MHz. The UFS trace has a later independent zero.",
+    "scope": "The login session started, restored its previous lock state, then sent desktopUp while the lock shield was present. The password field acquired focus. Neither desktopUp nor the lock wallpaper demonstrates a successful unlock.",
+    "boots": [
+      {
+        "events": "out/first-device-boot/opd2404-macos-panel-pointer/display-logs/events.jsonl",
+        "timesync": "out/first-device-boot/opd2404-macos-panel-pointer/display-logs/latest.logarchive/timesync/0000000000000002.timesync",
+        "boot_uuid": "7c7cc5b8-3ddd-4350-9ef7-31f817ccd506",
+        "events_mach_seconds": {
+          "click_action": [
+            56.616,
+            70.52,
+            74.047,
+            78.623,
+            89.999
+          ],
+          "display_off": [
+            119.213
+          ],
+          "restoring_lock": [
+            42.294
+          ],
+          "restored_lock_active": [
+            42.75
+          ],
+          "lock_shield_shown": [
+            42.986
+          ],
+          "desktop_up": [
+            47.743
+          ],
+          "password_field_first_focused": 46.755,
+          "lock_shield_before_desktop_up_seconds": 4.757,
+          "last_click_to_display_off_seconds": 29.214
+        }
+      },
+      {
+        "events": "out/first-device-boot/opd2404-macos-nt36532-normal/resident/display-logs/events.jsonl",
+        "timesync": "out/first-device-boot/opd2404-macos-nt36532-normal/resident/display-logs/latest.logarchive/timesync/0000000000000002.timesync",
+        "boot_uuid": "d9a36003-083f-45a5-8cae-f3a7f2a1ea86",
+        "events_mach_seconds": {
+          "display_off": [
+            75.405
+          ],
+          "restoring_lock": [
+            41.684
+          ],
+          "restored_lock_active": [
+            42.221
+          ],
+          "lock_shield_shown": [
+            42.34
+          ],
+          "desktop_up": [
+            47.159
+          ],
+          "display_sleep_result": [
+            75.03
+          ],
+          "requested_display_idle": [
+            75.031
+          ],
+          "password_field_first_focused": 45.928,
+          "lock_shield_before_desktop_up_seconds": 4.819
+        }
+      }
+    ]
+  },
+  "resident_intermittent_touch": {
+    "boot_token": "27940ad213175996",
+    "boot_uuid": "4be327a8-c7f0-4197-ab69-f6445116553b",
+    "trace": "out/first-device-boot/opd2404-wifi-display-performance/sheng-recorded-imports/restore/xnu/boot-trace.json",
+    "system_events": "out/first-device-boot/opd2404-wifi-display-performance/sheng-recorded-imports/restore/touch-diagnosis/input-timeline.json",
+    "user_observation": "The cover touchpad moved the cursor while the screen did not respond to fingers. Finger input worked again before the manual reboot.",
+    "last_sample_uptime_ms": 4241042,
+    "digitizer_reports_accepted": 1321,
+    "digitizer_reports_rejected": 0,
+    "panel_pointer_downs": 9,
+    "panel_pointer_ups": 8,
+    "panel_pointer_errors": 0,
+    "watchdog_reports": 0,
+    "firmware_recoveries": 0,
+    "display_off_transitions": 1,
+    "session_became_active_again_uptime_s": 3927.058,
+    "finding": "The resident accepted screen touches and the user observed recovery during the same boot. The late trace retains cumulative counters in one overwritten sample. It cannot date the individual taps, tie the interruption to display sleep, or establish a missing lift.",
+    "android_after_restart": {
+      "model": "OPD2404",
+      "panel_input": "touchpanel",
+      "panel_x_max": 21199,
+      "cover_touchpad_input": "pogo_touchpad",
+      "cover_touchpad_x_max": 2764,
+      "cover_keyboard": "OnePlus Pad Pro Keyboard",
+      "observation": "The stock input subsystem enumerated both devices. This identifies the devices after restart and does not timestamp the macOS interruption."
+    },
+    "timing_change": {
+      "source": "package/PadTouchHid.cpp",
+      "kernel_build": "out/gpu-a750-inputs/read-import-snoop/kernel-build.json",
+      "clock": "Milliseconds of Mach uptime, zero before the event. Coordinates and keyboard data are excluded.",
+      "fields": [
+        "frame_ms",
+        "contact_ms",
+        "down_ms",
+        "up_ms",
+        "malformed"
+      ],
+      "deployment": "Verified in the read-back physical bounded kernel and installed in the matching normal desktop kernel.",
+      "physical_trace": "out/first-device-boot/opd2404-wifi-display-performance/connected-read-import-snoop/xnu/boot-trace.json",
+      "observed": {
+        "frame_ms": 351660,
+        "contact_ms": 0,
+        "down_ms": 0,
+        "up_ms": 0,
+        "malformed": 0
+      },
+      "observed_note": "The controller produced valid frames. This unattended boot did not record a finger contact."
+    }
+  },
+  "resident_screen_input_readback": {
+    "trace": "out/first-device-boot/opd2404-wifi-display-performance/connected-upstream-gpu-shaders/restore/xnu/boot-trace.json",
+    "boot_token": "6e2c3d4afe77b9cb",
+    "kernel_sha256": "3b7e8c34eb35a8eb6ef0dd9de6c3bf77495c380760424b1dc784512dd1454b9c",
+    "sample": 206,
+    "uptime_ms": 2625205,
+    "accepted": 1448,
+    "rejected": 0,
+    "ptr_down": 3,
+    "ptr_up": 3,
+    "ptr_errors": 0,
+    "touch_wakes": 1,
+    "wake_releases": 1,
+    "malformed": 0,
+    "frame_ms": 2616565,
+    "contact_ms": 2616548,
+    "down_ms": 2614477,
+    "up_ms": 2616556,
+    "observation": "The digitizer delivered three pointer presses and releases and one wake on this boot. Its most recent release was at 2616.556 seconds. The earlier intermittent input loss has no established cause."
+  },
+  "previous_resident_screen_input_readback": {
+    "trace": "out/first-device-boot/opd2404-wifi-display-performance/connected-desktop-daily/xnu/boot-trace.json",
+    "boot_token": "4d10478f260a2e3e",
+    "kernel_sha256": "ae8e7537493bf87ca08a687a4f45a581c4ed05c43b82f7f47ec0e253955dacf0",
+    "sample": 206,
+    "uptime_ms": 4336238,
+    "accepted": 130,
+    "rejected": 0,
+    "ptr_down": 2,
+    "ptr_up": 2,
+    "ptr_errors": 0,
+    "touch_wakes": 1,
+    "wake_releases": 1,
+    "malformed": 0,
+    "frame_ms": 4324915,
+    "contact_ms": 4324900,
+    "down_ms": 4324535,
+    "up_ms": 4324907,
+    "observation": "The screen digitizer delivered input near the end of this boot. The counters identify completed panel pointer presses and releases, including a wake. The trace carries only the latest timestamps and does not establish the cause of the previous intermittent loss of input."
+  },
+  "panel_interrupts": {
+    "reference": "evidence/opd2404-system-performance.json",
+    "qualification": "out/power-caihong/touch-held-reports/xnu/boot-trace.json",
+    "readback": "out/power-caihong/resident-touch-held-reports/install.json",
+    "hardware": "Dedicated GPIO162 falling-edge latch, GPIO summary SPI 208, INTID 240. The shared handler only acknowledges GPIO162. Panel watchdog and setup retain a 5 ms fallback."
+  }
+}
