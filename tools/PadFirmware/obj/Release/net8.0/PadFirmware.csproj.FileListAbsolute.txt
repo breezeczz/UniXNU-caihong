@@ -1,0 +1,14 @@
+/root/unixnuPad/.cache/pad-firmware-tool/PadFirmware
+/root/unixnuPad/.cache/pad-firmware-tool/PadFirmware.deps.json
+/root/unixnuPad/.cache/pad-firmware-tool/PadFirmware.runtimeconfig.json
+/root/unixnuPad/.cache/pad-firmware-tool/PadFirmware.dll
+/root/unixnuPad/.cache/pad-firmware-tool/PadFirmware.pdb
+/root/unixnuPad/tools/PadFirmware/obj/Release/net8.0/PadFirmware.GeneratedMSBuildEditorConfig.editorconfig
+/root/unixnuPad/tools/PadFirmware/obj/Release/net8.0/PadFirmware.AssemblyInfoInputs.cache
+/root/unixnuPad/tools/PadFirmware/obj/Release/net8.0/PadFirmware.AssemblyInfo.cs
+/root/unixnuPad/tools/PadFirmware/obj/Release/net8.0/PadFirmware.csproj.CoreCompileInputs.cache
+/root/unixnuPad/tools/PadFirmware/obj/Release/net8.0/PadFirmware.dll
+/root/unixnuPad/tools/PadFirmware/obj/Release/net8.0/refint/PadFirmware.dll
+/root/unixnuPad/tools/PadFirmware/obj/Release/net8.0/PadFirmware.pdb
+/root/unixnuPad/tools/PadFirmware/obj/Release/net8.0/PadFirmware.genruntimeconfig.cache
+/root/unixnuPad/tools/PadFirmware/obj/Release/net8.0/ref/PadFirmware.dll

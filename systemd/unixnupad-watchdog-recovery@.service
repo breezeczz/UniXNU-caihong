@@ -1,0 +1,12 @@
+[Unit]
+Description=Recover the OPD2404 tablet from watchdog crash mode on USB port %i
+
+[Service]
+Type=oneshot
+# A live probe may capture the UEFI log and reset the tablet first.
+ExecStartPre=/usr/bin/sleep 26
+ExecStart=/root/unixnuPad/.cache/pad-recovery-venv/bin/python /root/unixnuPad/scripts/pad_sahara_recover.py --port %i --watchdog-directory /var/log/unixnupad-watchdog
+LogsDirectory=unixnupad-watchdog
+LogsDirectoryMode=0750
+TimeoutStartSec=42s
+NoNewPrivileges=yes

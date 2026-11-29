@@ -1,0 +1,1 @@
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="05c6", ATTR{idProduct}=="900e", ATTR{product}=="*_SN:E04F9D16|*_SN:e04f9d16", TAG+="systemd", ENV{SYSTEMD_WANTS}+="unixnupad-watchdog-recovery@%k.service"

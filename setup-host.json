@@ -1,0 +1,21 @@
+{
+  "observed_at": "2026-11-17T14:16:34.836168+00:00",
+  "source": "/root/UniXNU-xigua",
+  "source_sha256": {
+    "scripts/xigua_device_lease.py": "10ba84d69d467be6e58560ce809646acac882245b39fd60861bd4bd4b0e445be",
+    "scripts/xigua_lease_battery.py": "c2af886cf5ad3e046d9d698c919a5fd0c6cf22ca038238e5d4f7c4dcedd60e25",
+    "scripts/xigua_codex_lease.cjs": "c40879a502a235049c1725fe9b08c73a7344157ede5079a02024a5a41f58befc",
+    "tests/test_xigua_device_lease.py": "9cd61e32da836a87f72b14b52c783ac99b435a1f6c467e6b7110b0c8fe8104f3"
+  },
+  "host_validation": {
+    "unittest": "24 tests passed",
+    "python_compile": "passed",
+    "node_syntax": "passed",
+    "systemd_units": "passed"
+  },
+  "physical_identity": "verified under tablet lease",
+  "battery_timer": "installed and enabled",
+  "identity_evidence": "evidence/device-identity.json",
+  "adb_serial": "e04f9d16",
+  "completed_at": "2026-11-17T14:17:49.801155+00:00"
+}
