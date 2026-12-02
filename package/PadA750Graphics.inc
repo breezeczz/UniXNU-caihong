@@ -23,7 +23,7 @@ extern "C" kmod_info_t g_kernel_kmod_info;
 extern "C" volatile uint32_t native_adreno_wc_enabled;
 extern "C" volatile uint32_t native_adreno_cp_aperture[4], native_adreno_table_switches[8], native_adreno_cp_check[6];
 extern "C" volatile uint32_t native_adreno_bo_memory[8], native_adreno_view_diag[6], native_adreno_table_pages[4], native_adreno_kernel_alloc_fail[6];
-extern "C" volatile uint32_t native_adreno_map_fail[7][2], native_adreno_client_stats[5][6], native_adreno_method_stats[20][4];
+extern "C" volatile uint32_t native_adreno_map_fail[7][2], native_adreno_client_stats[5][6], native_adreno_method_stats[22][4];
 extern "C" { volatile uint32_t native_gpu_dcvs[15]; }
 extern "C" uint64_t opd2404_cache_ranges[4], opd2404_read_worker[2], opd2404_snooped_imports[3], opd2404_read_clean_bytes[2];
 #ifdef XNU_PAD_A750_SCOPED_IMPORTS

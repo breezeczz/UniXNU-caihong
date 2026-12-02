@@ -97,6 +97,7 @@ int32_t nm_v2_device_reset_telemetry(NmV2Device *dev);
 int32_t nm_v2_device_wait_idle(NmV2Device *dev, uint64_t timeout_ns);
 int32_t nm_v2_device_set_priority(NmV2Device *dev, uint32_t foreground, uint32_t background);
 int32_t nm_v2_device_purge_pools(NmV2Device *dev);
+int32_t nm_v2_device_fence_state(NmV2Device *dev, uint64_t *out_submitted, uint64_t *out_completed);
 int32_t nm_v2_device_trim_on_pressure(NmV2Device *dev, uint32_t *out_under_pressure);
 
 int32_t nm_v2_resource_alloc(NmV2Device *dev, uint16_t kind, uint64_t size_bytes,
@@ -246,6 +247,18 @@ int32_t nm_v2_batch_dispatch_compute_ex(NmV2CommandBatch *batch, uint32_t gx, ui
                                         uint32_t bound_count,
                                         const uint8_t *push_consts,
                                         uint32_t push_const_bytes);
+int32_t nm_v2_batch_dispatch_compute_unaligned_ex(NmV2CommandBatch *batch, uint32_t gx, uint32_t gy, uint32_t gz,
+                                                  uint32_t lx, uint32_t ly, uint32_t lz,
+                                                  uint32_t last_lx, uint32_t last_ly, uint32_t last_lz,
+                                                  const uint64_t *bound_token_ids,
+                                                  const uint32_t *bound_token_gens,
+                                                  const uint16_t *bound_token_kinds,
+                                                  const uint64_t *bound_offsets,
+                                                  const uint32_t *bound_slots,
+                                                  const uint8_t *bound_is_write,
+                                                  uint32_t bound_count,
+                                                  const uint8_t *push_consts,
+                                                  uint32_t push_const_bytes);
 
 typedef struct NmV2RenderAttachmentDesc {
     uint64_t token_id;
