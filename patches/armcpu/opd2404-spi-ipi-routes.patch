@@ -1,19 +1,25 @@
 --- a/ArmCpu.cpp
 +++ b/ArmCpu.cpp
-@@ -32,6 +32,7 @@
+@@ -32,6 +32,15 @@
  // Boot core's own GIC registers read back once after enabling (own frame, the same one just written): 0 IGROUPR0, 1 ISENABLER0, 2 GICD_CTLR,
  // 3 GICD_TYPER, 4 IGRPMODR0, 5 ICC_PMR_EL1, 6 ICC_IGRPEN1_EL1, 7 ICC_SRE_EL1.
  volatile uint32_t armcpu_gic_boot[8];
 +volatile uint32_t armcpu_pad_spi_ipi_config;
++volatile uint32_t armcpu_wdt_armed = 0;
++volatile uint32_t armcpu_wdt_cpu0_check = 0;
++volatile uint32_t armcpu_wdt_freq = 0;
++volatile uint64_t armcpu_wdt_last_pet_cnt = 0;
++volatile uint64_t armcpu_wdt_arm_deadline = 0;
++volatile uint64_t armcpu_wdt_panic_cnt = 0;
++volatile uint64_t armcpu_wdt_cpu0_cnt = 0;
++volatile uint64_t armcpu_wdt_core_cnt[8];
  volatile uint32_t armcpu_core_timer[8], armcpu_core_sgi[8];   // per logical core: architectural timer interrupts and SGI 0 taken
  static bool gSpiIpi = false;                // boot-arg armcpu-spi-ipi=1: IPIs are software-pended SPIs 1008+core routed to that core (ICC_SGI1R_EL1 generates nothing on this board)
  static bool gSelfIpi = false;               // boot-arg armcpu-self-ipi=1: every core sends itself SGI 0 from initCPU
-@@ -211,6 +212,31 @@
+@@ -213,6 +222,31 @@
    __asm__ volatile ("dsb sy" ::: "memory");
-   write32 (dist, 0x100 + (id / 32) * 4, 1U << (id % 32));
-   __asm__ volatile ("dsb sy" ::: "memory");
-+}
-+
+ }
+ 
 +static bool waitClear (uintptr_t base, unsigned offset, uint32_t mask);
 +
 +// The startup threads share the distributor's group and edge words. Program
@@ -37,10 +43,21 @@
 +    if (core < ARMCPU_SMP_SLOTS) spiIpiConfigure (dist, core, affinity);
 +  }
 +  armcpu_pad_spi_ipi_config = read32 (dist, 0xc00 + (kIpiSpiBase / 16) * 4);
- }
- 
++}
++
  static void spiIpiSend (uintptr_t dist, uint32_t core)
-@@ -754,7 +780,6 @@
+ {
+   const uint32_t id = kIpiSpiBase + core;
+@@ -494,7 +528,7 @@
+   write32 (sgi, 0xd00, 0);
+   write32 (sgi, 0x280, 0xffffffff);
+   for (unsigned offset = 0x400; offset < 0x420; offset += 4) {
+-    write32 (sgi, offset, 0x80808080);
++    write32 (sgi, offset, offset == 0x418 ? 0x60808080U : 0x80808080U);
+   }
+   if (!local) { write32 (sgi, 0x100, kSgiPpiEnable); }
+   __asm__ volatile ("dsb sy" ::: "memory");
+@@ -754,7 +788,6 @@
      if (!gRemoteGic && !wakeRedistributor (true)) { armcpu_smp_fail[logicalId] = 2; parkCore (); }
      armcpu_smp_step[logicalId] = 6;
      enableGic ();
@@ -48,7 +65,7 @@
      // The shared IOCPUInterruptController blocks registrations until every core is enabled, so the secondary cores
      // install their handler directly. ml_install_interrupt_handler() records it in the calling core's cpu_data.
      ml_install_interrupt_handler (this, static_cast<int> (logicalId), this, reinterpret_cast<IOInterruptHandler> (&ArmCpu::dispatch), nullptr);
-@@ -790,7 +815,7 @@
+@@ -790,7 +823,7 @@
      return;
    }
    enableGic ();
@@ -57,7 +74,49 @@
    enableCPUTimeBase (true);
    setCPUState (kIOCPUStateRunning);
    bootInitialized = true;
-@@ -894,7 +919,7 @@
+@@ -842,9 +875,41 @@
+     // Only an interrupt that never stops coming (a level line nobody clears) is a fault: a million in one drain.
+     ++drained;
+     if(diagnosePower && drained>1000000)panic("ArmCpu: IRQ drain exceeds 1000000 id=%llx timer=%llu IPI=%llu",id,armcpu_timer_interrupts,armcpu_ipi_interrupts);
++    uint64_t wdtNowCnt = 0;
++    __asm__ volatile ("isb\n\tmrs %0, cntvct_el0" : "=r" (wdtNowCnt));
++    const unsigned wdtCpuIdx = logicalId & 7;
++    __atomic_store_n (&armcpu_wdt_core_cnt[wdtCpuIdx], wdtNowCnt, __ATOMIC_RELEASE);
++    if (wdtCpuIdx == 0) {
++      __atomic_store_n (&armcpu_wdt_cpu0_cnt, wdtNowCnt, __ATOMIC_RELEASE);
++    }
+     if ((id & 0xffffff) == 27) {
+       armcpu_timer_interrupts = armcpu_timer_interrupts + 1;
+       armcpu_core_timer[logicalId & 7] = armcpu_core_timer[logicalId & 7] + 1;
++      if (__atomic_load_n (&armcpu_wdt_armed, __ATOMIC_ACQUIRE)) {
++        const uint64_t freq = __atomic_load_n (&armcpu_wdt_freq, __ATOMIC_RELAXED);
++        if (freq) {
++          const uint64_t panicCnt = __atomic_load_n (&armcpu_wdt_panic_cnt, __ATOMIC_ACQUIRE);
++          const uint64_t lastPet = __atomic_load_n (&armcpu_wdt_last_pet_cnt, __ATOMIC_ACQUIRE);
++          const uint64_t armDl = __atomic_load_n (&armcpu_wdt_arm_deadline, __ATOMIC_ACQUIRE);
++          const uint64_t cpu0Cnt = __atomic_load_n (&armcpu_wdt_cpu0_cnt, __ATOMIC_ACQUIRE);
++          const bool panicStuck = panicCnt && wdtNowCnt > panicCnt && (wdtNowCnt - panicCnt) >= 3ULL * freq;
++          const bool petStuck = lastPet && wdtNowCnt > lastPet && (wdtNowCnt - lastPet) >= 16ULL * freq;
++          const bool armExpired = armDl && wdtNowCnt >= armDl;
++          const bool cpu0Stuck = (wdtCpuIdx != 0) &&
++                                 (__atomic_load_n (&armcpu_smp_step[wdtCpuIdx], __ATOMIC_ACQUIRE) == 7) &&
++                                 __atomic_load_n (&armcpu_wdt_cpu0_check, __ATOMIC_ACQUIRE) &&
++                                 cpu0Cnt && wdtNowCnt > cpu0Cnt && (wdtNowCnt - cpu0Cnt) >= 12ULL * freq;
++          if (panicStuck || petStuck || armExpired || cpu0Stuck) {
++            register uint64_t x0 __asm__("x0") = 0x84000009ULL;
++            register uint64_t x1 __asm__("x1") = 0;
++            register uint64_t x2 __asm__("x2") = 0;
++            register uint64_t x3 __asm__("x3") = 0;
++            __asm__ volatile ("dsb sy\n\tsmc #0" : "+r"(x0), "+r"(x1), "+r"(x2), "+r"(x3)
++              :: "x4", "x5", "x6", "x7", "x8", "x9", "x10", "x11", "x12", "x13",
++                 "x14", "x15", "x16", "x17", "memory");
++          }
++        }
++      }
+       timerTaken (core, core.wakeOpen != 0);
+       wokenBy (core, 0);
+       armcpu_irq_phase=2;
+@@ -894,7 +959,7 @@
    uint64_t aff = peer->signalTarget ();
    uint64_t sgi = ((aff & 0xff00000000ULL) << 16) | ((aff & 0xff0000) << 16) |
                   ((aff & 0xff00) << 8) | (1ULL << (aff & 0xff));
@@ -66,3 +125,81 @@
    // The kernel's cpu_signal path calls this on the sending core with interrupts masked, so that core's statistics need no lock and
    // nothing runs between the two counter reads. The start-up IPI a core sends itself from initCPU is counted but neither stamped
    // nor timed: the core takes it only when it first unmasks interrupts, which is not a cross-core delay, and on the boot core
+@@ -1362,6 +1427,77 @@
+   return kIOReturnSuccess;
+ }
+ 
++// Gunyah's emulated vGICD on SM8650 ignores GICv3 1-of-N (IRM bit 31) and collapses
++// 0x80000000 to MPIDR 0.0.0.0 (CPU 0), where all peripheral SPIs also land. Route
++// critical watchdog SPIs (e.g. Gunyah Bark INTID 32) to a dedicated running secondary
++// core's concrete MPIDR affinity at elevated priority (0x40).
++extern "C" IOReturn armcpu_spi_route_core (uint32_t intid, uint32_t preferredCore, uint8_t priority,
++                                           uint64_t *router, uint32_t *selectedCore)
++{
++  if (!gDist || !armcpu_gic_ready || intid < 32 || intid >= 1020) { return kIOReturnNotReady; }
++  if (!__atomic_load_n (&gSpiRoutes[intid], __ATOMIC_ACQUIRE)) { return kIOReturnNotFound; }
++  uint32_t chosenCore = 0;
++  uint64_t targetAff = gBootAffinity;
++  const auto *topology = ml_get_topology_info ();
++  auto findAffinity = [&](uint32_t wantCore, uint64_t *outAff) -> bool {
++    if (topology == nullptr) { return false; }
++    for (unsigned i = 0; i < topology->num_cpus; ++i) {
++      const uint32_t phys = topology->cpus[i].phys_id;
++      const unsigned core = ml_get_cpu_number (phys);
++      if (core == wantCore) {
++        *outAff = static_cast<uint64_t> (phys) & 0xff00ffffffULL;
++        return true;
++      }
++    }
++    return false;
++  };
++  if (preferredCore > 0 && preferredCore < ARMCPU_SMP_SLOTS &&
++      __atomic_load_n (&armcpu_smp_step[preferredCore], __ATOMIC_ACQUIRE) == 7 &&
++      findAffinity (preferredCore, &targetAff)) {
++    chosenCore = preferredCore;
++  } else {
++    for (uint32_t c = 1; c < ARMCPU_SMP_SLOTS; ++c) {
++      if (__atomic_load_n (&armcpu_smp_step[c], __ATOMIC_ACQUIRE) == 7 &&
++          findAffinity (c, &targetAff)) {
++        chosenCore = c;
++        break;
++      }
++    }
++  }
++  IOLock *lock = spiRegistrationLock ();
++  if (lock != nullptr) { IOLockLock (lock); }
++  const uint32_t word = (intid / 32) * 4, bit = 1U << (intid % 32);
++  write32 (gDist, 0x180 + word, bit);
++  if (!waitClear (gDist, 0, 1U << 31)) {
++    if (lock != nullptr) { IOLockUnlock (lock); }
++    return kIOReturnTimeout;
++  }
++  write8 (gDist, 0x400 + intid, priority);
++  write64 (gDist, 0x6000 + 8 * intid, targetAff);
++  __asm__ volatile ("dsb sy" ::: "memory");
++  write32 (gDist, 0x100 + word, bit);
++  __asm__ volatile ("dsb sy" ::: "memory");
++  const uint64_t rb = read64 (gDist, 0x6000 + 8 * intid);
++  if (lock != nullptr) { IOLockUnlock (lock); }
++  if (router != nullptr) { *router = rb; }
++  if (selectedCore != nullptr) { *selectedCore = chosenCore; }
++  return kIOReturnSuccess;
++}
++
++extern "C" IOReturn armcpu_spi_set_1ofn (uint32_t intid, uint64_t *router)
++{
++  return armcpu_spi_route_core (intid, 1U, 0x40U, router, nullptr);
++}
++
++extern "C" void armcpu_wdt_ping_core (uint32_t core)
++{
++  if (core >= ARMCPU_SMP_SLOTS || !gDist || !armcpu_gic_ready) { return; }
++  if (core != 0 && __atomic_load_n (&armcpu_smp_step[core], __ATOMIC_ACQUIRE) != 7) { return; }
++  if (gSpiIpi) {
++    spiIpiSend (gDist, core);
++  }
++}
++
+ extern "C" uint64_t armcpu_spi_count (uint32_t intid)
+ {
+   const uint32_t used = __atomic_load_n (&gSpiUsed, __ATOMIC_ACQUIRE);

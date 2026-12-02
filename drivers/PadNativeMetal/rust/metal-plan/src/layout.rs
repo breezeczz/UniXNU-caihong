@@ -509,11 +509,14 @@ pub fn compute_linear_mip_layout_with_pitch0(
     if mips as usize > ADRENO740_MAX_MIP_LEVELS || layers > 2048 {
         return None;
     }
-    let cpp = bytes_per_pixel(pixel_format);
+    let bw = block_width(pixel_format);
+    let bh = block_height(pixel_format);
+    let cpp = block_size_bytes(pixel_format);
     if cpp == 0 {
         return None;
     }
-    let min_pitch0_64 = align_up_u64(u64::from(width0) * u64::from(cpp), 64);
+    let nblocksx0 = ceil_div_u32(width0, bw);
+    let min_pitch0_64 = align_up_u64(u64::from(nblocksx0) * u64::from(cpp), 64);
     if min_pitch0_64 > 0x3F_FFC0 {
         return None;
     }
@@ -536,10 +539,11 @@ pub fn compute_linear_mip_layout_with_pitch0(
     for lvl in 0..mips {
         let li = lvl as usize;
         let lh_raw = (height0 >> lvl).max(1);
+        let nblocksy = ceil_div_u32(lh_raw, bh);
         let lh = if lvl + 1 == mips {
-            align_up_u32(lh_raw, 4)
+            align_up_u32(nblocksy, 4)
         } else {
-            lh_raw
+            nblocksy
         };
         let lp = align_up_u32((pitch0 >> lvl).max(1), 64);
         let lsz = u64::from(lp).checked_mul(u64::from(lh))?;
@@ -824,9 +828,12 @@ pub fn decide_render_mode_for_pass_mrt_for_chip(
         // other formats or unpadded / imported IOSurface 1x targets stay in GMEM via Mesa
         // store_cp_blit (TILE6_2 -> 1x with GRAS_A2D_SCISSOR clamped to render_w x render_h, #228.1)
         // so MSAA CLEAR uses BLIT_EVENT_CLEAR and A2D never writes dst.samples > 1.
+        // Linear targets also take store_cp_blit (exact render rectangle) when they are not padded to the 16x4 fast
+        // store grid, e.g. a 300x150 WebGL canvas IOSurface; the backend's GMEM approval only covers that padding.
+        let approved = (res_desc.visibility.capability_flags & visibility_flags::GMEM_APPROVED_BY_BACKEND) != 0;
         let resolve_ok = if res_desc.width < render_w || res_desc.height < render_h {
             false
-        } else if attachment_safe_for_fast_gmem_resolve_msaa(res_desc, render_w, render_h, 1, true) {
+        } else if approved && attachment_safe_for_fast_gmem_resolve_msaa(res_desc, render_w, render_h, 1, true) {
             true
         } else if res_desc.layout == ImageLayout::Linear as u16 {
             let cpp = bytes_per_pixel_gmem(res_desc.pixel_format);
@@ -841,14 +848,10 @@ pub fn decide_render_mode_for_pass_mrt_for_chip(
                 && (res_desc.stride_bytes & 63) == 0
                 && u64::from(res_desc.stride_bytes) >= row_bytes
                 && res_desc.gpu_addr.size_bytes >= min_bytes
-        } else if res_desc.layout == ImageLayout::Ubwc4 as u16
-            || res_desc.layout == ImageLayout::Tiled6_3 as u16
-        {
-            bytes_per_pixel_gmem(res_desc.pixel_format) > 0
-                && res_desc.gpu_addr.va != 0
-                && (res_desc.gpu_addr.va & 4095) == 0
-                && res_desc.stride_bytes != 0
-                && res_desc.gpu_addr.size_bytes > 0
+        } else if res_desc.layout == ImageLayout::Ubwc4 as u16 {
+            validate_ubwc4_surface(res_desc, 1).is_some()
+        } else if res_desc.layout == ImageLayout::Tiled6_3 as u16 {
+            validate_tiled63_surface(res_desc, 1).is_some()
         } else {
             false
         };
@@ -1116,8 +1119,59 @@ pub const fn bytes_per_pixel(pixel_format: u16) -> u32 {
     }
 }
 
+pub const fn is_bc_format(pixel_format: u16) -> bool {
+    pixel_format == PixelFormat::Bc1Rgba as u16
+        || pixel_format == PixelFormat::Bc1RgbaSrgb as u16
+        || pixel_format == PixelFormat::Bc2Rgba as u16
+        || pixel_format == PixelFormat::Bc2RgbaSrgb as u16
+        || pixel_format == PixelFormat::Bc3Rgba as u16
+        || pixel_format == PixelFormat::Bc3RgbaSrgb as u16
+        || pixel_format == PixelFormat::Bc4RUnorm as u16
+        || pixel_format == PixelFormat::Bc4RSnorm as u16
+        || pixel_format == PixelFormat::Bc5RgUnorm as u16
+        || pixel_format == PixelFormat::Bc5RgSnorm as u16
+        || pixel_format == PixelFormat::Bc6hRgbFloat as u16
+        || pixel_format == PixelFormat::Bc6hRgbUfloat as u16
+        || pixel_format == PixelFormat::Bc7RgbaUnorm as u16
+        || pixel_format == PixelFormat::Bc7RgbaUnormSrgb as u16
+}
+
+pub const fn block_width(pixel_format: u16) -> u32 {
+    if is_bc_format(pixel_format) { 4 } else { 1 }
+}
+
+pub const fn block_height(pixel_format: u16) -> u32 {
+    if is_bc_format(pixel_format) { 4 } else { 1 }
+}
+
+pub const fn block_size_bytes(pixel_format: u16) -> u32 {
+    if pixel_format == PixelFormat::Bc1Rgba as u16
+        || pixel_format == PixelFormat::Bc1RgbaSrgb as u16
+        || pixel_format == PixelFormat::Bc4RUnorm as u16
+        || pixel_format == PixelFormat::Bc4RSnorm as u16
+    {
+        8
+    } else if pixel_format == PixelFormat::Bc2Rgba as u16
+        || pixel_format == PixelFormat::Bc2RgbaSrgb as u16
+        || pixel_format == PixelFormat::Bc3Rgba as u16
+        || pixel_format == PixelFormat::Bc3RgbaSrgb as u16
+        || pixel_format == PixelFormat::Bc5RgUnorm as u16
+        || pixel_format == PixelFormat::Bc5RgSnorm as u16
+        || pixel_format == PixelFormat::Bc6hRgbFloat as u16
+        || pixel_format == PixelFormat::Bc6hRgbUfloat as u16
+        || pixel_format == PixelFormat::Bc7RgbaUnorm as u16
+        || pixel_format == PixelFormat::Bc7RgbaUnormSrgb as u16
+    {
+        16
+    } else {
+        bytes_per_pixel(pixel_format)
+    }
+}
+
 pub const fn required_linear_row_alignment(pixel_format: u16) -> u32 {
-    if bytes_per_pixel(pixel_format) >= 8 {
+    if is_bc_format(pixel_format) {
+        64
+    } else if bytes_per_pixel(pixel_format) >= 8 {
         ADRENO740_LINEAR_ALIGN_RGBA16F
     } else {
         ADRENO740_LINEAR_ALIGN_BGRA8
@@ -1129,6 +1183,14 @@ pub const fn required_linear_bytes_per_row_msaa(
     width: u32,
     sample_count: u32,
 ) -> u32 {
+    if is_bc_format(pixel_format) {
+        let w = if width == 0 { 1 } else { width };
+        let nblocksx = ceil_div_u32(w, 4);
+        let raw = nblocksx.saturating_mul(block_size_bytes(pixel_format));
+        let align = 64u32;
+        let rem = raw % align;
+        return if rem == 0 { raw } else { raw.saturating_add(align - rem) };
+    }
     let bpp = bytes_per_pixel(pixel_format);
     let bpp_eff = if bpp == 0 { 1 } else { bpp };
     let samples = if sample_count == 0 { 1 } else { sample_count };

@@ -82,14 +82,27 @@ static unsigned kindOf(const NativeAdrenoMemory *memory,unsigned permissions)"""
         "coherentMapping(record->writeback)": "coherentMapping(record->memory, record->writeback, record->shareability, record->permissions)",
         "coherentMapping(m->writeback)": "coherentMapping(m->memory, m->writeback, m->shareability, m->permissions)",
         "coherentMapping(m.writeback)": ("coherentMapping(m.memory, m.writeback, m.shareability, m.permissions)", 2),
-        """        if(!(m.work&WorkSubmit))continue;
-        if(m.memory->publishForDevice(0,m.memory->bytes(),true,distrust_write_combined_,NativeAdrenoPhaseSubmit))return fail(ArmSmmu4KIoError);""":
-            "        if (!(m.work & WorkSubmit)) continue;\n        " + submit,
         acquire_orig: (acquire, acquire_count),
     }
-    if "IOReturn NativeAdrenoVm::publishMappedScoped(" in vm_text:
-        vm_edits["        ++visited;\n        if(m.memory->publishForDevice(0,m.memory->bytes(),true,distrust_write_combined_,NativeAdrenoPhaseSubmit))return fail(ArmSmmu4KIoError);"] = (
-            "        ++visited;\n        " + submit
+    submit_old = (
+        "        if(!(m.work&WorkSubmit))continue;\n"
+        "        if(m.memory->publishForDevice(0,m.memory->bytes(),true,distrust_write_combined_,NativeAdrenoPhaseSubmit))return fail(ArmSmmu4KIoError);"
+    )
+    submit_m50 = (
+        "        if(!(m.work&WorkSubmit))continue;\n"
+        "        m.last_cleaned_cpu_tag=0;m.cleaned_lo_page=0;m.cleaned_hi_page=0;\n"
+        "        if(m.memory->publishForDevice(0,m.memory->bytes(),true,distrust_write_combined_,NativeAdrenoPhaseSubmit))return fail(ArmSmmu4KIoError);"
+    )
+    if submit_m50 in vm_text:
+        vm_edits[submit_m50] = (
+            "        if (!(m.work & WorkSubmit)) continue;\n"
+            "        m.last_cleaned_cpu_tag = 0; m.cleaned_lo_page = 0; m.cleaned_hi_page = 0;\n"
+            "        " + submit
         )
+    else:
+        vm_edits[submit_old] = "        if (!(m.work & WorkSubmit)) continue;\n        " + submit
+    scoped_old = "        ++visited;\n        if(m.memory->publishForDevice(0,m.memory->bytes(),true,distrust_write_combined_,NativeAdrenoPhaseSubmit))return fail(ArmSmmu4KIoError);"
+    if scoped_old in vm_text:
+        vm_edits[scoped_old] = "        ++visited;\n        " + submit
     vm = compile_view(vm_src, vm_edits, page_header)
     return [smmu_memory, context, adreno / "NativeAdrenoSmmuContext.cpp", vm]

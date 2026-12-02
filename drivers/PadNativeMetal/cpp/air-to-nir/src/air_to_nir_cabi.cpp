@@ -11,7 +11,7 @@
 
 namespace {
 
-constexpr const char *kRevision = "air-to-nir-v12-a750r3+mesa-85fda3b36405bcaea8bffc64aa4f2651dc90770d";
+constexpr const char *kRevision = "air-to-nir-v21-a750r3+mesa-85fda3b36405bcaea8bffc64aa4f2651dc90770d";
 
 char *dup_string(const std::string &s, size_t *out_len = nullptr) {
     if (s.empty()) {
@@ -110,6 +110,14 @@ NmAirStatus nm_air_compiler_create(uint32_t chip_id, NmAirCompiler **out_compile
     if (!ctx->ir3) {
         std::free(ctx);
         return NM_AIR_ERR_IR3_COMPILE_FAILED;
+    }
+    if (ctx->ir3->gen >= 7) {
+        // Adreno 750 (0x43051401) hardware hazard: Mesa's gen7 delay_slots (non_alu=5,
+        // cat3_src2_read=1) schedules mismatched-size full->half forwarding into mad.f16 src2
+        // at 4 cycles after mov.u32u32 rX, r<a0.x+k>, corrupting the read (observed as green-only
+        // horizontal stripes in VideoToolbox VTMTSComputeFunction; fixed bit-for-bit by extra nops).
+        ctx->ir3->delay_slots.non_alu = 6;
+        ctx->ir3->delay_slots.cat3_src2_read = 0;
     }
     glsl_type_singleton_init_or_ref();
 #endif
@@ -296,6 +304,9 @@ NmAirStatus nm_air_compile(NmAirCompiler *compiler,
     lopts.fs_desc_set_1 = (req->flags & NM_AIR_FLAG_FS_DESC_SET_1) != 0;
     lopts.capture_disasm = (req->flags & NM_AIR_FLAG_CAPTURE_DISASM) != 0;
     lopts.capture_nir = (req->flags & NM_AIR_FLAG_CAPTURE_NIR) != 0;
+    lopts.raster_sample_count = (req->flags & NM_AIR_FLAG_RASTER_SAMPLES_4)
+        ? 4u
+        : ((req->flags & NM_AIR_FLAG_RASTER_SAMPLES_2) ? 2u : 1u);
     for (int i = 0; i < 3; ++i) lopts.local_size_override[i] = req->local_size_override[i];
     if (req->func_constants && req->func_constant_count > 0) {
         for (uint32_t i = 0; i < req->func_constant_count; ++i) {
@@ -303,7 +314,7 @@ NmAirStatus nm_air_compile(NmAirCompiler *compiler,
             fb.index = req->func_constants[i].index;
             fb.type = req->func_constants[i].type;
             fb.size = req->func_constants[i].size;
-            std::memcpy(fb.data, req->func_constants[i].data, 16);
+            std::memcpy(fb.data, req->func_constants[i].data, sizeof(fb.data));
             lopts.func_constants[fb.index] = fb;
         }
     }
@@ -339,7 +350,7 @@ NmAirStatus nm_air_compile(NmAirCompiler *compiler,
                 fb.index = lf.func_constants[fi].index;
                 fb.type = lf.func_constants[fi].type;
                 fb.size = lf.func_constants[fi].size;
-                std::memcpy(fb.data, lf.func_constants[fi].data, 16);
+                std::memcpy(fb.data, lf.func_constants[fi].data, sizeof(fb.data));
                 out_t.func_constants[fb.index] = fb;
             }
         }

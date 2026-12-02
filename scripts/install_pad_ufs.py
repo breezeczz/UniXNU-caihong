@@ -81,11 +81,11 @@ def write_image(adb, image, target, size):
 
 
 def root_command(command):
-    return 'su -c ' + shlex.quote('set -e; ' + command)
+    return 'PATH="$PATH:/debug_ramdisk" su -c ' + shlex.quote('set -e; ' + command)
 
 
 def verify_boot_gpt(adb, folder):
-    reviewed = read_json(ROOT / 'out/ufs-100g/split/reviewed/gpt-layout.json')
+    reviewed = read_json(folder / 'gpt-layout.json')
 
     for region, skip in (('primary', 0), ('backup', reviewed['backup_lba'])):
         expected = (folder / f'gpt-{region}.after').read_bytes()
@@ -143,7 +143,7 @@ def update_boot(adb, folder, checkpoint=None, boot_build=None):
     checks = (f'[ "$(getprop ro.serialno)" = {shlex.quote(adb.serial)} ]; '
               f'[ "$(readlink -f /dev/block/by-name/unixnu-boot)" = {target} ]; '
               f'[ "$(blockdev --getsize64 {target})" = {size} ]; '
-              '[ "$(cat /sys/class/block/sda15/start)" = 780572672 ]; '
+              '[ "$(cat /sys/class/block/sda15/start)" = 361142272 ]; '
               '[ -z "$(ls /sys/class/block/sda15/holders)" ]; '
               'dev=$(cat /sys/class/block/sda15/dev); '
               '[ -z "$(awk -v dev="$dev" \'$3 == dev { print }\' /proc/self/mountinfo)" ]; ')

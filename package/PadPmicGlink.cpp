@@ -4,6 +4,7 @@
 #include <IOKit/IOMemoryDescriptor.h>
 #include <kern/thread.h>
 #include <libkern/c++/OSSharedPtr.h>
+#include <pexpert/pexpert.h>
 #include "QcomGlink.h"
 #include "QcomScm.h"
 #include "QcomSmem.h"
@@ -18,20 +19,27 @@ uint32_t qcom_ucsi_start(uint8_t *) __attribute__((weak_import));
 uint32_t qcom_ucsi_receive(const uint8_t *, uint32_t, uint8_t *) __attribute__((weak_import));
 uint32_t qcom_ucsi_tick(uint8_t *) __attribute__((weak_import));
 bool qcom_ucsi_polling(void) __attribute__((weak_import));
+bool opd2404_sc8547_init(void) __attribute__((weak_import));
+bool opd2404_sc8547_set_pdqc_config(void) __attribute__((weak_import));
+unsigned opd2404_sc8547_report(char *, size_t) __attribute__((weak_import));
 }
 
 namespace {
 constexpr uint32_t kSmemSize = 0x200000, kOwner = 32778, kUcsiOwner = 32779, kAltmodeOwner = 32780;
-constexpr uint32_t kBatteryGet = 0x30, kUsbGet = 0x32;
+constexpr uint32_t kBatteryGet = 0x30, kBatterySet = 0x31, kUsbGet = 0x32, kUsbSet = 0x33;
+constexpr uint32_t kBattPropFv = 8, kBattPropFcc = 10, kBattPropChgEnable = 24, kBattPropPdConfig = 25, kBattPropQcConfig = 26;
+constexpr uint32_t kUsbPropIcl = 5;
+constexpr uint8_t kHvIdle = 0, kHvDropIcl = 1, kHvWait9V = 2, kHvActive9V = 3, kHvFallback5V = 4;
 constexpr uint32_t kUcsiBufMax = 560;
 // qcom,intents for the stock adsp_apps channel is <0x200 0x14>.
 constexpr unsigned audioIntentCount = 20, audioBufferBytes = GPR_MAX_PACKET * audioIntentCount;
 struct Property { uint32_t op, id; };
-// Order matches PadBatteryField. See oplus_hal_sm8450.h, BC_BATTERY_STATUS_GET/BC_USB_STATUS_GET.
+struct SetCmd { uint32_t op, id, value; };
+// Order matches PadBatteryField. See oplus_hal_sm8350 / oplus_chg_v2.ko BC_BATTERY_STATUS_GET/BC_USB_STATUS_GET.
 constexpr Property properties[] = {{kUsbGet,0},{kBatteryGet,0},{kBatteryGet,2},{kBatteryGet,4},
     {kBatteryGet,7},{kBatteryGet,9},{kBatteryGet,14},{kBatteryGet,12},{kUsbGet,1},{kUsbGet,3},
     {kUsbGet,5},{kBatteryGet,17},{kUsbGet,4},{kBatteryGet,24},{kBatteryGet,1},{kBatteryGet,3},
-    {kUsbGet,7},{kBatteryGet,16}};
+    {kUsbGet,7},{kBatteryGet,16},{kUsbGet,2},{kUsbGet,13},{kUsbGet,14},{kBatteryGet,8}};
 static_assert(sizeof(properties) / sizeof(properties[0]) == FieldCount, "battery field count");
 struct Session {
     QcomGlink link;
@@ -44,6 +52,18 @@ struct Session {
     int gaugeResult;
     bool waiting;
     bool changed;
+    // Fast-charging SET command queue & state (serialized with GET polls on caihong-pmic-glink).
+    SetCmd cmdQueue[8];
+    uint8_t cmdHead, cmdTail;
+    bool cmdWaiting;
+    SetCmd activeCmd;
+    uint64_t cmdDeadline;
+    uint32_t attachPolls;
+    uint32_t hvWaitPolls;
+    bool weSuspendedCharger;
+    bool fastPollNeeded;
+    uint32_t fastPollMs;
+    PadChargerState chg;
     // UCSI + Altmode PAN state on PMIC_RTR_ADSP_APPS
     uint8_t ucsiTx[kUcsiBufMax];
     uint32_t ucsiTxLen;
@@ -59,6 +79,7 @@ struct PowerTrace {
     GprSpfProbe spf;
     int gaugeResult;
     PadBatteryReading reading;
+    PadChargerState chg;
 };
 PowerTrace trace;
 IOLock *traceLock;
@@ -69,6 +90,7 @@ typedef void (*Opd2404AdspRxFn)(void *ctx, const uint8_t *data, uint32_t length)
 Opd2404AdspRxFn audioRxCallback;
 void *audioRxContext;
 volatile unsigned audioActive;
+volatile int fastchgEnabled = 1;
 unsigned started;
 int step;
 void phase(int value) { __atomic_store_n(&step, value, __ATOMIC_RELEASE); }
@@ -82,9 +104,317 @@ void kick(void *ctx) {
     *static_cast<volatile uint32_t *>(ctx) = qcom_ipcc_id(QCOM_IPCC_CLIENT_LPASS, QCOM_IPCC_SIGNAL_GLINK_QMP);
     __asm__ volatile("dsb sy" ::: "memory");
 }
+void resetFastChargeSession(Session *s) {
+    s->attachPolls = 0;
+    s->hvWaitPolls = 0;
+    s->weSuspendedCharger = false;
+    s->fastPollNeeded = false;
+    s->fastPollMs = 2000u;
+    s->chg.thermalSuspended = 0;
+    s->chg.pdRequestedMv = 0;
+    s->chg.qcRequestedMv = 0;
+    s->chg.targetIclUa = 0;
+    s->chg.appliedIclUa = 0;
+    s->chg.targetFccUa = 0;
+    s->chg.appliedFccUa = 0;
+    s->chg.appliedFvMv = 0;
+    s->chg.collapseCeilingUa = 0;
+    s->chg.qcDetectSent = 0;
+    s->chg.hvStage = kHvIdle;
+    s->chg.mode = 0;
+}
+
+bool enqueueSetCmd(Session *s, uint32_t op, uint32_t id, uint32_t value) {
+    const uint8_t nextTail = static_cast<uint8_t>((s->cmdTail + 1u) & 7u);
+    if (nextTail == s->cmdHead) return false;
+    s->cmdQueue[s->cmdTail] = {op, id, value};
+    s->cmdTail = nextTail;
+    return true;
+}
+
+void evaluateFastCharge(Session *s, const PadBatteryReading &r) {
+    const uint32_t valid = r.valid;
+    const int32_t *v = r.value;
+    const bool enabled = __atomic_load_n(&fastchgEnabled, __ATOMIC_ACQUIRE) != 0;
+    s->chg.fastchgEnabled = enabled ? 1u : 0u;
+    s->fastPollNeeded = false;
+    s->fastPollMs = 2000u;
+
+    const bool online = (valid & (1u << Online)) && v[Online] == 1;
+    if (!online) {
+        resetFastChargeSession(s);
+        return;
+    }
+
+    if (!enabled) {
+        if (s->chg.pdRequestedMv > 5000u) {
+            enqueueSetCmd(s, kBatterySet, kBattPropPdConfig, 5000u);
+            s->chg.pdRequestedMv = 5000u;
+            s->fastPollNeeded = true;
+        }
+        if (s->chg.qcRequestedMv > 5000u) {
+            enqueueSetCmd(s, kBatterySet, kBattPropQcConfig, 5000u);
+            s->chg.qcRequestedMv = 5000u;
+            s->fastPollNeeded = true;
+        }
+        if (s->weSuspendedCharger) {
+            enqueueSetCmd(s, kBatterySet, kBattPropChgEnable, 1u);
+            s->weSuspendedCharger = false;
+            s->chg.thermalSuspended = 0;
+        }
+        s->chg.hvStage = kHvIdle;
+        s->chg.mode = 0;
+        return;
+    }
+
+    ++s->attachPolls;
+    const bool tempOk = (valid & (1u << Temperature)) && v[Temperature] >= -4000 && v[Temperature] <= 12000;
+    const int32_t temp = tempOk ? v[Temperature] : 2500; // centi-Celsius (2500 = 25.00 C)
+
+    // Official OPD2404 FDT thermal boundaries (oplus,comm batt-them-thr: 0C, 5C, 45C, 53C).
+    if (!tempOk || temp < 0 || temp >= 5300) {
+        s->chg.thermalSuspended = 1;
+    } else if (s->chg.thermalSuspended && temp >= 200 && temp <= 5000) {
+        s->chg.thermalSuspended = 0;
+    }
+
+    const bool coldBand = !s->chg.thermalSuspended && temp < 500;
+    const bool warmBand = !s->chg.thermalSuspended && temp >= 4500;
+    const bool normalBand = !s->chg.thermalSuspended && !coldBand && !warmBand;
+
+    const int32_t vbusUv = (valid & (1u << UsbVoltage)) ? v[UsbVoltage] : 0;
+    const int32_t vbattUv = (valid & (1u << Voltage)) ? v[Voltage] : 0;
+    const int32_t ibattUa = (valid & (1u << Current)) ? v[Current] : 0;
+    const int32_t status = (valid & (1u << Status)) ? v[Status] : 0;
+    // OPD2404 FDT oplus_spec,vbus_ov_thr_mv = 10200 mV. Never exceed 9V on PM8550B buck.
+    const bool vbusOverVolt = vbusUv > 10000000;
+    const bool isFullOrTail = (status == 4) || (vbattUv >= 4420000 && ibattUa > -500000);
+    const bool allowHv = normalBand && !vbusOverVolt && !isFullOrTail;
+
+    // Exact Android oplus_chg_8350_get_charger_type mapping (verified from oplus_chg_v2.ko):
+    //   adap == 6 (PD), 7 (PD_DRP), 8 (PPS), 17 (PD_SDP)
+    //   subtype == 4 -> QC2 (type 11); subtype == 1 -> VOOC (type 13); subtype == 2 -> SVOOC (type 14)
+    const int32_t adap = (valid & (1u << AdapterType)) ? v[AdapterType] : 0;
+    const int32_t sub = (valid & (1u << AdapterSubtype)) ? v[AdapterSubtype] : 0;
+    const bool isPd = (adap == 6 || adap == 7 || adap == 8 || adap == 17);
+    const bool isQc = !isPd && (sub == 4);
+    const bool isVooc = !isPd && (sub == 1 || sub == 2);
+    const bool isDcp = !isPd && !isQc && !isVooc && (adap == 2 || adap == 9);
+    const bool isTypeC = !isPd && !isQc && !isVooc && (adap == 5);
+    const bool isCdp = !isPd && !isQc && !isVooc && (adap == 3);
+
+    if (s->chg.thermalSuspended) {
+        if (s->chg.pdRequestedMv > 5000u) {
+            enqueueSetCmd(s, kBatterySet, kBattPropPdConfig, 5000u);
+            s->chg.pdRequestedMv = 5000u;
+        }
+        if (s->chg.qcRequestedMv > 5000u) {
+            enqueueSetCmd(s, kBatterySet, kBattPropQcConfig, 5000u);
+            s->chg.qcRequestedMv = 5000u;
+        }
+        if (!(valid & (1u << ChargerEnabled)) || v[ChargerEnabled] != 0) {
+            enqueueSetCmd(s, kBatterySet, kBattPropChgEnable, 0u);
+            s->weSuspendedCharger = true;
+        }
+        s->chg.hvStage = kHvIdle;
+        s->chg.targetIclUa = 500000u;
+        s->chg.targetFccUa = 0u;
+        return;
+    }
+
+    if (s->weSuspendedCharger && (valid & (1u << ChargerEnabled)) && v[ChargerEnabled] == 0) {
+        enqueueSetCmd(s, kBatterySet, kBattPropChgEnable, 1u);
+        s->weSuspendedCharger = false;
+        s->fastPollNeeded = true;
+    }
+
+    // 0. Match Android oplus,comm official Float Voltage via BATT_VOLT_MAX (0x31:8, in uV):
+    //    0..5C -> 4430 mV, 5..45C -> 4455 mV, 45..53C -> 4130 mV.
+    const uint32_t wantFvMv = warmBand ? 4130u : (coldBand ? 4430u : 4455u);
+    if (s->chg.appliedFvMv != wantFvMv) {
+        if (enqueueSetCmd(s, kBatterySet, kBattPropFv, wantFvMv * 1000u)) {
+            s->chg.appliedFvMv = wantFvMv;
+        }
+    }
+
+    // 1. Exact Android oplus_wired_qc_config_work / oplus_wired_pd_config_work HV sequence:
+    //    Step A: Trigger QC detect once on dedicated DCP chargers (never on SDP/CDP).
+    if (isDcp && allowHv && !s->chg.qcDetectSent && s->attachPolls >= 2) {
+        enqueueSetCmd(s, kBatterySet, kBattPropQcConfig, 0u);
+        s->chg.qcDetectSent = 1;
+        s->fastPollNeeded = true;
+        s->fastPollMs = 1000u;
+    }
+
+    const bool vbusHigh = vbusUv >= 7800000;
+    if (isPd || isQc) {
+        if (!allowHv || vbusOverVolt) {
+            // Step down to 5V on warm/cold/full/OVP.
+            if (isPd && s->chg.pdRequestedMv != 5000u) {
+                enqueueSetCmd(s, kBatterySet, kBattPropPdConfig, 5000u);
+                s->chg.pdRequestedMv = 5000u;
+                s->fastPollNeeded = true;
+                s->fastPollMs = 800u;
+            } else if (isQc && s->chg.qcRequestedMv != 5000u) {
+                enqueueSetCmd(s, kBatterySet, kBattPropQcConfig, 5000u);
+                s->chg.qcRequestedMv = 5000u;
+                s->fastPollNeeded = true;
+                s->fastPollMs = 800u;
+            }
+            if (s->chg.hvStage != kHvFallback5V) s->chg.hvStage = kHvIdle;
+        } else if (vbusHigh) {
+            s->chg.hvStage = kHvActive9V;
+            s->hvWaitPolls = 0;
+        } else if (s->chg.hvStage == kHvIdle) {
+            // Match Android: configure SC8547A master+slave PDQC OVP & drop ICL to 500 mA BEFORE requesting 9V!
+            if (opd2404_sc8547_set_pdqc_config) opd2404_sc8547_set_pdqc_config();
+            enqueueSetCmd(s, kUsbSet, kUsbPropIcl, 500000u);
+            s->chg.appliedIclUa = 500000u;
+            s->chg.targetIclUa = 500000u;
+            s->chg.hvStage = kHvDropIcl;
+            s->hvWaitPolls = 0;
+            s->fastPollNeeded = true;
+            s->fastPollMs = 500u;
+            return;
+        } else if (s->chg.hvStage == kHvDropIcl) {
+            // Now ICL == 500 mA has settled; request 9000 mV over PD or QC.
+            if (isPd) {
+                enqueueSetCmd(s, kBatterySet, kBattPropPdConfig, 9000u);
+                s->chg.pdRequestedMv = 9000u;
+            } else {
+                enqueueSetCmd(s, kBatterySet, kBattPropQcConfig, 9000u);
+                s->chg.qcRequestedMv = 9000u;
+            }
+            s->chg.hvStage = kHvWait9V;
+            s->hvWaitPolls = 0;
+            s->fastPollNeeded = true;
+            s->fastPollMs = 600u;
+            return;
+        } else if (s->chg.hvStage == kHvWait9V) {
+            ++s->hvWaitPolls;
+            if (s->hvWaitPolls < 2) {
+                s->fastPollNeeded = true;
+                s->fastPollMs = 600u;
+                return;
+            }
+            // Exact Android oplus_chg_8350_set_qc_config fallback: VBUS < 8000 mV -> reset request to 5000 mV.
+            if (isPd) {
+                enqueueSetCmd(s, kBatterySet, kBattPropPdConfig, 5000u);
+                s->chg.pdRequestedMv = 5000u;
+            } else {
+                enqueueSetCmd(s, kBatterySet, kBattPropQcConfig, 5000u);
+                s->chg.qcRequestedMv = 5000u;
+            }
+            s->chg.hvStage = kHvFallback5V;
+            s->fastPollNeeded = true;
+            s->fastPollMs = 1000u;
+        }
+    }
+
+    // 2. Check VBUS collapse / weak cable brownout and cap ICL if needed.
+    const bool collapsed = ((valid & (1u << VbusCollapse)) && v[VbusCollapse] != 0) ||
+                           (vbusHigh && vbusUv < 7800000) ||
+                           (!vbusHigh && vbusUv > 2000000 && vbusUv < 4400000);
+    if (collapsed && s->chg.appliedIclUa > 750000u) {
+        const uint32_t reduced = s->chg.appliedIclUa - 250000u;
+        const uint32_t floorUa = reduced < 500000u ? 500000u : reduced;
+        if (!s->chg.collapseCeilingUa || floorUa < s->chg.collapseCeilingUa) {
+            s->chg.collapseCeilingUa = floorUa;
+        }
+    }
+
+    // 3. Select safe ICL / FCC matching Android OPD2404 FDT (oplus,wired).
+    const uint32_t usbMaxUa = (valid & (1u << UsbMax)) && v[UsbMax] > 0 ? static_cast<uint32_t>(v[UsbMax]) : 0u;
+    uint32_t targetIcl = 500000u;
+    uint32_t targetFcc = 1000000u;
+    if (isPd) {
+        if (vbusHigh) {
+            // 9V PD buck fast charge: official pd-iclmax-ma = 2000 mA (18W), led_on-fccmax = 4000 mA.
+            targetIcl = (usbMaxUa >= 500000u && usbMaxUa < 2000000u) ? usbMaxUa : 2000000u;
+            targetFcc = 4000000u;
+            s->chg.mode = 6;
+        } else {
+            // 5V PD: up to 5V 3A (15W) per adapter UsbMax.
+            targetIcl = (usbMaxUa >= 500000u) ? (usbMaxUa > 3000000u ? 3000000u : usbMaxUa) : 1500000u;
+            targetFcc = targetIcl + 200000u;
+            if (targetFcc > 3000000u) targetFcc = 3000000u;
+            s->chg.mode = 5;
+        }
+    } else if (isQc) {
+        if (vbusHigh) {
+            // 9V QC buck fast charge: official qc-iclmax-ma = 2000 mA (18W), led_on-fccmax = 4000 mA.
+            targetIcl = 2000000u;
+            targetFcc = 4000000u;
+            s->chg.mode = 8;
+        } else {
+            // 5V fallback on QC/high-current wall adapter (e.g. max_ua >= 3A): up to 3A (15W) with collapse guard.
+            targetIcl = (usbMaxUa >= 2500000u) ? (usbMaxUa > 3000000u ? 3000000u : usbMaxUa) : 2000000u;
+            targetFcc = targetIcl >= 2500000u ? 3000000u : 2200000u;
+            s->chg.mode = 7;
+        }
+    } else if (isVooc || isDcp) {
+        targetIcl = (usbMaxUa >= 2500000u) ? (usbMaxUa > 3000000u ? 3000000u : usbMaxUa) : 2000000u;
+        targetFcc = targetIcl >= 2500000u ? 3000000u : 2200000u;
+        s->chg.mode = 3;
+    } else if (isTypeC) {
+        targetIcl = (usbMaxUa >= 500000u) ? (usbMaxUa > 3000000u ? 3000000u : usbMaxUa) : 1500000u;
+        targetFcc = targetIcl + 200000u;
+        if (targetFcc > 3000000u) targetFcc = 3000000u;
+        s->chg.mode = 4;
+    } else if (isCdp) {
+        targetIcl = 1500000u; // 5V 1.5A = 7.5W
+        targetFcc = 1600000u;
+        s->chg.mode = 2;
+    } else {
+        // SDP / unknown host port: strictly honor host USB budget (500 mA USB2 / 900 mA USB3).
+        targetIcl = (usbMaxUa >= 500000u && usbMaxUa <= 900000u) ? usbMaxUa : 500000u;
+        targetFcc = 1000000u;
+        s->chg.mode = 1;
+    }
+
+    if (coldBand) {
+        if (targetIcl > 1000000u) targetIcl = 1000000u;
+        if (targetFcc > 1000000u) targetFcc = 1000000u;
+    } else if (warmBand) {
+        if (targetIcl > 1200000u) targetIcl = 1200000u;
+        if (targetFcc > 1000000u) targetFcc = 1000000u;
+    }
+    if (s->chg.collapseCeilingUa && targetIcl > s->chg.collapseCeilingUa) {
+        targetIcl = s->chg.collapseCeilingUa;
+    }
+
+    s->chg.targetIclUa = targetIcl;
+    s->chg.targetFccUa = targetFcc;
+
+    // 4. Ramp ICL safely in +500 mA steps so weak cables never hard-collapse.
+    const uint32_t curIcl = (valid & (1u << UsbLimit)) && v[UsbLimit] > 0 ? static_cast<uint32_t>(v[UsbLimit]) : 500000u;
+    uint32_t stepIcl = targetIcl;
+    if (stepIcl > curIcl + 500000u) {
+        stepIcl = curIcl + 500000u;
+        s->fastPollNeeded = true;
+    }
+
+    if (s->chg.appliedFccUa != targetFcc) {
+        if (enqueueSetCmd(s, kBatterySet, kBattPropFcc, targetFcc)) {
+            s->chg.appliedFccUa = targetFcc;
+        }
+    }
+    const bool iclDrifted = !collapsed && ((curIcl + 100000u < stepIcl) || (stepIcl + 100000u < curIcl));
+    if (s->chg.appliedIclUa != stepIcl || iclDrifted) {
+        if (enqueueSetCmd(s, kUsbSet, kUsbPropIcl, stepIcl)) {
+            s->chg.appliedIclUa = stepIcl;
+            if (stepIcl < targetIcl) s->fastPollNeeded = true;
+        }
+    }
+    if (s->attachPolls <= 4) s->fastPollNeeded = true;
+}
+
 void state(void *ctx, QcomGlinkChannel *, int up) {
     auto *s = static_cast<Session *>(ctx);
     s->waiting = false; s->cursor = -2; s->gaugeResult = -1; s->changed = true; s->reading = {};
+    s->cmdHead = s->cmdTail = 0;
+    s->cmdWaiting = false;
+    resetFastChargeSession(s);
     s->ucsiTxLen = 0;
     s->ucsiNeedStart = (up != 0);
     s->altmodeNeedEnable = (up != 0);
@@ -130,6 +460,27 @@ void receive(void *ctx, QcomGlinkChannel *, const uint8_t *data, uint32_t bytes)
     if (header[2] == 0x07 && header[1] == 2 && bytes == 16) { // BC_NOTIFY_IND
         s->changed = true;
         return;
+    }
+    if (s->cmdWaiting && header[1] == 1 && header[2] == s->activeCmd.op) {
+        if (bytes == 24) {
+            uint32_t msg[6];
+            memcpy(msg, data, sizeof(msg));
+            if (msg[3] == s->activeCmd.id) {
+                s->chg.lastSetRc = static_cast<int32_t>(msg[5]);
+                if (msg[5] == 0) ++s->chg.cmdOk;
+                else ++s->chg.cmdErr;
+                s->cmdWaiting = false;
+                return;
+            }
+        } else if (bytes == 16) {
+            uint32_t msg[4];
+            memcpy(msg, data, sizeof(msg));
+            s->chg.lastSetRc = static_cast<int32_t>(msg[3]);
+            if (msg[3] == 0) ++s->chg.cmdOk;
+            else ++s->chg.cmdErr;
+            s->cmdWaiting = false;
+            return;
+        }
     }
     if (s->cursor == -2) {
         if (s->waiting && header[2] == 0x04) {
@@ -330,20 +681,49 @@ int run(Session *s) {
                 }
             }
         }
-        if (channel->up && now >= nextPoll) {
+        // Drain queued fast-charge SET commands serialized cleanly with GET polls.
+        if (channel->up && !s->waiting && (s->cmdWaiting || s->cmdHead != s->cmdTail)) {
+            if (s->cmdWaiting && now >= s->cmdDeadline) {
+                s->cmdWaiting = false;
+                ++s->chg.cmdTimeout;
+            }
+            if (!s->cmdWaiting && s->cmdHead != s->cmdTail) {
+                const SetCmd cmd = s->cmdQueue[s->cmdHead];
+                uint32_t req[6] = {kOwner, 1u, cmd.op, 0u, cmd.id, cmd.value};
+                if (qcom_glink_send(&s->link, channel, req, sizeof(req)) == QcomGlinkOk) {
+                    s->cmdHead = static_cast<uint8_t>((s->cmdHead + 1u) & 7u);
+                    s->activeCmd = cmd;
+                    s->cmdWaiting = true;
+                    ++s->chg.cmdSent;
+                    s->chg.lastSetOp = cmd.op;
+                    s->chg.lastSetId = cmd.id;
+                    s->chg.lastSetVal = cmd.value;
+                    clock_interval_to_deadline(1500, kMillisecondScale, &s->cmdDeadline);
+                }
+            }
+        } else if (channel->up && now >= nextPoll) {
             if (s->waiting && now >= deadline) { s->waiting = false; ++s->cursor; }
             if (s->cursor == FieldCount) {
                 if (qcom_dwc3_vbus && (s->reading.valid & (1u << Online))) {
                     qcom_dwc3_vbus(s->reading.value[Online]);
                 }
+                evaluateFastCharge(s, s->reading);
+                IOLockLock(traceLock);
+                trace.chg = s->chg;
+                IOLockUnlock(traceLock);
                 bool published = opd2404_battery_update(&s->reading);
+                const bool online = (s->reading.valid & (1u << Online)) && s->reading.value[Online] == 1;
+                const uint32_t pollMs = s->fastPollNeeded
+                    ? (s->fastPollMs ? s->fastPollMs : 1000u)
+                    : ((s->cmdHead != s->cmdTail) ? 1000u : (online ? 5000u : 10000u));
                 IOLockLock(traceLock);
                 trace.reading = s->reading;
+                trace.chg = s->chg;
                 trace.published = published;
                 ++trace.cycles;
                 IOLockUnlock(traceLock);
                 s->reading = {}; s->cursor = 0;
-                clock_interval_to_deadline(10000, kMillisecondScale, &nextPoll);
+                clock_interval_to_deadline(pollMs, kMillisecondScale, &nextPoll);
                 clock_interval_to_deadline(1000, kMillisecondScale, &earliestChangePoll);
             } else if (!s->waiting) {
                 uint32_t request[7] = {kOwner, 2, 0x04}; // BC_SET_NOTIFY_REQ
@@ -366,11 +746,13 @@ int run(Session *s) {
         trace.audioUp = audio && audio->up;
         trace.spf = s->spf;
         trace.gaugeResult = s->gaugeResult;
+        trace.chg = s->chg;
         trace.up = channel->up; trace.rx = s->link.rx_messages; trace.tx = s->link.tx_messages;
         IOLockUnlock(traceLock);
         const bool fastAudio = __atomic_load_n(&audioActive, __ATOMIC_ACQUIRE) != 0;
         const bool fastUcsi = channel->up && (s->ucsiTxLen != 0 || (qcom_ucsi_polling && qcom_ucsi_polling()));
-        IOSleep(fastAudio ? 2 : ((channel->up && now >= nextPoll) || fastUcsi ? 10 : 100));
+        const bool fastCmd = channel->up && (s->cmdWaiting || s->cmdHead != s->cmdTail);
+        IOSleep(fastAudio ? 2 : ((channel->up && now >= nextPoll) || fastUcsi || fastCmd ? 10 : 100));
     }
 }
 
@@ -416,6 +798,7 @@ extern "C" unsigned opd2404_audio_report(char *out, size_t room) {
 }
 void worker(void *, wait_result_t) {
     thread_set_thread_name(current_thread(), "caihong-pmic-glink");
+    if (opd2404_sc8547_init) opd2404_sc8547_init();
     auto *session = IONewZero(Session, 1);
     if (session) session->audioBuffers = IONewZero(uint8_t, audioBufferBytes);
     phase(session ? run(session) : -10);
@@ -430,6 +813,10 @@ void worker(void *, wait_result_t) {
 extern "C" void opd2404_charger_start() {
     unsigned initial = 0;
     if (!__atomic_compare_exchange_n(&started, &initial, 1, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) return;
+    unsigned fastchgArg = 1;
+    if (PE_parse_boot_argn("opd2404-fastchg", &fastchgArg, sizeof(fastchgArg))) {
+        __atomic_store_n(&fastchgEnabled, fastchgArg != 0 ? 1 : 0, __ATOMIC_RELEASE);
+    }
     traceLock = IOLockAlloc();
     glinkLock = IOLockAlloc();
     if (!traceLock || !glinkLock) { phase(-11); return; }
@@ -440,6 +827,28 @@ extern "C" void opd2404_charger_start() {
     else phase(-12);
 }
 
+extern "C" bool opd2404_charger_state(PadChargerState *out) {
+    if (!out || !traceLock || __atomic_load_n(&step, __ATOMIC_ACQUIRE) != 3) return false;
+    IOLockLock(traceLock);
+    *out = trace.chg;
+    IOLockUnlock(traceLock);
+    return true;
+}
+
+extern "C" int opd2404_fastchg_get_enable(void) {
+    return __atomic_load_n(&fastchgEnabled, __ATOMIC_ACQUIRE);
+}
+
+extern "C" int opd2404_fastchg_set_enable(int enable) {
+    __atomic_store_n(&fastchgEnabled, enable != 0 ? 1 : 0, __ATOMIC_RELEASE);
+    if (glinkLock) {
+        IOLockLock(glinkLock);
+        if (activeSession) activeSession->changed = true;
+        IOLockUnlock(glinkLock);
+    }
+    return 0;
+}
+
 extern "C" unsigned opd2404_pmic_report(char *out, size_t room) {
     int stage = __atomic_load_n(&step, __ATOMIC_ACQUIRE);
     if (!stage || stage == -11) return 0;
@@ -447,8 +856,25 @@ extern "C" unsigned opd2404_pmic_report(char *out, size_t room) {
     auto t = trace;
     IOLockUnlock(traceLock);
     const auto &v = t.reading.value;
-    int n = snprintf(out, room, "OPD2404 pmic: stage=%d up=%u rx=%u tx=%u cycles=%u valid=%x online=%d status=%d soc=%d batt_uv=%d batt_ua=%d uah=%d temp=%d usb_uv=%d usb_ua=%d icl_ua=%d max_ua=%d enabled=%d health=%d type=%d gauge=%d adapter=%d published=%u\n",
-        stage,t.up,t.rx,t.tx,t.cycles,t.reading.valid,v[Online],v[Status],v[Capacity],
-        v[Voltage],v[Current],v[Charge],v[Temperature],v[UsbVoltage],v[UsbCurrent],v[UsbLimit],v[UsbMax],v[ChargerEnabled],v[Health],v[ChargeType],t.gaugeResult,v[AdapterType],t.published);
-    return n > 0 && static_cast<size_t>(n) < room ? static_cast<unsigned>(n) : 0;
+    const auto &c = t.chg;
+    int n = snprintf(out, room,
+        "OPD2404 pmic: stage=%d up=%u rx=%u tx=%u cycles=%u valid=%x online=%d status=%d soc=%d "
+        "batt_uv=%d batt_ua=%d uah=%d temp=%d usb_uv=%d usb_vmax=%d usb_ua=%d icl_ua=%d max_ua=%d "
+        "enabled=%d health=%d type=%d gauge=%d adapter=%d subtype=%d collapse=%d fv=%d published=%u "
+        "fastchg=%u mode=%u hv=%u therm_susp=%u pd_mv=%u qc_mv=%u fv_set=%u tgt_icl=%u app_icl=%u "
+        "tgt_fcc=%u app_fcc=%u ceil_icl=%u cmd=%u/%u/%u/%u last=%x:%u=%u(rc=%d)\n",
+        stage, t.up, t.rx, t.tx, t.cycles, t.reading.valid, v[Online], v[Status], v[Capacity],
+        v[Voltage], v[Current], v[Charge], v[Temperature], v[UsbVoltage], v[UsbVoltageMax],
+        v[UsbCurrent], v[UsbLimit], v[UsbMax], v[ChargerEnabled], v[Health], v[ChargeType],
+        t.gaugeResult, v[AdapterType], v[AdapterSubtype], v[VbusCollapse], v[BatteryVoltageMax],
+        t.published, c.fastchgEnabled, c.mode, c.hvStage, c.thermalSuspended, c.pdRequestedMv,
+        c.qcRequestedMv, c.appliedFvMv, c.targetIclUa, c.appliedIclUa, c.targetFccUa, c.appliedFccUa,
+        c.collapseCeilingUa, c.cmdSent, c.cmdOk, c.cmdErr, c.cmdTimeout, c.lastSetOp, c.lastSetId,
+        c.lastSetVal, c.lastSetRc);
+    if (n <= 0 || static_cast<size_t>(n) >= room) return 0;
+    size_t used = static_cast<size_t>(n);
+    if (opd2404_sc8547_report && used + 1 < room) {
+        used += opd2404_sc8547_report(out + used, room - used);
+    }
+    return static_cast<unsigned>(used);
 }

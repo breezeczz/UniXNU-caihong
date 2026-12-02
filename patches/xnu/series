@@ -31,3 +31,5 @@ opd2404-acm-platform-action-key.patch
 opd2404-cpu-idle.patch
 opd2404-workloop-active-eventsource.patch
 opd2404-pm-quiesce-restart.patch
+opd2404-ccidx-cache-info.patch
+opd2404-macos-library-validation.patch

@@ -127,7 +127,7 @@ def main():
 [ "$(getprop ro.serialno)" = {shlex.quote(hardware_serial)} ]
 [ "$(getprop sys.boot_completed)" = 1 ]
 [ "$(readlink -f /dev/block/by-name/unixnu-boot)" = /dev/block/sda15 ]
-[ "$(cat /sys/class/block/sda15/start)" = 780572672 ]
+[ "$(cat /sys/class/block/sda15/start)" = 361142272 ]
 [ "$(blockdev --getsize64 /dev/block/sda15)" = 1073741824 ]
 dd if=/dev/block/sda15 bs=4096 skip={offset // 4096} count={size // 4096} status=none
 """

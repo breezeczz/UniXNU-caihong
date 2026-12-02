@@ -276,6 +276,13 @@ def main() -> None:
             raise ValueError("Missing random-seed in ADT")
         pos = adt_data.index(tag) + len(tag)
         adt_data[pos : pos + 256] = secrets.token_bytes(256)
+        # Real Apple Silicon macOS iBoot sets /chosen/amfi-only-platform-code = 0
+        # (1 is the iOS/iPadOS platform-code-only policy copied into UniXNU's profile.toml,
+        # which rejects normal ad-hoc macOS multi-framework apps like FlClash/Homebrew).
+        amfi_tag = struct.pack("<32sI", b"amfi-only-platform-code", 4)
+        if adt_data.count(amfi_tag) == 1:
+            amfi_pos = adt_data.index(amfi_tag) + len(amfi_tag)
+            adt_data[amfi_pos : amfi_pos + 4] = struct.pack("<I", 0)
         add_board_serial_number(adt_data)
         add_board_syscfg_v2(adt_data)
         add_board_soc_name(adt_data)
@@ -302,6 +309,7 @@ def main() -> None:
                 # Reclaim non-essential diagnostic args while preserving opd2404-boot-trace=1!
                 new_args = new_args.replace(" armcpu-diagnostics=1", "")
                 new_args = new_args.replace(" exec-log=0", "")
+                new_args = new_args.replace(" opd2404-page-diag=1", "")
             new_args = new_args + " " + args.extra_boot_args.strip()
             if len(new_args.encode("ascii")) > 1020:
                 raise ValueError(f"kernel_args too long: {len(new_args)}")

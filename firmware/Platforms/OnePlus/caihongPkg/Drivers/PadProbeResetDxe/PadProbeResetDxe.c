@@ -1545,7 +1545,9 @@ IsPadBootPartition (EFI_HANDLE Handle)
     }
     HARDDRIVE_DEVICE_PATH Part;
     CopyMem (&Part, Node, sizeof (Part));
-    return Part.PartitionNumber == 15 && Part.PartitionStart == 97571584ULL && Part.PartitionSize == 262144ULL &&
+    return Part.PartitionNumber == 15 &&
+           (Part.PartitionStart == 97571584ULL || Part.PartitionStart == 45142784ULL) &&
+           Part.PartitionSize == 262144ULL &&
            Part.SignatureType == SIGNATURE_TYPE_GUID && CompareMem (Part.Signature, &Id, sizeof (Id)) == 0;
   }
   return FALSE;

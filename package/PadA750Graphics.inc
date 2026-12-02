@@ -22,6 +22,8 @@ extern "C" unsigned native_adreno_accelerator_instance_size();
 extern "C" kmod_info_t g_kernel_kmod_info;
 extern "C" volatile uint32_t native_adreno_wc_enabled;
 extern "C" volatile uint32_t native_adreno_cp_aperture[4], native_adreno_table_switches[8], native_adreno_cp_check[6];
+extern "C" volatile uint32_t native_adreno_bo_memory[8], native_adreno_view_diag[6], native_adreno_table_pages[4], native_adreno_kernel_alloc_fail[6];
+extern "C" volatile uint32_t native_adreno_map_fail[7][2], native_adreno_client_stats[5][6], native_adreno_method_stats[20][4];
 extern "C" { volatile uint32_t native_gpu_dcvs[15]; }
 extern "C" uint64_t opd2404_cache_ranges[4], opd2404_read_worker[2], opd2404_snooped_imports[3], opd2404_read_clean_bytes[2];
 #ifdef XNU_PAD_A750_SCOPED_IMPORTS
@@ -70,6 +72,60 @@ static bool padSerializeCacheMaint(void *, void *, OSSerialize *serializer)
     return sample->serialize(serializer);
 }
 
+static bool padSerializeGpuMemory(void *, void *, OSSerialize *serializer)
+{
+    uint32_t maxPeakObjs = 0, totalRefused = 0, lastRefuseStatus = 0, lastRefuseBytes = 0;
+    for (unsigned slot = 0; slot < 5; ++slot) {
+        const uint32_t peak = native_adreno_client_stats[slot][1];
+        const uint32_t refused = native_adreno_client_stats[slot][2];
+        if (peak > maxPeakObjs) maxPeakObjs = peak;
+        if (refused) {
+            totalRefused += refused;
+            lastRefuseStatus = native_adreno_client_stats[slot][3];
+            lastRefuseBytes = native_adreno_client_stats[slot][4];
+        }
+    }
+    const struct { const char *key; uint64_t value; } fields[] = {
+        {"BoAllocCount", native_adreno_bo_memory[0]},
+        {"BoLiveMiB", native_adreno_bo_memory[4]},
+        {"BoPeakMiB", native_adreno_bo_memory[5]},
+        {"BoAllocFailed", native_adreno_bo_memory[2]},
+        {"BoAllocFailStatus", native_adreno_bo_memory[3]},
+        {"KernelAllocFailed", native_adreno_kernel_alloc_fail[5]},
+        {"KernelAllocFailWhere", native_adreno_kernel_alloc_fail[0]},
+        {"KernelAllocFailStatus", native_adreno_kernel_alloc_fail[1]},
+        {"ViewCalls", native_adreno_view_diag[0]},
+        {"ViewNew", native_adreno_view_diag[1]},
+        {"ViewCached", native_adreno_view_diag[2]},
+        {"ViewFailed", native_adreno_view_diag[3]},
+        {"ViewFailStatus", native_adreno_view_diag[4]},
+        {"MapFail0Status", native_adreno_map_fail[0][0]},
+        {"MapFail0Count", native_adreno_map_fail[0][1]},
+        {"MapFailSpanCount", native_adreno_map_fail[5][0]},
+        {"MapFailObjCount", native_adreno_map_fail[5][1]},
+        {"TablePagesLive", native_adreno_table_pages[0]},
+        {"TablePagesTaken", native_adreno_table_pages[1]},
+        {"TablePagesFreed", native_adreno_table_pages[2]},
+        {"TablePagesRefused", native_adreno_table_pages[3]},
+        {"ClientPeakObjs", maxPeakObjs},
+        {"ClientRefusedAllocs", totalRefused},
+        {"ClientLastRefuseStatus", lastRefuseStatus},
+        {"ClientLastRefuseBytes", lastRefuseBytes},
+        {"MethodBoAllocCalls", native_adreno_method_stats[NativeAdrenoMethodBoAlloc][0]},
+        {"MethodBoAllocFails", native_adreno_method_stats[NativeAdrenoMethodBoAlloc][1]},
+        {"MethodBoMapCalls", native_adreno_method_stats[NativeAdrenoMethodBoMap][0]},
+        {"MethodBoMapFails", native_adreno_method_stats[NativeAdrenoMethodBoMap][1]},
+        {"MethodBoCpuMapFails", native_adreno_method_stats[NativeAdrenoMethodBoCpuMap][1]},
+    };
+    OSSharedPtr<OSDictionary> sample(OSDictionary::withCapacity(sizeof(fields) / sizeof(fields[0])), OSNoRetain);
+    if (!sample) return false;
+    for (const auto &field : fields) {
+        OSSharedPtr<OSNumber> value(OSNumber::withNumber(field.value, 64), OSNoRetain);
+        if (!value || !sample->setObject(field.key, value.get())) return false;
+    }
+    return sample->serialize(serializer);
+}
+
 static constexpr unsigned kPadA750GpuSpi = 332;
 static bool padA750GraphicsLive;
 static unsigned padA750GraphicsReady;
@@ -83,6 +139,14 @@ static NativeAdrenoAbiDeviceInfo padA750GraphicsInfo{
     (1ull << 39) - GpuClientVaStart, 16, 6, 1, 4, NativeAdrenoDeviceClientIova, 0,
 };
 
+static volatile uint32_t padA750GpuIrqFaultStatus;
+static volatile uint32_t padA750GpuIrqCpStatus;
+static volatile uint32_t padA750GpuIrqCpProtect;
+static volatile uint32_t padA750GpuIrqCpHwFault;
+static volatile uint32_t padA750GpuIrqRbbmStatus;
+static volatile uint32_t padA750GpuIrqEmptyStreak;
+static volatile uint32_t padA750GpuIrqStormMasked;
+
 static void padA750GpuInterrupt(void *cookie)
 {
     uint32_t status;
@@ -91,9 +155,35 @@ static void padA750GpuInterrupt(void *cookie)
         return;
     }
     status &= PAD_CP_A750_GPU_IRQ_MASK;
-    if (!status)
+    if (!status) {
+        if (__atomic_add_fetch(&padA750GpuIrqEmptyStreak, 1u, __ATOMIC_RELAXED) > 10000u) {
+            __atomic_store_n(&padA750GpuIrqStormMasked, 1u, __ATOMIC_RELEASE);
+            (void)padWriteA750Cp(cookie, PAD_CP_RBBM_INT_0_MASK, 0);
+            (void)armcpu_spi_mask(kPadA750GpuSpi, true);
+        }
         return;
+    }
+    __atomic_store_n(&padA750GpuIrqEmptyStreak, 0u, __ATOMIC_RELAXED);
+    // Fatal error bits (AHB, ATB, GPC, CP_HW_ERROR, GPU_HANG, UCHE_OOB/TRAP, TSB, FUSE)
+    // can stay level-asserted until GPU reset; mask them in RBBM_INT_0_MASK immediately
+    // so SPI 332 never storms CPU0, and let nativeAdrenoHangcheck recover cleanly.
+    static constexpr uint32_t kFatalGpuIrqMask =
+        (1u << 1) | (1u << 6) | (1u << 7) | (1u << 9) |
+        (1u << 22) | (1u << 23) | (1u << 24) | (1u << 25) | (1u << 28) | (1u << 29);
     const auto &io = *static_cast<const ShengGmuIo *>(cookie);
+    if (status & kFatalGpuIrqMask) {
+        uint32_t cpSt = 0, cpProt = 0, cpFault = 0, rbbmSt = 0;
+        (void)padReadA750Cp(cookie, 0x823u /* CP_INTERRUPT_STATUS */, &cpSt);
+        (void)padReadA750Cp(cookie, PAD_CP_CP_PROTECT_STATUS, &cpProt);
+        (void)padReadA750Cp(cookie, PAD_CP_CP_HW_FAULT, &cpFault);
+        (void)padReadA750Cp(cookie, PAD_CP_RBBM_STATUS, &rbbmSt);
+        __atomic_store_n(&padA750GpuIrqFaultStatus, status, __ATOMIC_RELEASE);
+        __atomic_store_n(&padA750GpuIrqCpStatus, cpSt, __ATOMIC_RELEASE);
+        __atomic_store_n(&padA750GpuIrqCpProtect, cpProt, __ATOMIC_RELEASE);
+        __atomic_store_n(&padA750GpuIrqCpHwFault, cpFault, __ATOMIC_RELEASE);
+        __atomic_store_n(&padA750GpuIrqRbbmStatus, rbbmSt, __ATOMIC_RELEASE);
+        (void)padWriteA750Cp(cookie, PAD_CP_RBBM_INT_0_MASK, PAD_CP_A750_GPU_IRQ_MASK & ~kFatalGpuIrqMask);
+    }
     if (padWriteA750Cp(cookie, PAD_CP_RBBM_INT_CLEAR_CMD, status) || io.barrier(io.cookie)) {
         (void)armcpu_spi_mask(kPadA750GpuSpi, true);
         return;
@@ -203,6 +293,10 @@ static IOReturn padPublishA750Graphics(unsigned &stage, uint32_t &irq)
     if (auto *maint = OSSerializer::forTarget(nullptr, padSerializeCacheMaint)) {
         accelerator->setProperty("CaihongCacheMaint", maint);
         maint->release();
+    }
+    if (auto *mem = OSSerializer::forTarget(nullptr, padSerializeGpuMemory)) {
+        accelerator->setProperty("CaihongGpuMemory", mem);
+        mem->release();
     }
 
     stage = 3;

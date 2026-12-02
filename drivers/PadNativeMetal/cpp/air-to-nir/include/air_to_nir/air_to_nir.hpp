@@ -15,7 +15,7 @@ struct FuncConstBinding {
     uint32_t index = 0;
     uint32_t type = 0;
     uint32_t size = 0;
-    uint8_t data[16] = {};
+    uint8_t data[32] = {};
 };
 
 struct LinkedFunctionTarget {
@@ -49,6 +49,7 @@ struct LoweringOptions {
     bool fs_desc_set_1 = false;
     bool capture_nir = false;
     bool capture_disasm = false;
+    uint32_t raster_sample_count = 1u;
     uint32_t local_size_override[3] = {0, 0, 0};
     std::unordered_map<uint32_t, FuncConstBinding> func_constants;
     std::unordered_map<std::string, LinkedFunctionTarget> linked_functions;
@@ -105,6 +106,9 @@ inline uint32_t encode_air_fc_type_str(const std::string &raw) {
     else if (s == "ushort" || s == "uint16_t") base = NM_AIR_FC_UINT16;
     else if (s == "int" || s == "int32_t") base = NM_AIR_FC_INT32;
     else if (s == "uint" || s == "uint32_t") base = NM_AIR_FC_UINT32;
+    else if (s == "long" || s == "int64_t") base = NM_AIR_FC_INT64;
+    else if (s == "ulong" || s == "uint64_t") base = NM_AIR_FC_UINT64;
+    else if (s == "bfloat") base = NM_AIR_FC_BFLOAT;
     else if (s == "half") base = NM_AIR_FC_HALF;
     else if (s == "float") base = NM_AIR_FC_FLOAT;
     return NM_AIR_FC_MAKE_TYPE(base, comps);

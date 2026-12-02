@@ -153,6 +153,15 @@ static IOReturn padDescribeA750DmaExtent(const PadA750GmuBuffer &buffer, const P
     return kIOReturnSuccess;
 }
 
+#if defined(XNU_PAD_A750_GRAPHICS)
+extern "C" bool native_adreno_fences(uint32_t *, uint32_t *);
+#endif
+static volatile uint32_t padA750GpuContextFaultCount;
+static volatile uint64_t padA750GpuContextFaultFar;
+static volatile uint32_t padA750GpuContextFaultSyn0;
+static volatile uint32_t padA750GpuContextFaultSyn1;
+static volatile uint32_t padA750GpuContextFaultFence;
+
 // Handlers own these two SPIs on this SMMU. Preserve the first fault in the
 // persistent Boot trace and acknowledge the hardware's W1C status.
 static void padA750SmmuFault(uintptr_t base, unsigned offset, uint32_t mask, uint32_t *record, unsigned spi)
@@ -169,11 +178,31 @@ static void padA750SmmuFault(uintptr_t base, unsigned offset, uint32_t mask, uin
 #endif
     uint32_t unset = 0;
     __atomic_compare_exchange_n(record, &unset, fault, false, __ATOMIC_RELEASE, __ATOMIC_RELAXED);
+    const uint32_t count = (spi != kPadA750GlobalSpi)
+        ? __atomic_add_fetch(&padA750GpuContextFaultCount, 1u, __ATOMIC_RELAXED)
+        : 0u;
+    if (spi != kPadA750GlobalSpi && count == 1u && fault != UINT32_MAX) {
+        // ARM SMMU v2 Stage-1 Context Bank read-only fault syndrome registers relative to CB_FSR (0x58):
+        // +0x08 = CB_FAR_LO (0x60), +0x0c = CB_FAR_HI (0x64), +0x10 = CB_FSYNR0 (0x68), +0x14 = CB_FSYNR1 (0x6c).
+        const uint64_t farLo = read32(base, offset + 0x08u);
+        const uint64_t farHi = read32(base, offset + 0x0cu);
+        const uint32_t syn0 = read32(base, offset + 0x10u);
+        const uint32_t syn1 = read32(base, offset + 0x14u);
+        __atomic_store_n(&padA750GpuContextFaultFar, (farHi << 32) | farLo, __ATOMIC_RELEASE);
+        __atomic_store_n(&padA750GpuContextFaultSyn0, syn0, __ATOMIC_RELEASE);
+        __atomic_store_n(&padA750GpuContextFaultSyn1, syn1, __ATOMIC_RELEASE);
+#if defined(XNU_PAD_A750_GRAPHICS)
+        uint32_t sub = 0, done = 0;
+        if (native_adreno_fences(&sub, &done)) {
+            __atomic_store_n(&padA750GpuContextFaultFence, done + 1u, __ATOMIC_RELEASE);
+        }
+#endif
+    }
     if (fault != UINT32_MAX) {
         write32(base, offset, fault);
         __asm__ volatile("dsb sy" ::: "memory");
     }
-    if (fault == UINT32_MAX || (read32(base, offset) & fault))
+    if (fault == UINT32_MAX || count > 256u || (read32(base, offset) & fault))
         armcpu_spi_mask(spi, true);
 }
 

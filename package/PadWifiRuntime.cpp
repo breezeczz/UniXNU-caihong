@@ -121,6 +121,12 @@ extern "C" void opd2404_wifi_request_observed(bool userClient, bool scan, bool j
 extern "C" int sheng_wifi_file(const char *name, const uint8_t **data, size_t *size) {
     return pFwGet(name, data, size);
 }
+extern "C" int opd2404_wifi_is_up(void) {
+    if (__atomic_load_n(&runtimeStage, __ATOMIC_ACQUIRE) < 4) return 0;
+    nw_wifi_status station{};
+    nw_wifi_status_get(&station);
+    return station.state == NW_STA_UP ? 1 : 0;
+}
 extern "C" unsigned opd2404_wifi_report(char *text, size_t room) {
     const unsigned stage = __atomic_load_n(&runtimeStage, __ATOMIC_ACQUIRE);
     if (!stage) return 0;

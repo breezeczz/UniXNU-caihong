@@ -5,6 +5,7 @@
 #include <kern/backtrace.h>
 #include <sys/msgbuf.h>
 #include "PadGunyahWatchdog.h"
+#include "PadQualcommScm.h"
 
 extern "C" struct msgbuf *msgbufp;
 extern "C" volatile uint32_t native_legacy_stage __attribute__((weak_import));
@@ -37,7 +38,45 @@ extern "C" int desiredvnodes;
 extern "C" long numvnodes, freevnodes, deadvnodes;
 extern "C" int opd2404_watchdog_service_state;
 extern "C" int opd2404_watchdog_boot_stage;
+extern "C" uint64_t opd2404_watchdog_last_extend_tick;
+extern "C" uint32_t opd2404_watchdog_extend_count;
+extern "C" uint32_t opd2404_watchdog_disable_count;
 extern "C" void opd2404_start_watchdog_service();
+extern "C" volatile int opd2404_watchdog_force_freeze = 0;
+extern "C" volatile uint32_t armcpu_wdt_armed __attribute__((weak_import));
+extern "C" volatile uint32_t armcpu_wdt_cpu0_check __attribute__((weak_import));
+extern "C" volatile uint32_t armcpu_wdt_freq __attribute__((weak_import));
+extern "C" volatile uint64_t armcpu_wdt_last_pet_cnt __attribute__((weak_import));
+extern "C" volatile uint64_t armcpu_wdt_arm_deadline __attribute__((weak_import));
+extern "C" volatile uint64_t armcpu_wdt_panic_cnt __attribute__((weak_import));
+extern "C" volatile uint64_t armcpu_wdt_cpu0_cnt __attribute__((weak_import));
+extern "C" volatile uint64_t armcpu_wdt_core_cnt[8] __attribute__((weak_import));
+extern "C" IOReturn armcpu_spi_set_1ofn(uint32_t, uint64_t *) __attribute__((weak_import));
+extern "C" IOReturn armcpu_spi_route_core(uint32_t, uint32_t, uint8_t, uint64_t *, uint32_t *) __attribute__((weak_import));
+extern "C" void armcpu_wdt_ping_core(uint32_t) __attribute__((weak_import));
+static uint64_t padWatchdogArmDeadline = 0;
+static uint32_t padWatchdogGpuStallTicks = 0;
+static uint32_t padWatchdogGpuLastDone = 0;
+static uint32_t padWatchdogGpuLastSub = 0;
+static uint32_t padWatchdogBarkAttached = 0;
+static uint32_t padWatchdogBarkCore = 0;
+static uint64_t padWatchdogBarkRouter = 0;
+static uint32_t padWatchdogTcsrBefore = 0xffffffffu;
+static uint32_t padWatchdogTcsrAfter = 0xffffffffu;
+static int32_t padWatchdogTcsrRc = -1;
+static int32_t padWatchdogScmDloadRc = -1;
+static uint32_t padWatchdogImemBefore = 0xffffffffu;
+static uint32_t padWatchdogImemAfter = 0xffffffffu;
+static unsigned padWatchdogThreadsStarted = 0;
+
+static void padWatchdogBarkIrq(void *)
+{
+    // Gunyah watchdog 28s Bark hardware IRQ (GIC SPI 0 = INTID 32, routed to a
+    // dedicated secondary core at priority 0x40) fires 4s before the 32s Bite.
+    // Immediately issue clean PSCI SYSTEM_RESET straight back to Android!
+    __asm__ volatile("dsb sy" ::: "memory");
+    (void)PadGunyahWatchdog::call(0x84000009);
+}
 extern "C" void opd2404_display_wait_snapshot(bool);
 extern "C" bool opd2404_desktop_processes_running();
 extern "C" unsigned opd2404_copy_display_wait_samples(char *, size_t);
@@ -85,7 +124,7 @@ extern "C" volatile uint64_t native_adreno_submit_us[8];
 #endif
 
 static constexpr uint32_t kPadTraceBlocks = 256;
-static constexpr uint64_t kPadTraceFirst = kPadBootLast + 1 - kPadTraceBlocks;
+static uint64_t padTraceFirst = 0;
 static constexpr uint32_t kPadPanicSector = kPadTraceBlocks - 1;
 static constexpr uint32_t kPadFrameFirst = 231;
 static constexpr uint32_t kPadDesktopFrameFirst = kPadFrameFirst - (kPadPanicSector - kPadFrameFirst);
@@ -414,47 +453,68 @@ extern "C" void opd2404_record_upl_error(int error, uint32_t bytes)
 
 extern "C" void opd2404_ufs_panic_trace(const char *format, va_list *arguments)
 {
+    // Stamp per-CPU timer watchdog FIRST so if UFS write hangs, any other CPU's
+    // timer IRQ forces PSCI SYSTEM_RESET within 3s.
+    if (&armcpu_wdt_panic_cnt) {
+        const uint64_t now = PadGunyahWatchdog::counter();
+        uint64_t expected = 0;
+        __atomic_compare_exchange_n(&armcpu_wdt_panic_cnt, &expected, now ? now : 1ULL, false,
+            __ATOMIC_RELEASE, __ATOMIC_RELAXED);
+    }
+    // Also ensure the verified Gunyah hardware watchdog is armed BEFORE touching
+    // UFS so even a double-fault or UFS hang during panic resets to Android (<=32s).
+    if (!PadGunyahWatchdog::enabled()) {
+        (void)PadGunyahWatchdog::call(0x86000008, 28000, 32000);
+        (void)PadGunyahWatchdog::call(0x86000005, 3);
+    }
+
     const uint64_t token = __atomic_load_n(&padTraceToken, __ATOMIC_ACQUIRE);
     // The existing panic transport reserves the last command slot when the
     // controller has multiple slots. A single-slot host may have live DMA.
-    if (!token || !format || !arguments || !gHost.ready || gSlotCount < 2 ||
-        __atomic_exchange_n(&padPanicStarted, 1, __ATOMIC_RELAXED))
-        return;
-
-    auto &sample = padPanicSample;
-    memcpy(sample.magic, "PADBTPAN", sizeof(sample.magic));
-    sample.token = token;
-    sample.sequence = kPadPanicSector;
-    sample.displayStage = &native_legacy_stage ? native_legacy_stage : 0;
-    sample.ufsStep = native_ufs_root_step;
-    va_list copy;
-    va_copy(copy, *arguments);
-    vsnprintf(sample.text, sizeof(sample.text) - 768, format, copy);
-    va_end(copy);
-    sample.textBytes = static_cast<uint32_t>(strnlen(sample.text, sizeof(sample.text)));
-    uintptr_t frames[24];
-    const unsigned frameCount = backtrace(frames, sizeof(frames) / sizeof(frames[0]), nullptr, nullptr);
-    size_t used = sample.textBytes;
-    used += snprintf(sample.text + used, sizeof(sample.text) - used,
-        "\nOPD2404 panic stack: slide=0x%llx frames=", static_cast<unsigned long long>(vm_kernel_slide));
-    for (unsigned index = 0; index < frameCount; ++index) {
+    if (token && format && arguments && gHost.ready && gSlotCount >= 2 &&
+        !__atomic_exchange_n(&padPanicStarted, 1, __ATOMIC_RELAXED)) {
+        auto &sample = padPanicSample;
+        memcpy(sample.magic, "PADBTPAN", sizeof(sample.magic));
+        sample.token = token;
+        sample.sequence = kPadPanicSector;
+        sample.displayStage = &native_legacy_stage ? native_legacy_stage : 0;
+        sample.ufsStep = native_ufs_root_step;
+        va_list copy;
+        va_copy(copy, *arguments);
+        vsnprintf(sample.text, sizeof(sample.text) - 768, format, copy);
+        va_end(copy);
+        sample.textBytes = static_cast<uint32_t>(strnlen(sample.text, sizeof(sample.text)));
+        uintptr_t frames[24];
+        const unsigned frameCount = backtrace(frames, sizeof(frames) / sizeof(frames[0]), nullptr, nullptr);
+        size_t used = sample.textBytes;
         used += snprintf(sample.text + used, sizeof(sample.text) - used,
-            " 0x%llx", static_cast<unsigned long long>(frames[index]));
+            "\nOPD2404 panic stack: slide=0x%llx frames=", static_cast<unsigned long long>(vm_kernel_slide));
+        for (unsigned index = 0; index < frameCount; ++index) {
+            used += snprintf(sample.text + used, sizeof(sample.text) - used,
+                " 0x%llx", static_cast<unsigned long long>(frames[index]));
+        }
+        const uint64_t uplError = __atomic_load_n(&padUplLastError, __ATOMIC_ACQUIRE);
+        used += snprintf(sample.text + used, sizeof(sample.text) - used,
+            "\nOPD2404 ubc_upl_map errors=%u last_kr=%u upl_bytes=%u",
+            __atomic_load_n(&padUplErrorCount, __ATOMIC_RELAXED),
+            static_cast<unsigned>(uplError), static_cast<unsigned>(uplError >> 32));
+        if (used + 180 < sizeof(sample.text) && __atomic_load_n(&padUplRangeState, __ATOMIC_ACQUIRE) == 2)
+            used += snprintf(sample.text + used, sizeof(sample.text) - used,
+                "\nOPD2404 shared VA bytes=%llu free=%llu largest=%llu entries=%llu largest_tag=%llu tag_bytes=%llu",
+                padUplRange[0], padUplRange[1], padUplRange[2], padUplRange[3], padUplRange[4], padUplRange[5]);
+        sample.text[used++] = '\n';
+        sample.textBytes = static_cast<uint32_t>(used);
+
+        if (padTraceFirst) {
+            gHostPanic = true;
+            hostWrite4k(0, padTraceFirst + kPadPanicSector, 1, &sample, true);
+        }
     }
-    const uint64_t uplError = __atomic_load_n(&padUplLastError, __ATOMIC_ACQUIRE);
-    used += snprintf(sample.text + used, sizeof(sample.text) - used,
-        "\nOPD2404 ubc_upl_map errors=%u last_kr=%u upl_bytes=%u",
-        __atomic_load_n(&padUplErrorCount, __ATOMIC_RELAXED),
-        static_cast<unsigned>(uplError), static_cast<unsigned>(uplError >> 32));
-    if (used + 180 < sizeof(sample.text) && __atomic_load_n(&padUplRangeState, __ATOMIC_ACQUIRE) == 2)
-        used += snprintf(sample.text + used, sizeof(sample.text) - used,
-            "\nOPD2404 shared VA bytes=%llu free=%llu largest=%llu entries=%llu largest_tag=%llu tag_bytes=%llu",
-            padUplRange[0], padUplRange[1], padUplRange[2], padUplRange[3], padUplRange[4], padUplRange[5]);
-    sample.text[used++] = '\n';
-    sample.textBytes = static_cast<uint32_t>(used);
 
-    gHostPanic = true;
-    hostWrite4k(0, kPadTraceFirst + kPadPanicSector, 1, &sample, true);
+    // Immediately trigger PSCI SYSTEM_RESET so panic auto-reboots to Android
+    // after persisting PADBTPAN (with Gunyah watchdog as hardware fallback).
+    __asm__ volatile("dsb sy" ::: "memory");
+    (void)PadGunyahWatchdog::call(0x84000009);
 }
 
 extern "C" unsigned opd2404_pogo_report(char *, size_t);
@@ -965,7 +1025,7 @@ static bool padSampleBootTrace(PadBootTraceSample *sample, uint32_t sequence, ui
     sample->displayStage = &native_legacy_stage ? native_legacy_stage : 0;
     sample->ufsStep = native_ufs_root_step;
     padCopyBootMessages(sample, elapsedMs);
-    return hostWrite4k(0, kPadTraceFirst + sequence, 1, sample, true) == kIOReturnSuccess;
+    return padTraceFirst && hostWrite4k(0, padTraceFirst + sequence, 1, sample, true) == kIOReturnSuccess;
 }
 
 struct PadDesktopCapture {
@@ -1034,7 +1094,7 @@ static bool padWriteBootFrame(PadBootFrameChunk *chunk, uint16_t *pixels, uint64
     // Each snapshot occupies contiguous 4 KiB records. Retain FUA and the generation
     // in every record so an incomplete transfer is rejected by the existing reader.
     auto writeFrame = [&](uint32_t sector) {
-        if (hostWrite4k(0, kPadTraceFirst + sector, count, chunk, true) != kIOReturnSuccess) return false;
+        if (!padTraceFirst || hostWrite4k(0, padTraceFirst + sector, count, chunk, true) != kIOReturnSuccess) return false;
         ++padFrameWrites;
         padFrameBlocks += count;
         return true;
@@ -1050,18 +1110,384 @@ static bool padWriteBootFrame(PadBootFrameChunk *chunk, uint16_t *pixels, uint64
     return true;
 }
 
+static void padWatchdogDumpAndReset(const char *reason, uint32_t gpuSub, uint32_t gpuDone, uint64_t wdtdAgeMs)
+{
+    // Stamp per-CPU timer watchdog FIRST so if hostWrite4k hangs on a wedged UFS
+    // or Apps SMMU, any live CPU's PPI 27 timer ISR forces PSCI SYSTEM_RESET in 3s.
+    if (&armcpu_wdt_panic_cnt) {
+        const uint64_t now = PadGunyahWatchdog::counter();
+        uint64_t expected = 0;
+        __atomic_compare_exchange_n(&armcpu_wdt_panic_cnt, &expected, now ? now : 1ULL, false,
+            __ATOMIC_RELEASE, __ATOMIC_RELAXED);
+    }
+    __atomic_store_n(&opd2404_watchdog_force_freeze, 1, __ATOMIC_RELEASE);
+    if (!PadGunyahWatchdog::enabled()) {
+        (void)PadGunyahWatchdog::call(0x86000008, 28000, 32000);
+        (void)PadGunyahWatchdog::call(0x86000005, 3);
+    }
+    const uint64_t token = __atomic_load_n(&padTraceToken, __ATOMIC_ACQUIRE);
+    if (token && gHost.ready && gSlotCount >= 2 &&
+        !__atomic_exchange_n(&padPanicStarted, 1, __ATOMIC_RELAXED)) {
+        auto &sample = padPanicSample;
+        memcpy(sample.magic, "PADBTPAN", sizeof(sample.magic));
+        sample.token = token;
+        sample.sequence = kPadPanicSector;
+        sample.displayStage = &native_legacy_stage ? native_legacy_stage : 0;
+        sample.ufsStep = native_ufs_root_step;
+        uint64_t uptimeMs = 0;
+        absolutetime_to_nanoseconds(mach_absolute_time(), &uptimeMs);
+        uptimeMs /= 1000000ULL;
+        size_t used = snprintf(sample.text, sizeof(sample.text) - 256,
+            "OPD2404 WATCHDOG RESET: reason=%s uptime_ms=%llu gpu_fence=%u:%u wdtd_ext=%u wdtd_age_ms=%llu "
+            "wdtd_dis=%u refreshes=%u boot_stage=%d\n",
+            reason ? reason : "unknown",
+            static_cast<unsigned long long>(uptimeMs),
+            gpuSub, gpuDone,
+            __atomic_load_n(&opd2404_watchdog_extend_count, __ATOMIC_RELAXED),
+            static_cast<unsigned long long>(wdtdAgeMs),
+            __atomic_load_n(&opd2404_watchdog_disable_count, __ATOMIC_RELAXED),
+            __atomic_load_n(&padWatchdogRefreshes, __ATOMIC_RELAXED),
+            __atomic_load_n(&opd2404_watchdog_boot_stage, __ATOMIC_RELAXED));
+#if defined(XNU_PAD_A750_GRAPHICS)
+        if (used + 180 < sizeof(sample.text)) {
+            used += snprintf(sample.text + used, sizeof(sample.text) - used,
+                "OPD2404 A750 state: temp_deci_c=%d peak_mhz=%u busy_pct=%u\n",
+                __atomic_load_n(&padDcvsTemperature, __ATOMIC_RELAXED),
+                __atomic_load_n(&padDcvsPeakMHz, __ATOMIC_RELAXED),
+                __atomic_load_n(&padDcvsBusy, __ATOMIC_RELAXED));
+        }
+#endif
+        sample.textBytes = static_cast<uint32_t>(strnlen(sample.text, sizeof(sample.text)));
+        if (padTraceFirst) {
+            gHostPanic = true;
+            hostWrite4k(0, padTraceFirst + kPadPanicSector, 1, &sample, true);
+        }
+    }
+    __asm__ volatile("dsb sy" ::: "memory");
+    (void)PadGunyahWatchdog::call(0x84000009);
+}
+
+extern "C" int opd2404_watchdog_arm_sec(int seconds)
+{
+    const uint64_t freq = PadGunyahWatchdog::frequency();
+    if (!freq || freq > UINT32_MAX) return -1;
+    if (seconds <= 0) {
+        __atomic_store_n(&padWatchdogArmDeadline, 0ULL, __ATOMIC_RELEASE);
+        if (&armcpu_wdt_arm_deadline) __atomic_store_n(&armcpu_wdt_arm_deadline, 0ULL, __ATOMIC_RELEASE);
+        // Keep armcpu_wdt_cpu0_check permanently active so CPU 0 IRQ lockups are
+        // still caught by secondary cores even when the userspace deadman is disarmed.
+        return 0;
+    }
+    if (seconds < 10) seconds = 10;
+    if (seconds > 600) seconds = 600;
+    const uint64_t dl = PadGunyahWatchdog::counter() + static_cast<uint64_t>(seconds) * freq;
+    __atomic_store_n(&padWatchdogArmDeadline, dl, __ATOMIC_RELEASE);
+    if (&armcpu_wdt_arm_deadline) __atomic_store_n(&armcpu_wdt_arm_deadline, dl, __ATOMIC_RELEASE);
+    if (&armcpu_wdt_cpu0_check) __atomic_store_n(&armcpu_wdt_cpu0_check, 1u, __ATOMIC_RELEASE);
+    return 0;
+}
+
+extern "C" int opd2404_watchdog_trigger_test(int mode)
+{
+    if (mode == 1) {
+        // Test 1: Stop all petting and disarm Layer 1 timer WDT so Gunyah 28s Bark IRQ
+        // on the dedicated secondary core fires PSCI SYSTEM_RESET.
+        if (&armcpu_wdt_armed) __atomic_store_n(&armcpu_wdt_armed, 0u, __ATOMIC_RELEASE);
+        if (&armcpu_wdt_cpu0_check) __atomic_store_n(&armcpu_wdt_cpu0_check, 0u, __ATOMIC_RELEASE);
+        if (!PadGunyahWatchdog::enabled()) {
+            (void)PadGunyahWatchdog::call(0x86000008, 28000, 32000);
+            (void)PadGunyahWatchdog::call(0x86000005, 3);
+        }
+        __atomic_store_n(&opd2404_watchdog_force_freeze, 1, __ATOMIC_RELEASE);
+        return 0;
+    }
+    if (mode == 2) {
+        // Test 2: Exercise PADBTPAN diagnostic flush + immediate PSCI SYSTEM_RESET.
+        __atomic_store_n(&opd2404_watchdog_force_freeze, 2, __ATOMIC_RELEASE);
+        return 0;
+    }
+    if (mode == 3) {
+        // Test 3: Stop petting while keeping Layer 1 Per-CPU Timer IRQ WDT armed -> PSCI reset in <=16s.
+        __atomic_store_n(&opd2404_watchdog_force_freeze, 3, __ATOMIC_RELEASE);
+        return 0;
+    }
+    return -22;
+}
+
+extern "C" unsigned opd2404_watchdog_report(char *out, size_t cap)
+{
+    if (!out || cap < 64) return 0;
+    const uint64_t freq = PadGunyahWatchdog::frequency();
+    const uint64_t now = PadGunyahWatchdog::counter();
+    const uint64_t lastExt = __atomic_load_n(&opd2404_watchdog_last_extend_tick, __ATOMIC_ACQUIRE);
+    const uint64_t extAgeMs = (freq && lastExt && now >= lastExt) ? ((now - lastExt) * 1000ULL / freq) : 0ULL;
+    const uint64_t armDl = __atomic_load_n(&padWatchdogArmDeadline, __ATOMIC_ACQUIRE);
+    const uint64_t armLeftMs = (freq && armDl && armDl > now) ? ((armDl - now) * 1000ULL / freq) : 0ULL;
+    const uint64_t cpu0Cnt = (&armcpu_wdt_cpu0_cnt) ? __atomic_load_n(&armcpu_wdt_cpu0_cnt, __ATOMIC_ACQUIRE) : 0ULL;
+    const uint64_t cpu0AgeMs = (freq && cpu0Cnt && now >= cpu0Cnt) ? ((now - cpu0Cnt) * 1000ULL / freq) : 0ULL;
+    uint32_t gpuSub = 0, gpuDone = 0;
+#if defined(XNU_PAD_A750_GRAPHICS)
+    if (__atomic_load_n(&padA750GraphicsReady, __ATOMIC_ACQUIRE)) {
+        (void)native_adreno_fences(&gpuSub, &gpuDone);
+    }
+#endif
+    return static_cast<unsigned>(snprintf(out, cap,
+        "enabled=%u bark_irq=%u bark_core=%u bark_router=%llx timer_wdt=%u cpu0_chk=%u cpu0_age_ms=%llu dload_scm=%d imem=%x->%x tcsr=%x->%x(rc=%d) refreshes=%u wdtd_ext=%u wdtd_dis=%u wdtd_age_ms=%llu gpu_fence=%u:%u gpu_stall_ticks=%u arm_left_ms=%llu force=%d boot_stage=%d\n",
+        PadGunyahWatchdog::enabled() ? 1u : 0u,
+        __atomic_load_n(&padWatchdogBarkAttached, __ATOMIC_RELAXED),
+        __atomic_load_n(&padWatchdogBarkCore, __ATOMIC_RELAXED),
+        static_cast<unsigned long long>(__atomic_load_n(&padWatchdogBarkRouter, __ATOMIC_RELAXED)),
+        (&armcpu_wdt_armed ? __atomic_load_n(&armcpu_wdt_armed, __ATOMIC_RELAXED) : 0u),
+        (&armcpu_wdt_cpu0_check ? __atomic_load_n(&armcpu_wdt_cpu0_check, __ATOMIC_RELAXED) : 0u),
+        static_cast<unsigned long long>(cpu0AgeMs),
+        padWatchdogScmDloadRc,
+        padWatchdogImemBefore, padWatchdogImemAfter,
+        padWatchdogTcsrBefore, padWatchdogTcsrAfter, padWatchdogTcsrRc,
+        __atomic_load_n(&padWatchdogRefreshes, __ATOMIC_RELAXED),
+        __atomic_load_n(&opd2404_watchdog_extend_count, __ATOMIC_RELAXED),
+        __atomic_load_n(&opd2404_watchdog_disable_count, __ATOMIC_RELAXED),
+        static_cast<unsigned long long>(extAgeMs),
+        gpuSub, gpuDone,
+        __atomic_load_n(&padWatchdogGpuStallTicks, __ATOMIC_RELAXED),
+        static_cast<unsigned long long>(armLeftMs),
+        __atomic_load_n(&opd2404_watchdog_force_freeze, __ATOMIC_RELAXED),
+        __atomic_load_n(&opd2404_watchdog_boot_stage, __ATOMIC_RELAXED)));
+}
+
+extern "C" int opd2404_wifi_is_up(void) __attribute__((weak_import));
+
+static void padClearQcomDloadCookie()
+{
+    // 1. Disable TZ/QSEE download/minidump state via QCOM_SCM_SVC_BOOT (0x01)
+    //    QCOM_SCM_BOOT_SET_DLOAD_MODE (0x10) -> mode = 0 (NODUMP).
+    constexpr uint64_t kQcomScmBootSetDloadStd = 0x42000110ULL;
+    constexpr uint64_t kQcomScmBootSetDloadFast = 0xc2000110ULL;
+    auto bootDload = padScmCall(kQcomScmBootSetDloadStd, 2, 0, 0);
+    if (bootDload.transport != 0) {
+        bootDload = padScmCall(kQcomScmBootSetDloadFast, 2, 0, 0);
+    }
+    padWatchdogScmDloadRc = static_cast<int32_t>(bootDload.transport);
+
+    // 2. Clear TCSR_BOOT_MISC_DETECT (0x01fd9000) QCOM_DLOAD_MASK (bits 5:4).
+    constexpr uint64_t kTcsrBootMiscDetect = 0x01fd9000ULL;
+    constexpr uint64_t kQcomScmIoReadFast = 0xc2000501ULL;
+    constexpr uint64_t kQcomScmIoWriteFast = 0xc2000502ULL;
+    constexpr uint64_t kQcomScmIoReadStd = 0x42000501ULL;
+    constexpr uint64_t kQcomScmIoWriteStd = 0x42000502ULL;
+    auto rd = padScmCall(kQcomScmIoReadFast, 1, kTcsrBootMiscDetect);
+    bool useStd = false;
+    if (rd.transport != 0) {
+        rd = padScmCall(kQcomScmIoReadStd, 1, kTcsrBootMiscDetect);
+        useStd = true;
+    }
+    padWatchdogTcsrRc = static_cast<int32_t>(rd.transport);
+    if (rd.transport == 0) {
+        const uint32_t before = static_cast<uint32_t>(rd.result);
+        padWatchdogTcsrBefore = before;
+        const uint32_t cleared = before & ~0x30u;
+        if (cleared != before) {
+            (void)padScmCall(useStd ? kQcomScmIoWriteStd : kQcomScmIoWriteFast, 2, kTcsrBootMiscDetect, cleared);
+        }
+        auto rd2 = padScmCall(useStd ? kQcomScmIoReadStd : kQcomScmIoReadFast, 1, kTcsrBootMiscDetect);
+        padWatchdogTcsrAfter = (rd2.transport == 0) ? static_cast<uint32_t>(rd2.result) : 0xffffffffu;
+    }
+
+    // 3. Clear non-secure MSM IMEM dload_type@1c (0x1468001c) left as "mini" by Android.
+    if (auto imem = padMapA750Mmio(0x14680000ULL, 0x1000, true)) {
+        const uintptr_t base = imem->getVirtualAddress();
+        const uint32_t before = read32(base, 0x1c);
+        padWatchdogImemBefore = before;
+        if (before != 0u && before != UINT32_MAX) {
+            write32(base, 0x1c, 0u);
+            __asm__ volatile("dsb sy" ::: "memory");
+        }
+        padWatchdogImemAfter = read32(base, 0x1c);
+    }
+}
+
+static void padEnsureBarkCoreRoute(uint64_t now, uint64_t frequency)
+{
+    if (!__atomic_load_n(&padWatchdogBarkAttached, __ATOMIC_ACQUIRE) || !&armcpu_spi_route_core) {
+        return;
+    }
+    const uint32_t curCore = __atomic_load_n(&padWatchdogBarkCore, __ATOMIC_RELAXED);
+    bool needRoute = (curCore == 0);
+    uint32_t preferred = 1u;
+    if (!needRoute && frequency && &armcpu_wdt_core_cnt && curCore < 8u) {
+        const uint64_t coreCnt = __atomic_load_n(&armcpu_wdt_core_cnt[curCore], __ATOMIC_ACQUIRE);
+        if (coreCnt && now > coreCnt && (now - coreCnt) >= 8ULL * frequency) {
+            needRoute = true;
+            for (uint32_t c = 1u; c < 8u; ++c) {
+                if (c == curCore) continue;
+                const uint64_t altCnt = __atomic_load_n(&armcpu_wdt_core_cnt[c], __ATOMIC_ACQUIRE);
+                if (altCnt && now >= altCnt && (now - altCnt) < 8ULL * frequency) {
+                    preferred = c;
+                    break;
+                }
+            }
+        }
+    }
+    if (needRoute && __atomic_load_n(&armcpu_smp_running, __ATOMIC_ACQUIRE) > 0) {
+        uint64_t router = 0;
+        uint32_t chosen = 0;
+        if (armcpu_spi_route_core(32u, preferred, 0x40u, &router, &chosen) == kIOReturnSuccess) {
+            __atomic_store_n(&padWatchdogBarkRouter, router, __ATOMIC_RELEASE);
+            __atomic_store_n(&padWatchdogBarkCore, chosen, __ATOMIC_RELEASE);
+        }
+    }
+}
+
 static void padRefreshBootWatchdog(void *, wait_result_t)
 {
+    // Layer 0: Clear Qualcomm SCM/TCSR/IMEM DLOAD & minidump flags.
+    padClearQcomDloadCookie();
+    // Layer 2: Attach Gunyah watchdog Bark IRQ (GIC SPI 0 = INTID 32, level-high)
+    // and route it to a dedicated secondary core (CPU 1, MPIDR 0x100, priority 0x40)
+    // because Gunyah vGICD ignores 1-of-N (IRM bit 31) and peripheral IRQs all hit CPU 0.
+    if (&armcpu_spi_attach && &armcpu_spi_mask) {
+        if (armcpu_spi_attach(32u, false, padWatchdogBarkIrq, nullptr, nullptr, &padWatchdogBarkRouter) == kIOReturnSuccess) {
+            if (&armcpu_spi_route_core) {
+                uint32_t chosen = 0;
+                (void)armcpu_spi_route_core(32u, 1u, 0x40u, &padWatchdogBarkRouter, &chosen);
+                __atomic_store_n(&padWatchdogBarkCore, chosen, __ATOMIC_RELEASE);
+            } else if (&armcpu_spi_set_1ofn) {
+                (void)armcpu_spi_set_1ofn(32u, &padWatchdogBarkRouter);
+            }
+            (void)armcpu_spi_mask(32u, false);
+            __atomic_store_n(&padWatchdogBarkAttached, 1u, __ATOMIC_RELEASE);
+        }
+    }
     const unsigned window = PadGunyahWatchdog::diagnosticWindowSeconds();
     const uint64_t frequency = PadGunyahWatchdog::frequency();
-    if (window && frequency && frequency <= UINT32_MAX) {
+    const bool keepForever = PadGunyahWatchdog::desktopKeepaliveRequested();
+    unsigned wdtCpu0Enable = 1u;
+    (void)PE_parse_boot_argn("opd2404-wdt-cpu0", &wdtCpu0Enable, sizeof(wdtCpu0Enable));
+    // Layer 1: Arm per-CPU hardware timer IRQ watchdog on all 8 CPUs.
+    if (frequency && frequency <= UINT32_MAX && &armcpu_wdt_freq && &armcpu_wdt_last_pet_cnt && &armcpu_wdt_armed) {
+        const uint64_t initCnt = PadGunyahWatchdog::counter();
+        __atomic_store_n(&armcpu_wdt_freq, static_cast<uint32_t>(frequency), __ATOMIC_RELEASE);
+        __atomic_store_n(&armcpu_wdt_last_pet_cnt, initCnt, __ATOMIC_RELEASE);
+        if (&armcpu_wdt_cpu0_cnt) {
+            __atomic_store_n(&armcpu_wdt_cpu0_cnt, initCnt, __ATOMIC_RELEASE);
+        }
+        __atomic_store_n(&armcpu_wdt_armed, 1u, __ATOMIC_RELEASE);
+    }
+    if ((window || keepForever) && frequency && frequency <= UINT32_MAX) {
         const uint64_t deadline = PadGunyahWatchdog::counter() + window * frequency;
-        while (PadGunyahWatchdog::counter() < deadline ||
+        while (keepForever || PadGunyahWatchdog::counter() < deadline ||
             __atomic_load_n(&padDesktopKeepalive, __ATOMIC_ACQUIRE)) {
-            if (!PadGunyahWatchdog::refresh())
+            const int forceMode = __atomic_load_n(&opd2404_watchdog_force_freeze, __ATOMIC_ACQUIRE);
+            if (forceMode == 1 || forceMode == 3) {
+                // Stop petting so Layer 1 (mode=3, 16s) or Layer 2 Bark IRQ (mode=1, 28s) triggers PSCI reset!
                 break;
-            __atomic_add_fetch(&padWatchdogRefreshes, 1, __ATOMIC_RELAXED);
-            IOSleep(PadGunyahWatchdog::kRefreshIntervalSeconds * 1000);
+            }
+            if (forceMode == 2) {
+                padWatchdogDumpAndReset("manual-hang-test", 0, 0, 0);
+                break;
+            }
+            if (__atomic_load_n(&padPanicStarted, __ATOMIC_ACQUIRE)) {
+                __asm__ volatile("dsb sy" ::: "memory");
+                (void)PadGunyahWatchdog::call(0x84000009);
+                break;
+            }
+            const uint64_t now = PadGunyahWatchdog::counter();
+            padEnsureBarkCoreRoute(now, frequency);
+            if (__atomic_load_n(&armcpu_smp_running, __ATOMIC_ACQUIRE) > 0) {
+                if (wdtCpu0Enable != 0u && &armcpu_wdt_cpu0_check &&
+                    __atomic_load_n(&armcpu_wdt_cpu0_check, __ATOMIC_RELAXED) == 0u) {
+                    __atomic_store_n(&armcpu_wdt_cpu0_check, 1u, __ATOMIC_RELEASE);
+                }
+                // Ping CPU 0 and the dedicated Bark core every 4s so idle tickless CPUs
+                // stamp their liveness counters while IRQ-masked lockups trip in 12s.
+                if (&armcpu_wdt_ping_core) {
+                    armcpu_wdt_ping_core(0u);
+                    const uint32_t bc = __atomic_load_n(&padWatchdogBarkCore, __ATOMIC_RELAXED);
+                    if (bc > 0u && bc < 8u) {
+                        armcpu_wdt_ping_core(bc);
+                    }
+                }
+            }
+            // 1. Check userspace deadman timer if armed via hw.opd2404_watchdog_arm_sec
+            const uint64_t armDl = __atomic_load_n(&padWatchdogArmDeadline, __ATOMIC_ACQUIRE);
+            if (armDl && now >= armDl) {
+                uint32_t s = 0, d = 0;
+#if defined(XNU_PAD_A750_GRAPHICS)
+                if (__atomic_load_n(&padA750GraphicsReady, __ATOMIC_ACQUIRE)) (void)native_adreno_fences(&s, &d);
+#endif
+                padWatchdogDumpAndReset("userspace-deadman-timeout", s, d, 0);
+                break;
+            }
+            // 2. Check GPU ring fence stall (>= 20s stuck with submitted != completed)
+#if defined(XNU_PAD_A750_GRAPHICS)
+            if (__atomic_load_n(&padA750GraphicsReady, __ATOMIC_ACQUIRE)) {
+                uint32_t sub = 0, done = 0;
+                if (native_adreno_fences(&sub, &done) && sub != done) {
+                    if (done == padWatchdogGpuLastDone) {
+                        const uint32_t ticks = __atomic_add_fetch(&padWatchdogGpuStallTicks, 1, __ATOMIC_RELAXED);
+                        if (ticks >= 5) { // 5 * 4s = 20s continuous GPU fence hang
+                            padWatchdogDumpAndReset("gpu-fence-stalled-20s", sub, done, 0);
+                            break;
+                        }
+                    } else {
+                        __atomic_store_n(&padWatchdogGpuStallTicks, 0, __ATOMIC_RELAXED);
+                    }
+                    padWatchdogGpuLastDone = done;
+                    padWatchdogGpuLastSub = sub;
+                } else {
+                    __atomic_store_n(&padWatchdogGpuStallTicks, 0, __ATOMIC_RELAXED);
+                    padWatchdogGpuLastDone = done;
+                    padWatchdogGpuLastSub = sub;
+                }
+            }
+#endif
+            // 3. Check macOS watchdogd userspace liveness (if watchdogd has started petting)
+            const uint32_t extCnt = __atomic_load_n(&opd2404_watchdog_extend_count, __ATOMIC_ACQUIRE);
+            const uint64_t lastExt = __atomic_load_n(&opd2404_watchdog_last_extend_tick, __ATOMIC_ACQUIRE);
+            if (extCnt >= 2 && lastExt && now > lastExt) {
+                const uint64_t ageMs = (now - lastExt) * 1000ULL / frequency;
+                if (ageMs >= 35000ULL) {
+                    uint32_t s = 0, d = 0;
+#if defined(XNU_PAD_A750_GRAPHICS)
+                    if (__atomic_load_n(&padA750GraphicsReady, __ATOMIC_ACQUIRE)) (void)native_adreno_fences(&s, &d);
+#endif
+                    padWatchdogDumpAndReset("watchdogd-stalled-35s", s, d, ageMs);
+                    break;
+                }
+            }
+            // 4. Check Wi-Fi link-loss recovery (only after Wi-Fi was previously UP, >= 180s continuously down)
+            {
+                static bool padWatchdogWifiEverUp = false;
+                static uint32_t padWatchdogWifiDownTicks = 0;
+                if (&opd2404_wifi_is_up) {
+                    if (opd2404_wifi_is_up()) {
+                        padWatchdogWifiEverUp = true;
+                        padWatchdogWifiDownTicks = 0;
+                    } else if (padWatchdogWifiEverUp) {
+                        if (++padWatchdogWifiDownTicks >= 45) {
+                            uint32_t s = 0, d = 0;
+#if defined(XNU_PAD_A750_GRAPHICS)
+                            if (__atomic_load_n(&padA750GraphicsReady, __ATOMIC_ACQUIRE)) (void)native_adreno_fences(&s, &d);
+#endif
+                            padWatchdogDumpAndReset("wifi-down-180s", s, d, padWatchdogWifiDownTicks * 4000ULL);
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (!PadGunyahWatchdog::enabled()) {
+                (void)PadGunyahWatchdog::call(0x86000008, 28000, 32000);
+                (void)PadGunyahWatchdog::call(0x86000005, 3);
+            }
+            if (PadGunyahWatchdog::refresh()) {
+                __atomic_add_fetch(&padWatchdogRefreshes, 1, __ATOMIC_RELAXED);
+                if (&armcpu_wdt_last_pet_cnt) {
+                    __atomic_store_n(&armcpu_wdt_last_pet_cnt, PadGunyahWatchdog::counter(), __ATOMIC_RELEASE);
+                }
+            } else if (!keepForever) {
+                break;
+            }
+            IOSleep(4000);
         }
     }
     thread_terminate(current_thread());
@@ -1169,13 +1595,35 @@ static void padWatchDisplayWait(void *, wait_result_t)
     thread_terminate(current_thread());
 }
 
+static void padEnsureWatchdogStarted(void)
+{
+    if (!PadGunyahWatchdog::diagnosticWindowSeconds() &&
+        !PadGunyahWatchdog::desktopKeepaliveRequested()) {
+        return;
+    }
+    if (__atomic_exchange_n(&padWatchdogThreadsStarted, 1u, __ATOMIC_ACQ_REL) != 0u) {
+        return;
+    }
+    thread_t thread = THREAD_NULL;
+    if (kernel_thread_start(padRefreshBootWatchdog, nullptr, &thread) == KERN_SUCCESS) {
+        thread_deallocate(thread);
+    }
+    opd2404_start_watchdog_service();
+}
+
 extern "C" void native_ufs_pad_start_boot_trace(void)
 {
     unsigned enabled = 0;
-    if (!PE_parse_boot_argn("opd2404-boot-trace", &enabled, sizeof(enabled)) || enabled != 1)
+    if (!PE_parse_boot_argn("opd2404-boot-trace", &enabled, sizeof(enabled)) || enabled != 1) {
+        padEnsureWatchdogStarted();
         return;
-    if (!gStoreGeometry.valid || gPadBootFirst != kPadBootFirst || gPadBootLast != kPadBootLast)
+    }
+    if (!gStoreGeometry.valid || !gPadBootFirst || gPadBootLast < gPadBootFirst ||
+        (gPadBootLast - gPadBootFirst + 1) != kPadBootBlocks) {
+        padEnsureWatchdogStarted();
         return;
+    }
+    const uint64_t traceFirst = gPadBootLast + 1 - kPadTraceBlocks;
 
     pmap_paddr_t base, end;
     padOutsideEligibleBytes = 0;
@@ -1183,21 +1631,25 @@ extern "C" void native_ufs_pad_start_boot_trace(void)
         padOutsideEligibleBytes += end - base;
 
     auto *sample = static_cast<PadBootTraceSample *>(IOMallocZero(sizeof(PadBootTraceSample)));
-    if (!sample)
+    if (!sample) {
+        padEnsureWatchdogStarted();
         return;
+    }
     const auto *sector = reinterpret_cast<const uint8_t *>(sample);
-    const bool fatLeavesTail = hostRead4k(0, kPadBootFirst, 1, sample) == kIOReturnSuccess &&
+    const bool fatLeavesTail = hostRead4k(0, gPadBootFirst, 1, sample) == kIOReturnSuccess &&
         sector[510] == 0x55 && sector[511] == 0xaa && sector[11] == 0 && sector[12] == 16 &&
         sector[19] == 0 && sector[20] == 0 && le32(sector + 32) != 0 &&
-        le32(sector + 32) <= kPadTraceFirst - kPadBootFirst;
+        le32(sector + 32) <= traceFirst - gPadBootFirst;
     const bool initialized = fatLeavesTail &&
-        hostRead4k(0, kPadTraceFirst, 1, sample) == kIOReturnSuccess &&
+        hostRead4k(0, traceFirst, 1, sample) == kIOReturnSuccess &&
         !memcmp(sample->magic, "PADBTINI", sizeof(sample->magic)) && sample->token;
-    if (!initialized || !hostLogOpen(kPadTraceFirst + 1, kPadTraceBlocks - 1)) {
+    if (!initialized || !hostLogOpen(traceFirst + 1, kPadTraceBlocks - 1)) {
         IOFree(sample, sizeof(*sample));
+        padEnsureWatchdogStarted();
         return;
     }
 
+    padTraceFirst = traceFirst;
     __atomic_store_n(&padTraceToken, sample->token, __ATOMIC_RELEASE);
     memcpy(sample->magic, "PADBTR01", sizeof(sample->magic));
     unsigned gpuClocks = 0;
@@ -1206,9 +1658,11 @@ extern "C" void native_ufs_pad_start_boot_trace(void)
     if (observeGpu)
         __atomic_store_n(&padA750Clocks.status, 1, __ATOMIC_RELEASE);
     thread_t thread = THREAD_NULL;
-    if (PadGunyahWatchdog::diagnosticWindowSeconds() &&
-        kernel_thread_start(padRefreshBootWatchdog, nullptr, &thread) == KERN_SUCCESS)
-        thread_deallocate(thread);
+    if ((PadGunyahWatchdog::diagnosticWindowSeconds() || PadGunyahWatchdog::desktopKeepaliveRequested()) &&
+        __atomic_exchange_n(&padWatchdogThreadsStarted, 1u, __ATOMIC_ACQ_REL) == 0u) {
+        if (kernel_thread_start(padRefreshBootWatchdog, nullptr, &thread) == KERN_SUCCESS)
+            thread_deallocate(thread);
+    }
     unsigned wifi = 0;
     if (PE_get_default("opd2404-wifi-pcie", &wifi, sizeof(wifi)) && (wifi >= 1 && wifi <= 4))
         padObserveWifiPcie();
