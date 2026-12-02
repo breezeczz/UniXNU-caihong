@@ -4,7 +4,7 @@
 
 ## 当前主线
 
-当前选定主线为 **macOS 27.3（26C5035r）· 原生 16 KiB 页 · NativeMetal Route 3（`native-metal-r3-v33c`）**，运行于 arm64e、原生 16 KiB CPU 页、8 核（6P + 2E）与 14.33 GiB 真实可用物理内存（`15,386,345,472` B，16 GiB LPDDR5X 扣除高通固件与 UEFI 保留区），通过 100 GiB 直连 UFS 分区启动，完全保留 Apple 原装 System / Preboot / Cryptex 镜像（零 Apple 用户态修改）。当前主线的核心能力如下：
+当前选定主线为 **macOS 27.3（26C5035r）· 原生 16 KiB 页 · NativeMetal Route 3（`native-metal-r3-v34-300g`）**，运行于 arm64e、原生 16 KiB CPU 页、8 核（6P + 2E）与 14.33 GiB 真实可用物理内存（`15,386,345,472` B，16 GiB LPDDR5X 扣除高通固件与 UEFI 保留区），通过 300 GiB 直连 UFS 分区启动，完全保留 Apple 原装 System / Preboot / Cryptex 镜像（零 Apple 用户态修改）。当前主线的核心能力如下：
 
 - **零 Vulkan 原生 Adreno 750 Metal 栈（NativeMetal Route 3）**：基于上游 `UniXNU/NativeMetal` 构建纯 `AIR → NIR → IR3` 与 `PM4` 渲染管线（零 Vulkan / Turnip / `metal2vulkan` 依赖，通过 arm64e PAC 审计），原生支持 Adreno 750（`0x43051401`）静态初始化、VPC attr-buf GMEM 预算（`0x2AC000`）、UBWC 4.0 一致性屏障、16 槽顶点输入、Sysmem MSAA Clear GMEM pre-pass 与跨进程 `IOSurfaceSharedEvent`。相关通用性能优化与 Adreno 750 适配已向上游提交 [NativeMetal PR #10](https://github.com/UniXNU/NativeMetal/pull/10) 与 [PR #11](https://github.com/UniXNU/NativeMetal/pull/11)。
 - **120 Hz 流畅度、内核调频与前端热路径优化（v32 + v33c）**：
@@ -23,7 +23,7 @@
 | 硬件 | 当前状态 | 待验证 / 限制 |
 | --- | --- | --- |
 | 启动、CPU 与内存 | 主线实机直启 macOS 桌面并可正常重启回 Android（连续 6 次重启零 panic）。原生 16 KiB 页（`hw.pagesize=16384`），8 核（2×A520 + 2×A720-low + 1×X4 + 3×A720-high）4 域 EPSS + L3 DVFS 实机可达 2.96–3.30 GHz，可用物理内存 14.33 GiB。 | 系统深度休眠与唤醒（`sleep-disabled = 1`）。 |
-| UFS 与 APFS | 100 GiB 直连 UFS LUN 0（1 GiB Boot FAT + 17 GiB Verified System + 82 GiB 可写 APFS Data，无 RAM disk），原生系统卷挂载、APFS 数据持久化与返回 Android 已实机验证。 | UFS 中断模式与意外断电长期持久性。 |
+| UFS 与 APFS | 300 GiB 直连 UFS LUN 0（1 GiB Boot FAT + 17 GiB Verified System + 282 GiB 可写 APFS Data，无 RAM disk），原生系统卷挂载、APFS 在线扩容与数据持久化、返回 Android 双系统共存已实机验证。 | UFS 中断模式与意外断电长期持久性。 |
 | 屏幕与 Adreno 750 | 双 DSI 3000×2120@120 Hz DPU 硬件扫描输出、硬件 VBlank 与双 KTZ8866 11-bit 背光控制已验证；零 Vulkan `NativeMetal` Route 3（`v33c`）在 Safari 毛玻璃 + SVG 滚动实测 0.0% 滑帧率、GPU 稳态 903 MHz、零崩溃/零花屏。 | 重载 3D 游戏与更多专业 Metal 应用兼容性。 |
 | 触摸、手写笔、键盘与按键 | Novatek 面板触控与手写笔、SPMI 电源键及音量加/减键、官方磁吸 Pogo 键盘（含亮度键与原生 Apple MT2 触控板手势）均已实机验证。 | 极端多指与更多第三方应用手势细节。 |
 | WCN7850 Wi-Fi | PCIe0 + 128 MiB DMA + MHI mission mode 正常就绪，`en0` 支持 WPA2-PSK/CCMP 联网、DHCP、SSH 与双向传输。 | 系统设置图形界面切网、热点与休眠后重连。 |
@@ -43,6 +43,7 @@
 - [patches/](patches/)：面向 XNU 内核与共享组件的增量补丁序列（`patches/xnu/series`）。
 - [drivers/PadNativeMetal/](drivers/PadNativeMetal/)：零 Vulkan 原生 Adreno 750 Metal 前端插件（`air-to-nir`、`pm4-a740`、`metal-plan`、`backend-xnu-adreno`、`native-metal-v2-ffi` 与 `NativeAdrenoMetalV2.mm`），以独立只读 GPU addon 挂载加载。
 - [scripts/](scripts/)、[toolchain/](toolchain/)、[tools/](tools/)：Linux 跨平台 arm64e 内核/驱动构建脚本、双模启动打包与远端部署脚本（`build_pad_storage_kernel.py`、`build_pad_native_metal_r3.py`、`stage_pad_dualmode.py`、`pad_remote_boot.py` 等）。
+- [docs/](docs/)：实机调试与排查手册，包含 [USB 有线调试与实机排查手册](docs/usb-and-device-debugging.md) 与 [无线调试与双系统远程重启排查手册](docs/wireless-debugging.md)。
 - [evidence/](evidence/)：真机硬件采集清单、构建记录与实测验证数据。
 - 许可证见 [LICENSE](LICENSE)。
 

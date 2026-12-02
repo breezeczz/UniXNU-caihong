@@ -201,7 +201,7 @@ def main():
              "        if (!retryFence && padInitialize() && !gpuWrote(request)) { transferred = true; return; }\n"
              "        if(!gpuBypass) {\n            if(!native_legacy_prepare_scanout())"),
             ("        fenceTimer->setTimeoutUS(200);",
-             "        if (known && padUseSlots && opd2404_panel_mode[1] == 120 && ns >= 2000000 && ns < 17000000)\n"
+             "        if (known && padUseSlots && opd2404_panel_mode[1] == 120 && ns >= 1000000 && ns < 17000000)\n"
              "            opd2404_display_fence_wait();\n"
              "        padWaitForGpu(request, fenceCaptured, fenceTarget);"),
             ("    void fenceTick() {transferred=false;kickSwapQueue();}",
@@ -381,7 +381,7 @@ def main():
                 "-I", str(shared_power), f"-DPAD_RTC_REFERENCE={counter}u", f"-DPAD_RTC_OFFSET={offset}u"))
             provider_objects.append(clock_obj)
             cpufreq_obj = namespace["OUT"] / "PadCpuFreq.o"
-            namespace["compile_cpp"](DEVICE / "package/PadCpuFreq.cpp", cpufreq_obj)
+            namespace["compile_cpp"](DEVICE / "package/PadCpuFreq.cpp", cpufreq_obj, ("-I", str(shared_power)))
             provider_objects.append(cpufreq_obj)
             thermal_obj = namespace["OUT"] / "PadThermal.o"
             namespace["compile_cpp"](DEVICE / "package/PadThermal.cpp", thermal_obj)
@@ -426,12 +426,14 @@ def main():
             provider_objects.append(charger)
             pmic = namespace["OUT"] / "PadPmicGlink.o"
             namespace["compile_cpp"](DEVICE / "package/PadPmicGlink.cpp", pmic, ("-I", str(shared_power)))
+            sc8547 = namespace["OUT"] / "PadSc8547.o"
+            namespace["compile_cpp"](DEVICE / "package/PadSc8547.cpp", sc8547, ("-I", str(DEVICE / "package"), "-I", str(shared_power)))
             battery = namespace["OUT"] / "PadBattery.o"
             namespace["compile_cpp"](DEVICE / "package/PadBattery.cpp", battery)
             late_battery = namespace["OUT"] / "PadBattery.late.o"
             subprocess.run(["llvm-objcopy", "--remove-section=__DATA,__mod_init_func",
                             "--globalize-symbol=__GLOBAL__sub_I_PadBattery.cpp", battery, late_battery], check=True)
-            provider_objects.extend([pmic, late_battery])
+            provider_objects.extend([pmic, sc8547, late_battery])
             smc = namespace["OUT"] / "PadSmc.o"
             late_smc = namespace["OUT"] / "PadSmcLate.o"
             namespace["compile_cpp"](DEVICE / "package/PadSmc.cpp", smc)

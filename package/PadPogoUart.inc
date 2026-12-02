@@ -361,6 +361,24 @@ static void pogoServe(IOService *provider, void *se, void *dir, void *wake, void
     }
     bool powered = (readRegister(rail, 4) & 2) != 0;
     bool held = false;
+    bool backAsEsc = false;
+    uint8_t lastKeys[8]{};
+    auto submitMergedKeys = [&](IOService *kb) -> bool {
+        uint8_t merged[8];
+        memcpy(merged, lastKeys, sizeof(merged));
+        if (backAsEsc) {
+            bool present = false;
+            for (unsigned slot = 2; slot < 8; ++slot) {
+                if (merged[slot] == 0x29) { present = true; break; }
+            }
+            if (!present) {
+                for (unsigned slot = 2; slot < 8; ++slot) {
+                    if (merged[slot] == 0) { merged[slot] = 0x29; break; }
+                }
+            }
+        }
+        return opd2404_pogo_keys(kb, merged);
+    };
     unsigned low = 0, attempts = 0, battQueryStep = 0;
     uint16_t activeConsumer = 0;
     uint8_t lastBattLevel = 0, lastBattCharge = 0, lastBattRaw = 0;
@@ -395,6 +413,8 @@ static void pogoServe(IOService *provider, void *se, void *dir, void *wake, void
                         opd2404_pogo_consumer(keyboard, 0);
                         activeConsumer = 0;
                     }
+                    backAsEsc = false;
+                    memset(lastKeys, 0, sizeof(lastKeys));
                     if (IOLock *l = __atomic_load_n(&pogoPadLock, __ATOMIC_ACQUIRE)) {
                         IOLockLock(l);
                         pogoActiveKeyboard = nullptr;
@@ -536,7 +556,19 @@ static void pogoServe(IOService *provider, void *se, void *dir, void *wake, void
                     }
                 } else if (keyboard && rx.frame[3] == 2 && rx.frame[4] >= 2) {
                     // ONE_WIRE_BUS_PACKET_MEDIA_KEY_CMD: 16-bit LE USB HID Consumer usage.
+                    // Map the OnePlus cover top-left AC Back key (0x0224) directly to HID Escape (0x29)
+                    // so single-pressing Esc works natively across macOS and games without Fn+Esc.
                     const uint16_t rawUsage = uint16_t(rx.frame[5]) | (uint16_t(rx.frame[6]) << 8);
+                    const bool wantEsc = (rawUsage == 0x0224);
+                    if (wantEsc != backAsEsc) {
+                        backAsEsc = wantEsc;
+                        if (submitMergedKeys(keyboard)) {
+                            POGO_COUNT(reports);
+                            if (wantEsc && !held) POGO_COUNT(presses);
+                            if (!wantEsc && held) POGO_COUNT(releases);
+                            held = wantEsc;
+                        } else POGO_COUNT(rejected);
+                    }
                     uint16_t hidUsage = 0;
                     switch (rawUsage) {
                         case 0x006f: case 0x0070: case 0x00b5: case 0x00b6:
@@ -562,9 +594,10 @@ static void pogoServe(IOService *provider, void *se, void *dir, void *wake, void
                     if (IOLock *l = __atomic_load_n(&pogoPadLock, __ATOMIC_ACQUIRE)) IOLockUnlock(l);
                 } else if (keyboard && rx.frame[3] == 1 && rx.frame[4] == 8) {
                     const uint8_t *keys = rx.frame + 5;
-                    if (opd2404_pogo_keys(keyboard, keys)) {
+                    memcpy(lastKeys, keys, sizeof(lastKeys));
+                    if (submitMergedKeys(keyboard)) {
                         POGO_COUNT(reports);
-                        bool down = keys[0] != 0;
+                        bool down = keys[0] != 0 || backAsEsc;
                         for (unsigned slot = 2; slot < 8; ++slot) down |= keys[slot] > 3;
                         if (down && !held) POGO_COUNT(presses);
                         if (!down && held) POGO_COUNT(releases);
@@ -601,6 +634,8 @@ static void pogoServe(IOService *provider, void *se, void *dir, void *wake, void
                     opd2404_pogo_consumer(keyboard, 0);
                     activeConsumer = 0;
                 }
+                backAsEsc = false;
+                memset(lastKeys, 0, sizeof(lastKeys));
                 if (IOLock *l = __atomic_load_n(&pogoPadLock, __ATOMIC_ACQUIRE)) {
                     IOLockLock(l);
                     pogoActiveKeyboard = nullptr;

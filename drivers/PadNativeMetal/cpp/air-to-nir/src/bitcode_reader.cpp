@@ -121,8 +121,8 @@ enum FunctionCode : uint32_t {
     FN_INST_STORE = 44,
     FN_INST_CMPXCHG = 46,
     FN_INST_UNOP = 56,
-    FN_INST_ATOMICRMW = 57,
     FN_INST_FREEZE = 58,
+    FN_INST_ATOMICRMW = 59,
 };
 
 enum MetadataCode : uint32_t {
@@ -567,6 +567,7 @@ private:
                         mod_.types.push_back(make_type(TypeKind::Void));
                         return true;
                     case TYPE_HALF:
+                    case TYPE_BFLOAT:
                         mod_.types.push_back(make_type(TypeKind::Half, 16));
                         return true;
                     case TYPE_FLOAT:

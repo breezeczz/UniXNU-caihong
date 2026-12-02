@@ -53,6 +53,23 @@ if direct_ufs:
             raise SystemExit(f"Review the changed UFS RootLayout at {old}")
         layout_source = layout_source.replace(old, new)
     root_layout.write_text(layout_source)
+    root_commands = ufs_source / "RootCommands.h"
+    commands_source = root_commands.read_text()
+    commands_changes = {
+        "static IOReturn hostIssue (":
+            "static const int kUfsExternalCacheTag = 0;\n"
+            "static const void *const kUfsExternalCache = &kUfsExternalCacheTag;\n"
+            "static IOReturn hostIssue (",
+        "  if (dataBytes) cacheCivac (prds ? buffer : slot.data, dataBytes);":
+            "  if (dataBytes && buffer != kUfsExternalCache) cacheCivac (prds ? buffer : slot.data, dataBytes);",
+        "  if (dataBytes && direction != 1) cacheInvalidate (buffer ? buffer : slot.data, dataBytes);":
+            "  if (dataBytes && direction != 1 && buffer != kUfsExternalCache) cacheInvalidate (buffer ? buffer : slot.data, dataBytes);",
+    }
+    for old, new in commands_changes.items():
+        if commands_source.count(old) != 1:
+            raise SystemExit(f"Review the changed UFS RootCommands at {old}")
+        commands_source = commands_source.replace(old, new)
+    root_commands.write_text(commands_source)
     driver = ufs_source / "NativeUfs.cpp"
     driver_source = driver.read_text()
     dpu = driver_source.index("static void dpuEnable (")
@@ -116,6 +133,8 @@ if direct_ufs:
         "reportWriteProtection (bool *value) override { *value = true;": "reportWriteProtection (bool *value) override { *value = !dataPartition;",
         "doSynchronizeCache () override { return online ? kIOReturnSuccess : kIOReturnNotReady; }":
             "doSynchronizeCache () override { return !online ? kIOReturnNotReady : dataPartition ? hostSyncCache () : kIOReturnSuccess; }",
+        "getWriteCacheState (bool *value) override { *value = false; return kIOReturnSuccess; }":
+            "getWriteCacheState (bool *value) override { *value = dataPartition; return kIOReturnSuccess; }",
         "bool NativeUfsBlock::configure (const char *name, uint64_t absoluteOffset, uint64_t size)":
             "bool NativeUfsBlock::configure (const char *name, uint64_t absoluteOffset, uint64_t size, bool data)",
         "  strlcpy (label, name, sizeof (label));": "  dataPartition = data;\n  strlcpy (label, name, sizeof (label));",

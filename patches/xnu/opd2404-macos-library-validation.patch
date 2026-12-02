@@ -1,0 +1,22 @@
+OPD2404: match Apple's MASTER.arm64.MacOSX library-validation default.
+
+Apple's MASTER.arm64.MacOSX omits `config_library_validation` so
+CONFIG_ENFORCE_LIBRARY_VALIDATION=0 (cs_library_val_enable=0): library
+validation is enforced per-process via CS_REQUIRE_LV (Hardened Runtime,
+system/platform binaries) rather than forced globally on every ad-hoc
+macOS userspace process as on iOS/iPadOS. Keeping iPhoneOS's
+`config_library_validation` in MASTER.arm64.bcm2837 caused AMFI to reject
+normal ad-hoc macOS multi-framework apps (such as FlClash and dynamic
+llama.cpp builds) that run stock on SIP-enabled Apple Silicon Macs.
+
+--- a/config/MASTER.arm64.bcm2837
++++ b/config/MASTER.arm64.bcm2837
+@@ -69,7 +69,7 @@
+ #else
+ #  PARAVIRT_BASE =  [ ]
+ #endif
+-#  MACH_BASE =      [ mach config_ecc_logging vc_progress_white importance_inheritance config_atm config_coalitions config_iosched config_library_validation config_sysdiagnose config_telemetry config_mach_bridge_recv_time config_quiesce_counter config_io_compression_stats config_arm_pfz phys_write_acct config_service_port_info PARAVIRT_BASE ]
++#  MACH_BASE =      [ mach config_ecc_logging vc_progress_white importance_inheritance config_atm config_coalitions config_iosched config_sysdiagnose config_telemetry config_mach_bridge_recv_time config_quiesce_counter config_io_compression_stats config_arm_pfz phys_write_acct config_service_port_info PARAVIRT_BASE ]
+ #  MACH_RELEASE =   [ MACH_BASE config_skip_precise_user_kernel_time debugger_for_zone_info ]
+ #  MACH_DEV =       [ MACH_BASE config_io_accounting importance_trace config_task_suspend_stats ]
+ #  MACH_DEBUG =     [ MACH_BASE config_io_accounting importance_trace importance_debug config_task_suspend_stats ]

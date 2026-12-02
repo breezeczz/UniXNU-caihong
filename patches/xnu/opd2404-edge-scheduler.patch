@@ -71,7 +71,7 @@ zzzzzzzzzzz-sheng-edge-matrix.patch (b0a6a49b8de73f1959e115b5e3a558006888bc62).
  	edge_config_defaults[PSET_AMP_E][PSET_AMP_E] = free_spill;
  	/* P -> E */
 -	edge_config_defaults[PSET_AMP_P][PSET_AMP_E] = weighted_spill;
-+	edge_config_defaults[PSET_AMP_P][PSET_AMP_E] = no_spill;
++	edge_config_defaults[PSET_AMP_P][PSET_AMP_E] = weighted_spill;
  	/* E -> P */
 -	edge_config_defaults[PSET_AMP_E][PSET_AMP_P] = no_spill;
 +	edge_config_defaults[PSET_AMP_E][PSET_AMP_P] = weighted_spill;
@@ -104,3 +104,47 @@ zzzzzzzzzzz-sheng-edge-matrix.patch (b0a6a49b8de73f1959e115b5e3a558006888bc62).
  #define OS_ATOMIC_USE_LLSC  0
  #else
  #define OS_ATOMIC_USE_LLSC  OS_ATOMIC_HAS_LLSC
+--- a/osfmk/kern/sched_prim.c
++++ b/osfmk/kern/sched_prim.c
+@@ -5219,10 +5219,14 @@
+ 		/*
+ 		 * Look at the preferred cores first.
+ 		 */
++#if defined(XNU_BOARD_OPD2404) && XNU_BOARD_OPD2404
++		int cpuid = (pset->pset_type == PSET_AMP_P && (preferred_idle_map & (1ULL << 7))) ? 7 : lsb_first(preferred_idle_map);
++#else
+ 		int cpuid = lsb_next(preferred_idle_map, pset->cpu_preferred_last_chosen);
+ 		if (cpuid < 0) {
+ 			cpuid = lsb_first(preferred_idle_map);
+ 		}
++#endif
+ 		if (cpuid >= 0) {
+ 			processor = processor_array[cpuid];
+ 			pset->cpu_preferred_last_chosen = cpuid;
+@@ -5234,10 +5238,14 @@
+ 		 */
+ 		if (pset->perfcontrol_cpu_migration_bitmask != 0) {
+ 			uint64_t non_avoided_idle_map = idle_map & ~pset->perfcontrol_cpu_migration_bitmask;
++#if defined(XNU_BOARD_OPD2404) && XNU_BOARD_OPD2404
++			cpuid = (pset->pset_type == PSET_AMP_P && (non_avoided_idle_map & (1ULL << 7))) ? 7 : lsb_first(non_avoided_idle_map);
++#else
+ 			cpuid = lsb_next(non_avoided_idle_map, pset->cpu_preferred_last_chosen);
+ 			if (cpuid < 0) {
+ 				cpuid = lsb_first(non_avoided_idle_map);
+ 			}
++#endif
+ 			if (cpuid >= 0) {
+ 				processor = processor_array[cpuid];
+ 				pset->cpu_preferred_last_chosen = cpuid;
+@@ -5248,7 +5256,11 @@
+ 		/*
+ 		 * Fall back to any remaining idle cores if none of the preferred ones and non-avoided ones are available.
+ 		 */
++#if defined(XNU_BOARD_OPD2404) && XNU_BOARD_OPD2404
++		cpuid = (pset->pset_type == PSET_AMP_P && (idle_map & (1ULL << 7))) ? 7 : lsb_first(idle_map);
++#else
+ 		cpuid = lsb_first(idle_map);
++#endif
+ 		if (cpuid >= 0) {
+ 			processor = processor_array[cpuid];
+ 			return processor;

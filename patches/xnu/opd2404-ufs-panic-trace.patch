@@ -3,7 +3,20 @@ The debugger has already serialized panic entry and suspended the console.
 
 --- a/osfmk/kern/debug.c
 +++ b/osfmk/kern/debug.c
-@@ -1435,6 +1435,12 @@
+@@ -1274,6 +1274,12 @@
+ 	/* Turn off I/O tracing once we've panicked */
+ 	iotrace_disable();
+ 
++#if defined(XNU_PAD_DIRECT_UFS) && XNU_PAD_DIRECT_UFS
++	{
++		extern void opd2404_ufs_panic_trace(const char *, va_list *);
++		opd2404_ufs_panic_trace(panic_format_str, panic_args);
++	}
++#endif
+ 	/* call machine-layer panic handler */
+ 	ml_panic_trap_to_debugger(panic_format_str, panic_args, reason, ctx, panic_options_mask, panic_caller, panic_initiator);
+ 
+@@ -1435,6 +1441,12 @@
  static void
  debugger_collect_diagnostics(unsigned int exception, unsigned int code, unsigned int subcode, void *state)
  {

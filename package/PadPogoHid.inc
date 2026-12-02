@@ -566,8 +566,31 @@ extern "C" void opd2404_cover_wireless_set_provider(IOService *provider)
     __atomic_store_n(&wirelessCoverLock, lock, __ATOMIC_RELEASE);
 }
 
+static bool wirelessBackAsEsc = false;
+static uint8_t wirelessLastKeys[8]{};
+
+static bool submitWirelessMergedKeys(IOService *kb)
+{
+    uint8_t report[9] = { 1 };
+    memcpy(report + 1, wirelessLastKeys, sizeof(wirelessLastKeys));
+    if (wirelessBackAsEsc) {
+        bool present = false;
+        for (unsigned slot = 3; slot < 9; ++slot) {
+            if (report[slot] == 0x29) { present = true; break; }
+        }
+        if (!present) {
+            for (unsigned slot = 3; slot < 9; ++slot) {
+                if (report[slot] == 0) { report[slot] = 0x29; break; }
+            }
+        }
+    }
+    return pogoSubmit(kb, report, sizeof(report));
+}
+
 static void removeWirelessCover()
 {
+    wirelessBackAsEsc = false;
+    memset(wirelessLastKeys, 0, sizeof(wirelessLastKeys));
     if (!wirelessCover) return;
     const uint8_t releasedKeys[9] = {1};
     const uint8_t releasedConsumer[3] = {3, 0, 0};
@@ -657,10 +680,21 @@ extern "C" int opd2404_cover_wireless_cmd(const uint8_t *buf, size_t len)
     case kPadCoverInput:
         if (!wirelessCover) rc = ENXIO;
         else if (len >= 2 && len <= 1 + kPadCoverMaxInput) {
-            if (buf[1] == 3 && len >= 4 && opd2404_backlight_step) {
+            if (buf[1] == 3 && len >= 4) {
                 const uint16_t usage = uint16_t(buf[2]) | (uint16_t(buf[3]) << 8);
-                if (usage == 0x006f) (void)opd2404_backlight_step(+1);
-                else if (usage == 0x0070) (void)opd2404_backlight_step(-1);
+                if (usage == 0x0224 || (usage == 0 && wirelessBackAsEsc)) {
+                    wirelessBackAsEsc = (usage == 0x0224);
+                    rc = submitWirelessMergedKeys(wirelessCover) ? 0 : EIO;
+                    break;
+                }
+                if (opd2404_backlight_step) {
+                    if (usage == 0x006f) (void)opd2404_backlight_step(+1);
+                    else if (usage == 0x0070) (void)opd2404_backlight_step(-1);
+                }
+            } else if (buf[1] == 1 && len >= 9) {
+                memcpy(wirelessLastKeys, buf + 2, sizeof(wirelessLastKeys));
+                rc = submitWirelessMergedKeys(wirelessCover) ? 0 : EIO;
+                break;
             }
             rc = pogoSubmit(wirelessCover, buf + 1, len - 1) ? 0 : EIO;
         }

@@ -54,6 +54,8 @@ enum NmAirCompileFlags {
     NM_AIR_FLAG_CAPTURE_NIR     = 1u << 3, /* Capture lowered NIR text */
     NM_AIR_FLAG_VERIFY_MTLB_SHA = 1u << 4, /* Verify MTLB per-module SHA-256 hash */
     NM_AIR_FLAG_FS_DESC_SET_1   = 1u << 5, /* Emit Fragment bindless resources in desc_set=1 (SP_BINDLESS_BASE[1]) for VS/FS isolation */
+    NM_AIR_FLAG_RASTER_SAMPLES_2 = 1u << 6, /* Render pipeline rasterSampleCount == 2 (air.get_num_samples) */
+    NM_AIR_FLAG_RASTER_SAMPLES_4 = 1u << 7, /* Render pipeline rasterSampleCount == 4 (air.get_num_samples) */
 };
 
 enum NmAirReflectionFlags {
@@ -108,6 +110,9 @@ typedef enum NmAirFuncConstType {
     NM_AIR_FC_UINT32 = 7,
     NM_AIR_FC_FLOAT  = 8,
     NM_AIR_FC_HALF   = 9,
+    NM_AIR_FC_INT64  = 10,
+    NM_AIR_FC_UINT64 = 11,
+    NM_AIR_FC_BFLOAT = 12,
 } NmAirFuncConstType;
 
 /* Encode/decode optional vector width (2..4) in NmAirFuncConstInfo.type / NmAirFuncConstValue.type
@@ -122,8 +127,8 @@ typedef enum NmAirFuncConstType {
 typedef struct NmAirFuncConstValue {
     uint32_t index;
     uint32_t type;    /* NM_AIR_FC_MAKE_TYPE(NmAirFuncConstType, 1..4) */
-    uint32_t size;    /* bytes (1, 2, 4, or up to 16 for vector) */
-    uint8_t  data[16];
+    uint32_t size;    /* bytes (1, 2, 4, 8, or up to 32 for 64-bit vector) */
+    uint8_t  data[32];
 } NmAirFuncConstValue;
 
 typedef struct NmAirLinkedFunction {

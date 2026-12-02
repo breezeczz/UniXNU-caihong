@@ -44,7 +44,7 @@ def temporary_usb_boot(expected=None):
     require(sha(carrier) == record['firmware_sha256'], 'UEFI carrier differs from its board record')
     route = bound_usb_route()
     tablet = PadRecoveryADB()
-    verify_boot_gpt(tablet, ROOT / 'out/ufs-100g/split/reviewed')
+    verify_boot_gpt(tablet, ROOT / 'out/ufs-300g/reviewed')
     if expected:
         with Path(__file__).with_suffix('.sh').open('rb') as helper:
             tablet.run('shell', '-T', bound(f'sh -s -- boot-ready {expected}'), stdin=helper)
@@ -103,7 +103,7 @@ def setup_wireless():
 
 
 def run_update(adb, boot_build, launch=False):
-    verify_boot_gpt(adb, ROOT / 'out/ufs-100g/split/reviewed')
+    verify_boot_gpt(adb, ROOT / 'out/ufs-300g/reviewed')
     payload, expected, _ = verified_boot_image(None, boot_build)
     stage_name = 'upload-' + uuid.uuid4().hex
     stage = BASE + '/' + stage_name

@@ -4,8 +4,8 @@
   "transport": "Android paired TLS wireless debugging",
   "android_boot_slot": "a",
   "launcher_header_version": 2,
-  "launcher_sha256": "d289a2c4516a6356f8376cf4fbd088bf3576117ffd2b90900c653ab69d58830e",
-  "launcher_notes": "Rebuilt 2026-11-27 embedding stock OPD2404 dtbo_a (6,206,228 bytes, magic 0xd7b7ab1e) in v2 recovery_dtbo + 8 stock SoC DTBs + AVB footer so abl_a LinuxLoader.efi GetDtboImg() succeeds without dropping to Fastboot; verified across 6 consecutive wireless Android->macOS boots (bt-dualmode-v5 through bt-dualmode-v10) with automatic stock recovery_a restoration.",
+  "launcher_sha256": "df1167bfdaf652c320350118341f8dc7c505ed721d4b9d5d269677cc6fa1db5a",
+  "launcher_notes": "Rebuilt 2026-11-29 accepting both 100 GiB (LBA 97571584) and 300 GiB (LBA 45142784) unixnu-boot starts, embedding stock OPD2404 dtbo_a (6,206,228 bytes, magic 0xd7b7ab1e) in v2 recovery_dtbo + 8 stock SoC DTBs + AVB footer so abl_a LinuxLoader.efi GetDtboImg() succeeds without dropping to Fastboot; verified live on 300 GiB layout.",
   "timed_desktop": {
     "manifest": "out/power-caihong/touch-held-reports/payload-build.json",
     "trace": "out/remote-boot/timed-trace/boot-trace.json",

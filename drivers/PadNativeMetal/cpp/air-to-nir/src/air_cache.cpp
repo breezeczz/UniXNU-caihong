@@ -20,7 +20,8 @@ namespace {
 constexpr uint32_t kCacheMagic = 0x43414D4Eu; // "NMAC" LE
 constexpr size_t kMaxCacheFileBytes = 64u * 1024u * 1024u;
 constexpr uint32_t kSemanticCompileFlagsMask =
-    NM_AIR_FLAG_ALLOW_FP16 | NM_AIR_FLAG_BINDLESS | NM_AIR_FLAG_FS_DESC_SET_1;
+    NM_AIR_FLAG_ALLOW_FP16 | NM_AIR_FLAG_BINDLESS | NM_AIR_FLAG_FS_DESC_SET_1 |
+    NM_AIR_FLAG_RASTER_SAMPLES_2 | NM_AIR_FLAG_RASTER_SAMPLES_4;
 
 std::atomic<uint64_t> g_tmp_seq{1};
 
@@ -151,12 +152,12 @@ bool append_canon_fcs(std::vector<uint8_t> &buf,
     put_u32(buf, static_cast<uint32_t>(fc_map.size()));
     for (const auto &[fc_idx, fc] : fc_map) {
         (void)fc_idx;
-        const uint32_t valid = (fc.size > 0u && fc.size <= 16u) ? fc.size : 16u;
-        uint8_t canon[16]{};
+        const uint32_t valid = (fc.size > 0u && fc.size <= sizeof(fc.data)) ? fc.size : static_cast<uint32_t>(sizeof(fc.data));
+        uint8_t canon[sizeof(fc.data)]{};
         std::memcpy(canon, fc.data, valid);
         put_u32(buf, fc.index);
         put_u32(buf, fc.type);
-        put_bytes(buf, canon, 16u);
+        put_bytes(buf, canon, sizeof(canon));
     }
     return true;
 }

@@ -14,13 +14,59 @@
 extern "C" {
 #endif
 
+/* Opt-in flag enabling GMEM multi-tile draw-body outlining into IB2 (`CP_INDIRECT_BUFFER` 0x3f). */
+#define NM_PM4_EMIT_FLAG_GMEM_IB2 (1u << 0)
+/* Opt-in flag to skip copying legacy output bo_refs/relocs/fences arrays in NmPm4SegmentedResult
+ * while preserving all internal emitter validation, BO tracking, and hazard/fusion checks. */
+#define NM_PM4_EMIT_FLAG_NO_RELOC_TABLES (1u << 1)
+
+#define NM_PM4_LRZ_MAX_SLOTS 4u
+#define NM_PM4_LRZ_TRACKER_FLAG_DISABLE_CROSS_PASS (1u << 0)
+
+typedef struct NmPm4LrzSlot {
+    uint64_t depth_va;
+    uint64_t lrz_buf_va;
+    uint64_t last_use_seq;
+    uint32_t width;
+    uint32_t height;
+    uint32_t pixel_format;
+    uint32_t clear_depth_bits;
+    uint8_t valid;
+    uint8_t prev_dir;                  /* 0=UNKNOWN, 1=LESS, 2=GREATER */
+    uint8_t disable_write_for_rp;      /* 0 or 1 */
+    uint8_t color_written_with_z_test; /* 0 or 1 */
+    uint32_t reserved;
+} NmPm4LrzSlot;
+
+typedef struct NmPm4LrzTracker {
+    uint64_t seq;
+    uint32_t slot_bytes; /* per-slot byte capacity (e.g. 512 KiB inside 2 MiB lrz_scratch_bo) */
+    uint32_t flags;      /* bitmask of NM_PM4_LRZ_TRACKER_FLAG_* */
+    NmPm4LrzSlot slots[NM_PM4_LRZ_MAX_SLOTS];
+} NmPm4LrzTracker;
+
 typedef struct NmPm4EmitConfig {
     uint32_t max_dwords_per_ib;
     uint32_t max_bo_refs_per_ib;
     uint32_t max_relocs_per_ib;
     uint32_t max_segments;
     uint32_t chip_id; /* 0 defaults to NM_ADRENO740_CHIP_ID; pass NM_ADRENO750_CHIP_ID for A750 */
+    uint32_t flags;   /* bitmask of NM_PM4_EMIT_FLAG_* */
+    uint64_t lrz_scratch_va;    /* optional 4 KiB-aligned GPU VA for intra-pass Sysmem HW LRZ */
+    uint32_t lrz_scratch_bytes; /* byte capacity of lrz_scratch_va (0 disables HW LRZ) */
+    uint32_t reserved_lrz;
+    NmPm4LrzTracker *lrz_tracker; /* optional cross-pass persistent LRZ slot tracker (NULL = intra-pass only) */
 } NmPm4EmitConfig;
+
+/* Intra-BO IB2 relocation entry emitted when NM_PM4_EMIT_FLAG_GMEM_IB2 outlines a multi-tile
+ * GMEM draw body. `ib1_word_offset` points to payload[0] (`IB_BASE_LO`) of a 4-dword
+ * `CP_INDIRECT_BUFFER` (0x3f) packet inside `segments[segment_index]`. */
+typedef struct NmPm4Ib2Patch {
+    uint32_t segment_index;
+    uint32_t ib1_word_offset;
+    uint32_t ib2_word_offset;
+    uint32_t ib2_word_count;
+} NmPm4Ib2Patch;
 
 typedef struct NmPm4SegmentedResult {
     uint32_t *words;
@@ -33,6 +79,10 @@ typedef struct NmPm4SegmentedResult {
     uint32_t reloc_count;
     NmFenceDependency *fences;
     uint32_t fence_count;
+    uint32_t *ib2_words;
+    uint32_t ib2_word_count;
+    NmPm4Ib2Patch *ib2_patches;
+    uint32_t ib2_patch_count;
 } NmPm4SegmentedResult;
 
 /* Consume an immutable validated CommandBatch and produce a SegmentedBatch of A740 PM4 IBs. */
@@ -55,6 +105,29 @@ void nm_pm4_a740_result_free(NmPm4SegmentedResult *result);
 /* Export a SegmentedResult to a Mesa .rd file on disk for offline cffdump verification. */
 NmEmitStatus nm_pm4_a740_write_rd(const NmPm4SegmentedResult *result, uint64_t base_ib_va,
                                   const char *out_path);
+
+/* Pre-compile the immutable subset of a render pipeline's A740 register state into raw PM4
+ * dwords for upload into a persistent state segment bound via `CP_SET_DRAW_STATE` (group_id=0).
+ * Returns NM_EMIT_ERR_OUT_OF_CAPACITY if out_capacity_words is smaller than required. */
+NmEmitStatus nm_pm4_a740_compile_pso_draw_state(
+    const NmRenderPipelinePayload *pl,
+    const NmRenderPipelineMrtExtPayload *mrt_ext,
+    const NmRenderPipelineLinkageExtPayload *link_ext,
+    const NmRenderPipelineExt2Payload *ext2,
+    uint32_t *out_words,
+    uint32_t out_capacity_words,
+    uint32_t *out_word_count);
+
+/* Diagnostic counters for pre-VSC GMEM framebuffer-fetch guard telemetry (`nm04a` -> `nm04b`). */
+typedef struct NmPm4FbGuardStats {
+    uint64_t gmem_kept;
+    uint64_t sysmem_demoted;
+    uint64_t max_tiles_seen;
+    uint64_t max_draws_seen;
+    uint64_t max_barriers_seen;
+} NmPm4FbGuardStats;
+
+void nm_pm4_a740_get_fb_guard_stats(NmPm4FbGuardStats *out_stats);
 
 #ifdef __cplusplus
 }

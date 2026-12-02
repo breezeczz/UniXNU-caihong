@@ -166,6 +166,89 @@ public:
             }
             chargerData->release();
         }
+        PadChargerState chg{};
+        const bool haveChg = opd2404_charger_state(&chg);
+        if (online) {
+            const uint32_t usbMv = (valid & (1u << UsbVoltage)) && v[UsbVoltage] > 0
+                ? static_cast<uint32_t>(v[UsbVoltage] / 1000) : 5000u;
+            uint32_t usbMa = (valid & (1u << UsbLimit)) && v[UsbLimit] > 0
+                ? static_cast<uint32_t>(v[UsbLimit] / 1000) : 500u;
+            if ((valid & (1u << UsbCurrent)) && v[UsbCurrent] > 0) {
+                const uint32_t curMa = static_cast<uint32_t>(v[UsbCurrent] / 1000);
+                if (curMa > usbMa) usbMa = curMa;
+            }
+            const uint32_t watts = static_cast<uint32_t>((static_cast<uint64_t>(usbMv) * usbMa + 500000ULL) / 1000000ULL);
+            const char *desc = "USB Power Adapter";
+            if (haveChg) {
+                switch (chg.mode) {
+                case 6: desc = "USB-C PD Fast Charger (9V)"; break;
+                case 5: desc = "USB-C PD Power Adapter"; break;
+                case 8: desc = "Quick Charge Fast Charger (9V)"; break;
+                case 7: desc = "Quick Charge Power Adapter"; break;
+                case 4: desc = "USB-C Power Adapter"; break;
+                case 3: desc = "USB Wall Charger"; break;
+                case 2: desc = "USB CDP Port"; break;
+                case 1: desc = "USB Host Port"; break;
+                default: break;
+                }
+            }
+            if (OSDictionary *ad = OSDictionary::withCapacity(6)) {
+                auto putU32 = [&](const char *k, uint32_t val) {
+                    if (OSNumber *n = OSNumber::withNumber(val, 32)) { ad->setObject(k, n); n->release(); }
+                };
+                putU32("Watts", watts ? watts : 1u);
+                putU32("AdapterVoltage", usbMv);
+                putU32("Current", usbMa);
+                ad->setObject("IsWireless", kOSBooleanFalse);
+                if (OSString *s = OSString::withCString(desc)) {
+                    ad->setObject("Name", s);
+                    ad->setObject("Description", s);
+                    s->release();
+                }
+                const OSSymbol *adKey = OSSymbol::withCString("AdapterDetails");
+                if (adKey) { setPSProperty(adKey, ad); adKey->release(); }
+                ad->release();
+            }
+        } else {
+            const OSSymbol *adKey = OSSymbol::withCString("AdapterDetails");
+            if (adKey) { removeProperty(adKey); adKey->release(); }
+        }
+        if (haveChg) {
+            if (OSDictionary *cc = OSDictionary::withCapacity(28)) {
+                auto putU32 = [&](const char *k, uint32_t val) {
+                    if (OSNumber *n = OSNumber::withNumber(val, 32)) { cc->setObject(k, n); n->release(); }
+                };
+                putU32("FastChargeEnabled", chg.fastchgEnabled);
+                putU32("Mode", chg.mode);
+                putU32("HvStage", chg.hvStage);
+                putU32("ThermalSuspended", chg.thermalSuspended);
+                putU32("AdapterType", (valid & (1u << AdapterType)) ? static_cast<uint32_t>(v[AdapterType]) : 0u);
+                putU32("AdapterSubtype", (valid & (1u << AdapterSubtype)) ? static_cast<uint32_t>(v[AdapterSubtype]) : 0u);
+                putU32("UsbVoltageMV", (valid & (1u << UsbVoltage)) && v[UsbVoltage] > 0 ? static_cast<uint32_t>(v[UsbVoltage] / 1000) : 0u);
+                putU32("UsbVoltageMaxMV", (valid & (1u << UsbVoltageMax)) && v[UsbVoltageMax] > 0 ? static_cast<uint32_t>(v[UsbVoltageMax] / 1000) : 0u);
+                putU32("UsbCurrentMA", (valid & (1u << UsbCurrent)) && v[UsbCurrent] > 0 ? static_cast<uint32_t>(v[UsbCurrent] / 1000) : 0u);
+                putU32("UsbLimitMA", (valid & (1u << UsbLimit)) && v[UsbLimit] > 0 ? static_cast<uint32_t>(v[UsbLimit] / 1000) : 0u);
+                putU32("UsbMaxMA", (valid & (1u << UsbMax)) && v[UsbMax] > 0 ? static_cast<uint32_t>(v[UsbMax] / 1000) : 0u);
+                putU32("VbusCollapse", (valid & (1u << VbusCollapse)) ? static_cast<uint32_t>(v[VbusCollapse]) : 0u);
+                putU32("RequestedPDMV", chg.pdRequestedMv);
+                putU32("RequestedQCMV", chg.qcRequestedMv);
+                putU32("AppliedFVMV", chg.appliedFvMv);
+                putU32("TargetICLMA", chg.targetIclUa / 1000u);
+                putU32("AppliedICLMA", chg.appliedIclUa / 1000u);
+                putU32("TargetFCCMA", chg.targetFccUa / 1000u);
+                putU32("AppliedFCCMA", chg.appliedFccUa / 1000u);
+                putU32("CollapseCeilingMA", chg.collapseCeilingUa / 1000u);
+                putU32("CmdSent", chg.cmdSent);
+                putU32("CmdOk", chg.cmdOk);
+                putU32("CmdErr", chg.cmdErr);
+                putU32("CmdTimeout", chg.cmdTimeout);
+                putU32("LastSetOp", chg.lastSetOp);
+                putU32("LastSetId", chg.lastSetId);
+                putU32("LastSetRc", static_cast<uint32_t>(chg.lastSetRc));
+                setProperty("CaihongCharger", cc);
+                cc->release();
+            }
+        }
         updateStatus();
         attachPack(v, valid);
     }

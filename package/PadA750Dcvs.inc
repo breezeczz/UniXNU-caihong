@@ -27,6 +27,7 @@ static uint32_t padSensorRetriesRecovered, padInvalidSensors, padInvalidBusySamp
 
 extern "C" volatile uint32_t native_adreno_job_time[8];
 extern "C" volatile uint64_t native_adreno_fence_wake[8];
+extern "C" volatile uint32_t native_adreno_vm_fail[4];
 
 // Only the governor submits HFI votes. The display workloop coalesces retries
 // for its current sampling interval and wakes the governor if it can accelerate.
@@ -124,7 +125,7 @@ static bool padSerializeFenceTiming(void *, void *, OSSerialize *serializer)
 
 static bool padSerializeGpuTiming(void *, void *, OSSerialize *serializer)
 {
-    auto *sample = OSDictionary::withCapacity(16);
+    auto *sample = OSDictionary::withCapacity(32);
     if (!sample) return false;
     auto setNumber = [&](const char *key, uint64_t value, unsigned bits) {
         auto *number = OSNumber::withNumber(value, bits);
@@ -159,6 +160,22 @@ static bool padSerializeGpuTiming(void *, void *, OSSerialize *serializer)
         setNumber("PeakMHz", __atomic_load_n(&padDcvsPeakMHz, __ATOMIC_RELAXED), 32) &&
         setNumber("BusyPct", __atomic_load_n(&padDcvsBusy, __ATOMIC_RELAXED), 32) &&
         setNumber("TempDeciC", uint64_t(int64_t(tempDeciC)), 64) &&
+        setNumber("IrqFaultStatus", __atomic_load_n(&padA750GpuIrqFaultStatus, __ATOMIC_RELAXED), 32) &&
+        setNumber("IrqCpStatus", __atomic_load_n(&padA750GpuIrqCpStatus, __ATOMIC_RELAXED), 32) &&
+        setNumber("IrqCpProtect", __atomic_load_n(&padA750GpuIrqCpProtect, __ATOMIC_RELAXED), 32) &&
+        setNumber("IrqCpHwFault", __atomic_load_n(&padA750GpuIrqCpHwFault, __ATOMIC_RELAXED), 32) &&
+        setNumber("IrqRbbmStatus", __atomic_load_n(&padA750GpuIrqRbbmStatus, __ATOMIC_RELAXED), 32) &&
+        setNumber("IrqStormMasked", __atomic_load_n(&padA750GpuIrqStormMasked, __ATOMIC_RELAXED), 32) &&
+        setNumber("ContextFault", __atomic_load_n(&padA750GpuContextFault, __ATOMIC_RELAXED), 32) &&
+        setNumber("ContextFaultCount", __atomic_load_n(&padA750GpuContextFaultCount, __ATOMIC_RELAXED), 32) &&
+        setNumber("ContextFaultFar", __atomic_load_n(&padA750GpuContextFaultFar, __ATOMIC_RELAXED), 64) &&
+        setNumber("ContextFaultSyn0", __atomic_load_n(&padA750GpuContextFaultSyn0, __ATOMIC_RELAXED), 32) &&
+        setNumber("ContextFaultSyn1", __atomic_load_n(&padA750GpuContextFaultSyn1, __ATOMIC_RELAXED), 32) &&
+        setNumber("ContextFaultFence", __atomic_load_n(&padA750GpuContextFaultFence, __ATOMIC_RELAXED), 32) &&
+        setNumber("VmFailCount", native_adreno_vm_fail[0], 32) &&
+        setNumber("VmFailStatus", native_adreno_vm_fail[1], 32) &&
+        setNumber("VmFailLine", native_adreno_vm_fail[2], 32) &&
+        setNumber("VmFailDetached", native_adreno_vm_fail[3], 32) &&
         sample->serialize(serializer);
     sample->release();
     return ok;
@@ -397,10 +414,12 @@ static void padGovernA750()
         const uint64_t wait = __atomic_load_n(&padLastDisplayWait, __ATOMIC_RELAXED);
         uint64_t ageNs = UINT64_MAX;
         if (wait && now >= wait) absolutetime_to_nanoseconds(now - wait, &ageNs);
-        // A monitored 120 Hz swap spent at least 2 ms waiting on a real
-        // producer fence. Two more refresh periods cover its next render.
+        // A monitored 120 Hz swap waited on a producer fence. Hold the boost
+        // for 250 ms while the GPU remains active so 120 Hz video/animations
+        // do not sawtooth down into the 231 MHz / 2.1 GB/s DDR starvation band.
         const bool displayBound = extended && ceiling == padTopLevel && observed &&
-            percent >= 10 && ageNs <= 16666667;
+            percent >= 3 && ageNs <= 250000000ull;
+        const unsigned activeFloor = (extended && ceiling == padTopLevel) ? 6u : 1u;
         unsigned target = level;
         if (cooling) {
             target = 1;
@@ -413,13 +432,30 @@ static void padGovernA750()
         } else if (percent >= 25 && level < ceiling) {
             target = level + 3 <= ceiling ? level + 3 : ceiling;
             quiet = 0;
-        } else if (percent < 20) {
+        } else if (percent < 3) {
+            // Truly idle (static screen): drop to level 1 (231 MHz) after 400 ms.
             quiet += ns;
             if (quiet >= 400000000) {
-                target = percent ? (level > 2 ? level - 2 : 1) : 1;
+                target = 1;
                 quiet = 0;
             }
-        } else quiet = 0;
+        } else if (percent < 20) {
+            // Active light 120 Hz display/video workload: never drop below the
+            // 578 MHz / 10.7 GB/s activeFloor needed for 3K@120Hz compositing.
+            if (level < activeFloor) {
+                target = activeFloor;
+                quiet = 0;
+            } else {
+                quiet += ns;
+                if (quiet >= 400000000) {
+                    target = level > activeFloor ? level - 1 : activeFloor;
+                    quiet = 0;
+                }
+            }
+        } else {
+            if (level < activeFloor) target = activeFloor;
+            quiet = 0;
+        }
         // Ease into the existing thermal floor across its hysteresis band.
         // Use only approved GMU levels and keep the full cooldown latch.
         if (cooling) {

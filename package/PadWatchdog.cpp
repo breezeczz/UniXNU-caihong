@@ -16,6 +16,10 @@ kern_return_t OSKextLoadKextWithIdentifier(const char *);
 void pad_watchdog_static_init(void) __asm__("__GLOBAL__sub_I_PadWatchdog.cpp");
 int opd2404_watchdog_service_state;
 int opd2404_watchdog_boot_stage = -1;
+uint64_t opd2404_watchdog_last_extend_tick = 0;
+uint32_t opd2404_watchdog_extend_count = 0;
+uint32_t opd2404_watchdog_disable_count = 0;
+extern volatile int opd2404_watchdog_force_freeze __attribute__((weak_import));
 }
 
 class PadWatchdog final : public IOWatchdog {
@@ -49,13 +53,20 @@ public:
         const unsigned value = stage->unsigned32BitValue();
         if (!setProperty("IOPMUBootStage", value, 32))
             return kIOReturnNoMemory;
+        __atomic_store_n(&opd2404_watchdog_last_extend_tick, PadGunyahWatchdog::counter(), __ATOMIC_RELEASE);
         __atomic_store_n(&opd2404_watchdog_boot_stage, static_cast<int>(value), __ATOMIC_RELEASE);
         return kIOReturnSuccess;
     }
 
     void enableWatchdog() override
     {
-        if (PadGunyahWatchdog::counter() >= diagnosticDeadline)
+        if (&opd2404_watchdog_force_freeze &&
+            __atomic_load_n(&opd2404_watchdog_force_freeze, __ATOMIC_ACQUIRE) != 0)
+            return;
+        __atomic_store_n(&opd2404_watchdog_last_extend_tick, PadGunyahWatchdog::counter(), __ATOMIC_RELEASE);
+        __atomic_add_fetch(&opd2404_watchdog_extend_count, 1, __ATOMIC_RELAXED);
+        if (!PadGunyahWatchdog::desktopKeepaliveRequested() &&
+            PadGunyahWatchdog::counter() >= diagnosticDeadline)
             return;
         if (!PadGunyahWatchdog::enabled()) {
             // The verified vendor range is configured before enabling.
@@ -71,13 +82,30 @@ public:
 
     void disableWatchdog() override
     {
+        __atomic_add_fetch(&opd2404_watchdog_disable_count, 1, __ATOMIC_RELAXED);
+        // Keep the Gunyah hardware watchdog permanently armed during desktop
+        // keepalive so any kernel panic or hang automatically resets to Android.
+        if (PadGunyahWatchdog::desktopKeepaliveRequested()) {
+            if (!(&opd2404_watchdog_force_freeze &&
+                  __atomic_load_n(&opd2404_watchdog_force_freeze, __ATOMIC_ACQUIRE) != 0)) {
+                (void)PadGunyahWatchdog::refresh();
+            }
+            return;
+        }
         if (PadGunyahWatchdog::enabled() && PadGunyahWatchdog::call(0x86000005, 2))
             IOLog("OPD2404 IOWatchdog: disable failed\n");
     }
 
     void extendWatchdog() override
     {
-        if (PadGunyahWatchdog::counter() < diagnosticDeadline && !PadGunyahWatchdog::refresh())
+        if (&opd2404_watchdog_force_freeze &&
+            __atomic_load_n(&opd2404_watchdog_force_freeze, __ATOMIC_ACQUIRE) != 0)
+            return;
+        __atomic_store_n(&opd2404_watchdog_last_extend_tick, PadGunyahWatchdog::counter(), __ATOMIC_RELEASE);
+        __atomic_add_fetch(&opd2404_watchdog_extend_count, 1, __ATOMIC_RELAXED);
+        if ((PadGunyahWatchdog::desktopKeepaliveRequested() ||
+             PadGunyahWatchdog::counter() < diagnosticDeadline) &&
+            !PadGunyahWatchdog::refresh())
             IOLog("OPD2404 IOWatchdog: refresh failed\n");
     }
 };
@@ -133,7 +161,8 @@ watchdogWorker(void *, wait_result_t)
 
 extern "C" void opd2404_start_watchdog_service()
 {
-    if (!PadGunyahWatchdog::diagnosticWindowSeconds())
+    if (!PadGunyahWatchdog::diagnosticWindowSeconds() &&
+        !PadGunyahWatchdog::desktopKeepaliveRequested())
         return;
     if (PadGunyahWatchdog::desktopKeepaliveRequested()) {
         // Use IOKit's own bounded retry policy while the registry starts.

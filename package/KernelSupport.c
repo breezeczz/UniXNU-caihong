@@ -73,6 +73,14 @@ extern int opd2404_pogo_pad_inject(const uint8_t *, size_t) __attribute__((weak_
 extern int opd2404_pogo_get_power(int32_t *) __attribute__((weak_import));
 extern int opd2404_pogo_set_power(int32_t) __attribute__((weak_import));
 extern unsigned opd2404_bluetooth_report(char *, size_t) __attribute__((weak_import));
+extern unsigned opd2404_watchdog_report(char *, size_t) __attribute__((weak_import));
+extern int opd2404_watchdog_arm_sec(int) __attribute__((weak_import));
+extern int opd2404_watchdog_trigger_test(int) __attribute__((weak_import));
+extern unsigned opd2404_pmic_report(char *, size_t) __attribute__((weak_import));
+extern int opd2404_fastchg_get_enable(void) __attribute__((weak_import));
+extern int opd2404_fastchg_set_enable(int) __attribute__((weak_import));
+extern int opd2404_gpu_fault_reset(int) __attribute__((weak_import));
+extern volatile int opd2404_ufs_zerocopy_enable __attribute__((weak_import));
 
 #include "PadCoverProtocol.h"
 
@@ -277,6 +285,37 @@ SYSCTL_PROC(_hw, OID_AUTO, opd2404_usb_role, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_
     NULL, 0, pad_usb_role, "I", "OPD2404 USB role override (0=auto, 1=device, 2=host, 3=off)");
 
 static int
+pad_charger_status SYSCTL_HANDLER_ARGS
+{
+    char text[1024];
+    if (!opd2404_pmic_report || !opd2404_pmic_report(text, sizeof(text))) {
+        strlcpy(text, "pending\n", sizeof(text));
+    }
+    return SYSCTL_OUT(req, text, strlen(text) + 1);
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_charger_status, CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_LOCKED,
+    NULL, 0, pad_charger_status, "A", "OPD2404 PM8550B PMIC GLINK charger and fast-charge status");
+
+static int
+pad_fastchg_enable SYSCTL_HANDLER_ARGS
+{
+    if (!opd2404_fastchg_get_enable || !opd2404_fastchg_set_enable) {
+        return ENODEV;
+    }
+    int enabled = opd2404_fastchg_get_enable();
+    int error = sysctl_handle_int(oidp, &enabled, 0, req);
+    if (error || !req->newptr) {
+        return error;
+    }
+    if (proc_suser(current_proc()) != 0) {
+        return EPERM;
+    }
+    return opd2404_fastchg_set_enable(enabled);
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_fastchg_enable, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
+    NULL, 0, pad_fastchg_enable, "I", "OPD2404 macOS PD/QC fast charging control (0=5V standard, 1=enabled)");
+
+static int
 pad_thermal_status SYSCTL_HANDLER_ARGS
 {
     char text[1024];
@@ -319,6 +358,73 @@ pad_button_inject SYSCTL_HANDLER_ARGS
 }
 SYSCTL_PROC(_hw, OID_AUTO, opd2404_button_inject, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
     NULL, 0, pad_button_inject, "I", "OPD2404 volume button HID pulse test (1=VolUp, 2=VolDown, root only)");
+
+static int
+pad_watchdog_status SYSCTL_HANDLER_ARGS
+{
+    char text[512];
+    if (!opd2404_watchdog_report || !opd2404_watchdog_report(text, sizeof(text))) {
+        strlcpy(text, "pending\n", sizeof(text));
+    }
+    return SYSCTL_OUT(req, text, strlen(text) + 1);
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_watchdog_status, CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_LOCKED,
+    NULL, 0, pad_watchdog_status, "A", "OPD2404 hardware watchdog and hang-detector status");
+
+static int
+pad_watchdog_arm_sec SYSCTL_HANDLER_ARGS
+{
+    if (!opd2404_watchdog_arm_sec) return ENODEV;
+    int sec = 0;
+    int error = sysctl_handle_int(oidp, &sec, 0, req);
+    if (error || !req->newptr) return error;
+    if (proc_suser(current_proc()) != 0) return EPERM;
+    int rc = opd2404_watchdog_arm_sec(sec);
+    return rc == 0 ? 0 : EIO;
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_watchdog_arm_sec, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
+    NULL, 0, pad_watchdog_arm_sec, "I", "OPD2404 userspace deadman watchdog seconds (0=disarm, 10..600, root only)");
+
+static int
+pad_watchdog_test SYSCTL_HANDLER_ARGS
+{
+    if (!opd2404_watchdog_trigger_test) return ENODEV;
+    int mode = 0;
+    int error = sysctl_handle_int(oidp, &mode, 0, req);
+    if (error || !req->newptr) return error;
+    if (proc_suser(current_proc()) != 0) return EPERM;
+    int rc = opd2404_watchdog_trigger_test(mode);
+    return rc == 0 ? 0 : EINVAL;
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_watchdog_test, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
+    NULL, 0, pad_watchdog_test, "I", "OPD2404 watchdog test (1=28s Bark IRQ, 2=dump+PSCI reset, 3=16s per-CPU timer WDT, root only)");
+
+static int
+pad_gpu_fault_reset SYSCTL_HANDLER_ARGS
+{
+    if (!opd2404_gpu_fault_reset) return ENODEV;
+    int mode = 0;
+    int error = sysctl_handle_int(oidp, &mode, 0, req);
+    if (error || !req->newptr) return error;
+    if (proc_suser(current_proc()) != 0) return EPERM;
+    return opd2404_gpu_fault_reset(mode) == 0 ? 0 : EIO;
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_gpu_fault_reset, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
+    NULL, 0, pad_gpu_fault_reset, "I", "OPD2404 reset GPU SMMU context fault latch and unmask SPI (root only)");
+
+static int
+pad_ufs_zerocopy SYSCTL_HANDLER_ARGS
+{
+    if (!&opd2404_ufs_zerocopy_enable) return ENODEV;
+    int val = __atomic_load_n(&opd2404_ufs_zerocopy_enable, __ATOMIC_ACQUIRE);
+    int error = sysctl_handle_int(oidp, &val, 0, req);
+    if (error || !req->newptr) return error;
+    if (proc_suser(current_proc()) != 0) return EPERM;
+    __atomic_store_n(&opd2404_ufs_zerocopy_enable, val ? 1 : 0, __ATOMIC_RELEASE);
+    return 0;
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_ufs_zerocopy, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
+    NULL, 0, pad_ufs_zerocopy, "I", "OPD2404 UFS zero-copy PRD DMA enable (0=bounce buffer, 1=zero-copy, root only)");
 
 static int
 pad_brightness SYSCTL_HANDLER_ARGS

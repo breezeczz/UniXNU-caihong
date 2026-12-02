@@ -9,13 +9,13 @@
     361,
     362
   ],
-  "archive_sha256": "e52d12f6da3f530da18e07d429eb10993b59580224de53d1426fc99f0ce82f22",
+  "archive_sha256": "4b08de66d058c4ef5c9abea1859ba57c91449ab33d016a3af106bed993f09cab",
   "board_source_sha256": "3ec9c4b78eb5cbbc7e3fc6d0cabc44471b5d882f3bb56358fe90b91ea3e2d142",
   "logical_power_source_sha256": "a12bfdc868093526273a9abbc5616da0682c563b8c06bf1a39bb2ab27b8b73cf",
   "digital_mode_source_sha256": "af9cc8e2a03c3de67b53d79b99919b1be49dd0f9f0eaeb07524bcfd532a03d57",
   "source_sha256": {
     "kits/opd2404/PadLegacyDisplay.cpp": "3ec9c4b78eb5cbbc7e3fc6d0cabc44471b5d882f3bb56358fe90b91ea3e2d142",
-    "scripts/build_pad_display.py": "0deacf9d6feb50821a9621b43e487f8f7ca297727620f0971ac1cce6d6388a57",
+    "scripts/build_pad_display.py": "be043855e3f7b460d2521c5ad8ea682eb209a8c2672d6e39a4c55e63ba3589b3",
     "scripts/legacy-display-26C5035r.json": "aed70bf99ac097452222c5e3c3f7c31ee96af7fd8dd5d66115309de1c0b9bebb",
     "build/opd2404-drivers/ShengEthernet.cpp": "aa490847b9be945d49945e45237fbbfa9d7db97cbab9e2adf2f0dc02b88e23aa"
   },

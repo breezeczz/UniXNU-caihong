@@ -26,6 +26,63 @@ pub use render_pass::*;
 pub use resource::*;
 pub use sync::*;
 
+/// Fast non-cryptographic FxHash for trusted internal integer keys (`token.id`, `(u64, u32)`, etc.).
+#[derive(Debug, Default, Clone)]
+pub struct FxHasher {
+    hash: u64,
+}
+
+impl core::hash::Hasher for FxHasher {
+    #[inline]
+    fn finish(&self) -> u64 {
+        self.hash
+    }
+
+    #[inline]
+    fn write(&mut self, bytes: &[u8]) {
+        const K: u64 = 0x517c_c1b7_2722_0a95;
+        let mut h = self.hash;
+        let mut chunks = bytes.chunks_exact(8);
+        for c in &mut chunks {
+            let v = u64::from_ne_bytes([c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7]]);
+            h = (h.rotate_left(5) ^ v).wrapping_mul(K);
+        }
+        let rem = chunks.remainder();
+        if !rem.is_empty() {
+            let mut tail = 0u64;
+            for (i, &b) in rem.iter().enumerate() {
+                tail |= u64::from(b) << (i * 8);
+            }
+            h = (h.rotate_left(5) ^ tail).wrapping_mul(K);
+        }
+        self.hash = h;
+    }
+
+    #[inline]
+    fn write_u64(&mut self, i: u64) {
+        self.hash = (self.hash.rotate_left(5) ^ i).wrapping_mul(0x517c_c1b7_2722_0a95);
+    }
+
+    #[inline]
+    fn write_u32(&mut self, i: u32) {
+        self.write_u64(u64::from(i));
+    }
+
+    #[inline]
+    fn write_u16(&mut self, i: u16) {
+        self.write_u64(u64::from(i));
+    }
+
+    #[inline]
+    fn write_usize(&mut self, i: usize) {
+        self.write_u64(i as u64);
+    }
+}
+
+pub type FxBuildHasher = core::hash::BuildHasherDefault<FxHasher>;
+pub type FxHashMap<K, V> = std::collections::HashMap<K, V, FxBuildHasher>;
+pub type FxHashSet<K> = std::collections::HashSet<K, FxBuildHasher>;
+
 use native_metal_schema::{
     BackendKind, EmitStatus, NmFenceToken, NmGpuAddress, NmResourceDescriptor, NmResourceToken,
     NmVisibilityContract,
@@ -305,6 +362,30 @@ mod tests {
             reg.register_resource(stale, None, None),
             Err(ResourceError::StaleGeneration { expected: 6, got: 5 })
         );
+    }
+
+    #[test]
+    fn a740_has_no_8bpp_single_plane_ubwc() {
+        // Mesa 85fda3b: the A740 (a7xx_base + a7xx_gen2) leaves has_8bpp_ubwc = false, so Turnip and
+        // freedreno never UBWC-compress 8-bpp single-plane formats on it. On hardware, UBWC
+        // A8/R8 textures sampled back as all zeros while RG8 / 16-bit UBWC formats were correct.
+        for fmt in [
+            PixelFormat::A8Unorm,
+            PixelFormat::R8Unorm,
+            PixelFormat::R8Uint,
+            PixelFormat::R8Sint,
+        ] {
+            assert!(compute_ubwc4_layout(256, 256, fmt as u16, 1, 1, 1).is_none(), "{fmt:?}");
+            let mut tex = make_buffer_desc(30, ADRENO740_VA_START, 65536, 1, CoherencyMode::OwnedCoherent);
+            tex.pixel_format = fmt as u16;
+            tex.width = 256;
+            tex.height = 256;
+            tex.stride_bytes = 256;
+            tex.visibility.capability_flags |= visibility_flags::UBWC_APPROVED_BY_BACKEND;
+            assert!(!ubwc_eligible(&tex, true), "{fmt:?}");
+        }
+        // 16-bpp two-channel 8-bit RG8 keeps UBWC (verified correct on hardware).
+        assert!(compute_ubwc4_layout(256, 256, PixelFormat::Rg8Unorm as u16, 1, 1, 1).is_some());
     }
 
     #[test]
@@ -791,6 +872,52 @@ mod tests {
     }
 
     #[test]
+    fn msaa_clear_in_sysmem_refusal_names_its_reason() {
+        use native_metal_schema::{LoadAction, PrimitiveType, RenderMode, StoreAction};
+        let mut reg = ResourceRegistry::new(1, MemoryLimits::default());
+        let mut cache = CacheOwnershipTracker::default();
+        let mut d = make_buffer_desc(501, ADRENO740_VA_START + 0x0A00_0000, 4 * 256 * 4 * 256, 1, CoherencyMode::OwnedCoherent);
+        d.token.kind = ResourceKind::Texture2D as u16;
+        d.width = 256;
+        d.height = 256;
+        d.stride_bytes = 256 * 4 * 4;
+        d.pixel_format = PixelFormat::Bgra8Unorm as u16;
+        let rt = reg.register_resource(d, None, None).unwrap();
+        let mut p = CommandPlan::new(501, BackendKind::XnuAdreno, 0, batch_flags::RELEASE_NO_SAMPLING);
+        p.begin_render_pass_with_desc(
+            RenderPassDescriptor {
+                color_attachments: vec![RenderPassAttachment {
+                    texture: rt,
+                    resolve_texture: None,
+                    load_action: LoadAction::Clear,
+                    store_action: StoreAction::Store,
+                    clear_value: [0; 4],
+                }],
+                depth_stencil_attachment: None,
+                render_width: 256,
+                render_height: 256,
+                sample_count: 4,
+                render_mode: RenderMode::Sysmem,
+                stencil_clear_value: 0,
+                stencil_flags: 0,
+            },
+            true,
+        )
+        .unwrap();
+        p.draw_primitives(PrimitiveType::TriangleList, 0, 3, 1, 0).unwrap();
+        p.end_render_pass().unwrap();
+        let _ = take_last_reject_detail();
+        assert!(matches!(
+            p.freeze_to_batch(&reg, &mut cache, 1),
+            Err(PlanError::Emit(EmitStatus::UnsupportedFeature))
+        ));
+        let detail = take_last_reject_detail().expect("refusal detail recorded");
+        assert!(detail.contains("4x MSAA attachment cleared in a sysmem pass"), "{detail}");
+        assert!(detail.contains("sysmem requested by the encoder"), "{detail}");
+        assert!(take_last_reject_detail().is_none());
+    }
+
+    #[test]
     fn phase3_layer2_gmem_selection_feedback_and_unpadded_fallback() {
         use native_metal_schema::{LoadAction, PrimitiveType, RenderMode, StoreAction};
         let mut reg = ResourceRegistry::new(1, MemoryLimits::default());
@@ -868,6 +995,17 @@ mod tests {
             };
             pl.render_mode
         };
+        // BeginPass inline_args[2] bit 0 = the pass reads its own attachments (raster-ordered feedback).
+        let extract_feedback_arg = |batch_bytes: &[u8]| -> u64 {
+            let hdr = validate_command_batch(batch_bytes, 1).unwrap();
+            let cmd0 = unsafe {
+                core::ptr::read_unaligned(
+                    batch_bytes[hdr.commands_offset as usize..].as_ptr().cast::<native_metal_schema::NmCommandRecord>(),
+                )
+            };
+            assert_eq!(cmd0.opcode, native_metal_schema::CommandOpcode::BeginPass as u16);
+            cmd0.inline_args[2]
+        };
 
         let flags_gmem = batch_flags::RELEASE_NO_SAMPLING | batch_flags::ALLOW_GMEM_BINNING;
 
@@ -904,6 +1042,7 @@ mod tests {
         p1.end_render_pass().unwrap();
         let f1 = p1.freeze_to_batch(&reg, &mut cache, 1).unwrap();
         assert_eq!(extract_render_mode(&f1.batch_bytes), RenderMode::Gmem as u32);
+        assert_eq!(extract_feedback_arg(&f1.batch_bytes), 0);
 
         // 2. Real self-feedback loop (shader binds active color attachment rt_ok for read) -> SYSMEM!
         let mut p2 = CommandPlan::new(402, BackendKind::XnuAdreno, 0, flags_gmem);
@@ -932,6 +1071,7 @@ mod tests {
         p2.end_render_pass().unwrap();
         let f2 = p2.freeze_to_batch(&reg, &mut cache, 1).unwrap();
         assert_eq!(extract_render_mode(&f2.batch_bytes), RenderMode::Sysmem as u32);
+        assert_eq!(extract_feedback_arg(&f2.batch_bytes), 1);
 
         // 3. Tight unpadded 3048x2030 IOSurface (64B-aligned stride=12224, unpadded height) -> auto-downgrade to SYSMEM!
         let mut p3 = CommandPlan::new(403, BackendKind::XnuAdreno, 0, flags_gmem);
@@ -959,6 +1099,7 @@ mod tests {
         p3.end_render_pass().unwrap();
         let f3 = p3.freeze_to_batch(&reg, &mut cache, 1).unwrap();
         assert_eq!(extract_render_mode(&f3.batch_bytes), RenderMode::Sysmem as u32);
+        assert_eq!(extract_feedback_arg(&f3.batch_bytes), 0);
 
         // 4. Padded 3048x2032 Metal texture (stride=12224 = 3056*4) -> GMEM!
         let mut p4 = CommandPlan::new(404, BackendKind::XnuAdreno, 0, flags_gmem);
@@ -1284,6 +1425,40 @@ mod tests {
     }
 
     #[test]
+    fn msaa_resolve_into_unpadded_linear_target_stays_in_gmem() {
+        // WebGL's default 300x150 canvas: the IOSurface is 1216-byte rows, 150 rows, 4 KiB-rounded (184320 bytes),
+        // not padded to the 16x4 fast-store grid and so not GMEM-approved by the backend. store_cp_blit writes the
+        // exact rectangle, so the pass stays in GMEM (in SYSMEM its MSAA clear would be refused).
+        let mk = |id: u64, va: u64, size: u64, stride: u32, approved: bool| NmResourceDescriptor {
+            token: NmResourceToken { id, generation: 1, kind: ResourceKind::Texture2D as u16, flags: 0 },
+            gpu_addr: NmGpuAddress { va, address_space_generation: 1, size_bytes: size, align_bytes: 4096, flags: 0 },
+            visibility: NmVisibilityContract {
+                coherency_mode: CoherencyMode::OwnedCoherent as u32,
+                cpu_access_mask: 0,
+                gpu_access_mask: 3,
+                capability_flags: if approved { visibility_flags::GMEM_APPROVED_BY_BACKEND } else { 0 },
+            },
+            layout: ImageLayout::Linear as u16,
+            pixel_format: PixelFormat::Bgra8Unorm as u16,
+            width: 300,
+            height: 150,
+            stride_bytes: stride,
+        };
+        let msaa = mk(701, ADRENO740_VA_START + 0x4000_0000, 4864 * 152, 4864, true);
+        let canvas = mk(702, ADRENO740_VA_START + 0x4100_0000, 184_320, 1216, false);
+        let short = mk(703, ADRENO740_VA_START + 0x4200_0000, 1216 * 149, 1216, false);
+        let decide = |res: &NmResourceDescriptor| {
+            decide_render_mode_for_pass_mrt(&[(&msaa, false)], &[res], 300, 150, 4, true, false)
+        };
+        assert!(matches!(decide(&canvas), RenderModeDecision::Gmem { .. }), "{:?}", decide(&canvas));
+        assert!(
+            matches!(decide(&short), RenderModeDecision::Sysmem { reason: "resolve_target_unsafe_for_gmem" }),
+            "{:?}",
+            decide(&short)
+        );
+    }
+
+    #[test]
     fn phase3_layer4_and_layer5_msaa4x_resolve_vp16_present_edr() {
         use native_metal_schema::{LoadAction, PrimitiveType, RenderMode, StoreAction};
 
@@ -1512,13 +1687,57 @@ mod tests {
         let frozen = p.freeze_to_batch(&reg, &mut cache, 1).unwrap();
         assert!(!frozen.batch_bytes.is_empty());
 
-        // Negative (#228.1): Sysmem 4x MSAA with LoadAction::Clear rejected honestly!
-        let mut p_bad_msaa_clr = CommandPlan::new(604, BackendKind::XnuAdreno, 0, flags_all);
-        p_bad_msaa_clr
+        // Sysmem 4x MSAA with LoadAction::Clear:
+        // - GMEM-tileable MSAA attachments now legally execute via an empty-body GMEM Clear+Store pre-pass.
+        // - Non-GMEM-approved MSAA attachments cannot run that pre-pass and are still rejected honestly!
+        let mut p_gmem_prepass_msaa_clr = CommandPlan::new(604, BackendKind::XnuAdreno, 0, flags_all);
+        p_gmem_prepass_msaa_clr
             .begin_render_pass_with_desc(
                 RenderPassDescriptor {
                     color_attachments: vec![RenderPassAttachment {
                         texture: edr_msaa,
+                        resolve_texture: Some(edr_lin),
+                        load_action: LoadAction::Clear,
+                        store_action: StoreAction::MultisampleResolve,
+                        clear_value: [0, 0, 0, 0x3F80_0000],
+                    }],
+                    depth_stencil_attachment: None,
+                    render_width: 128,
+                    render_height: 128,
+                    sample_count: 4,
+                    render_mode: RenderMode::Sysmem,
+                    stencil_clear_value: 0,
+                    stencil_flags: 0,
+                },
+                true,
+            )
+            .unwrap();
+        p_gmem_prepass_msaa_clr.end_render_pass().unwrap();
+        assert!(p_gmem_prepass_msaa_clr.freeze_to_batch(&reg, &mut cache, 1).is_ok());
+
+        let unapproved_msaa = reg
+            .register_resource(
+                mk_tex(
+                    607,
+                    ADRENO740_VA_START + 0x3190_0000,
+                    4096 * 128,
+                    128,
+                    128,
+                    4096,
+                    PixelFormat::Rgba16Float,
+                    ImageLayout::Linear,
+                    0,
+                ),
+                None,
+                None,
+            )
+            .unwrap();
+        let mut p_bad_msaa_clr = CommandPlan::new(608, BackendKind::XnuAdreno, 0, flags_all);
+        p_bad_msaa_clr
+            .begin_render_pass_with_desc(
+                RenderPassDescriptor {
+                    color_attachments: vec![RenderPassAttachment {
+                        texture: unapproved_msaa,
                         resolve_texture: Some(edr_lin),
                         load_action: LoadAction::Clear,
                         store_action: StoreAction::MultisampleResolve,

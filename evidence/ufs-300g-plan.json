@@ -1,0 +1,88 @@
+{
+  "device": "OPD2404",
+  "serial": "e04f9d16",
+  "completed_at": "2026-11-29T14:42:36+00:00",
+  "lun": 0,
+  "device_node": "/dev/block/sda",
+  "logical_block_bytes": 4096,
+  "disk_bytes": 507028439040,
+  "planned_storage_gib": 300,
+  "previous_storage_gib": 100,
+  "android_userdata": {
+    "gpt_partition_number": 14,
+    "first_lba": 3769068,
+    "previous_last_lba": 97571583,
+    "last_lba": 45142783,
+    "blocks_4k": 41373716,
+    "bytes": 169466740736,
+    "f2fs_blocks_before": 93802255,
+    "f2fs_blocks_after": 41373455,
+    "android_reboot_verified": true,
+    "android_df_after": "158G total, 22G used, 136G avail (15%)"
+  },
+  "partitions": [
+    {
+      "name": "unixnu-boot",
+      "gpt_partition_number": 15,
+      "first_lba": 45142784,
+      "last_lba": 45404927,
+      "blocks_4k": 262144,
+      "start_512": 361142272,
+      "gib": 1,
+      "bytes": 1073741824,
+      "gpt_type_guid": "C12A7328-F81F-11D2-BA4B-00A0C93EC93B",
+      "gpt_partition_guid": "E77BE55D-BEA4-5089-8DE2-0025333870D4"
+    },
+    {
+      "name": "unixnu-root",
+      "gpt_partition_number": 16,
+      "first_lba": 45404928,
+      "last_lba": 49861375,
+      "blocks_4k": 4456448,
+      "start_512": 363239424,
+      "gib": 17,
+      "bytes": 18253611008,
+      "gpt_type_guid": "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
+      "gpt_partition_guid": "90887E94-3549-51E8-A742-6A6E91927FA4"
+    },
+    {
+      "name": "unixnu-data",
+      "gpt_partition_number": 17,
+      "first_lba": 49861376,
+      "last_lba": 123785983,
+      "blocks_4k": 73924608,
+      "start_512": 398891008,
+      "gib": 282,
+      "bytes": 302795194368,
+      "gpt_type_guid": "7C3457EF-0000-11AA-AA11-00306543ECAC",
+      "gpt_partition_guid": "B85721A4-69D1-566B-A819-82D37F634618"
+    }
+  ],
+  "copy_verification": {
+    "method": "zero-overlap UFS LUN 0 copy + O_DIRECT 4 MiB byte-for-byte readback",
+    "boot_mib": 1024,
+    "root_mib": 17408,
+    "data_mib": 83968,
+    "all_identical": true
+  },
+  "gpt_artifacts": "out/ufs-300g/reviewed/gpt-layout.json",
+  "gpt_primary_after_sha256": "c7816af13a03701fc2b01a6c899dd8bc61dbcbadd800d34ffa3200e261d7b66c",
+  "gpt_backup_after_sha256": "e42f920134034aee5900dea7fe66cdf7cf60c9bdaaf39c8495bde39208fe79a3",
+  "uefi_launcher_sha256": "df1167bfdaf652c320350118341f8dc7c505ed721d4b9d5d269677cc6fa1db5a",
+  "macos_boot_image": "out/power-caihong/native-metal-r3-v34-300g/boot.fat",
+  "macos_boot_sha256": "aedde71fb35b935b1b0aad8a1a0415da9903ad0bebf3f29328914ed0f515a901",
+  "macos_kernel_sha256": "72e2a486b6332d058a0424208f3dfdc28844d88188f0303711b93eadd1fb8e4c",
+  "macos_apfs_resize": {
+    "container": "disk3",
+    "container_uuid": "B244661B-B62C-4072-AD6D-0B913C7489E7",
+    "physical_store": "disk1",
+    "volume": "disk3s1",
+    "volume_uuid": "5EF8F1CA-1B7D-41EB-A385-0400BB00C2CD",
+    "fsck_apfs_exit_code": 0,
+    "size_bytes": 302795194368,
+    "size_gib": 282,
+    "hw_pagesize": 16384
+  },
+  "partition_write_performed": true,
+  "native_runtime_verified": true
+}

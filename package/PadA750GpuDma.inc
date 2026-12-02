@@ -9,6 +9,20 @@ static unsigned padA750GpuDmaReady;
 static uint32_t padA750GpuContextFault;
 static constexpr unsigned kPadA750GpuSctlr = 0x20000;
 static constexpr unsigned kPadA750GpuContextSpi = 709;
+
+extern "C" int opd2404_gpu_fault_reset(int mode)
+{
+    if (mode <= 0)
+        return 0;
+    __atomic_store_n(&padA750GpuContextFault, 0u, __ATOMIC_RELEASE);
+    __atomic_store_n(&padA750GpuContextFaultCount, 0u, __ATOMIC_RELEASE);
+    __atomic_store_n(&padA750GpuContextFaultFar, 0ull, __ATOMIC_RELEASE);
+    __atomic_store_n(&padA750GpuContextFaultSyn0, 0u, __ATOMIC_RELEASE);
+    __atomic_store_n(&padA750GpuContextFaultSyn1, 0u, __ATOMIC_RELEASE);
+    __atomic_store_n(&padA750GpuContextFaultFence, 0u, __ATOMIC_RELEASE);
+    (void)armcpu_spi_mask(kPadA750GpuContextSpi, false);
+    return 0;
+}
 static constexpr unsigned kPadA750SqePayloadBytes = PAD_A750_SQE_BYTES - sizeof(uint32_t);
 static constexpr unsigned kPadA750SqeMapBytes = (kPadA750SqePayloadBytes + kPadA750GpuPage - 1) & ~(kPadA750GpuPage - 1);
 // Use the existing A7xx kernel buffer layout, below the programmed OPD2404
