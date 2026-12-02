@@ -43,7 +43,7 @@
 - [patches/](patches/)：面向 XNU 内核与共享组件的增量补丁序列（`patches/xnu/series`）。
 - [drivers/PadNativeMetal/](drivers/PadNativeMetal/)：零 Vulkan 原生 Adreno 750 Metal 前端插件（`air-to-nir`、`pm4-a740`、`metal-plan`、`backend-xnu-adreno`、`native-metal-v2-ffi` 与 `NativeAdrenoMetalV2.mm`），以独立只读 GPU addon 挂载加载。
 - [scripts/](scripts/)、[toolchain/](toolchain/)、[tools/](tools/)：Linux 跨平台 arm64e 内核/驱动构建脚本、双模启动打包与远端部署脚本（`build_pad_storage_kernel.py`、`build_pad_native_metal_r3.py`、`stage_pad_dualmode.py`、`pad_remote_boot.py` 等）。
-- [docs/](docs/)：实机调试与排查手册，包含 [USB 有线调试与实机排查手册](docs/usb-and-device-debugging.md) 与 [无线调试与双系统远程重启排查手册](docs/wireless-debugging.md)。
+- [docs/](docs/)：实机调试与验收手册，包含 [GPU 与性能验收标准](docs/gpu-acceptance-criteria.md)、[USB 有线调试与实机排查手册](docs/usb-and-device-debugging.md) 与 [无线调试与双系统远程重启排查手册](docs/wireless-debugging.md)。
 - [evidence/](evidence/)：真机硬件采集清单、构建记录与实测验证数据。
 - 许可证见 [LICENSE](LICENSE)。
 

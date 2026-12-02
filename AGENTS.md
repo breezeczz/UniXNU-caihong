@@ -82,3 +82,14 @@ Do not alter /opt/unixnu-linux or toolchains used by other workspaces. The macOS
 userspace scope restriction and the request to avoid further test suites persist.
 The active goal requires the actual macOS desktop on this tablet with native
 16 KiB pages; compile constants or a firmware menu are not completion.
+
+## GPU change acceptance gate
+
+All future changes touching `drivers/PadNativeMetal/`, `package/PadA750*`,
+`package/PadDpu*`, or GPU/display/memory-coherence paths MUST pass the full
+on-device macOS acceptance checklist documented in
+`docs/gpu-acceptance-criteria.md` (desktop/Finder/Safari/Mission Control
+visual check before and after compute load, Cyberpunk 2077 `-benchmark` +
+gameplay screenshots, Geekbench 6.7.1 Metal 8/8 & CPU 16/16, `llama-bench`
+Metal `fa=0`/`fa=1` & CPU, 7-Zip 1T/8T & kernel runtime sysctls, with
+`hw.opd2404_gpu_fault_reset == 0` and zero WindowServer CB completion errors).

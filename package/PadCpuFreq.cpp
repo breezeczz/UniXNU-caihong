@@ -23,7 +23,7 @@
 
 extern "C" {
 extern uint64_t opd2404_cpu_idle_mach(int cpu) __attribute__((weak_import));
-extern volatile uint32_t native_adreno_method_stats[20][4] __attribute__((weak_import));
+extern volatile uint32_t native_adreno_method_stats[22][4] __attribute__((weak_import));
 extern volatile int32_t opd2404_thermal_now[8] __attribute__((weak_import));
 extern void opd2404_thermal_sample(void) __attribute__((weak_import));
 }
@@ -409,7 +409,9 @@ void governorThread(void *, wait_result_t) {
 
     uint64_t frameAbs = 0, frameEnd = 0;
     nanoseconds_to_absolutetime(static_cast<uint64_t>(gFrameMs) * 1000000ull, &frameAbs);
-    uint32_t submits = &native_adreno_method_stats ? native_adreno_method_stats[5][0] : 0;
+    uint32_t submits = &native_adreno_method_stats
+        ? (native_adreno_method_stats[5][0] + native_adreno_method_stats[19][0] + native_adreno_method_stats[21][0])
+        : 0;
     uint32_t recent = 0;
 
     uint64_t winNs = 0;
@@ -445,7 +447,7 @@ void governorThread(void *, wait_result_t) {
         if (!dt) continue;
 
         if (frameAbs && &native_adreno_method_stats) {
-            const uint32_t now = native_adreno_method_stats[5][0];
+            const uint32_t now = native_adreno_method_stats[5][0] + native_adreno_method_stats[19][0] + native_adreno_method_stats[21][0];
             recent = ((recent << 1) | (now != submits ? 1u : 0u)) & 15u;
             if (now != submits) {
                 frameEnd = t + frameAbs;

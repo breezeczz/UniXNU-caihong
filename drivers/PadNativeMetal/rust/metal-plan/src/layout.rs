@@ -312,6 +312,10 @@ const fn base_cpp_tiled63(pixel_format: u16) -> u32 {
         || pixel_format == PixelFormat::Rg8Snorm as u16
         || pixel_format == PixelFormat::Rg8Uint as u16
         || pixel_format == PixelFormat::Rg8Sint as u16
+        || pixel_format == PixelFormat::B5G6R5Unorm as u16
+        || pixel_format == PixelFormat::A1Bgr5Unorm as u16
+        || pixel_format == PixelFormat::Abgr4Unorm as u16
+        || pixel_format == PixelFormat::Bgr5A1Unorm as u16
         || pixel_format == PixelFormat::Depth16Unorm as u16
     {
         2
@@ -787,9 +791,91 @@ pub fn decide_render_mode_for_pass_mrt(
     )
 }
 
+/// One attachment of a pass for the GMEM decision, with its load/store and colour/depth role.
+#[derive(Debug, Clone, Copy)]
+pub struct GmemAttachmentCheck<'a> {
+    pub desc: &'a NmResourceDescriptor,
+    pub needs_load: bool,
+    pub needs_store: bool,
+    pub is_color: bool,
+}
+
+fn exact_rect_color_store_ok(check: &GmemAttachmentCheck<'_>, samples: u32, render_w: u32, render_h: u32) -> bool {
+    let desc = check.desc;
+    if !check.is_color || check.needs_load || samples != 1 || desc.layout != ImageLayout::Linear as u16 {
+        return false;
+    }
+    let cpp = bytes_per_pixel_gmem(desc.pixel_format);
+    let row_bytes = u64::from(render_w).saturating_mul(u64::from(cpp));
+    let min_bytes = u64::from(render_h.saturating_sub(1))
+        .saturating_mul(u64::from(desc.stride_bytes))
+        .saturating_add(row_bytes);
+    cpp > 0
+        && desc.width >= render_w
+        && desc.height >= render_h
+        && desc.gpu_addr.va != 0
+        && (desc.gpu_addr.va & 63) == 0
+        && desc.stride_bytes != 0
+        && (desc.stride_bytes & 63) == 0
+        && u64::from(desc.stride_bytes) >= row_bytes
+        && desc.gpu_addr.size_bytes >= min_bytes
+}
+
 pub fn decide_render_mode_for_pass_mrt_for_chip(
     chip_id: u32,
     attachments: &[(&NmResourceDescriptor, bool)],
+    resolves: &[&NmResourceDescriptor],
+    render_w: u32,
+    render_h: u32,
+    sample_count: u32,
+    allow_gmem_flag: bool,
+    has_self_feedback: bool,
+) -> RenderModeDecision {
+    let checks: Vec<GmemAttachmentCheck<'_>> = attachments
+        .iter()
+        .map(|&(desc, needs_mem_io)| GmemAttachmentCheck {
+            desc,
+            needs_load: needs_mem_io,
+            needs_store: needs_mem_io,
+            is_color: false,
+        })
+        .collect();
+    decide_render_mode_for_pass_mrt_checked_for_chip(
+        chip_id,
+        &checks,
+        resolves,
+        render_w,
+        render_h,
+        sample_count,
+        allow_gmem_flag,
+        has_self_feedback,
+    )
+}
+
+pub fn decide_render_mode_for_pass_mrt_checked(
+    attachments: &[GmemAttachmentCheck<'_>],
+    resolves: &[&NmResourceDescriptor],
+    render_w: u32,
+    render_h: u32,
+    sample_count: u32,
+    allow_gmem_flag: bool,
+    has_self_feedback: bool,
+) -> RenderModeDecision {
+    decide_render_mode_for_pass_mrt_checked_for_chip(
+        ADRENO740_CHIP_ID,
+        attachments,
+        resolves,
+        render_w,
+        render_h,
+        sample_count,
+        allow_gmem_flag,
+        has_self_feedback,
+    )
+}
+
+pub fn decide_render_mode_for_pass_mrt_checked_for_chip(
+    chip_id: u32,
+    attachments: &[GmemAttachmentCheck<'_>],
     resolves: &[&NmResourceDescriptor],
     render_w: u32,
     render_h: u32,
@@ -865,15 +951,19 @@ pub fn decide_render_mode_for_pass_mrt_for_chip(
     let mut cpps = Vec::with_capacity(attachments.len());
     let mut min_cpp = u32::MAX;
     let mut cpp_total = 0u32;
-    for &(att, needs_mem_io) in attachments {
-        if (att.visibility.capability_flags & visibility_flags::GMEM_APPROVED_BY_BACKEND) == 0 {
+    for check in attachments {
+        let att = check.desc;
+        let needs_mem_io = check.needs_load || check.needs_store;
+        let approved = (att.visibility.capability_flags & visibility_flags::GMEM_APPROVED_BY_BACKEND) != 0;
+        if !(approved && attachment_safe_for_fast_gmem_resolve_msaa(att, render_w, render_h, samples, needs_mem_io))
+            && !exact_rect_color_store_ok(check, samples, render_w, render_h)
+        {
             return RenderModeDecision::Sysmem {
-                reason: "attachment_not_gmem_approved_by_backend",
-            };
-        }
-        if !attachment_safe_for_fast_gmem_resolve_msaa(att, render_w, render_h, samples, needs_mem_io) {
-            return RenderModeDecision::Sysmem {
-                reason: "attachment_unsafe_for_fast_gmem_resolve",
+                reason: if approved {
+                    "attachment_unsafe_for_fast_gmem_resolve"
+                } else {
+                    "attachment_not_gmem_approved_by_backend"
+                },
             };
         }
         let cpp = bytes_per_pixel_gmem(att.pixel_format).saturating_mul(samples);
@@ -1071,6 +1161,10 @@ pub const fn bytes_per_pixel(pixel_format: u16) -> u32 {
         || pixel_format == PixelFormat::Rg8Sint as u16
         || pixel_format == PixelFormat::Gbgr422 as u16
         || pixel_format == PixelFormat::Bgrg422 as u16
+        || pixel_format == PixelFormat::B5G6R5Unorm as u16
+        || pixel_format == PixelFormat::A1Bgr5Unorm as u16
+        || pixel_format == PixelFormat::Abgr4Unorm as u16
+        || pixel_format == PixelFormat::Bgr5A1Unorm as u16
         || pixel_format == PixelFormat::Depth16Unorm as u16
     {
         2
