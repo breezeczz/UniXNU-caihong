@@ -117,6 +117,24 @@ if direct_ufs:
             "    } else {\n"
             "      IODelay (2);\n"
             "    }",
+        "  const UfsWaitStep step = ufsWaitStep (gWaitMode, hostInterruptMode (), canBlock, preemptPending, now - started, gSpinTicks);":
+            "  const uint64_t effSpinTicks = (__atomic_load_n (&gSlotsBusy, __ATOMIC_RELAXED) >= 6U) ? 0ULL : gSpinTicks;\n"
+            "  const UfsWaitStep step = ufsWaitStep (gWaitMode, hostInterruptMode (), canBlock, preemptPending, now - started, effSpinTicks);",
+        "  static constexpr unsigned kBounces = 4;":
+            "  static constexpr unsigned kBounces = 16;",
+        "  online = true;\n  registerService ();":
+            "  if (dataPartition) {\n"
+            '    setProperty ("IOMaximumByteCountRead", 4ULL * 1024ULL * 1024ULL, 64);\n'
+            '    setProperty ("IOMaximumByteCountWrite", 4ULL * 1024ULL * 1024ULL, 64);\n'
+            '    setProperty ("IOMaximumBlockCountRead", 1024ULL, 64);\n'
+            '    setProperty ("IOMaximumBlockCountWrite", 1024ULL, 64);\n'
+            '    setProperty ("IOMaximumSegmentCountRead", 256ULL, 64);\n'
+            '    setProperty ("IOMaximumSegmentCountWrite", 256ULL, 64);\n'
+            '    setProperty ("IOMaximumSegmentByteCountRead", 256ULL * 1024ULL, 64);\n'
+            '    setProperty ("IOMaximumSegmentByteCountWrite", 256ULL * 1024ULL, 64);\n'
+            '    setProperty ("IOMinimumSegmentAlignmentByteCount", 4096ULL, 64);\n'
+            "  }\n"
+            "  online = true;\n  registerService ();",
         "  gRootDiagnostic.cba2r = read32 (smmu, 0x1800 + 4 * bank);":
             "  gRootDiagnostic.cba2r = read32 (smmu, 0x1800 + 4 * bank);\n"
             "  if (inherited && (smr != plan.smr || s2cr != plan.s2cr ||\n"

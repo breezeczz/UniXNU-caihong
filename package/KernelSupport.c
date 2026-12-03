@@ -81,6 +81,8 @@ extern int opd2404_fastchg_get_enable(void) __attribute__((weak_import));
 extern int opd2404_fastchg_set_enable(int) __attribute__((weak_import));
 extern int opd2404_gpu_fault_reset(int) __attribute__((weak_import));
 extern volatile int opd2404_ufs_zerocopy_enable __attribute__((weak_import));
+extern volatile int opd2404_ufs_coherent_enable __attribute__((weak_import));
+extern unsigned opd2404_ufs_report(char *, size_t) __attribute__((weak_import));
 
 #include "PadCoverProtocol.h"
 
@@ -425,6 +427,31 @@ pad_ufs_zerocopy SYSCTL_HANDLER_ARGS
 }
 SYSCTL_PROC(_hw, OID_AUTO, opd2404_ufs_zerocopy, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
     NULL, 0, pad_ufs_zerocopy, "I", "OPD2404 UFS zero-copy PRD DMA enable (0=bounce buffer, 1=zero-copy, root only)");
+
+static int
+pad_ufs_coherent SYSCTL_HANDLER_ARGS
+{
+    if (!&opd2404_ufs_coherent_enable) return ENODEV;
+    int val = __atomic_load_n(&opd2404_ufs_coherent_enable, __ATOMIC_ACQUIRE);
+    int error = sysctl_handle_int(oidp, &val, 0, req);
+    if (error || !req->newptr) return error;
+    if (proc_suser(current_proc()) != 0) return EPERM;
+    __atomic_store_n(&opd2404_ufs_coherent_enable, val ? 1 : 0, __ATOMIC_RELEASE);
+    return 0;
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_ufs_coherent, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
+    NULL, 0, pad_ufs_coherent, "I", "OPD2404 UFS hardware IO-coherent DMA enable (root only)");
+
+static int
+pad_ufs_stats SYSCTL_HANDLER_ARGS
+{
+    if (!opd2404_ufs_report) return ENODEV;
+    char buf[768];
+    unsigned len = opd2404_ufs_report(buf, sizeof(buf));
+    return SYSCTL_OUT(req, buf, len + 1);
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_ufs_stats, CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_LOCKED,
+    NULL, 0, pad_ufs_stats, "A", "OPD2404 UFS link, slots, coherence and I/O statistics");
 
 static int
 pad_brightness SYSCTL_HANDLER_ARGS
