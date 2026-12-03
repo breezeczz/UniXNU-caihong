@@ -24,12 +24,15 @@ extern "C" int native_ufs_extra_fault(uint32_t *);
 extern "C" void native_wifi_logf(int, const char *, ...);
 extern "C" void sheng_wifi_net_start(const uint8_t *);
 extern "C" void sheng_wifi_wake(void);
+extern "C" void nwk_nw_wifi_rx_state(char *, int);
+extern "C" void nwk_nw_wifi_ring_state(char *, int);
+extern "C" void opd2404_wifi_notify_link_lost(int) __attribute__((weak_import));
 
 namespace {
 volatile uint32_t *gCfg;
 volatile uint32_t *bootRegs;
 unsigned bhiOffset;
-unsigned runtimeStage, logGeneration;
+unsigned runtimeStage, logGeneration, dpSnapGen;
 unsigned wakePending, wakeSignals, idlePolls, activePolls;
 unsigned linkedShortTimeouts, linkedLongTimeouts;
 unsigned dhcpRequests, dhcpRenewRequests, dhcpAcks, dhcpNaks;
@@ -40,8 +43,12 @@ unsigned countryGetsOk, countryGetsFailed, countryGetLength;
 int apiJoinError;
 int runtimeResult;
 char startupMessage[144];
+char dpRxState[240], dpTxReasons[160], dpRingState[200], dpLinkState[128];
+char dpFailDump[640], dpStallDump[640];
+unsigned stallRecoveries;
+constexpr unsigned kBootMsgCap = 64;
 struct BootMessage { unsigned seq; char line[128]; };
-BootMessage bootMessages[32]{};
+BootMessage bootMessages[kBootMsgCap]{};
 unsigned bootCount, nextMessage = 1;
 #include "PadAth12kCallbacks.inc"
 
@@ -49,23 +56,54 @@ void pLog(int level, const char *line) {
     const bool startup = __atomic_load_n(&runtimeStage, __ATOMIC_RELAXED) < 4 || nw_wifi_stats.stage < 4;
     const bool joinProgress = !strncmp(line, "wifi-net: auto join ", sizeof("wifi-net: auto join ") - 1) ||
         !strncmp(line, "wifi-net: no Ethernet controller", sizeof("wifi-net: no Ethernet controller") - 1);
+    const bool runtimeEvent = level <= 4 ||
+        !strncmp(line, "wifi-net: join", 14) ||
+        !strncmp(line, "wifi-net: link", 14) ||
+        !strncmp(line, "wifi-net: leave", 15) ||
+        !strncmp(line, "wifi-net: power", 15) ||
+        !strncmp(line, "wifi-net: dhcp", 14) ||
+        !strncmp(line, "wifi-net: switching", 19) ||
+        !strncmp(line, "wifi-net: ignore", 16) ||
+        !strncmp(line, "wifi-net: disconnect", 20) ||
+        !strncmp(line, "wifi-net: explicit", 18) ||
+        !strncmp(line, "wifi-net: transmit", 18) ||
+        !strncmp(line, "wifi: radio", 11) ||
+        !strncmp(line, "wifi: rx", 8) ||
+        !strncmp(line, "wifi: fw", 8);
     if (level <= 6 && (startup || joinProgress)) {
         // Record startup diagnostics before the station can be given a network.
         __atomic_add_fetch(&logGeneration, 1u, __ATOMIC_ACQ_REL);
         strlcpy(startupMessage, line, sizeof(startupMessage));
         __atomic_add_fetch(&logGeneration, 1u, __ATOMIC_RELEASE);
-        if (joinProgress || level <= 4 || !strncmp(line, "wifi: Data firmware", 19) || !strncmp(line, "chip_id", 7) ||
-            !strncmp(line, "qmi ", 4) || !strncmp(line, "firmware", 8)) {
-            const unsigned seq = __atomic_add_fetch(&bootCount, 1u, __ATOMIC_RELAXED);
-            auto &record = bootMessages[(seq - 1) % 32];
-            __atomic_store_n(&record.seq, 0u, __ATOMIC_RELEASE);
-            strlcpy(record.line, line, sizeof(record.line));
-            if (char *end = strchr(record.line, '\n')) *end = 0;
-            __atomic_store_n(&record.seq, seq, __ATOMIC_RELEASE);
-        }
+    }
+    if (runtimeEvent || (startup && (joinProgress || !strncmp(line, "wifi: Data firmware", 19) ||
+        !strncmp(line, "chip_id", 7) || !strncmp(line, "qmi ", 4) || !strncmp(line, "firmware", 8)))) {
+        const unsigned seq = __atomic_add_fetch(&bootCount, 1u, __ATOMIC_RELAXED);
+        auto &record = bootMessages[(seq - 1) % kBootMsgCap];
+        __atomic_store_n(&record.seq, 0u, __ATOMIC_RELEASE);
+        strlcpy(record.line, line, sizeof(record.line));
+        if (char *end = strchr(record.line, '\n')) *end = 0;
+        __atomic_store_n(&record.seq, seq, __ATOMIC_RELEASE);
     }
 }
 void setStage(unsigned stage) { __atomic_store_n(&runtimeStage, stage, __ATOMIC_RELEASE); }
+
+void snapshotDpState() {
+    char rx[sizeof(dpRxState)]{};
+    char tx[sizeof(dpTxReasons)]{};
+    char ring[sizeof(dpRingState)]{};
+    char link[sizeof(dpLinkState)]{};
+    nwk_nw_wifi_rx_state(rx, sizeof(rx));
+    nw_wifi_tx_reasons(tx, sizeof(tx));
+    nwk_nw_wifi_ring_state(ring, sizeof(ring));
+    nw_wifi_link_state(link, sizeof(link));
+    __atomic_add_fetch(&dpSnapGen, 1u, __ATOMIC_ACQ_REL);
+    memcpy(dpRxState, rx, sizeof(dpRxState));
+    memcpy(dpTxReasons, tx, sizeof(dpTxReasons));
+    memcpy(dpRingState, ring, sizeof(dpRingState));
+    memcpy(dpLinkState, link, sizeof(dpLinkState));
+    __atomic_add_fetch(&dpSnapGen, 1u, __ATOMIC_RELEASE);
+}
 
 unsigned waitForRadio(unsigned maxMs) {
     const unsigned ms = nw_wifi_wait_ms(maxMs);
@@ -127,13 +165,25 @@ extern "C" int opd2404_wifi_is_up(void) {
     nw_wifi_status_get(&station);
     return station.state == NW_STA_UP ? 1 : 0;
 }
-extern "C" unsigned opd2404_wifi_report(char *text, size_t room) {
+static unsigned formatWifiReport(char *text, size_t room, bool consumeLogs, unsigned maxRecentLogs) {
     const unsigned stage = __atomic_load_n(&runtimeStage, __ATOMIC_ACQUIRE);
     if (!stage) return 0;
     char message[sizeof(startupMessage)]{};
     unsigned before = __atomic_load_n(&logGeneration, __ATOMIC_ACQUIRE);
     if (!(before & 1)) memcpy(message, startupMessage, sizeof(message));
     if (before != __atomic_load_n(&logGeneration, __ATOMIC_ACQUIRE)) message[0] = 0;
+    char rx[sizeof(dpRxState)]{}, tx[sizeof(dpTxReasons)]{}, ring[sizeof(dpRingState)]{}, link[sizeof(dpLinkState)]{};
+    char failDump[sizeof(dpFailDump)]{}, stallDump[sizeof(dpStallDump)]{};
+    unsigned dpBefore = __atomic_load_n(&dpSnapGen, __ATOMIC_ACQUIRE);
+    if (!(dpBefore & 1)) {
+        memcpy(rx, dpRxState, sizeof(rx));
+        memcpy(tx, dpTxReasons, sizeof(tx));
+        memcpy(ring, dpRingState, sizeof(ring));
+        memcpy(link, dpLinkState, sizeof(link));
+        memcpy(failDump, dpFailDump, sizeof(failDump));
+        memcpy(stallDump, dpStallDump, sizeof(stallDump));
+    }
+    if (dpBefore != __atomic_load_n(&dpSnapGen, __ATOMIC_ACQUIRE)) { rx[0] = tx[0] = ring[0] = link[0] = failDump[0] = stallDump[0] = 0; }
     nw_wifi_status station{};
     nw_control_stats control{};
     if (stage >= 4) nw_wifi_status_get(&station);
@@ -148,7 +198,9 @@ extern "C" unsigned opd2404_wifi_report(char *text, size_t room) {
         "OPD2404 ath12k: stage=%u start=%d driver=%u err=%d scans=%u bss=%u frames=%u station=%u dma_kib=%u fail=%u ee=%x bhi=%x gfsr=%x fsr=%x far=%x:%08x control=%llu:%llu result=%d freq=%u dispatch=%llu:%llu op=%u:%u"
         " ioctl=%u userclient=%u api_scans=%u assoc_ok=%u assoc_err=%u assoc_errno=%d wakes=%u idle_polls=%u active_polls=%u country_ok=%u country_err=%u country_len=%u"
         " linked_short=%u linked_long=%u dhcp_request=%u dhcp_renew_rebind=%u dhcp_ack=%u dhcp_nak=%u"
-        " last_renew_ms=%llu last_ack_ms=%llu input_handed=%u input_accounted=%llu input_stalls=%u\n"
+        " last_renew_ms=%llu last_ack_ms=%llu input_handed=%u input_accounted=%llu input_stalls=%u stall_rec=%u\n"
+        "OPD2404 ath12k dp: rx=[%s] tx=[%s] ring=[%s] link=[%s]\n"
+        "%s%s"
         "OPD2404 ath12k startup: %s\n", stage, runtimeResult, nw_wifi_stats.stage, nw_wifi_stats.last_err,
         nw_wifi_stats.scans, nw_wifi_stats.bss_seen, nw_wifi_stats.frames, station.state,
         unsigned(gArena.peak / 1024), gArena.failures, ee, bhi, fault[0], fault[2], fault[4], fault[3],
@@ -167,21 +219,43 @@ extern "C" unsigned opd2404_wifi_report(char *text, size_t room) {
         (unsigned long long)__atomic_load_n(&dhcpLastAckMs, __ATOMIC_RELAXED),
         __atomic_load_n(&inputHanded, __ATOMIC_RELAXED),
         (unsigned long long)__atomic_load_n(&inputAccounted, __ATOMIC_RELAXED),
-        __atomic_load_n(&inputStalls, __ATOMIC_RELAXED), message);
+        __atomic_load_n(&inputStalls, __ATOMIC_RELAXED),
+        __atomic_load_n(&stallRecoveries, __ATOMIC_RELAXED),
+        rx, tx, ring, link, failDump, stallDump, message);
     if (n <= 0 || size_t(n) >= room) return 0;
     unsigned used = n;
     const unsigned count = __atomic_load_n(&bootCount, __ATOMIC_ACQUIRE);
-    if (count >= 32 && nextMessage <= count - 32) nextMessage = count - 31;
-    for (unsigned i = 0; nextMessage <= count && i < 4; ++i) {
-        const auto &record = bootMessages[(nextMessage - 1) % 32];
-        if (__atomic_load_n(&record.seq, __ATOMIC_ACQUIRE) != nextMessage) break;
-        char copy[sizeof(record.line)]; memcpy(copy, record.line, sizeof(copy)); copy[sizeof(copy) - 1] = 0;
-        if (__atomic_load_n(&record.seq, __ATOMIC_ACQUIRE) != nextMessage) break;
-        const int bytes = snprintf(text + used, room - used, "OPD2404 radio log %u %s\n", nextMessage, copy);
-        if (bytes <= 0 || size_t(bytes) >= room - used) break;
-        used += bytes; ++nextMessage;
+    if (consumeLogs) {
+        if (count >= kBootMsgCap && nextMessage <= count - kBootMsgCap) nextMessage = count - (kBootMsgCap - 1);
+        for (unsigned i = 0; nextMessage <= count && i < 8; ++i) {
+            const auto &record = bootMessages[(nextMessage - 1) % kBootMsgCap];
+            if (__atomic_load_n(&record.seq, __ATOMIC_ACQUIRE) != nextMessage) break;
+            char copy[sizeof(record.line)]; memcpy(copy, record.line, sizeof(copy)); copy[sizeof(copy) - 1] = 0;
+            if (__atomic_load_n(&record.seq, __ATOMIC_ACQUIRE) != nextMessage) break;
+            const int bytes = snprintf(text + used, room - used, "OPD2404 radio log %u %s\n", nextMessage, copy);
+            if (bytes <= 0 || size_t(bytes) >= room - used) break;
+            used += bytes; ++nextMessage;
+        }
+    } else if (count) {
+        unsigned start = count > maxRecentLogs ? count - maxRecentLogs + 1 : 1;
+        if (count >= kBootMsgCap && start <= count - kBootMsgCap) start = count - (kBootMsgCap - 1);
+        for (unsigned seq = start; seq <= count; ++seq) {
+            const auto &record = bootMessages[(seq - 1) % kBootMsgCap];
+            if (__atomic_load_n(&record.seq, __ATOMIC_ACQUIRE) != seq) continue;
+            char copy[sizeof(record.line)]; memcpy(copy, record.line, sizeof(copy)); copy[sizeof(copy) - 1] = 0;
+            if (__atomic_load_n(&record.seq, __ATOMIC_ACQUIRE) != seq) continue;
+            const int bytes = snprintf(text + used, room - used, "OPD2404 radio log %u %s\n", seq, copy);
+            if (bytes <= 0 || size_t(bytes) >= room - used) break;
+            used += bytes;
+        }
     }
     return used;
+}
+extern "C" unsigned opd2404_wifi_report(char *text, size_t room) {
+    return formatWifiReport(text, room, true, 0);
+}
+extern "C" unsigned opd2404_wifi_sysctl_report(char *text, size_t room) {
+    return formatWifiReport(text, room, false, 24);
 }
 extern "C" void opd2404_wifi_start() {
     setStage(1);
@@ -228,8 +302,15 @@ extern "C" void opd2404_wifi_start() {
     nw_wifi_irq_mode(0);
     bool published = false;
     uint64_t quietSince = 0;
+    uint64_t nextDpSnap = 0;
     uint32_t quietState = UINT32_MAX;
     unsigned lastWake = 0;
+    bool prevUp = false;
+    uint64_t upSinceMs = 0;
+    unsigned upStartFrames = 0, upStartDhcpReq = 0;
+    unsigned stallStage = 0;
+    uint64_t stallDeadline = 0;
+    int prevResult = 0;
     for (;;) {
         const int busy = nw_wifi_step();
         if (!published && nw_wifi_stats.stage >= 4) {
@@ -237,6 +318,71 @@ extern "C" void opd2404_wifi_start() {
             sheng_wifi_net_start(st.mac);
             nw_wifi_scan(nullptr, 0);
             published = true;
+        }
+        if (published) {
+            const uint64_t nowSnap = pNow();
+            if (nowSnap >= nextDpSnap) {
+                nextDpSnap = nowSnap + 500;
+                snapshotDpState();
+                nw_wifi_status st{}; nw_wifi_status_get(&st);
+                if (st.result != 0 && st.result != prevResult && !dpFailDump[0]) {
+                    char buf[sizeof(dpFailDump)]{};
+                    snprintf(buf, sizeof(buf),
+                        "OPD2404 ath12k fail: res=%d assoc_ok=%u rx=[%s] tx=[%s] ring=[%s]\n",
+                        st.result, __atomic_load_n(&apiAccepted, __ATOMIC_RELAXED),
+                        dpRxState, dpTxReasons, dpRingState);
+                    __atomic_add_fetch(&dpSnapGen, 1u, __ATOMIC_ACQ_REL);
+                    memcpy(dpFailDump, buf, sizeof(dpFailDump));
+                    __atomic_add_fetch(&dpSnapGen, 1u, __ATOMIC_RELEASE);
+                }
+                prevResult = st.result;
+                if (st.state == NW_STA_UP) {
+                    if (!prevUp) {
+                        prevUp = true;
+                        upSinceMs = nowSnap;
+                        upStartFrames = nw_wifi_stats.frames;
+                        upStartDhcpReq = __atomic_load_n(&dhcpRequests, __ATOMIC_RELAXED);
+                    }
+                    const unsigned curFrames = nw_wifi_stats.frames;
+                    const unsigned curDhcp = __atomic_load_n(&dhcpRequests, __ATOMIC_RELAXED);
+                    if (stallStage == 0 && curFrames == upStartFrames && curDhcp > upStartDhcpReq &&
+                        nowSnap - upSinceMs >= 15000 && __atomic_load_n(&stallRecoveries, __ATOMIC_RELAXED) < 3) {
+                        char buf[sizeof(dpStallDump)]{};
+                        snprintf(buf, sizeof(buf),
+                            "OPD2404 ath12k stall: assoc_ok=%u dhcp=%u/%u rx=[%s] tx=[%s] ring=[%s] link=[%s]\n",
+                            __atomic_load_n(&apiAccepted, __ATOMIC_RELAXED),
+                            curDhcp, __atomic_load_n(&dhcpAcks, __ATOMIC_RELAXED),
+                            dpRxState, dpTxReasons, dpRingState, dpLinkState);
+                        __atomic_add_fetch(&dpSnapGen, 1u, __ATOMIC_ACQ_REL);
+                        memcpy(dpStallDump, buf, sizeof(dpStallDump));
+                        __atomic_add_fetch(&dpSnapGen, 1u, __ATOMIC_RELEASE);
+                        native_wifi_logf(3, "wifi: stall detected dhcp=%u frames=%u, cycling radio", curDhcp, curFrames);
+                        stallStage = 1;
+                        stallDeadline = nowSnap;
+                    }
+                } else {
+                    prevUp = false;
+                }
+                if (stallStage == 1 && nowSnap >= stallDeadline) {
+                    if (st.state == NW_STA_UP && nw_wifi_stats.frames == upStartFrames) {
+                        native_wifi_logf(3, "wifi: stall recovery power off");
+                        nw_wifi_power(0);
+                        stallStage = 2;
+                        stallDeadline = nowSnap + 1000;
+                    } else {
+                        stallStage = 0;
+                    }
+                } else if (stallStage == 2 && nowSnap >= stallDeadline) {
+                    native_wifi_logf(3, "wifi: stall recovery power on");
+                    nw_wifi_power(1);
+                    stallStage = 3;
+                    stallDeadline = nowSnap + 250;
+                } else if (stallStage == 3 && nowSnap >= stallDeadline) {
+                    __atomic_add_fetch(&stallRecoveries, 1u, __ATOMIC_RELAXED);
+                    if (opd2404_wifi_notify_link_lost) opd2404_wifi_notify_link_lost(3);
+                    stallStage = 0;
+                }
+            }
         }
         if (busy) {
             quietSince = 0;

@@ -1,20 +1,36 @@
 --- a/WifiNet.cpp
 +++ b/WifiNet.cpp
-@@ -51,4 +51,6 @@
+@@ -50,6 +50,8 @@
+                                            int (*kernelRequest)(unsigned long, void *, void *, uint32_t));
  extern "C" void sheng_ethernet_wifi_link(bool up);
  extern "C" ifnet_t sheng_ethernet_ifnet(void);
 +extern "C" unsigned opd2404_receive_ethernet_batch(mbuf_t packets);
 +extern "C" void opd2404_wifi_resume_output(void);
  #else
  #define SHENG_WIFI_ETHERNET 0
-@@ -146,5 +148,5 @@
+ #endif
+@@ -145,7 +147,7 @@
+ mbuf_t gRxSpare;         // spare packets of the batch being received (WiFi thread only)
  mbuf_t gRxSpareParked;   // the same list between two batches: the next batch takes it back, the traffic thread frees it once receive is quiet
  uint32_t gRxBulkAllocations, gRxAllocRetries;
 -uint32_t gRxPendingPackets, gRxPendingBytes, gRxBatches, gRxLargestBatch;
 +uint32_t gRxPendingPackets, gRxBatches, gRxLargestBatch;
  uint32_t gRxBatchSizes[7];   // batches of 1, 2-3, 4-7, 8-15, 16-31, 32-63 and 64 frames
  uint32_t gTxRefused;         // frames the module's transmit queue did not take
-@@ -383,13 +385,15 @@
+ // log-wifi=1: the time each stage of a received frame takes on the WiFi thread (mach time units) and the order of TCP segments.
+@@ -275,6 +277,10 @@
+   gAssocResult = kAssocFailed;
+   post_link_down(true, reason);
+ }
++extern "C" void opd2404_wifi_notify_link_lost(int reason) {
++  if (!gPower || gLinkSuppressed) return;
++  on_link_lost(reason);
++}
+ void on_link_update(const nw_wifi_status *status) {
+   if (!gPower || gLinkSuppressed || status->state != NW_STA_UP || status->signal_dbm >= 0) return;
+   link_event event{}; event.rssi = status->signal_dbm;
+@@ -382,15 +388,17 @@
+ }
  void flush_rx() {
    if (gRxHead) {
 -    mbuf_t packets = gRxHead; const uint32_t count = gRxPendingPackets, bytes = gRxPendingBytes;
@@ -35,7 +51,9 @@
 +    if (submitted < count) { gRxErrors += count - submitted; gRxLastError = ENXIO; }
    }
    // The spare packets of a refill (at most 15) wait for the next batch instead of being freed and allocated again around every
-@@ -465,9 +469,9 @@
+   // batch of a few frames. They are parked where the traffic thread finds them: it frees them when a second passes without a batch.
+@@ -464,11 +472,11 @@
+   const uint8_t *frame = static_cast<const uint8_t *>(mbuf_data(m)); const size_t held = mbuf_len(m);
    note_frame(frame, held, false);
    if (gRxProfile) note_order(frame, held);
 -  mbuf_pkthdr_setlen(m, length); mbuf_pkthdr_setrcvif(m, gIf);
@@ -48,7 +66,9 @@
 +  gRxTail = m; gRxPendingPackets++;
    if (gRxPendingPackets >= 64) flush_rx();
  }
-@@ -478,5 +482,23 @@
+ int flat_read(void *context, size_t offset, void *destination, size_t length) { memcpy(destination, static_cast<uint8_t *>(context) + offset, length); return 0; }
+@@ -477,19 +485,39 @@
+ 
  // ---- the interface ----
  int mbuf_read(void *context, size_t offset, void *destination, size_t length) { return mbuf_copydata(static_cast<mbuf_t>(context), offset, length, destination); }
 -void mbuf_release(void *context) { mbuf_freem(static_cast<mbuf_t>(context)); }
@@ -73,7 +93,8 @@
 +}
  errno_t if_output(ifnet_t, mbuf_t m) {
    size_t length = mbuf_pkthdr_len(m);
-@@ -485,10 +507,12 @@
+   if (length >= 14 && length <= 2000) {
+     // The frame's kind, read in place when its first buffer holds all of it (an acknowledgement does).
      if (mbuf_len(m) >= length) note_frame(static_cast<const uint8_t *>(mbuf_data(m)), length, true);
      else note_packet(m, length, mbuf_read, true);
 -    // A refused frame is counted (the traffic line shows the count); the first ones are also written out.
@@ -90,3 +111,4 @@
 +  return length < 14 || length > 2000 ? EMSGSIZE : ENOBUFS;
  }
  void if_event_stub(ifnet_t, const struct kev_msg *) {}
+ #if SHENG_WIFI_ETHERNET

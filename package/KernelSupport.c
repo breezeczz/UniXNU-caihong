@@ -73,6 +73,7 @@ extern int opd2404_pogo_pad_inject(const uint8_t *, size_t) __attribute__((weak_
 extern int opd2404_pogo_get_power(int32_t *) __attribute__((weak_import));
 extern int opd2404_pogo_set_power(int32_t) __attribute__((weak_import));
 extern unsigned opd2404_bluetooth_report(char *, size_t) __attribute__((weak_import));
+extern unsigned opd2404_wifi_sysctl_report(char *, size_t) __attribute__((weak_import));
 extern unsigned opd2404_watchdog_report(char *, size_t) __attribute__((weak_import));
 extern int opd2404_watchdog_arm_sec(int) __attribute__((weak_import));
 extern int opd2404_watchdog_trigger_test(int) __attribute__((weak_import));
@@ -514,6 +515,20 @@ pad_iris33_status SYSCTL_HANDLER_ARGS
 }
 SYSCTL_PROC(_hw, OID_AUTO, opd2404_iris33_status, CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_LOCKED,
     NULL, 0, pad_iris33_status, "A", "OPD2404 IRIS33 firmware and HFI startup status");
+
+static int
+pad_wifi_status SYSCTL_HANDLER_ARGS
+{
+    char text[4096];
+    if (!opd2404_wifi_sysctl_report) {
+        strlcpy(text, "disabled\n", sizeof(text));
+    } else if (!opd2404_wifi_sysctl_report(text, sizeof(text))) {
+        strlcpy(text, "pending\n", sizeof(text));
+    }
+    return SYSCTL_OUT(req, text, strlen(text) + 1);
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_wifi_status, CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_LOCKED,
+    NULL, 0, pad_wifi_status, "A", "OPD2404 WCN7850 ath12k runtime, DP ring and recent log status");
 
 #if (defined(XNU_PAD_DPU_COMMIT_ACTIVE) && XNU_PAD_DPU_COMMIT_ACTIVE) || defined(XNU_PAD_A750_GRAPHICS)
 static int
