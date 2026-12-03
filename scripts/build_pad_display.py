@@ -170,7 +170,9 @@ def main():
             ("        if(!native_legacy_ring_cap)return;\n        const uint32_t n=native_legacy_ring_count;",
              "        const uint32_t n=native_legacy_ring_count;"),
             ("class NativeLegacyDisplay : public IOMobileFramebufferLegacy {",
-             (DEVICE / "package/PadDpuVblank.inc").read_text() + "\nclass NativeLegacyDisplay : public IOMobileFramebufferLegacy {"),
+             (DEVICE / "package/PadDpuVblank.inc").read_text() + "\n" +
+             (DEVICE / "package/PadDpuTimedPresent.inc").read_text() +
+             "\nclass NativeLegacyDisplay : public IOMobileFramebufferLegacy {"),
             ("        if(!vsyncTimer || vsyncArmed || !vsyncWanted())return;",
              "        padArmVblank();\n        if(!vsyncTimer || vsyncArmed || !vsyncWanted())return;"),
             ("        native_legacy_vsync_notify(this,now,mach_continuous_time(),vsyncInterval);\n"
@@ -196,6 +198,7 @@ def main():
         // A timer retry owns the same validated queue head and captured fence.
         // Wait before fetching surface geometry or acquiring scanout again.
         const bool retryFence = padReady && fenceFor == request && fenceSince;
+        if (!retryFence && padPresentNotDue(request)) return;
         if (retryFence && !gpuWrote(request)) { transferred = true; return; }"""),
             ("        if(!gpuBypass) {\n            if(!native_legacy_prepare_scanout())",
              "        if (!retryFence && padInitialize() && !gpuWrote(request)) { transferred = true; return; }\n"
@@ -230,7 +233,9 @@ def main():
             padActiveRequest = nullptr;
         } else if (!activateOnlyPendingSwap(request)) return false;"""),
             ("    void clear_up_swap_queue_gated() override {",
-             "    void clear_up_swap_queue_gated() override {\n        padEndGpuWait();\n        if (padPending) padCanceled = true;"),
+             "    void clear_up_swap_queue_gated() override {\n        padCancelTimedPresent();\n        padEndGpuWait();\n        if (padPending) padCanceled = true;"),
+            ("        if(held){swapInfoWrite=(swapInfoWrite+1)%kSwapInfoRing;return kIOReturnSuccess;}",
+             "        padNotifyRelbuf(swapID);\n        if(held){swapInfoWrite=(swapInfoWrite+1)%kSwapInfoRing;return kIOReturnSuccess;}"),
             ("IOMemoryMap *source=memory->map(kIOMapAnywhere|kIOMapReadOnly|kIOMapCopybackCache);",
              "const bool dpuReady = padInitialize();\n"
              "        const bool directCandidate = dpuReady && padUseSlots && native_legacy_surface_format(surface) == 0x42475241 &&\n"
@@ -460,11 +465,48 @@ def main():
             )
             ks_cfg_anchor = "        case kSelDeviceState:"
             ks_dev_anchor = "            if (args->scalarInputCount > 1 || args->scalarOutputCount != 0) { rc = kIOReturnBadArgument; break; }"
-            if ks_src.count(ks_out_old) != 1 or ks_src.count(ks_cfg_anchor) != 1 or ks_src.count(ks_dev_anchor) != 1:
+            ks_noop_old = "        case 0: case 4: case 5: case 9: case 12: case 13: case 26: case 27: case 55: case 101: case 102: case kSelCacheFlow:"
+            ks_gen_old = (
+                "        case kSelGeneration:\n"
+                "            if (args->scalarInputCount != 2 || !args->scalarOutput || args->scalarOutputCount != 1) { rc = kIOReturnBadArgument; break; }\n"
+                "            args->scalarOutput[0] = 0;\n"
+                "            rc = kIOReturnSuccess;\n"
+                "            break;"
+            )
+            ks_call_old = "        native_aks_call(selector, (int32_t)rc);"
+            if (ks_src.count(ks_out_old) != 1 or ks_src.count(ks_cfg_anchor) != 1 or
+                    ks_src.count(ks_dev_anchor) != 1 or ks_src.count(ks_noop_old) != 1 or
+                    ks_src.count(ks_gen_old) != 1 or ks_src.count(ks_call_old) != 1):
                 raise SystemExit("Review the upstream AppleKeyStoreState patch anchors")
+            ks_src = '#include <stdint.h>\nextern "C" uint64_t opd2404_aks_stats[6];\n' + ks_src
             ks_src = ks_src.replace(ks_out_old, (DEVICE / "package/PadKeyStoreOutput.inc").read_text().rstrip())
+            ks_src = ks_src.replace(
+                ks_noop_old,
+                "        case 0: case 4: case 5: case 9: case 12: case 13: case 26: case 27: case 55: case 101: case kSelCacheFlow:",
+            )
             ks_src = ks_src.replace(ks_cfg_anchor, (DEVICE / "package/PadKeyStoreConfiguration.inc").read_text() + "\n" + ks_cfg_anchor)
             ks_src = ks_src.replace(ks_dev_anchor, ks_dev_anchor + "\n" + (DEVICE / "package/PadKeyStoreDeviceState.inc").read_text().rstrip())
+            ks_src = ks_src.replace(
+                ks_gen_old,
+                "        case kSelGeneration:\n"
+                "            if (args->scalarOutputCount >= 1) {\n"
+                "                if (!args->scalarOutput) { rc = kIOReturnBadArgument; break; }\n"
+                "                args->scalarOutput[0] = 0;\n"
+                "                args->scalarOutputCount = 1;\n"
+                "            }\n"
+                "            if (args->scalarInputCount != 2) __atomic_fetch_add(&opd2404_aks_stats[1], 1ULL, __ATOMIC_RELAXED);\n"
+                "            rc = kIOReturnSuccess;\n"
+                "            break;",
+            )
+            ks_src = ks_src.replace(
+                ks_call_old,
+                "        __atomic_fetch_add(&opd2404_aks_stats[0], 1ULL, __ATOMIC_RELAXED);\n"
+                "        if (rc == kAksUnsupported) {\n"
+                "            __atomic_fetch_add(&opd2404_aks_stats[2], 1ULL, __ATOMIC_RELAXED);\n"
+                "            __atomic_store_n(&opd2404_aks_stats[3], static_cast<uint64_t>(selector), __ATOMIC_RELAXED);\n"
+                "        }\n"
+                "        native_aks_call(selector, (int32_t)rc);",
+            )
             ks_view = ks_dir / "NativeKeyStoreEvents.cpp"
             ks_view.write_text(ks_src)
             ks_compile = TREE / "scripts/build-pad-keystore-component.py"

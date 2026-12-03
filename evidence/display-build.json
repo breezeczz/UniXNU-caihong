@@ -9,14 +9,14 @@
     361,
     362
   ],
-  "archive_sha256": "f8a4478d3c214098b1388319676aac8038b538ba5d2115dd1ad7f980c72a465b",
+  "archive_sha256": "bd0baf93af6a02ca6b164a1da060d5e712f1b9c8bab0355b2877c1d7c9010f66",
   "board_source_sha256": "3ec9c4b78eb5cbbc7e3fc6d0cabc44471b5d882f3bb56358fe90b91ea3e2d142",
   "logical_power_source_sha256": "a12bfdc868093526273a9abbc5616da0682c563b8c06bf1a39bb2ab27b8b73cf",
   "digital_mode_source_sha256": "af9cc8e2a03c3de67b53d79b99919b1be49dd0f9f0eaeb07524bcfd532a03d57",
   "source_sha256": {
     "kits/opd2404/PadLegacyDisplay.cpp": "3ec9c4b78eb5cbbc7e3fc6d0cabc44471b5d882f3bb56358fe90b91ea3e2d142",
-    "scripts/build_pad_display.py": "be043855e3f7b460d2521c5ad8ea682eb209a8c2672d6e39a4c55e63ba3589b3",
-    "scripts/legacy-display-26C5035r.json": "aed70bf99ac097452222c5e3c3f7c31ee96af7fd8dd5d66115309de1c0b9bebb",
+    "scripts/build_pad_display.py": "74bd398a054bb858a16e64ce21e23b74aafa25f30733a4812096efd13b6eddee",
+    "scripts/legacy-display-26C5035r.json": "fbb7a8ffddb3dadcdc60bf9e8da9b76038b1dee68066ad528f317464e1916e3f",
     "build/opd2404-drivers/ShengEthernet.cpp": "aa490847b9be945d49945e45237fbbfa9d7db97cbab9e2adf2f0dc02b88e23aa"
   },
   "archive": "build/native-legacy-display/libNativeLegacyDisplay.late.a",
@@ -26,7 +26,7 @@
   "vendor_dpu_path_enabled": true,
   "board_queue_source_sha256": "23d47715e822fe47f5a717f053cac9ca2d175eda4f8342a80015bdf0dae682c8",
   "board_vblank_source_sha256": "7ea66b2b95ea215f8dce4d261ac8605cce73e88cb40a58b9258fab3ff9fcc140",
-  "board_flip_source_sha256": "55fabec9d732b9cc1a91d87eb33a15e57d5eb9de0a1ddc5c38ff99fbf3e97a2a",
+  "board_flip_source_sha256": "f08f34cb663ed65dfa4745e0c30db6eb5bf3bde9532902b1d3157dc519e74ee3",
   "direct_iosurface_scanout_selectable": true,
   "timesync_interface_built": true,
   "kernel_display_selected": true,

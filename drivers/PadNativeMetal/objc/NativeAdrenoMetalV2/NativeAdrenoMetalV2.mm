@@ -21,8 +21,10 @@
 #include <os/lock.h>
 #include <os/log.h>
 #include <pthread.h>
+#include <pthread/qos.h>
 #include <algorithm>
 #include <atomic>
+#include <condition_variable>
 #include <deque>
 #include <map>
 #include <memory>
@@ -6558,6 +6560,12 @@ static void nm_v2_register_spi_protocols(void);
     uint32_t _hwDescHeight;
     uint32_t _hwDescStride;
     uint32_t _hwDescMips;
+    uint32_t _cachedWidth;
+    uint32_t _cachedHeight;
+    uint16_t _cachedSampleCount;
+    uint16_t _cachedTexType;
+    uint16_t _cachedStorageMode;
+    uint8_t _descPodValid;
     float _minLodClamp;
     uint8_t _swizzle[4];
     NmV2LinearMipLayout _mipLayout;
@@ -11673,7 +11681,8 @@ static const char *nm_v2_bundle_air_seed_cache_dir(void) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         const char *disableEnv = getenv("NATIVE_METAL_DISABLE_DISK_CACHE");
-        if (disableEnv && disableEnv[0] == '1') {
+        const char *disableSeedEnv = getenv("NATIVE_METAL_DISABLE_SEED_CACHE");
+        if ((disableEnv && disableEnv[0] == '1') || (disableSeedEnv && disableSeedEnv[0] == '1')) {
             return;
         }
         NSString *dir = nil;
@@ -12075,6 +12084,16 @@ static BOOL nm_v2_compile_air_function_ex(NMV2DeviceState *st, NMV2Function *fn,
             if (nm_air_cache_load(seedDir, cacheChipId, &cacheKey, &compiled) == NM_AIR_CACHE_HIT) {
                 ast = NM_AIR_OK;
                 cacheHit = true;
+                static std::atomic<uint64_t> sSeedHits{0};
+                const uint64_t hits = sSeedHits.fetch_add(1u, std::memory_order_relaxed) + 1u;
+                static const bool sLogSeed = []() {
+                    const char *e = getenv("NATIVE_METAL_LOG_SEED_CACHE");
+                    return e && e[0] != '\0' && e[0] != '0';
+                }();
+                if (sLogSeed || hits == 1u || (hits % 32u) == 0u) {
+                    fprintf(stderr, "[NM-V2 pid=%d] SeedCache hits=%llu dir=%s\n",
+                            (int)getpid(), (unsigned long long)hits, seedDir);
+                }
             }
         }
         if (!cacheHit) {
@@ -16945,6 +16964,76 @@ static void nm_v2_apply_residency_allocs_to_batch(NmV2CommandBatch *batch,
     NM_V2_NOTE_UNSUPPORTED("");
     return nil;
 }
+struct NMV2PassSlotLayout {
+    BOOL valid = NO;
+    Class arrClass = Nil;
+    ptrdiff_t colorOff = 0;
+    ptrdiff_t depthOff = 0;
+    ptrdiff_t stencilOff = 0;
+};
+
+static const NMV2PassSlotLayout &nm_v2_pass_slot_layout(void) {
+    static NMV2PassSlotLayout sLayout;
+    static dispatch_once_t sOnce;
+    dispatch_once(&sOnce, ^{
+        const char *disableEnv = getenv("NATIVE_METAL_DISABLE_PASS_CACHE");
+        if (disableEnv && disableEnv[0] == '1') return;
+        @autoreleasepool {
+            MTLRenderPassDescriptor *d = [MTLRenderPassDescriptor renderPassDescriptor];
+            if (!d) return;
+            MTLRenderPassColorAttachmentDescriptorArray *arr = d.colorAttachments;
+            if (!arr) return;
+            Class arrCls = object_getClass(arr);
+            Ivar ivColors = class_getInstanceVariable(arrCls, "_color_descriptors");
+            Ivar ivDepth = class_getInstanceVariable(arrCls, "_depth_descriptor");
+            Ivar ivStencil = class_getInstanceVariable(arrCls, "_stencil_descriptor");
+            if (!ivColors || !ivDepth || !ivStencil) return;
+            const ptrdiff_t cOff = ivar_getOffset(ivColors);
+            const ptrdiff_t dOff = ivar_getOffset(ivDepth);
+            const ptrdiff_t sOff = ivar_getOffset(ivStencil);
+            const uint8_t *base = reinterpret_cast<const uint8_t *>((__bridge const void *)arr);
+            // Verify untouched slots start NULL before lazy instantiation.
+            void *preSlots[10] = {};
+            memcpy(preSlots, base + cOff, 8 * sizeof(void *));
+            memcpy(&preSlots[8], base + dOff, sizeof(void *));
+            memcpy(&preSlots[9], base + sOff, sizeof(void *));
+            for (int k = 0; k < 10; ++k) {
+                if (preSlots[k] != nullptr) return;
+            }
+            id c0 = arr[0];
+            id da = d.depthAttachment;
+            id sa = d.stencilAttachment;
+            void *p0 = nullptr, *p1 = nullptr, *pd = nullptr, *ps = nullptr;
+            memcpy(&p0, base + cOff, sizeof(void *));
+            memcpy(&p1, base + cOff + sizeof(void *), sizeof(void *));
+            memcpy(&pd, base + dOff, sizeof(void *));
+            memcpy(&ps, base + sOff, sizeof(void *));
+            if (p0 == (__bridge void *)c0 && p1 == nullptr &&
+                pd == (__bridge void *)da && ps == (__bridge void *)sa) {
+                sLayout.arrClass = arrCls;
+                sLayout.colorOff = cOff;
+                sLayout.depthOff = dOff;
+                sLayout.stencilOff = sOff;
+                sLayout.valid = YES;
+            }
+        }
+    });
+    return sLayout;
+}
+
+static inline void nm_v2_tex_ensure_pod(NMV2Texture *tex) {
+    if (__builtin_expect(!tex->_descPodValid && tex->_desc != nil, 0)) {
+        MTLTextureDescriptor *d = tex->_desc;
+        tex->_cachedWidth = (uint32_t)d.width;
+        tex->_cachedHeight = (uint32_t)d.height;
+        const NSUInteger sc = d.sampleCount;
+        tex->_cachedSampleCount = (uint16_t)(sc ? sc : 1u);
+        tex->_cachedTexType = (uint16_t)d.textureType;
+        tex->_cachedStorageMode = (uint16_t)d.storageMode;
+        tex->_descPodValid = 1u;
+    }
+}
+
 - (id<MTLRenderCommandEncoder>)renderCommandEncoderWithDescriptor:(MTLRenderPassDescriptor *)desc {
     if (!desc || !_batch) {
         NMV2_LOCK(self) {
@@ -16972,10 +17061,12 @@ static void nm_v2_apply_residency_allocs_to_batch(NmV2CommandBatch *batch,
     __unsafe_unretained id passTextures[18] = {};
     NSUInteger passTextureCount = 0u;
 
-    const BOOL explicitWidth = (desc.renderTargetWidth > 0);
-    const BOOL explicitHeight = (desc.renderTargetHeight > 0);
-    uint32_t derivedWidth = explicitWidth ? (uint32_t)desc.renderTargetWidth : 0u;
-    uint32_t derivedHeight = explicitHeight ? (uint32_t)desc.renderTargetHeight : 0u;
+    const NSUInteger rtW = desc.renderTargetWidth;
+    const NSUInteger rtH = desc.renderTargetHeight;
+    const BOOL explicitWidth = (rtW > 0);
+    const BOOL explicitHeight = (rtH > 0);
+    uint32_t derivedWidth = explicitWidth ? (uint32_t)rtW : 0u;
+    uint32_t derivedHeight = explicitHeight ? (uint32_t)rtH : 0u;
     NMV2Texture *colorTextures[8] = {nil, nil, nil, nil, nil, nil, nil, nil};
     NMV2Texture *resolveTextures[8] = {nil, nil, nil, nil, nil, nil, nil, nil};
     NMV2Texture *candidateResolveTextures[8] = {nil, nil, nil, nil, nil, nil, nil, nil};
@@ -16987,10 +17078,41 @@ static void nm_v2_apply_residency_allocs_to_batch(NmV2CommandBatch *batch,
     NSUInteger depthRawSlice = 0;
     uint32_t activeColorCount = 0u;
 
+    // Fast PassCache attachment extraction (adapted from ios-on-switch-lmao PassCache):
+    // reads internal slot array directly to skip untouched NULL slots without triggering
+    // lazy ObjC descriptor allocation on colorAttachments[1..7] / depth / stencil.
+    const NMV2PassSlotLayout &passLayout = nm_v2_pass_slot_layout();
+    MTLRenderPassColorAttachmentDescriptorArray *colorArr = desc.colorAttachments;
+    const BOOL useFastSlots = passLayout.valid && colorArr && object_getClass(colorArr) == passLayout.arrClass;
+    void *fastColorSlots[8] = {};
+    void *fastDepthSlot = nullptr;
+    void *fastStencilSlot = nullptr;
+    if (useFastSlots) {
+        const uint8_t *arrBase = reinterpret_cast<const uint8_t *>((__bridge const void *)colorArr);
+        memcpy(fastColorSlots, arrBase + passLayout.colorOff, sizeof(fastColorSlots));
+        memcpy(&fastDepthSlot, arrBase + passLayout.depthOff, sizeof(fastDepthSlot));
+        memcpy(&fastStencilSlot, arrBase + passLayout.stencilOff, sizeof(fastStencilSlot));
+        static std::atomic<uint64_t> sPassCacheHits{0};
+        static std::atomic<uint64_t> sPassCacheSkipped{0};
+        uint64_t skippedHere = (fastDepthSlot == nullptr ? 1u : 0u) + (fastStencilSlot == nullptr ? 1u : 0u);
+        for (int k = 0; k < 8; ++k) {
+            if (fastColorSlots[k] == nullptr) ++skippedHere;
+        }
+        const uint64_t hits = sPassCacheHits.fetch_add(1u, std::memory_order_relaxed) + 1u;
+        const uint64_t totalSkip = sPassCacheSkipped.fetch_add(skippedHere, std::memory_order_relaxed) + skippedHere;
+        if (__builtin_expect(hits == 1000u, 0)) {
+            fprintf(stderr, "[NM-V2 pid=%d] PassCache active: hits=%llu skipped_empty_slots=%llu\n",
+                    (int)getpid(), (unsigned long long)hits, (unsigned long long)totalSkip);
+        }
+    }
+
     // Phase 3 Layer 7: Multi-MRT (1..8) including sparse unused slots and per-MRT resolve targets!
     for (NSUInteger i = 0; i < 8; ++i) {
-        MTLRenderPassColorAttachmentDescriptor *att = desc.colorAttachments[i];
-        id<MTLTexture> texObj = att ? att.texture : nil;
+        MTLRenderPassColorAttachmentDescriptor *att = useFastSlots
+            ? (__bridge MTLRenderPassColorAttachmentDescriptor *)fastColorSlots[i]
+            : (colorArr ? colorArr[i] : nil);
+        if (!att) continue;
+        id<MTLTexture> texObj = att.texture;
         if (!texObj) continue;
         if (![texObj isKindOfClass:[NMV2Texture class]]) {
             NMV2_LOCK(self) {
@@ -16999,7 +17121,8 @@ static void nm_v2_apply_residency_allocs_to_batch(NmV2CommandBatch *batch,
             return nil;
         }
         NMV2Texture *tex = (NMV2Texture *)texObj;
-        const BOOL is3dAtt = (tex->_desc && tex->_desc.textureType == MTLTextureType3D);
+        nm_v2_tex_ensure_pod(tex);
+        const BOOL is3dAtt = (tex->_descPodValid && tex->_cachedTexType == MTLTextureType3D);
         if (is3dAtt && (att.level > 0 || att.depthPlane > 0)) {
             const NSUInteger lw = (tex->_desc.width >> att.level) ? (tex->_desc.width >> att.level) : 1;
             const NSUInteger lh = (tex->_desc.height >> att.level) ? (tex->_desc.height >> att.level) : 1;
@@ -17089,7 +17212,8 @@ static void nm_v2_apply_residency_allocs_to_batch(NmV2CommandBatch *batch,
             }
             return nil;
         }
-        const uint32_t cSamples = tex->_desc.sampleCount ? (uint32_t)tex->_desc.sampleCount : 1u;
+        nm_v2_tex_ensure_pod(tex);
+        const uint32_t cSamples = tex->_descPodValid ? (uint32_t)tex->_cachedSampleCount : 1u;
         if (cSamples != 1u && cSamples != 2u && cSamples != 4u) {
             NMV2_LOCK(self) {
                 _error = nm_make_error(NM_V2_ERR_UNSUPPORTED,
@@ -17106,11 +17230,12 @@ static void nm_v2_apply_residency_allocs_to_batch(NmV2CommandBatch *batch,
         }
         passSampleCount = cSamples;
         uint32_t cStore = 0;
-        if (att.storeAction == MTLStoreActionUnknown) {
-            cStore = (tex->_desc && tex->_desc.storageMode == MTLStorageModeMemoryless)
+        const MTLStoreAction attStore = att.storeAction;
+        if (attStore == MTLStoreActionUnknown) {
+            cStore = (tex->_descPodValid && tex->_cachedStorageMode == MTLStorageModeMemoryless)
                 ? NM_STORE_ACTION_DONT_CARE
                 : NM_STORE_ACTION_STORE;
-        } else if (!nm_v2_map_store_action(att.storeAction, &cStore)) {
+        } else if (!nm_v2_map_store_action(attStore, &cStore)) {
             NMV2_LOCK(self) {
                 _error = nm_make_error(NM_V2_ERR_UNSUPPORTED,
                                        @"unsupported color attachment MTLStoreAction");
@@ -17212,11 +17337,11 @@ static void nm_v2_apply_residency_allocs_to_batch(NmV2CommandBatch *batch,
             }
         }
         if (!explicitWidth) {
-            const uint32_t w = (uint32_t)tex->_desc.width;
+            const uint32_t w = tex->_descPodValid ? tex->_cachedWidth : (uint32_t)tex->_desc.width;
             derivedWidth = (derivedWidth == 0u || w < derivedWidth) ? w : derivedWidth;
         }
         if (!explicitHeight) {
-            const uint32_t h = (uint32_t)tex->_desc.height;
+            const uint32_t h = tex->_descPodValid ? tex->_cachedHeight : (uint32_t)tex->_desc.height;
             derivedHeight = (derivedHeight == 0u || h < derivedHeight) ? h : derivedHeight;
         }
 
@@ -17225,21 +17350,26 @@ static void nm_v2_apply_residency_allocs_to_batch(NmV2CommandBatch *batch,
         dst.token_generation = tex->_res.token_generation;
         dst.token_kind = tex->_res.token_kind;
         dst.token_flags = tex->_res.token_flags;
-        dst.load_action = nm_v2_map_load_action(att.loadAction);
+        const MTLLoadAction cLoadAction = att.loadAction;
+        dst.load_action = nm_v2_map_load_action(cLoadAction);
         dst.store_action = cStore;
-        const MTLClearColor cc = att.clearColor;
-        const uint16_t cFmt = tex->_nmPixelFormat;
-        dst.clear_value[0] = nm_v2_pack_clear_channel(cFmt, cc.red);
-        dst.clear_value[1] = nm_v2_pack_clear_channel(cFmt, cc.green);
-        dst.clear_value[2] = nm_v2_pack_clear_channel(cFmt, cc.blue);
-        dst.clear_value[3] = nm_v2_pack_clear_channel(cFmt, cc.alpha);
+        if (cLoadAction == MTLLoadActionClear) {
+            const MTLClearColor cc = att.clearColor;
+            const uint16_t cFmt = tex->_nmPixelFormat;
+            dst.clear_value[0] = nm_v2_pack_clear_channel(cFmt, cc.red);
+            dst.clear_value[1] = nm_v2_pack_clear_channel(cFmt, cc.green);
+            dst.clear_value[2] = nm_v2_pack_clear_channel(cFmt, cc.blue);
+            dst.clear_value[3] = nm_v2_pack_clear_channel(cFmt, cc.alpha);
+        }
         rp.color_count = (uint32_t)(i + 1u);
         activeColorCount += 1u;
         colorTextures[i] = tex;
         if (passTextureCount < 18u) passTextures[passTextureCount++] = tex;
     }
 
-    MTLRenderPassDepthAttachmentDescriptor *depthAtt = desc.depthAttachment;
+    MTLRenderPassDepthAttachmentDescriptor *depthAtt = useFastSlots
+        ? (__bridge MTLRenderPassDepthAttachmentDescriptor *)fastDepthSlot
+        : desc.depthAttachment;
     if (depthAtt && depthAtt.texture) {
         if (![depthAtt.texture isKindOfClass:[NMV2Texture class]]) {
             NMV2_LOCK(self) {
@@ -17345,7 +17475,9 @@ static void nm_v2_apply_residency_allocs_to_batch(NmV2CommandBatch *batch,
     // NotificationCenter / ControlCenter) AND persistent TILE6_3 Depth32Float_Stencil8 (260) in both
     // GMEM (transient & DDR LOAD/STORE) and SYSMEM. Reject mismatched separate depth+stencil textures
     // or non-TILE6_3 stencil DDR I/O honestly per Contract 7.
-    MTLRenderPassStencilAttachmentDescriptor *stencilAtt = desc.stencilAttachment;
+    MTLRenderPassStencilAttachmentDescriptor *stencilAtt = useFastSlots
+        ? (__bridge MTLRenderPassStencilAttachmentDescriptor *)fastStencilSlot
+        : desc.stencilAttachment;
     if (stencilAtt && stencilAtt.texture) {
         if (![stencilAtt.texture isKindOfClass:[NMV2Texture class]]) {
             NMV2_LOCK(self) {
@@ -26207,25 +26339,176 @@ static NSData *nm_v2_extract_air_mtlb_data(const uint8_t *bytes, size_t len, NSD
 #if NM_V2_HAS_AIR_COMPILER
 typedef void (^NMV2CodeGenReply)(int32_t status, const void *reply, size_t length, const char *message);
 
-static void *nm_v2_run_block_on_thread(void *block) {
-    @autoreleasepool {
-        ((__bridge void (^)(void))block)();
-    }
-    return nullptr;
+// Persistent 16 MiB-stack worker for Apple's Metal front end (MTLCompiler DAG stitching &
+// source compilation), adapted from ios-on-switch-lmao compiler_large_stack.h:
+// reuses one persistent pthread across compiles (eliminating per-call 16 MiB pthread_create/join),
+// floors live compiles at QOS_CLASS_UTILITY so background priority cannot stall holding the front end,
+// and priority-orders waiters with pthread_override_qos_class_start_np active boost.
+static inline qos_class_t nm_v2_floor_live_qos(qos_class_t qos) {
+    if (qos == QOS_CLASS_UNSPECIFIED) return QOS_CLASS_USER_INTERACTIVE;
+    return qos < QOS_CLASS_UTILITY ? QOS_CLASS_UTILITY : qos;
 }
 
-static void nm_v2_on_large_stack(void (^body)(void)) {
-    pthread_attr_t attr;
-    pthread_t thread;
-    if (pthread_attr_init(&attr) != 0) {
-        body();
-        return;
+class NMV2LargeStackWorker {
+public:
+    static constexpr size_t kStackBytes = 16u << 20;
+
+    bool run(void (^body)(void), qos_class_t callerQos = qos_class_self()) {
+        std::unique_lock<std::mutex> g(lock_);
+        if (!started_ && !startLocked()) return false;
+
+        qos_class_t reqQos = nm_v2_floor_live_qos(callerQos);
+        if (busy_) {
+            const uint64_t seq = nextSeq_++;
+            waiting_.push_back({seq, reqQos});
+            boostActiveLocked(reqQos);
+            slotFree_.wait(g, [&] { return !busy_ && isNextWaiterLocked(seq); });
+            for (auto it = waiting_.begin(); it != waiting_.end(); ++it) {
+                if (it->seq == seq) {
+                    if (it->qos > reqQos) reqQos = it->qos;
+                    waiting_.erase(it);
+                    break;
+                }
+            }
+        }
+
+        const qos_class_t launchQos = std::max(reqQos, maxWaitingQosLocked());
+        busy_ = true;
+        activeTaskRunning_ = true;
+        block_ = body;
+        activeQos_ = launchQos;
+        done_ = false;
+        wake_.notify_one();
+        finished_.wait(g, [&] { return done_; });
+        const uint64_t doneJobs = ++jobs_;
+        const uint64_t boosts = qosBoosts_;
+        const uint64_t waitHits = contendedWaits_;
+        busy_ = false;
+        g.unlock();
+        slotFree_.notify_all();
+
+        static const bool sLogAll = []() {
+            const char *e = getenv("NATIVE_METAL_LOG_LARGE_STACK");
+            return e && e[0] != '\0' && e[0] != '0';
+        }();
+        if (sLogAll || doneJobs == 1 || (doneJobs % 16) == 0) {
+            fprintf(stderr, "[NM-V2 pid=%d] LargeStackWorker jobs=%llu reused=%llu contended=%llu qos_boosts=%llu\n",
+                    (int)getpid(), (unsigned long long)doneJobs,
+                    (unsigned long long)(doneJobs > 0 ? doneJobs - 1 : 0),
+                    (unsigned long long)waitHits, (unsigned long long)boosts);
+        }
+        return true;
     }
-    const bool made = (pthread_attr_setstacksize(&attr, 16u << 20) == 0) &&
-                      (pthread_create(&thread, &attr, nm_v2_run_block_on_thread, (__bridge void *)body) == 0);
-    pthread_attr_destroy(&attr);
-    if (made) pthread_join(thread, nullptr);
-    else body();
+
+private:
+    struct Waiting {
+        uint64_t seq = 0;
+        qos_class_t qos = QOS_CLASS_UTILITY;
+    };
+
+    qos_class_t maxWaitingQosLocked() const {
+        qos_class_t best = QOS_CLASS_UTILITY;
+        for (const Waiting &w : waiting_) {
+            if (w.qos > best) best = w.qos;
+        }
+        return best;
+    }
+
+    bool isNextWaiterLocked(uint64_t seq) const {
+        const Waiting *best = nullptr;
+        for (const Waiting &w : waiting_) {
+            if (!best || w.qos > best->qos || (w.qos == best->qos && w.seq < best->seq)) {
+                best = &w;
+            }
+        }
+        return best && best->seq == seq;
+    }
+
+    void boostActiveLocked(qos_class_t target) {
+        ++contendedWaits_;
+        if (!started_ || !activeTaskRunning_ || target <= activeQos_) return;
+        activeQos_ = target;
+        if (pthread_override_t tok = pthread_override_qos_class_start_np(thread_, target, 0)) {
+            activeOverrides_.push_back(tok);
+            ++qosBoosts_;
+        }
+    }
+
+    static void *entry(void *arg) {
+        static_cast<NMV2LargeStackWorker *>(arg)->loop();
+        return nullptr;
+    }
+
+    bool startLocked() {
+        pthread_attr_t attr;
+        if (pthread_attr_init(&attr) != 0) return false;
+        const bool ok = (pthread_attr_setstacksize(&attr, kStackBytes) == 0) &&
+                        (pthread_create(&thread_, &attr, &NMV2LargeStackWorker::entry, this) == 0);
+        pthread_attr_destroy(&attr);
+        started_ = ok;
+        return ok;
+    }
+
+    void loop() {
+        pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
+        std::unique_lock<std::mutex> g(lock_);
+        for (;;) {
+            wake_.wait(g, [&] { return block_ != nullptr; });
+            void (^work)(void) = block_;
+            const qos_class_t qos = activeQos_;
+            block_ = nullptr;
+            g.unlock();
+
+            pthread_set_qos_class_self_np(qos, 0);
+            @autoreleasepool {
+                work();
+            }
+
+            std::vector<pthread_override_t> toEnd;
+            g.lock();
+            activeTaskRunning_ = false;
+            toEnd.swap(activeOverrides_);
+            g.unlock();
+
+            for (pthread_override_t tok : toEnd) {
+                if (tok) pthread_override_qos_class_end_np(tok);
+            }
+            pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
+
+            g.lock();
+            done_ = true;
+            finished_.notify_one();
+        }
+    }
+
+    std::mutex lock_;
+    std::condition_variable wake_, finished_, slotFree_;
+    pthread_t thread_{};
+    bool started_ = false;
+    bool busy_ = false;
+    bool activeTaskRunning_ = false;
+    bool done_ = false;
+    void (^block_)(void) = nullptr;
+    qos_class_t activeQos_ = QOS_CLASS_UTILITY;
+    std::vector<pthread_override_t> activeOverrides_;
+    std::vector<Waiting> waiting_;
+    uint64_t nextSeq_ = 1;
+    uint64_t jobs_ = 0;
+    uint64_t contendedWaits_ = 0;
+    uint64_t qosBoosts_ = 0;
+};
+
+static void nm_v2_on_large_stack(void (^body)(void)) {
+    static NMV2LargeStackWorker *sWorker = nullptr;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        sWorker = new NMV2LargeStackWorker();
+    });
+    if (!sWorker || !sWorker->run(body)) {
+        @autoreleasepool {
+            body();
+        }
+    }
 }
 
 // Extract a single function's wrapped AIR bitcode slice from an MTLB container for MTLCompiler DAG stitching (request 14).

@@ -530,6 +530,127 @@ pad_wifi_status SYSCTL_HANDLER_ARGS
 SYSCTL_PROC(_hw, OID_AUTO, opd2404_wifi_status, CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_LOCKED,
     NULL, 0, pad_wifi_status, "A", "OPD2404 WCN7850 ath12k runtime, DP ring and recent log status");
 
+/* Batch 1 + Batch 2 telemetry & live A/B switches */
+uint64_t opd2404_aks_stats[6];
+uint64_t opd2404_display_pacing[12];
+int opd2404_timed_present_mode = 1;
+int opd2404_relbuf_notify_mode = 1;
+
+extern uint64_t opd2404_clutch_ageout_stats[3] __attribute__((weak_import));
+extern uint64_t opd2404_conn_tg_count __attribute__((weak_import));
+extern char opd2404_conn_tg_names[256] __attribute__((weak_import));
+extern uint32_t opd2404_display_cadence[11] __attribute__((weak_import));
+extern uint32_t opd2404_vblank_stats[6] __attribute__((weak_import));
+extern uint64_t opd2404_present_us[2] __attribute__((weak_import));
+extern uint32_t opd2404_direct_latches __attribute__((weak_import));
+
+static int
+pad_sched_status SYSCTL_HANDLER_ARGS
+{
+    char text[512];
+    const uint64_t total = &opd2404_clutch_ageout_stats ? __atomic_load_n(&opd2404_clutch_ageout_stats[0], __ATOMIC_RELAXED) : 0;
+    const uint64_t rescued = &opd2404_clutch_ageout_stats ? __atomic_load_n(&opd2404_clutch_ageout_stats[1], __ATOMIC_RELAXED) : 0;
+    const uint64_t nonzero = &opd2404_clutch_ageout_stats ? __atomic_load_n(&opd2404_clutch_ageout_stats[2], __ATOMIC_RELAXED) : 0;
+    const uint64_t conn_cnt = &opd2404_conn_tg_count ? __atomic_load_n(&opd2404_conn_tg_count, __ATOMIC_RELAXED) : 0;
+    const char *names = (&opd2404_conn_tg_names && opd2404_conn_tg_names[0]) ? opd2404_conn_tg_names : "none";
+    snprintf(text, sizeof(text),
+        "clutch_ageout: total=%llu zero_blocked_rescued=%llu nonzero=%llu | conn_tg: count=%llu daemons=%s\n",
+        (unsigned long long)total, (unsigned long long)rescued, (unsigned long long)nonzero,
+        (unsigned long long)conn_cnt, names);
+    return SYSCTL_OUT(req, text, strlen(text) + 1);
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_sched_status, CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_LOCKED,
+    NULL, 0, pad_sched_status, "A", "OPD2404 sched_clutch ageout rescue and connectivity TG isolation stats");
+
+static int
+pad_aks_status SYSCTL_HANDLER_ARGS
+{
+    char text[256];
+    snprintf(text, sizeof(text),
+        "aks: total=%llu new_sel=%llu unsupported=%llu last_unsup=%llu notify_state=%llu cfg31=%llu\n",
+        (unsigned long long)__atomic_load_n(&opd2404_aks_stats[0], __ATOMIC_RELAXED),
+        (unsigned long long)__atomic_load_n(&opd2404_aks_stats[1], __ATOMIC_RELAXED),
+        (unsigned long long)__atomic_load_n(&opd2404_aks_stats[2], __ATOMIC_RELAXED),
+        (unsigned long long)__atomic_load_n(&opd2404_aks_stats[3], __ATOMIC_RELAXED),
+        (unsigned long long)__atomic_load_n(&opd2404_aks_stats[4], __ATOMIC_RELAXED),
+        (unsigned long long)__atomic_load_n(&opd2404_aks_stats[5], __ATOMIC_RELAXED));
+    return SYSCTL_OUT(req, text, strlen(text) + 1);
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_aks_status, CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_LOCKED,
+    NULL, 0, pad_aks_status, "A", "OPD2404 AppleKeyStore selector completion telemetry");
+
+static int
+pad_display_pacing_status SYSCTL_HANDLER_ARGS
+{
+    char text[512];
+    uint64_t meas_ns = 0, nom_ns = 0;
+    const uint64_t meas_ticks = __atomic_load_n(&opd2404_display_pacing[8], __ATOMIC_RELAXED);
+    const uint64_t nom_ticks = __atomic_load_n(&opd2404_display_pacing[9], __ATOMIC_RELAXED);
+    if (meas_ticks) absolutetime_to_nanoseconds(meas_ticks, &meas_ns);
+    if (nom_ticks) absolutetime_to_nanoseconds(nom_ticks, &nom_ns);
+    const uint32_t latches = &opd2404_direct_latches ? __atomic_load_n(&opd2404_direct_latches, __ATOMIC_RELAXED) : 0;
+    const uint64_t pres_us = &opd2404_present_us ? __atomic_load_n(&opd2404_present_us[1], __ATOMIC_RELAXED) : 0;
+    const uint32_t c_streak = &opd2404_display_cadence ? __atomic_load_n(&opd2404_display_cadence[0], __ATOMIC_RELAXED) : 0;
+    const uint32_t c_max = &opd2404_display_cadence ? __atomic_load_n(&opd2404_display_cadence[1], __ATOMIC_RELAXED) : 0;
+    const uint32_t c_consec = &opd2404_display_cadence ? __atomic_load_n(&opd2404_display_cadence[2], __ATOMIC_RELAXED) : 0;
+    const uint32_t c_miss_b = &opd2404_display_cadence ? __atomic_load_n(&opd2404_display_cadence[3], __ATOMIC_RELAXED) : 0;
+    const uint32_t c_miss_a = &opd2404_display_cadence ? __atomic_load_n(&opd2404_display_cadence[4], __ATOMIC_RELAXED) : 0;
+    const uint32_t c_miss_2 = &opd2404_display_cadence ? __atomic_load_n(&opd2404_display_cadence[5], __ATOMIC_RELAXED) : 0;
+    const uint32_t vb_irq = &opd2404_vblank_stats ? __atomic_load_n(&opd2404_vblank_stats[1], __ATOMIC_RELAXED) : 0;
+    const uint32_t vb_hw = &opd2404_vblank_stats ? __atomic_load_n(&opd2404_vblank_stats[3], __ATOMIC_RELAXED) : 0;
+    const uint32_t vb_tm = &opd2404_vblank_stats ? __atomic_load_n(&opd2404_vblank_stats[5], __ATOMIC_RELAXED) : 0;
+    snprintf(text, sizeof(text),
+        "relbuf(en=%d): sent=%llu no_client=%llu err=%llu\n"
+        "timed(en=%d): nonzero=%llu due=%llu early=%llu needs_phase=%llu unphased=%llu latchup_broken=%llu bypass=%llu period_us=%llu/%llu\n"
+        "cadence: latches=%u avg_present_us=%llu streak=%u max=%u consec=%u miss(b=%u,a=%u,both=%u) vblank(irq=%u,hw=%u,tm=%u)\n",
+        __atomic_load_n(&opd2404_relbuf_notify_mode, __ATOMIC_RELAXED),
+        (unsigned long long)__atomic_load_n(&opd2404_display_pacing[0], __ATOMIC_RELAXED),
+        (unsigned long long)__atomic_load_n(&opd2404_display_pacing[1], __ATOMIC_RELAXED),
+        (unsigned long long)__atomic_load_n(&opd2404_display_pacing[2], __ATOMIC_RELAXED),
+        __atomic_load_n(&opd2404_timed_present_mode, __ATOMIC_RELAXED),
+        (unsigned long long)__atomic_load_n(&opd2404_display_pacing[10], __ATOMIC_RELAXED),
+        (unsigned long long)__atomic_load_n(&opd2404_display_pacing[3], __ATOMIC_RELAXED),
+        (unsigned long long)__atomic_load_n(&opd2404_display_pacing[4], __ATOMIC_RELAXED),
+        (unsigned long long)__atomic_load_n(&opd2404_display_pacing[5], __ATOMIC_RELAXED),
+        (unsigned long long)__atomic_load_n(&opd2404_display_pacing[6], __ATOMIC_RELAXED),
+        (unsigned long long)__atomic_load_n(&opd2404_display_pacing[7], __ATOMIC_RELAXED),
+        (unsigned long long)__atomic_load_n(&opd2404_display_pacing[11], __ATOMIC_RELAXED),
+        (unsigned long long)(meas_ns / 1000ULL), (unsigned long long)(nom_ns / 1000ULL),
+        latches, latches ? (unsigned long long)(pres_us / latches) : 0ULL,
+        c_streak, c_max, c_consec, c_miss_b, c_miss_a, c_miss_2, vb_irq, vb_hw, vb_tm);
+    return SYSCTL_OUT(req, text, strlen(text) + 1);
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_display_pacing, CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_LOCKED,
+    NULL, 0, pad_display_pacing_status, "A", "OPD2404 display relbuf_info, timed present, and 120 Hz cadence stats");
+
+static int
+pad_timed_present_sysctl SYSCTL_HANDLER_ARGS
+{
+    int requested = 0, changed = 0;
+    int active = __atomic_load_n(&opd2404_timed_present_mode, __ATOMIC_RELAXED);
+    const int error = sysctl_io_number(req, active, sizeof(active), &requested, &changed);
+    if (error || !changed) return error;
+    if (requested != 0 && requested != 1) return EINVAL;
+    __atomic_store_n(&opd2404_timed_present_mode, requested, __ATOMIC_RELAXED);
+    return 0;
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_timed_present, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
+    NULL, 0, pad_timed_present_sysctl, "I", "Enable OPD2404 SwitchTimedPresent pacing");
+
+static int
+pad_relbuf_notify_sysctl SYSCTL_HANDLER_ARGS
+{
+    int requested = 0, changed = 0;
+    int active = __atomic_load_n(&opd2404_relbuf_notify_mode, __ATOMIC_RELAXED);
+    const int error = sysctl_io_number(req, active, sizeof(active), &requested, &changed);
+    if (error || !changed) return error;
+    if (requested != 0 && requested != 1) return EINVAL;
+    __atomic_store_n(&opd2404_relbuf_notify_mode, requested, __ATOMIC_RELAXED);
+    return 0;
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_relbuf_notify, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
+    NULL, 0, pad_relbuf_notify_sysctl, "I", "Enable OPD2404 IOMobileFramebufferRelbufInfo type-7 notifications");
+
 #if (defined(XNU_PAD_DPU_COMMIT_ACTIVE) && XNU_PAD_DPU_COMMIT_ACTIVE) || defined(XNU_PAD_A750_GRAPHICS)
 static int
 pad_set_boolean(int *mode, struct sysctl_req *req)
