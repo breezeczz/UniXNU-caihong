@@ -45,11 +45,122 @@ struct PadPackJob {
 PadPackJob padJob{};
 thread_call_t padPackWorker = nullptr;
 IOTimerEventSource *padVblankSource = nullptr;
+IOTimerEventSource *padTimedTimer = nullptr;
+const OriginalLegacySwapRequest *padTimedRequest = nullptr;
 IOInterruptEventSource *padFenceSource = nullptr;
 IOCommandGate *padFenceGate = nullptr;
 bool padInFenceAction = false;
 uint64_t padLastNotify = 0, padLastHwNotify = 0;
+uint64_t padLastLatchAbs = 0, padLastHwVblankAbs = 0;
+pad_timed_present::PeriodEstimator padPeriodEst{};
 uint32_t padVblankMisses = 0;
+
+static void padTimedFired(OSObject *owner, IOTimerEventSource *) {
+    auto *self = static_cast<NativeLegacyDisplay *>(owner);
+    if (!self->padTimedRequest) return;
+    self->padTimedRequest = nullptr;
+    self->kickSwapQueue();
+}
+
+void padCancelTimedPresent() {
+    padTimedRequest = nullptr;
+    if (padTimedTimer) padTimedTimer->cancelTimeout();
+}
+
+void padObserveVblankPeriod(uint64_t edge) {
+    if (vsyncInterval) {
+        __atomic_store_n(&opd2404_display_pacing[9], vsyncInterval, __ATOMIC_RELAXED);
+        if (padPeriodEst.observe(edge, padLastHwVblankAbs, vsyncInterval)) {
+            __atomic_store_n(&opd2404_display_pacing[8], padPeriodEst.measured, __ATOMIC_RELAXED);
+        }
+    }
+    padLastHwVblankAbs = edge;
+}
+
+bool padPresentNotDue(const OriginalLegacySwapRequest *request) {
+    if (!request) return false;
+    uint64_t requestedContinuous = 0, acceptedContinuous = 0;
+    const auto *bytes = reinterpret_cast<const unsigned char *>(request);
+    memcpy(&requestedContinuous, bytes + 1072, sizeof(requestedContinuous));
+    memcpy(&acceptedContinuous, bytes + 1080, sizeof(acceptedContinuous));
+    if (requestedContinuous)
+        __atomic_fetch_add(&opd2404_display_pacing[10], 1ULL, __ATOMIC_RELAXED);
+    if (__atomic_load_n(&opd2404_timed_present_mode, __ATOMIC_RELAXED) == 0) {
+        if (requestedContinuous)
+            __atomic_fetch_add(&opd2404_display_pacing[11], 1ULL, __ATOMIC_RELAXED);
+        return false;
+    }
+    const uint64_t period = padPeriodEst.measured ? padPeriodEst.measured : vsyncInterval;
+    if (!requestedContinuous || !period) {
+        __atomic_fetch_add(&opd2404_display_pacing[3], 1ULL, __ATOMIC_RELAXED);
+        return false;
+    }
+    const uint64_t nowAbs = mach_absolute_time();
+    const uint64_t nowCont = mach_continuous_time();
+    const uint64_t asleep = nowCont >= nowAbs ? nowCont - nowAbs : 0;
+    const uint64_t acceptedAbs = (acceptedContinuous > asleep) ? (acceptedContinuous - asleep) : 0;
+    const pad_timed_present::Clock clk{
+        nowAbs,
+        nowCont,
+        padLastHwVblankAbs,
+        period,
+        period * 120ULL,
+        acceptedAbs,
+        padPeriodEst.measured != 0,
+    };
+    const auto decision = pad_timed_present::decide(requestedContinuous, clk);
+    switch (decision) {
+    case pad_timed_present::Decision::Due:
+        __atomic_fetch_add(&opd2404_display_pacing[3], 1ULL, __ATOMIC_RELAXED);
+        return false;
+    case pad_timed_present::Decision::OrdinaryUnphased:
+        __atomic_fetch_add(&opd2404_display_pacing[6], 1ULL, __ATOMIC_RELAXED);
+        return false;
+    case pad_timed_present::Decision::LatchupBroken:
+        __atomic_fetch_add(&opd2404_display_pacing[7], 1ULL, __ATOMIC_RELAXED);
+        return false;
+    case pad_timed_present::Decision::Early:
+        __atomic_fetch_add(&opd2404_display_pacing[4], 1ULL, __ATOMIC_RELAXED);
+        break;
+    case pad_timed_present::Decision::NeedsPhase:
+        __atomic_fetch_add(&opd2404_display_pacing[5], 1ULL, __ATOMIC_RELAXED);
+        break;
+    }
+    if (!padTimedTimer) {
+        if (auto *loop = getWorkLoop()) {
+            if (auto *t = IOTimerEventSource::timerEventSource(this, padTimedFired)) {
+                if (loop->addEventSource(t) == kIOReturnSuccess) padTimedTimer = t;
+                else t->release();
+            }
+        }
+    }
+    if (!padTimedTimer) return false;
+    padTimedRequest = request;
+    uint64_t periodNs = 0;
+    absolutetime_to_nanoseconds(period, &periodNs);
+    uint64_t waitUs = periodNs > 0 ? (periodNs / 2000ULL) : 4000ULL;
+    if (waitUs < 500ULL) waitUs = 500ULL;
+    if (waitUs > 16000ULL) waitUs = 16000ULL;
+    padTimedTimer->setTimeoutUS(static_cast<UInt32>(waitUs));
+    padArmVblank();
+    return true;
+}
+
+void padNotifyRelbuf(uint32_t swapID) {
+    if (!swapID || __atomic_load_n(&opd2404_relbuf_notify_mode, __ATOMIC_RELAXED) == 0) return;
+    void *relbufHead = nullptr;
+    memcpy(&relbufHead, reinterpret_cast<const unsigned char *>(this) + 0x2098, sizeof(relbufHead));
+    if (!relbufHead) {
+        __atomic_fetch_add(&opd2404_display_pacing[1], 1ULL, __ATOMIC_RELAXED);
+        return;
+    }
+    const uint64_t shownAt = padLastLatchAbs ? padLastLatchAbs : mach_absolute_time();
+    const IOReturn rrc = native_legacy_relbuf_notify(this, swapID, shownAt, shownAt);
+    if (rrc == kIOReturnSuccess)
+        __atomic_fetch_add(&opd2404_display_pacing[0], 1ULL, __ATOMIC_RELAXED);
+    else
+        __atomic_fetch_add(&opd2404_display_pacing[2], 1ULL, __ATOMIC_RELAXED);
+}
 
 static bool padSwapHistoryRequested() {
     unsigned diagnostic = 0, gpuTrace = 0, exportSeconds = 0;
@@ -63,7 +174,7 @@ void padArmVblank() {
     if (!padVblankSource) return;
     const auto state = IOSimpleLockLockDisableInterrupt(padVblank.lock);
     if (padVblank.source == padVblankSource && !padVblank.failed)
-        padSetVblankLocked(!padBlanked && (padPending || (vsyncTimer && vsyncWanted())));
+        padSetVblankLocked(!padBlanked && (padPending || padTimedRequest != nullptr || (vsyncTimer && vsyncWanted())));
     IOSimpleLockUnlockEnableInterrupt(padVblank.lock, state);
 }
 static void padVblankFired(OSObject *owner, IOTimerEventSource *sender) {
@@ -75,7 +186,13 @@ static void padVblankFired(OSObject *owner, IOTimerEventSource *sender) {
     IOSimpleLockUnlockEnableInterrupt(padVblank.lock, state);
     if (!valid) return;
     self->padVblankMisses = 0;
+    self->padObserveVblankPeriod(edge);
     self->padLatch();
+    if (self->padTimedRequest) {
+        self->padTimedRequest = nullptr;
+        if (self->padTimedTimer) self->padTimedTimer->cancelTimeout();
+        self->kickSwapQueue();
+    }
     if (self->vsyncTimer && !self->padBlanked && self->vsyncWanted() &&
         mach_absolute_time() - edge < self->vsyncInterval) self->padLastHwNotify = edge;
     if (edge == self->padLastHwNotify &&
@@ -930,6 +1047,7 @@ void padLatch() {
     padMeasuredSwap = nullptr;
     ++opd2404_flip_stats[2];
     padLastLatchUs = nowUs();
+    padLastLatchAbs = mach_absolute_time();
     opd2404_flip_stats[4] = static_cast<uint32_t>(ns / 1000);
     auto *request = padPending;
     padPending = nullptr;
@@ -949,6 +1067,11 @@ void padLatch() {
 }
 void padStop() {
     padStopVblank();
+    padCancelTimedPresent();
+    if (padTimedTimer) {
+        if (auto *loop = getWorkLoop()) loop->removeEventSource(padTimedTimer);
+        OSSafeReleaseNULL(padTimedTimer);
+    }
     if (padTimer) {
         padTimer->cancelTimeout();
         if (padReady) getWorkLoop()->removeEventSource(padTimer);
