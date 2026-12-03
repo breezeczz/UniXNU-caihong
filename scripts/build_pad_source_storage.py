@@ -64,6 +64,10 @@ if direct_ufs:
             "  if (dataBytes && buffer != kUfsExternalCache) cacheCivac (prds ? buffer : slot.data, dataBytes);",
         "  if (dataBytes && direction != 1) cacheInvalidate (buffer ? buffer : slot.data, dataBytes);":
             "  if (dataBytes && direction != 1 && buffer != kUfsExternalCache) cacheInvalidate (buffer ? buffer : slot.data, dataBytes);",
+        "status = hostScsiDir (slot, lun, cdb, 10, 2, blocks * 4096U, 1000000, &scsi, prds ? prd : nullptr, prds, prds ? dst : nullptr);":
+            "status = hostScsiDir (slot, lun, cdb, 10, 2, blocks * 4096U, 10000000, &scsi, prds ? prd : nullptr, prds, prds ? dst : nullptr);",
+        "status = hostScsiDir (slot, 0, cdb, 10, 1, blocks * 4096U, 2000000, &scsi, prds ? prd : nullptr, prds, prds ? src : nullptr);":
+            "status = hostScsiDir (slot, 0, cdb, 10, 1, blocks * 4096U, 15000000, &scsi, prds ? prd : nullptr, prds, prds ? src : nullptr);",
     }
     for old, new in commands_changes.items():
         if commands_source.count(old) != 1:
@@ -117,6 +121,39 @@ if direct_ufs:
             "    } else {\n"
             "      IODelay (2);\n"
             "    }",
+        "static IOReturn recordTransport (IOReturn result, uint32_t ocs)\n{\n  gRootDiagnostic.result = static_cast<uint32_t> (result);":
+            "struct PadUfsPoisonSnap {\n"
+            "  uint32_t result, ocs, opcode, protocol, scsi, sense, interrupt, hcs, doorbell, fsr, uic[5];\n"
+            "  uint64_t lba, far;\n"
+            "};\n"
+            "static PadUfsPoisonSnap gPadPoisonSnap = {};\n"
+            "static volatile uint32_t gPadPoisonCaptured = 0;\n"
+            "static IOReturn recordTransport (IOReturn result, uint32_t ocs)\n"
+            "{\n"
+            "  if (gHost.poisoned && result != kIOReturnSuccess &&\n"
+            "      !__atomic_exchange_n (&gPadPoisonCaptured, 1U, __ATOMIC_ACQ_REL)) {\n"
+            "    gPadPoisonSnap.result = static_cast<uint32_t> (result);\n"
+            "    gPadPoisonSnap.ocs = ocs;\n"
+            "    gPadPoisonSnap.opcode = gRootDiagnostic.opcode;\n"
+            "    gPadPoisonSnap.lba = gRootDiagnostic.lba;\n"
+            "    gPadPoisonSnap.protocol = gRootDiagnostic.protocol;\n"
+            "    gPadPoisonSnap.scsi = gRootDiagnostic.scsi;\n"
+            "    gPadPoisonSnap.sense = gRootDiagnostic.sense;\n"
+            "    if (gHost.hc) {\n"
+            "      gPadPoisonSnap.hcs = read32 (gHost.hc, 0x30);\n"
+            "      gPadPoisonSnap.doorbell = read32 (gHost.hc, 0x58);\n"
+            "      gPadPoisonSnap.interrupt = read32 (gHost.hc, 0x20);\n"
+            "      for (unsigned i = 0; i < 5; ++i) gPadPoisonSnap.uic[i] = read32 (gHost.hc, 0x38 + 4 * i);\n"
+            "    }\n"
+            "    if (gHost.smmu && gHost.cb) {\n"
+            "      gPadPoisonSnap.fsr = read32 (gHost.cb, 0x58);\n"
+            "      gPadPoisonSnap.far = uint64_t (read32 (gHost.cb, 0x60)) | (uint64_t (read32 (gHost.cb, 0x64)) << 32);\n"
+            "    }\n"
+            "    __atomic_store_n (&gPadPoisonCaptured, 2U, __ATOMIC_RELEASE);\n"
+            "  }\n"
+            "  gRootDiagnostic.result = static_cast<uint32_t> (result);",
+        "    __atomic_fetch_add (&native_ufs_block_failures, 1, __ATOMIC_RELAXED);\n    gRootDiagnostic.result = static_cast<uint32_t> (result);":
+            "    __atomic_fetch_add (&native_ufs_block_failures, 1, __ATOMIC_RELAXED);\n    if (!gHost.poisoned) gRootDiagnostic.result = static_cast<uint32_t> (result);",
         "  const UfsWaitStep step = ufsWaitStep (gWaitMode, hostInterruptMode (), canBlock, preemptPending, now - started, gSpinTicks);":
             "  const uint64_t effSpinTicks = (__atomic_load_n (&gSlotsBusy, __ATOMIC_RELAXED) >= 6U) ? 0ULL : gSpinTicks;\n"
             "  const UfsWaitStep step = ufsWaitStep (gWaitMode, hostInterruptMode (), canBlock, preemptPending, now - started, effSpinTicks);",
