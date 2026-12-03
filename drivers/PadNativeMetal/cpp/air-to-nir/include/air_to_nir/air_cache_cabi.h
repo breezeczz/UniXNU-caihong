@@ -10,7 +10,7 @@
 extern "C" {
 #endif
 
-#define NM_AIR_CACHE_FORMAT_VERSION UINT32_C(4) /* v4: OPT-NM1 non-bindless SB6_FS_TEX GMEM framebuffer fetch */
+#define NM_AIR_CACHE_FORMAT_VERSION UINT32_C(5) /* v5: promote FP16 derivatives (dfdx/dfdy/fwidth) to FP32 for Adreno A7xx */
 #define NM_AIR_CACHE_KEY_BYTES      UINT32_C(32)
 #define NM_AIR_CACHE_KEY_HEX_LEN    UINT32_C(65) /* 64 lowercase hex chars + NUL */
 

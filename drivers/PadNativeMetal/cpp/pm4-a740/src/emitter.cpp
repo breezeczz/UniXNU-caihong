@@ -1164,8 +1164,13 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                     const uint32_t seg_flag = (stage == 5u)
                         ? NM_IB_SEG_CONTAINS_COMPUTE
                         : NM_IB_SEG_CONTAINS_RENDER_PASS;
-                    rs = dst_writer.ensure_budget(8u + vec4s * 4u, 0, 0, seg_flag);
+                    rs = dst_writer.ensure_budget(10u + vec4s * 4u, 0, 0, seg_flag);
                     if (rs != NM_EMIT_OK) return rs;
+                }
+                if (stage != 5u && pstate.gfx_bindless_dirty) {
+                    rs = emit_graphics_bindless_update(dst_writer);
+                    if (rs != NM_EMIT_OK) return rs;
+                    pstate.gfx_bindless_dirty = false;
                 }
                 return emit_graphics_constants(dst_writer, stage, dst_off,
                                                batch_bytes + hdr.payload_offset + c.payload_offset,
@@ -1208,10 +1213,15 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                     const uint32_t seg_flag = (stage == 5u)
                         ? NM_IB_SEG_CONTAINS_COMPUTE
                         : NM_IB_SEG_CONTAINS_RENDER_PASS;
-                    rs = dst_writer.ensure_budget(8, n_new_bo, n_rel, seg_flag);
+                    rs = dst_writer.ensure_budget(10, n_new_bo, n_rel, seg_flag);
                     if (rs != NM_EMIT_OK) return rs;
                     rs = attach_refs_for(idx);
                     if (rs != NM_EMIT_OK) return rs;
+                }
+                if (stage != 5u && pstate.gfx_bindless_dirty) {
+                    rs = emit_graphics_bindless_update(dst_writer);
+                    if (rs != NM_EMIT_OK) return rs;
+                    pstate.gfx_bindless_dirty = false;
                 }
                 return emit_shader_ubo_state(dst_writer, stage, ubo_idx, ubo_va, ubo_bytes);
             }

@@ -4749,17 +4749,31 @@ private:
             nir_demote(&b_);
             return true;
         }
+        // Adreno A7xx cat5 dsx/dsy hardware does not support 16-bit FP16 derivatives (ir3 emits
+        // TYPE_F16 causing binary noise on silicon). Promote 16-bit derivatives to FP32 and convert back.
         if (starts_with(name, "air.dfdx.") && !args.empty() && args[0].ssa) {
-            out.ssa = nir_ddx(&b_, args[0].ssa);
+            nir_def *v = args[0].ssa;
+            out.ssa = (v->bit_size == 16) ? nir_f2f16(&b_, nir_ddx(&b_, nir_f2f32(&b_, v)))
+                                          : nir_ddx(&b_, v);
             return true;
         }
         if (starts_with(name, "air.dfdy.") && !args.empty() && args[0].ssa) {
-            out.ssa = nir_ddy(&b_, args[0].ssa);
+            nir_def *v = args[0].ssa;
+            out.ssa = (v->bit_size == 16) ? nir_f2f16(&b_, nir_ddy(&b_, nir_f2f32(&b_, v)))
+                                          : nir_ddy(&b_, v);
             return true;
         }
         if (starts_with(name, "air.fwidth.") && !args.empty() && args[0].ssa) {
-            out.ssa = nir_fadd(&b_, nir_fabs(&b_, nir_ddx(&b_, args[0].ssa)),
-                               nir_fabs(&b_, nir_ddy(&b_, args[0].ssa)));
+            nir_def *v = args[0].ssa;
+            if (v->bit_size == 16) {
+                nir_def *v32 = nir_f2f32(&b_, v);
+                nir_def *fw32 = nir_fadd(&b_, nir_fabs(&b_, nir_ddx(&b_, v32)),
+                                         nir_fabs(&b_, nir_ddy(&b_, v32)));
+                out.ssa = nir_f2f16(&b_, fw32);
+            } else {
+                out.ssa = nir_fadd(&b_, nir_fabs(&b_, nir_ddx(&b_, v)),
+                                   nir_fabs(&b_, nir_ddy(&b_, v)));
+            }
             return true;
         }
 
@@ -5213,6 +5227,103 @@ private:
         }
         if (starts_with(op, "air.tan.") && a0()) {
             out.ssa = nir_fdiv(&b_, nir_fsin(&b_, a0()), nir_fcos(&b_, a0()));
+            return true;
+        }
+        // Helper for pi-scaled trigonometry: reduce x mod 2 into [-1, 1] in FP32 so half inputs
+        // never lose precision or overflow when multiplying by pi.
+        auto scaled_pi_rad32 = [&](nir_def *x) -> nir_def * {
+            nir_def *x32 = (x->bit_size == 16) ? nir_f2f32(&b_, x) : x;
+            nir_def *x_red = nir_fsub(&b_, x32,
+                                      nir_fmul_imm(&b_, nir_fround_even(&b_, nir_fmul_imm(&b_, x32, 0.5)), 2.0));
+            return nir_fmul_imm(&b_, x_red, 3.14159265358979323846);
+        };
+        if (starts_with(op, "air.sinpi.") && a0()) {
+            nir_def *x = a0();
+            nir_def *s32 = nir_fsin(&b_, scaled_pi_rad32(x));
+            out.ssa = (x->bit_size == 16) ? nir_f2f16(&b_, s32) : s32;
+            return true;
+        }
+        if (starts_with(op, "air.cospi.") && a0()) {
+            nir_def *x = a0();
+            nir_def *c32 = nir_fcos(&b_, scaled_pi_rad32(x));
+            out.ssa = (x->bit_size == 16) ? nir_f2f16(&b_, c32) : c32;
+            return true;
+        }
+        if (starts_with(op, "air.tanpi.") && a0()) {
+            nir_def *x = a0();
+            nir_def *rad = scaled_pi_rad32(x);
+            nir_def *t32 = nir_fdiv(&b_, nir_fsin(&b_, rad), nir_fcos(&b_, rad));
+            out.ssa = (x->bit_size == 16) ? nir_f2f16(&b_, t32) : t32;
+            return true;
+        }
+        if ((starts_with(op, "air.sincos.") || starts_with(op, "air.sincospi.")) && a0()) {
+            nir_def *x = a0();
+            const bool is_pi = starts_with(op, "air.sincospi.");
+            nir_def *sv = nullptr;
+            nir_def *cv = nullptr;
+            if (is_pi) {
+                nir_def *rad = scaled_pi_rad32(x);
+                nir_def *s32 = nir_fsin(&b_, rad);
+                nir_def *c32 = nir_fcos(&b_, rad);
+                sv = (x->bit_size == 16) ? nir_f2f16(&b_, s32) : s32;
+                cv = (x->bit_size == 16) ? nir_f2f16(&b_, c32) : c32;
+            } else {
+                sv = nir_fsin(&b_, x);
+                cv = nir_fcos(&b_, x);
+            }
+            if (args.size() >= 2 && args[1].is_ptr) {
+                AirVal cos_val;
+                cos_val.type_id = args[0].type_id;
+                cos_val.ssa = cv;
+                const uint32_t align = std::max(1u, (x->bit_size / 8u) * x->num_components);
+                if (!lower_store(args[1].ptr, cos_val, align)) return false;
+                out.ssa = sv;
+                return true;
+            }
+            if (inst.type_id < cur_mod_->types.size() &&
+                cur_mod_->types[inst.type_id].kind == TypeKind::Struct &&
+                cur_mod_->types[inst.type_id].fields.size() >= 2) {
+                out.is_agg = true;
+                AirVal f0, f1;
+                f0.type_id = cur_mod_->types[inst.type_id].fields[0]; f0.ssa = sv;
+                f1.type_id = cur_mod_->types[inst.type_id].fields[1]; f1.ssa = cv;
+                out.agg = {f0, f1};
+                return true;
+            }
+            out.ssa = sv;
+            return true;
+        }
+        if (starts_with(op, "air.modf.") && a0()) {
+            nir_def *x = a0();
+            const uint32_t bs = x->bit_size;
+            nir_def *intpart = nir_ftrunc(&b_, x);
+            nir_def *inf_bits = (bs == 16) ? nir_imm_intN_t(&b_, 0x7C00u, 16)
+                                           : nir_imm_int(&b_, 0x7F800000);
+            nir_def *sign_mask = (bs == 16) ? nir_imm_intN_t(&b_, 0x8000u, 16)
+                                            : nir_imm_int(&b_, static_cast<int>(0x80000000u));
+            nir_def *signed_zero = nir_iand(&b_, x, sign_mask);
+            nir_def *is_inf = nir_feq(&b_, nir_fabs(&b_, x), inf_bits);
+            nir_def *fracpart = nir_bcsel(&b_, is_inf, signed_zero, nir_fsub(&b_, x, intpart));
+            if (args.size() >= 2 && args[1].is_ptr) {
+                AirVal iv;
+                iv.type_id = args[0].type_id;
+                iv.ssa = intpart;
+                const uint32_t align = std::max(1u, (bs / 8u) * x->num_components);
+                if (!lower_store(args[1].ptr, iv, align)) return false;
+                out.ssa = fracpart;
+                return true;
+            }
+            if (inst.type_id < cur_mod_->types.size() &&
+                cur_mod_->types[inst.type_id].kind == TypeKind::Struct &&
+                cur_mod_->types[inst.type_id].fields.size() >= 2) {
+                out.is_agg = true;
+                AirVal f0, f1;
+                f0.type_id = cur_mod_->types[inst.type_id].fields[0]; f0.ssa = fracpart;
+                f1.type_id = cur_mod_->types[inst.type_id].fields[1]; f1.ssa = intpart;
+                out.agg = {f0, f1};
+                return true;
+            }
+            out.ssa = fracpart;
             return true;
         }
         if ((starts_with(op, "air.exp2.") || starts_with(op, "llvm.exp2.")) && a0()) {
@@ -10193,7 +10304,8 @@ private:
                        starts_with(name, "air.simdgroup_") ||
                        starts_with(name, "air.quad_") ||
                        starts_with(name, "air.dfdx") ||
-                       starts_with(name, "air.dfdy");
+                       starts_with(name, "air.dfdy") ||
+                       starts_with(name, "air.fwidth");
             };
             std::unordered_map<const AirFunction *, uint8_t> fn_conv_memo; // 1=visiting, 2=no, 3=yes
             std::unordered_set<const StitchGraphDef *> sg_conv_vis;

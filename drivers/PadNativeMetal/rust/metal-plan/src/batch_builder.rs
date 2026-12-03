@@ -1773,6 +1773,38 @@ impl CommandPlan {
         });
     }
 
+    /// Insert a `BlitCopyBuffer` immediately before the currently open `BeginPass`
+    /// (or append at tail when no render pass is active). Used to stage unaligned
+    /// 4B/8B dynamic UBO slices from Private or same-batch GPU-written buffers without
+    /// disrupting active 3D/GMEM pass state or dependency ordering.
+    pub fn blit_copy_buffer_before_active_pass(
+        &mut self,
+        src: NmResourceToken,
+        src_offset: u64,
+        dst: NmResourceToken,
+        dst_offset: u64,
+        size_bytes: u64,
+    ) {
+        self.explicit_leases.add(src, ACCESS_READ);
+        self.explicit_leases.add(dst, ACCESS_WRITE);
+        let op = PlannedOp::BlitCopyBuffer {
+            src,
+            src_offset,
+            dst,
+            dst_offset,
+            size_bytes,
+        };
+        if self.active_pass_id != 0 {
+            if let Some(pos) = self.ops.iter().rposition(|o| {
+                matches!(o, PlannedOp::BeginPass { pass_id, .. } if *pass_id == self.active_pass_id)
+            }) {
+                self.ops.insert(pos, op);
+                return;
+            }
+        }
+        self.ops.push(op);
+    }
+
     pub fn blit_clear_texture(&mut self, dst: NmResourceToken, clear_rgba_u32: [u32; 4]) {
         self.explicit_leases.add(dst, ACCESS_WRITE);
         self.ops.push(PlannedOp::BlitClearTexture {
