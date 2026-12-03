@@ -128,7 +128,7 @@ int main(int argc, char **argv) {
         req.metallib_bytes = blob.data();
         req.metallib_size = blob.size();
         req.function_name = fns[i].name;
-        req.flags = NM_AIR_FLAG_ALLOW_FP16 | NM_AIR_FLAG_BINDLESS;
+        req.flags = NM_AIR_FLAG_ALLOW_FP16 | NM_AIR_FLAG_BINDLESS | NM_AIR_FLAG_TIER2_ARGBUF;
         if (fs_desc_set_1 && fns[i].stage == NM_AIR_STAGE_FRAGMENT) {
             req.flags |= NM_AIR_FLAG_FS_DESC_SET_1;
         }
