@@ -42,11 +42,52 @@ const DESKTOP_MAX_RELOCS_PER_IB: u32 = 1_048_576;
 #[cfg(all(target_os = "macos", not(test)))]
 const DESKTOP_MAX_SEGMENTS: u32 = 128;
 
-/// Desktop macOS resident memory quota for `ResourceRegistry` (OPD2404 has 14.3 GiB unified RAM;
-/// tracks driver-owned wired GPU BOs only, excluding host-imported memory, capped at 8 GiB so
-/// AAA titles have generous spike headroom above the 5.5 GiB working-set recommendation without
-/// triggering wired-memory OOM livelock).
+/// Desktop macOS resident memory quota for `ResourceRegistry` (tracks driver-owned wired GPU BOs
+/// only, excluding host-imported memory). Scales dynamically with unified RAM on macOS
+/// (`48%` at <= 10 GiB visible RAM, `55%` above 10 GiB, clamped to `[4 GiB, 8 GiB]`), with an
+/// optional `NATIVE_METAL_MAX_RESIDENT_MIB` override.
+const DESKTOP_MIN_RESIDENT_BYTES: u64 = 4 * 1024 * 1024 * 1024; // 4 GiB
+#[allow(dead_code)]
 const DESKTOP_MAX_RESIDENT_BYTES: u64 = 8 * 1024 * 1024 * 1024; // 8 GiB
+
+fn desktop_resident_quota_bytes() -> u64 {
+    if let Ok(val) = std::env::var("NATIVE_METAL_MAX_RESIDENT_MIB") {
+        if let Ok(mib) = val.trim().parse::<u64>() {
+            if mib >= 512 {
+                return mib.saturating_mul(1024 * 1024);
+            }
+        }
+    }
+    #[cfg(all(target_os = "macos", not(test)))]
+    {
+        unsafe extern "C" {
+            fn sysctlbyname(
+                name: *const core::ffi::c_char,
+                oldp: *mut c_void,
+                oldlenp: *mut usize,
+                newp: *mut c_void,
+                newlen: usize,
+            ) -> i32;
+        }
+        let mut memsize: u64 = 0;
+        let mut len = core::mem::size_of::<u64>();
+        let rc = unsafe {
+            sysctlbyname(
+                c"hw.memsize".as_ptr(),
+                (&mut memsize as *mut u64).cast::<c_void>(),
+                &mut len,
+                core::ptr::null_mut(),
+                0,
+            )
+        };
+        if rc == 0 && memsize > 0 {
+            let pct = if memsize <= 10 * 1024 * 1024 * 1024 { 48 } else { 55 };
+            let scaled = (memsize / 100).saturating_mul(pct);
+            return scaled.clamp(DESKTOP_MIN_RESIDENT_BYTES, DESKTOP_MAX_RESIDENT_BYTES);
+        }
+    }
+    DESKTOP_MIN_RESIDENT_BYTES
+}
 const DESKTOP_MAX_INFLIGHT_BATCHES: usize = 256;
 const DESKTOP_MAX_RECLAIMABLE_POOL_BYTES: u64 = 256 * 1024 * 1024;
 const DESKTOP_MAX_BINDLESS_DESCRIPTORS: u32 = 131_072;
@@ -629,7 +670,7 @@ fn token_from_raw(id: u64, generation: u32, kind: u16, flags: u16) -> NmResource
 
 fn device_create_with_backend(backend: XnuAdrenoBackend<ActiveTransport>) -> *mut NmV2Device {
     let limits = MemoryLimits {
-        max_resident_bytes: DESKTOP_MAX_RESIDENT_BYTES,
+        max_resident_bytes: desktop_resident_quota_bytes(),
         max_inflight_batches: DESKTOP_MAX_INFLIGHT_BATCHES,
         max_reclaimable_pool_bytes: DESKTOP_MAX_RECLAIMABLE_POOL_BYTES,
         max_bindless_descriptors: DESKTOP_MAX_BINDLESS_DESCRIPTORS,
