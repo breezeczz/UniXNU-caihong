@@ -16,11 +16,18 @@ def native_vm_sources(adreno, compile_view):
     context = compile_view(adreno / "NativeAdrenoGpuContext.cpp", {
         "#include \"AdrenoPM4.h\"":
             '#include "AdrenoPM4.h"\n\n'
-            "static constexpr unsigned kPadGpuKernelBufferCount = 5;",
+            "// Slots 0..4: kernel SQE/ring/memptrs/pwrup/scratch. Slot 5: shared 64 KiB read-only\n"
+            "// zero page at VA 0x0..0xFFFF for D3D12/Metal-Shader-Converter null-CBV reads (Apple AGX\n"
+            "// soft-fault parity; null writes and VA >= 0x10000 still trigger SMMU faults).\n"
+            "static constexpr unsigned kPadGpuKernelBufferCount = 6;",
+        "static const uint64_t kIovas[GpuBufferCount]={GpuSqeIova,GpuRingIova,GpuMemptrsIova,GpuPwrupIova,GpuScratchIova,\n"
+        "    GpuPreemptRecordIova,GpuPreemptRecord1Iova,GpuPreemptSmmuIova,GpuPreemptSmmu1Iova,GpuRing1Iova,GpuMemptrs1Iova};":
+            "static const uint64_t kIovas[kPadGpuKernelBufferCount] =\n"
+            "    {GpuSqeIova, GpuRingIova, GpuMemptrsIova, GpuPwrupIova, GpuScratchIova, 0};",
         "static const size_t kBytes[GpuBufferCount]={GpuSqeBytes,GpuRingBytes,GpuPageBytes,GpuPageBytes,GpuPageBytes,\n"
         "    GpuPreemptRecordBytes,GpuPreemptRecordBytes,GpuPageBytes,GpuPageBytes,GpuRingBytes,GpuPageBytes};":
             "static const size_t kBytes[kPadGpuKernelBufferCount] =\n"
-            "    {0x15000, GpuRingBytes, GpuPageBytes, GpuPageBytes, GpuPageBytes};",
+            "    {0x15000, GpuRingBytes, GpuPageBytes, GpuPageBytes, GpuPageBytes, 0x10000};",
         "input_bits_=NativeAdrenoSmmuInputBits(report->id2);":
             "input_bits_ = NativeAdrenoSmmuInputBits(report->id2);\n"
             "        if (input_bits_ > 39) input_bits_ = 39;",
@@ -28,7 +35,11 @@ def native_vm_sources(adreno, compile_view):
             ("unsigned i = 0; !status && i < kPadGpuKernelBufferCount; ++i", 3),
         "if(!status)status=buffers_[i].declareSynchronized();":
             "if (!status) status = buffers_[i].declareSynchronized();\n"
-            "        if (!status && i) status = buffers_[i].makeWriteCombined();",
+            "        if (!status && i > 0 && i < 5) status = buffers_[i].makeWriteCombined();",
+        "status=vm_.map(&buffers_[i],0,kIovas[i],i?3u:5u,0,2,&handles_[i]);":
+            "status = vm_.map(&buffers_[i], 0, kIovas[i], i == 0 ? 5u : (i == 5 ? 1u : 3u), 0, 2, &handles_[i]);",
+        "status=p->vm_.map(&buffers_[i],0,kIovas[i],i?3u:5u,0,2,&p->handles_[i]);":
+            "status = p->vm_.map(&buffers_[i], 0, kIovas[i], i == 0 ? 5u : (i == 5 ? 1u : 3u), 0, 2, &p->handles_[i]);",
         "        report->image=p->readback;":
             "        report->image = p->readback;\n"
             "        if (!status) {\n"

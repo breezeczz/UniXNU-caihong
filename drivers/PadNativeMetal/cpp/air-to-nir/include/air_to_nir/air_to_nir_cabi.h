@@ -25,6 +25,7 @@ typedef enum NmAirShaderStage {
     NM_AIR_STAGE_FRAGMENT = 1,
     NM_AIR_STAGE_COMPUTE  = 2,
     NM_AIR_STAGE_VISIBLE  = 4,
+    NM_AIR_STAGE_EXTERN   = 5,
     NM_AIR_STAGE_UNKNOWN  = 255,
 } NmAirShaderStage;
 

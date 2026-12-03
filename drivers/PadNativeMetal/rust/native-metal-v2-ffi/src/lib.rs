@@ -2457,6 +2457,40 @@ pub extern "C" fn nm_v2_batch_blit_copy_buffer(
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn nm_v2_batch_blit_copy_buffer_before_active_pass(
+    batch: *mut NmV2CommandBatch,
+    src_id: u64,
+    src_gen: u32,
+    src_kind: u16,
+    src_flags: u16,
+    src_offset: u64,
+    dst_id: u64,
+    dst_gen: u32,
+    dst_kind: u16,
+    dst_flags: u16,
+    dst_offset: u64,
+    size_bytes: u64,
+) -> i32 {
+    guard_ffi(|| {
+        if batch.is_null() || src_id == 0 || dst_id == 0 {
+            return NM_V2_ERR_INVALID_ARG;
+        }
+        let b = unsafe { &*batch };
+        let Ok(mut p) = b.plan.lock() else {
+            return NM_V2_ERR_FAULT;
+        };
+        p.blit_copy_buffer_before_active_pass(
+            token_from_raw(src_id, src_gen, src_kind, src_flags),
+            src_offset,
+            token_from_raw(dst_id, dst_gen, dst_kind, dst_flags),
+            dst_offset,
+            size_bytes,
+        );
+        NM_V2_OK
+    })
+}
+
+#[unsafe(no_mangle)]
 pub extern "C" fn nm_v2_batch_blit_copy_texture(
     batch: *mut NmV2CommandBatch,
     src_id: u64,

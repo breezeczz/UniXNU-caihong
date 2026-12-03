@@ -491,22 +491,7 @@ bool has_illegal_8bit_or_unaligned_ssbo(const nir_shader *nir, std::string &deta
 // or `ACCESS_NON_UNIFORM` is set in NIR. Without it, Adreno A7xx executes `.uniform.base2`
 // fetches using a single lane's descriptor index (including stale GPR contents from inactive lanes
 // inside divergent control flow), causing out-of-bounds descriptor table reads / SMMU faults.
-bool is_const_bindless_handle(nir_def *def) {
-    if (!def) return false;
-    nir_instr *parent = nir_def_instr(def);
-    if (!parent || parent->type != nir_instr_type_intrinsic) return false;
-    nir_intrinsic_instr *bi = nir_instr_as_intrinsic(parent);
-    if (bi->intrinsic != nir_intrinsic_bindless_resource_ir3) return false;
-    return nir_src_is_const(bi->src[0]);
-}
-
 void mark_nonuniform_bindless_accesses(nir_shader *nir) {
-    // TEMP-FAULT-DIAG: env-gated A/B toggle to force .nonuniform on ALL dynamic bindless handles
-    // (including uniform handles executed inside divergent control flow / predicated blocks).
-    static const bool sForceAllDynamic = []() -> bool {
-        const char *e = std::getenv("NM_FORCE_NONUNIFORM_BINDLESS");
-        return (e && e[0] == '1');
-    }();
     for (int iter = 0; iter < 4; ++iter) {
         nir_divergence_analysis(nir);
         bool changed = false;
@@ -518,11 +503,7 @@ void mark_nonuniform_bindless_accesses(nir_shader *nir) {
                         nir_tex_instr *tex = nir_instr_as_tex(instr);
                         for (unsigned i = 0; i < tex->num_srcs; ++i) {
                             const nir_tex_src &s = tex->src[i];
-                            if (!s.src.ssa) continue;
-                            const bool mark =
-                                s.src.ssa->divergent ||
-                                (sForceAllDynamic && !is_const_bindless_handle(s.src.ssa));
-                            if (!mark) continue;
+                            if (!s.src.ssa || !s.src.ssa->divergent) continue;
                             if ((s.src_type == nir_tex_src_texture_handle ||
                                  s.src_type == nir_tex_src_texture_2_handle ||
                                  s.src_type == nir_tex_src_texture_offset) &&
@@ -569,9 +550,7 @@ void mark_nonuniform_bindless_accesses(nir_shader *nir) {
                                 break;
                         }
                         if (rsrc_src >= 0 && intr->src[rsrc_src].ssa &&
-                            (intr->src[rsrc_src].ssa->divergent ||
-                             (sForceAllDynamic &&
-                              !is_const_bindless_handle(intr->src[rsrc_src].ssa)))) {
+                            intr->src[rsrc_src].ssa->divergent) {
                             nir_intrinsic_set_access(
                                 intr,
                                 static_cast<enum gl_access_qualifier>(acc | ACCESS_NON_UNIFORM));
