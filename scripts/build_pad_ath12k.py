@@ -129,6 +129,45 @@ board_mac = output / "opd2404" / mac_path.name
 board_mac.write_text(
     mac_source.replace(old_mac_5g_head, new_mac_5g_head, 1).replace(old_mac_5g_dup, "", 1)
 )
+
+# OPD2404 / WCN7850 peer_id == 0 datapath fix:
+# WCN7850 firmware legitimately assigns peer_id 0 via HTT_T2H_MSG_TYPE_PEER_MAP2
+# (especially on reconnects after peer delete/recreate). ath12k_dp_link_peer_assign()
+# installs peer_id 0 at dp_hw->dp_peers[0], but ath12k_dp_peer_find_by_peerid()
+# rejected !peer_id, causing RX decryption/802.3 delivery (DHCP/ARP/data), TX rate
+# updates, and TX completion lookups to fail ("dp_tx: failed to find the peer with
+# peer_id 0") while unencrypted EAPOL still passed on slow path -> Wi-Fi "!" wedge.
+dp_peer_path = Path("out/ath12k-src/dp_peer.c")
+dp_peer_source = (module / dp_peer_path).read_text()
+old_dp_peer_find = """\tif (!peer_id || peer_id >= ATH12K_DP_PEER_ID_INVALID)
+\t\treturn NULL;
+
+\tindex = ath12k_dp_peer_get_peerid_index(dp, peer_id);
+
+\treturn rcu_dereference(dp_pdev->dp_hw->dp_peers[index]);"""
+new_dp_peer_find = """\tif (peer_id >= ATH12K_DP_PEER_ID_INVALID)
+\t\treturn NULL;
+
+\tindex = ath12k_dp_peer_get_peerid_index(dp, peer_id);
+\tif (index >= MAX_DP_PEER_LIST_SIZE)
+\t\treturn NULL;
+
+\treturn rcu_dereference(dp_pdev->dp_hw->dp_peers[index]);"""
+if dp_peer_source.count(old_dp_peer_find) != 1:
+    raise SystemExit("Review ath12k dp_peer.c peer_id == 0 lookup check")
+board_dp_peer = output / "opd2404" / dp_peer_path.name
+board_dp_peer.write_text(dp_peer_source.replace(old_dp_peer_find, new_dp_peer_find, 1))
+
+dp_rx_path = Path("out/ath12k-src/dp_rx.c")
+dp_rx_source = (module / dp_rx_path).read_text()
+old_dp_rx_find = """\tif (rxcb->peer_id)
+\t\tpeer = ath12k_dp_link_peer_find_by_peerid(dp_pdev, rxcb->peer_id);"""
+new_dp_rx_find = """\tif (rxcb->peer_id < ATH12K_DP_PEER_ID_INVALID)
+\t\tpeer = ath12k_dp_link_peer_find_by_peerid(dp_pdev, rxcb->peer_id);"""
+if dp_rx_source.count(old_dp_rx_find) != 1:
+    raise SystemExit("Review ath12k dp_rx.c peer_id == 0 lookup check")
+board_dp_rx = output / "opd2404" / dp_rx_path.name
+board_dp_rx.write_text(dp_rx_source.replace(old_dp_rx_find, new_dp_rx_find, 1))
 source = recipe.read_text()
 replacements = {
     "subprocess.run(['xcrun', '-f', 'clang'], check=True, capture_output=True, text=True).stdout.strip()": repr(str(compiler)),
@@ -148,6 +187,10 @@ overrides = (
     f"        src = Path({str(board_reg)!r})\n"
     f"    elif src == module / {mac_path.as_posix()!r}:\n"
     f"        src = Path({str(board_mac)!r})\n"
+    f"    elif src == module / {dp_peer_path.as_posix()!r}:\n"
+    f"        src = Path({str(board_dp_peer)!r})\n"
+    f"    elif src == module / {dp_rx_path.as_posix()!r}:\n"
+    f"        src = Path({str(board_dp_rx)!r})\n"
 )
 source = source.replace(job, overrides + job)
 os.environ.update(UNIXNU_XNU_ARCH="arm64e", UNIXNU_IOS_VERSION="27.0", UNIXNU_TOOLCHAIN=str(prefix))
