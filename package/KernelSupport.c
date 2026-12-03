@@ -446,7 +446,7 @@ static int
 pad_ufs_stats SYSCTL_HANDLER_ARGS
 {
     if (!opd2404_ufs_report) return ENODEV;
-    char buf[768];
+    char buf[1024];
     unsigned len = opd2404_ufs_report(buf, sizeof(buf));
     return SYSCTL_OUT(req, buf, len + 1);
 }

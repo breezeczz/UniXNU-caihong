@@ -99,11 +99,11 @@ static bool padBuildBufferPrds (IOMemoryDescriptor *buffer, uint64_t offset, uin
   return true;
 }
 
-static bool padSlotTryTake (UfsSlot *out)
+static bool padSlotTryTake (UfsSlot *out, uint32_t busyCap)
 {
   if (gHostPanic || !gSlotLock) return false;
   IOLockLock (gSlotLock);
-  if (!gSlotFree) {
+  if (!gSlotFree || gSlotsBusy >= busyCap) {
     IOLockUnlock (gSlotLock);
     return false;
   }
@@ -114,6 +114,11 @@ static bool padSlotTryTake (UfsSlot *out)
   *out = ufsSlot (index);
   return true;
 }
+
+// Generous SCSI timeouts matching Linux ufshcd flash-GC headroom (prevents
+// false transport poison during high-temperature UFS 4.0 NAND GC / SLC flush).
+static constexpr uint32_t kPadReadTimeoutUs = 10000000U;
+static constexpr uint32_t kPadWriteTimeoutUs = 15000000U;
 
 static int padDataDirectIoSingle (IOMemoryDescriptor *buffer, uint64_t offset, uint64_t rel, uint32_t blocks, bool write)
 {
@@ -154,7 +159,7 @@ static int padDataDirectIoSingle (IOMemoryDescriptor *buffer, uint64_t offset, u
   IOReturn status;
   for (unsigned attempt = 0;; ++attempt) {
     status = hostScsiDir (slot, 0, cdb, 10, write ? 1U : 2U, static_cast<uint32_t> (totalBytes),
-                          write ? 2000000U : 1000000U, &scsi, prd, count, kUfsExternalCache);
+                          write ? kPadWriteTimeoutUs : kPadReadTimeoutUs, &scsi, prd, count, kUfsExternalCache);
     if (!hostRetryable (status, scsi, attempt)) break;
   }
   if (!write && status == kIOReturnSuccess) {
@@ -203,11 +208,14 @@ static int padDataDirectIo (IOMemoryDescriptor *buffer, uint64_t offset, uint64_
   PipeCmd cmds[kMaxPipe];
 
   // Acquire slot 0 (blocking) and up to wanted-1 extra slots (non-blocking -> zero deadlock risk).
+  // Cap pipelining depth (16 for reads, 12 for writes) so heavy APFS write bursts cannot fill
+  // all 32 slots and starve system reads or amplify NAND GC tail latency.
+  const uint32_t pipeBusyCap = write ? 12U : 16U;
   cmds[0].slot = hostSlotTake (&cmds[0].pooled);
   cmds[0].issued = false;
   unsigned acquired = 1;
   for (unsigned i = 1; i < wanted; ++i) {
-    if (padSlotTryTake (&cmds[i].slot)) {
+    if (padSlotTryTake (&cmds[i].slot, pipeBusyCap)) {
       cmds[i].pooled = true;
       cmds[i].issued = false;
       ++acquired;
@@ -268,7 +276,7 @@ static int padDataDirectIo (IOMemoryDescriptor *buffer, uint64_t offset, uint64_
                         0, uint8_t (cmds[i].blocks >> 8), uint8_t (cmds[i].blocks), 0 };
     uint32_t scsi = 0;
     IOReturn st = hostScsiIssue (cmds[i].slot, 0, cdb, 10, write ? 1U : 2U, cmds[i].bytes,
-                                 write ? 2000000U : 1000000U, &cmds[i].deadline, &scsi,
+                                 write ? kPadWriteTimeoutUs : kPadReadTimeoutUs, &cmds[i].deadline, &scsi,
                                  prd, cmds[i].prdCount, kUfsExternalCache);
     if (st == kIOReturnSuccess) {
       cmds[i].issued = true;
@@ -293,7 +301,7 @@ static int padDataDirectIo (IOMemoryDescriptor *buffer, uint64_t offset, uint64_
                           0, uint8_t (cmds[i].blocks >> 8), uint8_t (cmds[i].blocks), 0 };
       for (unsigned attempt = 0; hostRetryable (st, scsi, attempt); ++attempt) {
         st = hostScsiDir (cmds[i].slot, 0, cdb, 10, write ? 1U : 2U, cmds[i].bytes,
-                          write ? 2000000U : 1000000U, &scsi,
+                          write ? kPadWriteTimeoutUs : kPadReadTimeoutUs, &scsi,
                           prd, cmds[i].prdCount, kUfsExternalCache);
       }
     }
@@ -387,17 +395,33 @@ extern "C" unsigned opd2404_ufs_report (char *out, size_t size)
   (void) native_ufs_dme_get (0x1560, 0, &txLanes);
   char stats[512] = {};
   native_ufs_stats_text (stats, sizeof (stats));
-  const int n = snprintf (out, size,
-                          "OPD2404 UFS: slots=%u(peak=%u,waits=%llu) list=%u zerocopy=%d coherent=%d(probed=%d) "
-                          "pipe=%llu/%llu link=G%u/%u L%u/%u\n  %s",
-                          slots, peak, static_cast<unsigned long long> (waits),
-                          static_cast<unsigned> (native_ufs_list_mode),
-                          __atomic_load_n (&opd2404_ufs_zerocopy_enable, __ATOMIC_ACQUIRE),
-                          __atomic_load_n (&opd2404_ufs_coherent_enable, __ATOMIC_ACQUIRE),
-                          __atomic_load_n (&opd2404_ufs_coherent_probed, __ATOMIC_ACQUIRE),
-                          static_cast<unsigned long long> (__atomic_load_n (&opd2404_ufs_pipe_waves, __ATOMIC_RELAXED)),
-                          static_cast<unsigned long long> (__atomic_load_n (&opd2404_ufs_pipe_cmds, __ATOMIC_RELAXED)),
-                          rxGear, txGear, rxLanes, txLanes, stats);
+  uint64_t maxNs = 0;
+  absolutetime_to_nanoseconds (__atomic_load_n (&native_ufs_store_max_ticks, __ATOMIC_RELAXED), &maxNs);
+  int n = snprintf (out, size,
+                    "OPD2404 UFS: slots=%u(peak=%u,waits=%llu) list=%u zerocopy=%d coherent=%d(probed=%d) "
+                    "pipe=%llu/%llu max_ms=%llu link=G%u/%u L%u/%u\n  %s",
+                    slots, peak, static_cast<unsigned long long> (waits),
+                    static_cast<unsigned> (native_ufs_list_mode),
+                    __atomic_load_n (&opd2404_ufs_zerocopy_enable, __ATOMIC_ACQUIRE),
+                    __atomic_load_n (&opd2404_ufs_coherent_enable, __ATOMIC_ACQUIRE),
+                    __atomic_load_n (&opd2404_ufs_coherent_probed, __ATOMIC_ACQUIRE),
+                    static_cast<unsigned long long> (__atomic_load_n (&opd2404_ufs_pipe_waves, __ATOMIC_RELAXED)),
+                    static_cast<unsigned long long> (__atomic_load_n (&opd2404_ufs_pipe_cmds, __ATOMIC_RELAXED)),
+                    static_cast<unsigned long long> (maxNs / 1000000ULL),
+                    rxGear, txGear, rxLanes, txLanes, stats);
+  if (n > 0 && static_cast<size_t> (n) < size && __atomic_load_n (&gPadPoisonCaptured, __ATOMIC_ACQUIRE) == 2U) {
+    const int extra = snprintf (out + n, size - static_cast<size_t> (n),
+                                "\n  poison_snap: rc=%x ocs=%u op=%x lba=%llu proto=%u scsi=%x sense=%x "
+                                "is=%x hcs=%x db=%x uic=%x/%x/%x/%x/%x fsr=%x far=%llx",
+                                gPadPoisonSnap.result, gPadPoisonSnap.ocs, gPadPoisonSnap.opcode,
+                                static_cast<unsigned long long> (gPadPoisonSnap.lba),
+                                gPadPoisonSnap.protocol, gPadPoisonSnap.scsi, gPadPoisonSnap.sense,
+                                gPadPoisonSnap.interrupt, gPadPoisonSnap.hcs, gPadPoisonSnap.doorbell,
+                                gPadPoisonSnap.uic[0], gPadPoisonSnap.uic[1], gPadPoisonSnap.uic[2],
+                                gPadPoisonSnap.uic[3], gPadPoisonSnap.uic[4],
+                                gPadPoisonSnap.fsr, static_cast<unsigned long long> (gPadPoisonSnap.far));
+    if (extra > 0) n += extra;
+  }
   return n > 0 ? static_cast<unsigned> (n < static_cast<int> (size) ? n : static_cast<int> (size - 1)) : 0;
 }
 
