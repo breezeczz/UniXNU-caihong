@@ -731,8 +731,8 @@ static void padCopyBootMessages(PadBootTraceSample *sample, uint64_t elapsedMs)
         const auto &w = padWifiPower;
         size_t room = sizeof(sample->text) - sample->textBytes;
         int n = snprintf(sample->text + sample->textBytes, room,
-            "OPD2404 WiFi power: step=%u rails=%u gdsc=%08x,%08x clocks=%x phy=%x root=%08x ltssm=%x ep=%08x bar=%08x mhi=%08x bhi=%x ee=%x bank=%u slot=%u sid=%08x,%08x,%08x\n",
-            w.step, w.rails, w.core, w.domain, w.clocks, w.phy, w.root, w.ltssm, w.endpoint, w.bar, w.version, w.bhi, w.ee, w.bank, w.slot, w.sidRoot, w.sidRadio, w.sidConfig);
+            "OPD2404 WiFi power: attempts=%u step=%u rails=%u gdsc=%08x,%08x clocks=%x phy=%x root=%08x ltssm=%x ep=%08x bar=%08x mhi=%08x bhi=%x ee=%x bank=%u slot=%u sid=%08x,%08x,%08x\n",
+            w.attempts, w.step, w.rails, w.core, w.domain, w.clocks, w.phy, w.root, w.ltssm, w.endpoint, w.bar, w.version, w.bhi, w.ee, w.bank, w.slot, w.sidRoot, w.sidRadio, w.sidConfig);
         if (n > 0 && static_cast<size_t>(n) < room) sample->textBytes += n;
     }
 #if defined(XNU_PAD_WIFI_STACK)
@@ -1673,7 +1673,7 @@ extern "C" void native_ufs_pad_start_boot_trace(void)
     else
         IOFree(sample, sizeof(*sample));
     opd2404_start_watchdog_service();
-    if ((wifi >= 2 && wifi <= 4) && padWifiPcie.stage == 1 &&
+    if ((wifi >= 2 && wifi <= 4) && padWifiPcie.stage >= 1 &&
         kernel_thread_start(padWifiPowerThread, nullptr, &thread) == KERN_SUCCESS) thread_deallocate(thread);
     opd2404_touch_start();
 #ifdef XNU_PAD_IRIS33

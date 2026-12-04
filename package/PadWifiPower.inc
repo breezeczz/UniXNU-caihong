@@ -7,7 +7,7 @@ struct PadWifiPhyWord { uint32_t offset, value, delay; };
 #include "PadWifiProfile.inc"
 
 struct PadWifiPower {
-    unsigned step, rails, phy, ltssm, root;
+    unsigned attempts, step, rails, phy, ltssm, root;
     uint32_t core, domain, clocks, endpoint, bar, version, bhi, ee, bank, slot;
     uint32_t sidRoot, sidRadio, sidConfig;
 };
@@ -122,11 +122,21 @@ static void padWifiEnumerate(uintptr_t root, uintptr_t parf, PadWifiPower &s)
     write32(root, 0x18, (read32(root, 0x18) & 0xff000000) | 0x00010100);
     if (!padWifiOutbound(a, 0, config, 0x100000, 0x01000000, 4)) return;
     s.step = 10;
-    s.endpoint = read32(c, 0);
+    // Wait up to 200 ms for endpoint config space (CRS after link training).
+    for (unsigned i = 0; i < 40; ++i) {
+        s.endpoint = read32(c, 0);
+        if (s.endpoint == 0x110717cb) break;
+        IOSleep(5);
+    }
     if (s.endpoint != 0x110717cb) return;
-    const uint32_t command = read32(c, 4) & 0xffff;
+    uint32_t command = read32(c, 4) & 0xffff;
+    if (command & 4) {
+        write32(c, 4, command & ~7u);
+        __asm__ volatile("dsb sy" ::: "memory");
+        command = read32(c, 4) & 0xffff;
+    }
     const uint32_t origBar = read32(c, 0x10);
-    if (command & 4 || origBar & 1 || ((origBar >> 1) & 3) == 1) return;
+    if ((command & 4) || (origBar & 1) || ((origBar >> 1) & 3) == 1) return;
     write32(c, 4, command & ~3u);
     write32(c, 0x10, UINT32_MAX);
     const uint32_t mask = read32(c, 0x10);
@@ -149,37 +159,49 @@ static void padWifiEnumerate(uintptr_t root, uintptr_t parf, PadWifiPower &s)
     if (!registers) return;
     s.step = 12;
     const auto m = registers->getVirtualAddress();
-    s.version = read32(m, 8);
-    s.bhi = read32(m, 0x28);
-    if (!s.bhi || (s.bhi & 3) || s.bhi > 0x20000 - 0x40) return;
-    // Boot ROM exposes BHI before the running firmware initializes MHIVER.
-    s.ee = read32(m, s.bhi + 0x28);
-    if (s.ee >= 8) return;
+    // Boot ROM exposes BHI before running firmware initializes MHIVER; wait up
+    // to 500 ms for BHI_OFFSET and a valid Boot ROM EE (< 8) after reset.
+    bool bhiReady = false;
+    for (unsigned i = 0; i < 100; ++i) {
+        s.version = read32(m, 8);
+        s.bhi = read32(m, 0x28);
+        if (s.bhi && !(s.bhi & 3) && s.bhi <= 0x20000 - 0x40) {
+            s.ee = read32(m, s.bhi + 0x28);
+            if (s.ee < 8) { bhiReady = true; break; }
+        } else {
+            s.ee = UINT32_MAX;
+        }
+        IOSleep(5);
+    }
+    if (!bhiReady) return;
     s.step = 13;
     unsigned mode = 0;
     if (PE_get_default("opd2404-wifi-pcie", &mode, sizeof(mode)) && mode >= 3)
         padWifiDmaDomain(s, c, parf);
 }
 
-static void padWifiTrain(PadWifiPower &s)
+static void padWifiTrain(PadWifiPower &s, bool isRetry)
 {
     s.step = 3;
+    s.clocks = 0; s.phy = 0; s.ltssm = 0; s.root = 0;
+    s.endpoint = 0; s.bar = 0; s.version = 0; s.bhi = 0; s.ee = 0;
+    s.sidRoot = 0; s.sidRadio = 0; s.sidConfig = 0;
     auto gpio = padMapA750Mmio(0x0f110000, 0x1000, true);
     auto pins = padMapA750Mmio(0x0f15e000, 0x3000, true);
     auto gcc = padMapA750Mmio(0x00100000, 0x70000, true);
     auto ref = padMapA750Mmio(0x01ff1000, 0x1000, true);
     if (!gpio || !pins || !gcc || !ref) return;
     const auto w = gpio->getVirtualAddress(), p = pins->getVirtualAddress(), g = gcc->getVirtualAddress();
-    // Keep PERST# asserted while enabling the radio, and leave BT_EN alone.
+    // Keep PERST# asserted while discharging and enabling the radio; leave BT_EN alone.
     padWifiBits(p, 4, 2, 0);
     padWifiBits(p, 0, 0x3ff, 0x201);
     padWifiBits(p, 0x1000, 0x3ff, 7);  // GPIO95 is PCIe0 CLKREQ_N function 1.
     padWifiBits(p, 0x2000, 0x3ff, 3);
     padWifiBits(w, 4, 2, 0);
     padWifiBits(w, 0, 0x3ff, (1u << 9) | (7u << 6) | 3);
-    IOSleep(20);
+    IOSleep(isRetry ? 100 : 60);
     padWifiBits(w, 4, 2, 2);
-    IOSleep(60);
+    IOSleep(isRetry ? 100 : 80);
     s.step = 4;
     padWifiBits(g, 0x5214c, 9, 0);
     padWifiBits(g, 0x6b004, 1, 0);
@@ -213,6 +235,7 @@ static void padWifiTrain(PadWifiPower &s)
     auto dbi = padMapA750Mmio(0x60000000, 0x1000, true);
     if (!parf || !phy || !dbi) return;
     const auto f = parf->getVirtualAddress(), q = phy->getVirtualAddress(), d = dbi->getVirtualAddress();
+    padWifiBits(f, 0x1b0, 1u << 8, 0);
     write32(f, 0x1000, 4); padWifiBits(f, 0x40, 1, 0);
     write32(f, 0x350, 0); write32(f, 0, 0x365e);
     padWifiBits(f, 0x174, 1u << 4, 1u << 4);
@@ -231,7 +254,7 @@ static void padWifiTrain(PadWifiPower &s)
     s.root = read32(d, 0);
     if ((s.root & 0xffff) != 0x17cb) return;
     padWifiBits(p, 4, 2, 2);
-    IOSleep(10);
+    IOSleep(20);
     padWifiBits(f, 0x1b0, 1u << 8, 1u << 8);
     s.step = 8;
     for (unsigned i = 0; i < 1000; ++i) {
@@ -240,6 +263,33 @@ static void padWifiTrain(PadWifiPower &s)
         IOSleep(1);
     }
     if (s.step == 9) padWifiEnumerate(d, f, s);
+}
+
+extern "C" unsigned opd2404_wifi_power_report(char *text, size_t room)
+{
+    if (!text || !room) return 0;
+    unsigned used = padReportWifiPcie(text, room);
+    const unsigned ready = __atomic_load_n(&padWifiPowerReady, __ATOMIC_ACQUIRE);
+    const PadWifiPower w = padWifiPower;
+    const int n = snprintf(text + used, room - used,
+        "OPD2404 WiFi power: ready=%u attempts=%u step=%u rails=%u gdsc=%08x,%08x clocks=%x phy=%x root=%08x ltssm=%x ep=%08x bar=%08x mhi=%08x bhi=%x ee=%x bank=%u slot=%u sid=%08x,%08x,%08x\n",
+        ready, w.attempts, w.step, w.rails, w.core, w.domain, w.clocks, w.phy, w.root, w.ltssm,
+        w.endpoint, w.bar, w.version, w.bhi, w.ee, w.bank, w.slot, w.sidRoot, w.sidRadio, w.sidConfig);
+    if (n > 0 && static_cast<size_t>(n) < room - used) used += static_cast<unsigned>(n);
+    return used;
+}
+
+extern "C" bool opd2404_wifi_retrain_pci(void)
+{
+    PadWifiPower state = padWifiPower;
+    ++state.attempts;
+    padWifiTrain(state, true);
+    padWifiPower = state;
+    __atomic_store_n(&padWifiPowerReady, 1u, __ATOMIC_RELEASE);
+    IOLog("OPD2404 WiFi retrain: attempts=%u step=%u ltssm=%x ep=%08x bar=%08x bhi=%x ee=%x bank=%u slot=%u\n",
+          state.attempts, state.step, state.ltssm, state.endpoint, state.bar, state.bhi, state.ee,
+          state.bank, state.slot);
+    return state.step == 18;
 }
 
 static void padWifiPowerThread(void *, wait_result_t)
@@ -253,10 +303,27 @@ static void padWifiPowerThread(void *, wait_result_t)
         for (unsigned i = 0; i < 500 && !__atomic_load_n(&padA750CxReady, __ATOMIC_ACQUIRE); ++i) IOSleep(2);
     }
     state.step = 1;
-    const bool railsReady = padWifiVotes(state);
-    if (railsReady) padWifiTrain(state);
+    bool railsReady = false;
+    for (unsigned v = 0; v < 3; ++v) {
+        state.rails = 0;
+        if (padWifiVotes(state)) { railsReady = true; break; }
+        IOSleep(10);
+    }
+    if (railsReady) {
+        for (unsigned attempt = 1; attempt <= 3; ++attempt) {
+            state.attempts = attempt;
+            padWifiTrain(state, attempt > 1);
+            if (state.step == 18) break;
+            IOLog("OPD2404 WiFi power: attempt %u failed at step=%u clocks=%x phy=%x ltssm=%x ep=%08x bhi=%x ee=%x%s\n",
+                  attempt, state.step, state.clocks, state.phy, state.ltssm, state.endpoint, state.bhi, state.ee,
+                  attempt < 3 ? ", retrying" : "");
+        }
+    }
     padWifiPower = state;
     __atomic_store_n(&padWifiPowerReady, 1u, __ATOMIC_RELEASE);
+    IOLog("OPD2404 WiFi power: rails=%u attempts=%u step=%u gdsc=%08x,%08x clocks=%x phy=%x ltssm=%x ep=%08x bar=%08x bhi=%x ee=%x bank=%u slot=%u\n",
+          state.rails, state.attempts, state.step, state.core, state.domain, state.clocks, state.phy,
+          state.ltssm, state.endpoint, state.bar, state.bhi, state.ee, state.bank, state.slot);
 #if defined(XNU_PAD_WIFI_STACK)
     unsigned mode = 0;
     if (railsReady && PE_get_default("opd2404-wifi-pcie", &mode, sizeof(mode)) && mode == 4) {

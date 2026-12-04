@@ -23,62 +23,92 @@ static bool padWifiDmaDomain(PadWifiPower &s, uintptr_t cfg, uintptr_t parf)
         __asm__ volatile("dsb sy" ::: "memory");
     };
     s.step = 14;
-    const UfsSmmuPlan plan = planUfsSmmu(0x1401, padWifiIova, padWifiArenaSize, read);
-    s.bank = plan.bank; s.slot = plan.slot;
-    if (plan.error || plan.bank == 4 || smmu + (plan.pages + plan.bank) * 4096 == gHost.cb) return false;
-
-    const IOOptionBits options = static_cast<IOOptionBits>(kIODirectionInOut) |
-                                 static_cast<IOOptionBits>(kIOMemoryMapperNone);
-    OSSharedPtr<IOBufferMemoryDescriptor> tables(IOBufferMemoryDescriptor::inTaskWithOptions(
-        kernel_task, options, tableBytes, 16384), OSNoRetain);
-    OSSharedPtr<IOBufferMemoryDescriptor> arena(IOBufferMemoryDescriptor::inTaskWithOptions(
-        kernel_task, options | kIOMapWriteCombineCache, padWifiArenaSize, 16384), OSNoRetain);
-    s.step = 15;
-    if (!tables || !arena || !tables->getBytesNoCopy() || !arena->getBytesNoCopy()) return false;
-    auto pa = [](IOBufferMemoryDescriptor *memory, unsigned offset, IOByteCount &length) {
-        return memory->getPhysicalSegment(offset, &length, kIOMemoryMapperNone);
-    };
-    auto *words = static_cast<uint64_t *>(tables->getBytesNoCopy());
-    bzero(words, tableBytes);
-    uint64_t root = 0;
-    for (unsigned i = 0; i < 2 + leaves; ++i) {
-        IOByteCount length = 0;
-        uint64_t phys = pa(tables.get(), i * 4096, length);
-        if (!phys || phys >= 1ull << 36 || (phys & 4095) || length < 4096) return false;
-        if (!i) root = phys;
-        else if (i == 1) words[padWifiIova >> 30] = phys | 3;
-        else words[512 + ((padWifiIova >> 21) & 511) + i - 2] = phys | 3;
-    }
-    for (unsigned at = 0; at < padWifiArenaSize;) {
-        IOByteCount length = 0;
-        uint64_t phys = pa(arena.get(), at, length);
-        if (!phys || phys >= 1ull << 36 || (phys & 4095) || !length || (length & 4095) ||
-            length > padWifiArenaSize - at || length > (1ull << 36) - phys) return false;
-        for (unsigned j = 0; j < length; j += 4096) {
-            words[1024 + ((at + j) >> 12)] = (phys + j) | (3ull << 53) | (1u << 10) | (1u << 6) | 3;
+    if (gExtraCb && gExtraSmmu == smmu && native_ufs_extra_va && native_ufs_extra_bytes == padWifiArenaSize) {
+        // Reuse the retained 128 MiB DMA arena and SMMU context bank across
+        // PCIe retrain retries. GCC PCIe0 reset clears PARF, so reprogram its
+        // BDF-to-SID hash table below after flushing the context bank.
+        const uintptr_t cb = gExtraCb;
+        s.bank = gExtraBank;
+        s.slot = native_ufs_extra_stream & 0xffffu;
+        const uint32_t staleFsr = read32(cb, 0x58);
+        if (staleFsr & kDpuFaults) {
+            write32(cb, 0x58, staleFsr);
+            __asm__ volatile("dsb sy" ::: "memory");
         }
-        at += length;
+        bzero(native_ufs_extra_va, padWifiArenaSize);
+        if (!dpuTlbFlush(cb)) return false;
+        write32(cb, 0, 0x61);
+        __asm__ volatile("dsb sy\n\tisb" ::: "memory");
+        if ((read32(cb, 0) & 0x61) != 0x61 || (read32(cb, 0x58) & kDpuFaults)) return false;
+        s.step = 17;
+    } else {
+        const UfsSmmuPlan plan = planUfsSmmu(0x1401, padWifiIova, padWifiArenaSize, read);
+        s.bank = plan.bank; s.slot = plan.slot;
+        if (plan.error || plan.bank == 4 || smmu + (plan.pages + plan.bank) * 4096 == gHost.cb) return false;
+
+        const IOOptionBits options = static_cast<IOOptionBits>(kIODirectionInOut) |
+                                     static_cast<IOOptionBits>(kIOMemoryMapperNone);
+        OSSharedPtr<IOBufferMemoryDescriptor> tables(IOBufferMemoryDescriptor::inTaskWithOptions(
+            kernel_task, options, tableBytes, 16384), OSNoRetain);
+        OSSharedPtr<IOBufferMemoryDescriptor> arena(IOBufferMemoryDescriptor::inTaskWithOptions(
+            kernel_task, options | kIOMapWriteCombineCache, padWifiArenaSize, 16384), OSNoRetain);
+        s.step = 15;
+        if (!tables || !arena || !tables->getBytesNoCopy() || !arena->getBytesNoCopy()) return false;
+        auto pa = [](IOBufferMemoryDescriptor *memory, unsigned offset, IOByteCount &length) {
+            return memory->getPhysicalSegment(offset, &length, kIOMemoryMapperNone);
+        };
+        auto *words = static_cast<uint64_t *>(tables->getBytesNoCopy());
+        bzero(words, tableBytes);
+        uint64_t root = 0;
+        for (unsigned i = 0; i < 2 + leaves; ++i) {
+            IOByteCount length = 0;
+            uint64_t phys = pa(tables.get(), i * 4096, length);
+            if (!phys || phys >= 1ull << 36 || (phys & 4095) || length < 4096) return false;
+            if (!i) root = phys;
+            else if (i == 1) words[padWifiIova >> 30] = phys | 3;
+            else words[512 + ((padWifiIova >> 21) & 511) + i - 2] = phys | 3;
+        }
+        for (unsigned at = 0; at < padWifiArenaSize;) {
+            IOByteCount length = 0;
+            uint64_t phys = pa(arena.get(), at, length);
+            if (!phys || phys >= 1ull << 36 || (phys & 4095) || !length || (length & 4095) ||
+                length > padWifiArenaSize - at || length > (1ull << 36) - phys) return false;
+            for (unsigned j = 0; j < length; j += 4096) {
+                words[1024 + ((at + j) >> 12)] = (phys + j) | (3ull << 53) | (1u << 10) | (1u << 6) | 3;
+            }
+            at += length;
+        }
+        bzero(arena->getBytesNoCopy(), padWifiArenaSize);
+        dpuClean(words, tableBytes);
+        s.step = 16;
+        if (configureUfsSmmu(plan, 0x1401, read, write)) return false;
+        const uintptr_t cb = smmu + (plan.pages + plan.bank) * 4096;
+        const uint32_t ps = (read(0x28) >> 4) & 15;
+        const uint32_t staleFsr = read32(cb, 0x58);
+        if (staleFsr & kDpuFaults) {
+            write32(cb, 0x58, staleFsr);
+            __asm__ volatile("dsb sy" ::: "memory");
+        }
+        if (ps > 5 || (read32(cb, 0x58) & kDpuFaults)) return false;
+        write32(cb, 0x10, ps | (7u << 15));
+        write32(cb, 0x20, uint32_t(root)); write32(cb, 0x24, uint32_t(root >> 32));
+        write32(cb, 0x30, 32u | (1u << 23)); write32(cb, 0x38, 0x44);
+        __asm__ volatile("dsb sy" ::: "memory");
+        if (read32(cb, 0x20) != uint32_t(root) || read32(cb, 0x24) != uint32_t(root >> 32) ||
+            read32(cb, 0x30) != (32u | (1u << 23)) || !dpuTlbFlush(cb)) return false;
+        // A context may retain its table root once enabled. Keep both allocations
+        // for this boot even if a later readback refuses to start the endpoint.
+        tables->retain(); arena->retain();
+        write32(cb, 0, 0x61);
+        __asm__ volatile("dsb sy\n\tisb" ::: "memory");
+        if ((read32(cb, 0) & 0x61) != 0x61 || read32(cb, 0x58) & kDpuFaults) return false;
+        gExtraSmmu = smmu; gExtraCb = cb; gExtraBank = plan.bank;
+        native_ufs_extra_va = static_cast<uint8_t *>(arena->getBytesNoCopy());
+        native_ufs_extra_iova = padWifiIova; native_ufs_extra_bytes = padWifiArenaSize;
+        native_ufs_extra_uncached = 1;
+        native_ufs_extra_stream = 0x80000000u | plan.slot | (plan.bank << 16);
+        s.step = 17;
     }
-    bzero(arena->getBytesNoCopy(), padWifiArenaSize);
-    dpuClean(words, tableBytes);
-    s.step = 16;
-    if (configureUfsSmmu(plan, 0x1401, read, write)) return false;
-    const uintptr_t cb = smmu + (plan.pages + plan.bank) * 4096;
-    const uint32_t ps = (read(0x28) >> 4) & 15;
-    if (ps > 5 || (read32(cb, 0x58) & kDpuFaults)) return false;
-    write32(cb, 0x10, ps | (7u << 15));
-    write32(cb, 0x20, uint32_t(root)); write32(cb, 0x24, uint32_t(root >> 32));
-    write32(cb, 0x30, 32u | (1u << 23)); write32(cb, 0x38, 0x44);
-    __asm__ volatile("dsb sy" ::: "memory");
-    if (read32(cb, 0x20) != uint32_t(root) || read32(cb, 0x24) != uint32_t(root >> 32) ||
-        read32(cb, 0x30) != (32u | (1u << 23)) || !dpuTlbFlush(cb)) return false;
-    // A context may retain its table root once enabled. Keep both allocations
-    // for this boot even if a later readback refuses to start the endpoint.
-    tables->retain(); arena->retain();
-    write32(cb, 0, 0x61);
-    __asm__ volatile("dsb sy\n\tisb" ::: "memory");
-    if ((read32(cb, 0) & 0x61) != 0x61 || read32(cb, 0x58) & kDpuFaults) return false;
-    s.step = 17;
     // Qualcomm PARF BDF-to-SID table. CRC-8/ATM over the two PCI requester
     // bytes selects the entry. Root 00:00.0 has offset zero; 01:00.0 is +1.
     uint8_t hash = 0;
@@ -98,11 +128,6 @@ static bool padWifiDmaDomain(PadWifiPower &s, uintptr_t cfg, uintptr_t parf)
     s.sidRoot = read32(parf, 0x2000); s.sidRadio = read32(parf, entry);
     s.sidConfig = read32(parf, 0x2c00);
     if (s.sidRoot || s.sidRadio != sid || (s.sidConfig & 1)) return false;
-    gExtraSmmu = smmu; gExtraCb = cb; gExtraBank = plan.bank;
-    native_ufs_extra_va = static_cast<uint8_t *>(arena->getBytesNoCopy());
-    native_ufs_extra_iova = padWifiIova; native_ufs_extra_bytes = padWifiArenaSize;
-    native_ufs_extra_uncached = 1;
-    native_ufs_extra_stream = 0x80000000u | plan.slot | (plan.bank << 16);
     s.step = 18;
     return true;
 }
