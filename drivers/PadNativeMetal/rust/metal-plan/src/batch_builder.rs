@@ -493,6 +493,7 @@ enum PlannedOp {
         flush_cache: bool,
         invalidate_cache: bool,
         fb_fetch_only: bool,
+        cs_buf_only: bool,
     },
     WriteTimestamp {
         dst: NmResourceToken,
@@ -1987,10 +1988,21 @@ impl CommandPlan {
         invalidate_cache: bool,
         fb_fetch_only: bool,
     ) {
+        self.explicit_barrier_scoped(flush_cache, invalidate_cache, fb_fetch_only, false);
+    }
+
+    pub fn explicit_barrier_scoped(
+        &mut self,
+        flush_cache: bool,
+        invalidate_cache: bool,
+        fb_fetch_only: bool,
+        cs_buf_only: bool,
+    ) {
         self.ops.push(PlannedOp::ExplicitBarrier {
             flush_cache,
             invalidate_cache,
             fb_fetch_only,
+            cs_buf_only,
         });
     }
 
@@ -2214,6 +2226,26 @@ impl CommandPlan {
                 if req.invalidate_gpu_reads {
                     flg |= command_flags::REQUIRES_CACHE_INVALIDATE;
                 }
+                // Tag resource domain hints for PM4 fast-sync barrier slimming:
+                // bit 0 = texture/image/heap (may use TPL1/CCU/UBWC), bit 1 = UBWC4 layout,
+                // bit 2 = standalone buffer-only (coherent inside Adreno 7xx L2 UCHE for CS->CS).
+                let res_hints: u64 = if let Ok(m) = registry.get_live(tok) {
+                    let is_buf = tok.kind == native_metal_schema::ResourceKind::Buffer as u16
+                        && m.root_token.kind == native_metal_schema::ResourceKind::Buffer as u16
+                        && !m.root_is_heap
+                        && !m.aliasable;
+                    if is_buf {
+                        4u64
+                    } else {
+                        let mut h = 1u64;
+                        if m.descriptor.layout == native_metal_schema::ImageLayout::Ubwc4 as u16 {
+                            h |= 2u64;
+                        }
+                        h
+                    }
+                } else {
+                    1u64
+                };
                 commands.push(NmCommandRecord {
                     opcode: CommandOpcode::Barrier as u16,
                     flags: flg,
@@ -2222,7 +2254,7 @@ impl CommandPlan {
                     resource_count: 0,
                     payload_offset: 0,
                     payload_bytes: 0,
-                    inline_args: [u64::from(req.src_stages), u64::from(req.dst_stages), 0, 0, 0],
+                    inline_args: [u64::from(req.src_stages), u64::from(req.dst_stages), res_hints, 0, 0],
                 });
             }
         };
@@ -2837,6 +2869,27 @@ impl CommandPlan {
                                     RenderMode::Sysmem as u32
                                 }
                             };
+                            if pl.render_mode == RenderMode::Sysmem as u32 {
+                                static LOG_VSC: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+                                static SYSMEM_CNT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+                                let log_vsc = *LOG_VSC.get_or_init(|| {
+                                    matches!(std::env::var("NATIVE_METAL_LOG_VSC").as_deref(), Ok(v) if !v.is_empty() && v != "0")
+                                });
+                                if log_vsc {
+                                    let n = SYSMEM_CNT.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+                                    if n <= 15 || (n % 500) == 0 {
+                                        eprintln!(
+                                            "[NM-V2-PLAN] sysmem #{} rp={}x{} mrt={} draws={} reason={}",
+                                            n,
+                                            rp.render_width,
+                                            rp.render_height,
+                                            pl.color_count,
+                                            pass_draw_count.get(&pass_id).copied().unwrap_or(0),
+                                            sysmem_reason
+                                        );
+                                    }
+                                }
+                            }
                         }
                         // Contract 7 (#228.1 & #228.2 & C1-P0.1) strict Adreno 740 HW guards:
                         if pl.render_mode == RenderMode::Sysmem as u32 {
@@ -4293,13 +4346,16 @@ impl CommandPlan {
                         .va
                         .checked_add(indirect_offset)
                         .ok_or(EmitStatus::BoundsOverflow)?;
+                    // CP_EXEC_CS_INDIRECT reads indirect_buffer via CP PFP/ME directly from DDR
+                    // (bypassing L2 UCHE), so require ALL_COMMANDS rather than COMPUTE to ensure
+                    // CACHE_CLEAN flushes any prior compute writes out of UCHE!
                     emit_barrier_if_needed(
                         &mut hazards,
                         &mut commands,
                         cur_pass_id,
                         cur_pass_unsplittable,
                         indirect_buffer,
-                        stage_mask::COMPUTE,
+                        stage_mask::ALL_COMMANDS,
                         ACCESS_READ,
                     );
                     let mut bindless_va = 0u64;
@@ -5155,6 +5211,7 @@ impl CommandPlan {
                     flush_cache,
                     invalidate_cache,
                     fb_fetch_only,
+                    cs_buf_only,
                 } => {
                     let mut bflags = base_flags;
                     if flush_cache {
@@ -5163,6 +5220,17 @@ impl CommandPlan {
                     if invalidate_cache {
                         bflags |= command_flags::REQUIRES_CACHE_INVALIDATE;
                     }
+                    let inline_args = if cs_buf_only && cur_pass_id == 0 {
+                        [
+                            u64::from(stage_mask::COMPUTE),
+                            u64::from(stage_mask::COMPUTE),
+                            4u64,
+                            0,
+                            0,
+                        ]
+                    } else {
+                        [u64::from(fb_fetch_only), 0, 0, 0, 0]
+                    };
                     commands.push(NmCommandRecord {
                         opcode: CommandOpcode::Barrier as u16,
                         flags: bflags,
@@ -5171,7 +5239,7 @@ impl CommandPlan {
                         resource_count: 0,
                         payload_offset: 0,
                         payload_bytes: 0,
-                        inline_args: [u64::from(fb_fetch_only), 0, 0, 0, 0],
+                        inline_args,
                     });
                 }
                 PlannedOp::WriteTimestamp { dst, dst_offset } => {

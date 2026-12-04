@@ -19948,9 +19948,9 @@ destinationBytesPerImage:(NSUInteger)destinationBytesPerImage {
     }
 }
 - (void)memoryBarrierWithScope:(MTLBarrierScope)scope {
-    (void)scope;
     if (_cmdBuf && _cmdBuf->_batch) {
-        const int32_t rc = nm_v2_batch_barrier(_cmdBuf->_batch, 1u, 1u);
+        const uint32_t flushMode = (scope == MTLBarrierScopeBuffers) ? 3u : 1u;
+        const int32_t rc = nm_v2_batch_barrier(_cmdBuf->_batch, flushMode, 1u);
         if (rc != NM_V2_OK) {
             NMV2_LOCK(_cmdBuf) {
                 if (!_cmdBuf->_error) _cmdBuf->_error = nm_make_error(rc, @"compute memoryBarrier failed");
@@ -19961,8 +19961,23 @@ destinationBytesPerImage:(NSUInteger)destinationBytesPerImage {
     }
 }
 - (void)memoryBarrierWithResources:(const id<MTLResource> __nonnull [__nonnull])resources count:(NSUInteger)count {
-    (void)resources; (void)count;
-    [self memoryBarrierWithScope:MTLBarrierScopeBuffers];
+    BOOL allStandaloneBuffers = (resources != nullptr && count > 0);
+    for (NSUInteger i = 0; allStandaloneBuffers && i < count; ++i) {
+        id<MTLResource> res = resources[i];
+        if (!res) continue;
+        if (![res isKindOfClass:[NMV2Buffer class]]) {
+            allStandaloneBuffers = NO;
+            break;
+        }
+        NMV2Buffer *buf = (NMV2Buffer *)res;
+        if (buf->_heap != nil || buf->_aliasable) {
+            allStandaloneBuffers = NO;
+            break;
+        }
+    }
+    [self memoryBarrierWithScope:allStandaloneBuffers
+                                     ? MTLBarrierScopeBuffers
+                                     : (MTLBarrierScopeBuffers | MTLBarrierScopeTextures)];
 }
 - (void)setThreadgroupDistributionMode:(NSInteger)mode { (void)mode; }
 - (void)setThreadgroupDistributionModeWithClusterGroupIndex:(uint32_t)clusterGroupIndex { (void)clusterGroupIndex; }

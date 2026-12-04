@@ -10,6 +10,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <new>
+#include <unistd.h>
 #include <vector>
 
 namespace {
@@ -66,6 +67,45 @@ bool pre_vsc_fb_guard_disabled() {
     }();
     return disabled;
 }
+
+bool hw_vsc_disabled() {
+    static const bool disabled = []() {
+        const char *env = std::getenv("NATIVE_METAL_DISABLE_HW_VSC");
+        return env && env[0] != '\0' && env[0] != '0';
+    }();
+    return disabled;
+}
+
+bool vsc_gmem_tiled_1x_enabled() {
+    static const bool enabled = []() {
+        const char *env = std::getenv("NATIVE_METAL_VSC_GMEM_TILED_1X");
+        if (!env || env[0] == '\0') return true;
+        return env[0] != '0';
+    }();
+    return enabled;
+}
+
+bool log_vsc_enabled() {
+    static const bool enabled = []() {
+        const char *env = std::getenv("NATIVE_METAL_LOG_VSC");
+        return env && env[0] != '\0' && env[0] != '0';
+    }();
+    return enabled;
+}
+
+std::atomic<uint64_t> g_hw_vsc_passes{0};
+std::atomic<uint64_t> g_hw_vsc_tiles{0};
+std::atomic<uint64_t> g_hw_vsc_promoted_3d{0};
+std::atomic<uint64_t> g_hw_vsc_non_vsc_gmem{0};
+std::atomic<uint64_t> g_vsc_diag_total_gmem{0};
+std::atomic<uint64_t> g_vsc_diag_no_bo{0};
+std::atomic<uint64_t> g_vsc_diag_no_ib2{0};
+std::atomic<uint64_t> g_vsc_diag_tile1{0};
+std::atomic<uint64_t> g_vsc_diag_few_draws{0};
+std::atomic<uint64_t> g_vsc_diag_fb_fetch{0};
+std::atomic<uint64_t> g_vsc_diag_pipes{0};
+std::atomic<uint64_t> g_vsc_diag_unsafe_mt{0};
+std::atomic<uint64_t> g_vsc_diag_over_budget{0};
 
 // OPT-NM1 (Mesa Turnip tu_cmd_buffer.cc:2919-2965): Build 1..8 non-bindless SB6_FS_TEX
 // descriptors for [[color(0..7)]] framebuffer fetch, either patched for on-chip GMEM
@@ -656,6 +696,7 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
         uint32_t fb_tex_count = 0u;
         std::vector<uint32_t> *fb_load_offsets = nullptr;
         bool indirect_wfm_done = false;
+        bool binning_only = false;
         NmSysmemLrzState lrz{};
     };
     PassInnerState cur_pass_state{};
@@ -1128,6 +1169,7 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
             }
             case NM_CMD_SET_BLEND_COLOR: {
                 if (!dst_writer.in_pass()) return NM_EMIT_ERR_INVALID_ARGUMENT;
+                if (pstate.binning_only) return NM_EMIT_OK;
                 if (pstate.last_blend_valid &&
                     pstate.last_blend_a0 == c.inline_args[0] &&
                     pstate.last_blend_a1 == c.inline_args[1]) {
@@ -1159,6 +1201,8 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                 const uint32_t dst_off = static_cast<uint32_t>(c.inline_args[1]);
                 if (record_only && stage == 5u) return NM_EMIT_ERR_INVALID_ARGUMENT;
                 if (stage != 5u && !dst_writer.in_pass()) return NM_EMIT_ERR_INVALID_ARGUMENT;
+                // Adreno 7XX BINNING_PASS forbids CP_LOAD_STATE6_FRAG (FS stage == 4); skip FS constants in VSC binning IB!
+                if (pstate.binning_only && stage == 4u) return NM_EMIT_OK;
                 const uint32_t vec4s = (c.payload_bytes + 15u) / 16u;
                 if (!record_only) {
                     const uint32_t seg_flag = (stage == 5u)
@@ -1180,6 +1224,7 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                 if (!dst_writer.in_pass()) return NM_EMIT_ERR_INVALID_ARGUMENT;
                 const uint32_t slot = static_cast<uint32_t>(c.inline_args[0]);
                 const uint64_t bl_va = c.inline_args[1];
+                if (pstate.binning_only && slot == 1u) return NM_EMIT_OK;
                 if (slot < 8u && pstate.last_bl_valid[slot] && pstate.last_bl_va[slot] == bl_va) {
                     if (!record_only) {
                         rs = attach_refs_for(idx);
@@ -1209,6 +1254,8 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                 const uint64_t ubo_bytes = c.inline_args[3];
                 if (record_only && stage == 5u) return NM_EMIT_ERR_INVALID_ARGUMENT;
                 if (stage != 5u && !dst_writer.in_pass()) return NM_EMIT_ERR_INVALID_ARGUMENT;
+                // Adreno 7XX BINNING_PASS forbids CP_LOAD_STATE6_FRAG (FS stage == 4); skip FS UBOs in VSC binning IB!
+                if (pstate.binning_only && stage == 4u) return NM_EMIT_OK;
                 if (!record_only) {
                     const uint32_t seg_flag = (stage == 5u)
                         ? NM_IB_SEG_CONTAINS_COMPUTE
@@ -1229,6 +1276,7 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                 if (!dst_writer.in_pass() || c.payload_bytes < sizeof(NmFsPrefetchPayload)) {
                     return NM_EMIT_ERR_INVALID_ARGUMENT;
                 }
+                if (pstate.binning_only) return NM_EMIT_OK;
                 const uint8_t *cur_pf_ptr = batch_bytes + hdr.payload_offset + c.payload_offset;
                 if (pstate.last_pf_valid &&
                     c.payload_bytes == pstate.last_pf_len &&
@@ -1674,8 +1722,32 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                                      rp.depth_stencil.layout == NM_LAYOUT_UBWC_4)) {
                                     has_tiled_or_ubwc = true;
                                 }
+                                bool has_indirect_draw = false;
+                                for (uint32_t j = ci + 1u; j < gmem_end_ci; ++j) {
+                                    const uint16_t op = commands[j].opcode;
+                                    if (op == NM_CMD_DRAW_PRIMITIVES_INDIRECT ||
+                                        op == NM_CMD_DRAW_INDEXED_PRIMITIVES_INDIRECT) {
+                                        has_indirect_draw = true;
+                                        break;
+                                    }
+                                }
+                                const bool has_transient_depth =
+                                    rp.has_depth_stencil &&
+                                    rp.depth_stencil.load_action != NM_LOAD_ACTION_LOAD &&
+                                    rp.depth_stencil.store_action == NM_STORE_ACTION_DONT_CARE;
+                                const bool keep_a750_vsc_transient =
+                                    !hw_vsc_disabled() &&
+                                    vsc_gmem_tiled_1x_enabled() &&
+                                    limits.vsc_bo_va != 0ULL &&
+                                    limits.vsc_bo_bytes >= NM_A740_VSC_MIN_BO_BYTES &&
+                                    has_transient_depth &&
+                                    !has_indirect_draw &&
+                                    plan.total_tiles >= 2u &&
+                                    early_draws >= 4u &&
+                                    early_draws <= 512u;
                                 if (is_a750_chip || sPreferSysmem1xA740) {
-                                    if (has_tiled_or_ubwc || plan.total_tiles > 1u) {
+                                    if (!keep_a750_vsc_transient &&
+                                        (has_tiled_or_ubwc || plan.total_tiles > 1u)) {
                                         rp.render_mode = NM_RENDER_MODE_SYSMEM;
                                     }
                                 } else if (plan.total_tiles > 1u &&
@@ -2728,11 +2800,67 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                                 add_gmem_fb_fetch_budget(gmem_budget, gmem_fb_desc_words.size());
                             }
                         }
-                        // Pre-VSC Adreno 750 policy: without HW VSC tile-visibility culling, 1x non-MSAA
-                        // non-FB-fetch passes whose active attachments are all persistent TILE6_3 DDR
-                        // surfaces (typical 3D game G-buffer / shadow / lighting passes) run faster in
-                        // SYSMEM (3 MiB full SYSMEM CCU, zero N-tile VS replay, zero CCU mode switches),
-                        // while Linear IOSurface / UBWC / MSAA / FB-fetch / transient passes keep GMEM.
+                        // Hardware VSC Tile Visibility Binning (Adreno 740/750):
+                        // When persistent VSC BO is available and pass has >=3 active tiles & >=4 draws
+                        // (or 2 active tiles & >=16 draws), run a single HW VSC binning pass before
+                        // tile replay so CP skips invisible draws & empty tiles! Works cleanly even
+                        // when scissor_clip.active is true (full-screen or sub-rect draw scissors).
+                        NmA740VscPlan vsc_plan{};
+                        const bool vsc_bo_ready =
+                            !hw_vsc_disabled() &&
+                            limits.vsc_bo_va != 0ULL &&
+                            limits.vsc_bo_bytes >= NM_A740_VSC_MIN_BO_BYTES;
+                        bool pass_has_indirect_draw = false;
+                        for (uint32_t j = ci + 1u; j < cur_end_ci; ++j) {
+                            const uint16_t op = commands[j].opcode;
+                            if (op == NM_CMD_DRAW_PRIMITIVES_INDIRECT ||
+                                op == NM_CMD_DRAW_INDEXED_PRIMITIVES_INDIRECT) {
+                                pass_has_indirect_draw = true;
+                                break;
+                            }
+                        }
+                        const bool vsc_tile_draw_fit =
+                            !pass_has_indirect_draw &&
+                            pass_draw_count <= 512u &&
+                            ((gmem_active_tiles >= 3u && pass_draw_count >= 4u) ||
+                             (gmem_active_tiles == 2u && pass_draw_count >= 16u));
+                        const bool vsc_pipes_ok = vsc_bo_ready && gmem_budget.use_ib2 &&
+                            !body_batch.words.empty() && !is_fb_fetch_pass &&
+                            vsc_tile_draw_fit && plan_gmem_vsc_pipes(plan, vsc_plan);
+                        const bool vsc_eligible_base = vsc_pipes_ok;
+                        if (log_vsc_enabled()) {
+                            const uint64_t dg = g_vsc_diag_total_gmem.fetch_add(1u, std::memory_order_relaxed) + 1u;
+                            if (!vsc_bo_ready) g_vsc_diag_no_bo.fetch_add(1u, std::memory_order_relaxed);
+                            else if (gmem_active_tiles <= 1u) g_vsc_diag_tile1.fetch_add(1u, std::memory_order_relaxed);
+                            else if (!gmem_budget.use_ib2) g_vsc_diag_no_ib2.fetch_add(1u, std::memory_order_relaxed);
+                            else if (is_fb_fetch_pass) g_vsc_diag_fb_fetch.fetch_add(1u, std::memory_order_relaxed);
+                            else if (!vsc_tile_draw_fit) g_vsc_diag_few_draws.fetch_add(1u, std::memory_order_relaxed);
+                            else if (!vsc_pipes_ok) g_vsc_diag_pipes.fetch_add(1u, std::memory_order_relaxed);
+                            if ((dg % 500u) == 0u) {
+                                std::fprintf(stderr,
+                                    "[NM-V2 pid=%d] VSC-DIAG gmem=%llu vsc=%llu no_bo=%llu tile1=%llu no_ib2=%llu fb=%llu few_draws=%llu pipes=%llu unsafe_mt=%llu budget=%llu last=(%ux%u tiles=%u act=%u draws=%u ib2=%d)\n",
+                                    static_cast<int>(::getpid()),
+                                    static_cast<unsigned long long>(dg),
+                                    static_cast<unsigned long long>(g_hw_vsc_passes.load(std::memory_order_relaxed)),
+                                    static_cast<unsigned long long>(g_vsc_diag_no_bo.load(std::memory_order_relaxed)),
+                                    static_cast<unsigned long long>(g_vsc_diag_tile1.load(std::memory_order_relaxed)),
+                                    static_cast<unsigned long long>(g_vsc_diag_no_ib2.load(std::memory_order_relaxed)),
+                                    static_cast<unsigned long long>(g_vsc_diag_fb_fetch.load(std::memory_order_relaxed)),
+                                    static_cast<unsigned long long>(g_vsc_diag_few_draws.load(std::memory_order_relaxed)),
+                                    static_cast<unsigned long long>(g_vsc_diag_pipes.load(std::memory_order_relaxed)),
+                                    static_cast<unsigned long long>(g_vsc_diag_unsafe_mt.load(std::memory_order_relaxed)),
+                                    static_cast<unsigned long long>(g_vsc_diag_over_budget.load(std::memory_order_relaxed)),
+                                    rp.render_width, rp.render_height, plan.total_tiles, gmem_active_tiles, pass_draw_count,
+                                    gmem_budget.use_ib2 ? 1 : 0);
+                            }
+                        }
+
+                        // Pre-VSC vs HW-VSC Adreno 750 policy:
+                        // - Without HW VSC, 1x persistent TILE6_3 passes demote to SYSMEM to avoid
+                        //   N-tile full-geometry VS replay.
+                        // - With HW VSC enabled (`vsc_gmem_tiled_1x_enabled()`), multi-tile (>=3 tiles)
+                        //   multi-draw (>=4 draws) 3D geometry/G-buffer passes STAY IN GMEM with HW VSC
+                        //   tile-visibility culling, while 1..3 draw fullscreen quads keep SYSMEM!
                         static const bool sPreferGmemTiled1x = []() {
                             const char *e = getenv("NATIVE_METAL_PREFER_GMEM_1X");
                             return e && e[0] != '\0' && e[0] != '0';
@@ -2742,6 +2870,7 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                             return (e && e[0] != '\0') ? static_cast<uint32_t>(strtoul(e, nullptr, 10)) : 0u;
                         }();
                         bool all_persistent_tiled63_1x = false;
+                        bool vsc_promoted_tiled63 = false;
                         if (!sPreferGmemTiled1x &&
                             (rp.sample_count ? rp.sample_count : 1u) == 1u &&
                             !is_fb_fetch_pass) {
@@ -2768,12 +2897,70 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                                 }
                             }
                             all_persistent_tiled63_1x = any_att && ok;
+                            if (all_persistent_tiled63_1x && vsc_eligible_base &&
+                                vsc_gmem_tiled_1x_enabled() && pass_draw_count >= 4u) {
+                                all_persistent_tiled63_1x = false;
+                                vsc_promoted_tiled63 = true;
+                            }
                         }
                         const bool high_tile_pre_vsc_demote =
                             all_persistent_tiled63_1x ||
-                            ((sGmemMaxTilesNoVsc > 0u) &&
+                            (!vsc_eligible_base &&
+                             (sGmemMaxTilesNoVsc > 0u) &&
                              (plan.total_tiles > sGmemMaxTilesNoVsc) &&
                              (pass_draw_count >= 16u));
+                        bool use_hw_vsc = vsc_eligible_base && !high_tile_pre_vsc_demote &&
+                                          !fb_fetch_pre_vsc_demote && !has_general_midpass_barrier &&
+                                          !fb_fetch_gmem_unsupported;
+                        // Record VS-only binning IB2 (skipping CP_LOAD_STATE6_FRAG FS constants/UBOs/prefetch,
+                        // which hang Adreno 7XX when executed inside BINNING_PASS / CP_SET_MODE=1).
+                        SegmentedBatch binning_body_batch{};
+                        if (use_hw_vsc) {
+                            IbWriter bin_scratch(scratch_lim);
+                            NmEmitStatus bst = bin_scratch.ensure_budget(
+                                scratch_lim.max_dwords_per_ib > 16u ? (scratch_lim.max_dwords_per_ib - 16u) : 0u,
+                                0, 0, NM_IB_SEG_CONTAINS_RENDER_PASS);
+                            if (bst == NM_EMIT_OK) bst = bin_scratch.begin_pass(pass_id, true);
+                            for (size_t si = 0; bst == NM_EMIT_OK && si < fused_spans.size(); ++si) {
+                                if (si > 0u) {
+                                    bst = emit_metal_default_dynamic_state(bin_scratch, rp.render_width, rp.render_height);
+                                    if (bst == NM_EMIT_OK) bst = bin_scratch.emit_disable_all_draw_states();
+                                }
+                                PassInnerState bin_pstate{};
+                                bin_pstate.rt_w = rp.render_width;
+                                bin_pstate.rt_h = rp.render_height;
+                                bin_pstate.ds_is_s8_only = gmem_pstate.ds_is_s8_only;
+                                bin_pstate.has_depth_plane = gmem_pstate.has_depth_plane;
+                                bin_pstate.has_stencil_plane = gmem_pstate.has_stencil_plane;
+                                bin_pstate.color_count = rp.color_count;
+                                bin_pstate.binning_only = true;
+                                for (uint32_t j = fused_spans[si].first + 1u; bst == NM_EMIT_OK && j < fused_spans[si].second; ++j) {
+                                    const uint16_t op = commands[j].opcode;
+                                    if (si == 0u && op == NM_CMD_WAIT_FENCE && commands[j].inline_args[0] == 0ULL &&
+                                        j < first_work_ci) {
+                                        continue;
+                                    }
+                                    if (si == 0u && op == NM_CMD_SIGNAL_FENCE && commands[j].inline_args[0] == 0ULL &&
+                                        j > last_work_ci) {
+                                        continue;
+                                    }
+                                    bst = emit_render_pass_inner_cmd(bin_scratch, j, true, bin_pstate);
+                                }
+                            }
+                            if (bst == NM_EMIT_OK) bst = bin_scratch.end_pass(pass_id);
+                            if (bst == NM_EMIT_OK) bst = bin_scratch.finish(binning_body_batch);
+                            if (bst != NM_EMIT_OK || binning_body_batch.words.empty() ||
+                                binning_body_batch.words.size() > 0xFFFFFu) {
+                                use_hw_vsc = false;
+                                binning_body_batch = {};
+                            }
+                        }
+                        const uint64_t vsc_bin_ib2_dw = use_hw_vsc
+                            ? ((static_cast<uint64_t>(binning_body_batch.words.size()) + 15ULL) & ~15ULL)
+                            : 0ULL;
+                        const uint64_t vsc_overhead_dw = use_hw_vsc
+                            ? (160ULL + tile_reset_dwords(tile_reset_mask) + static_cast<uint64_t>(gmem_active_tiles) * 24ULL)
+                            : 0ULL;
                         const uint64_t hoisted_fence_dw =
                             (gmem_hoisted_wait_fence ? 24ULL : 0ULL) +
                             (gmem_hoisted_signal_fence ? 24ULL : 0ULL);
@@ -2794,13 +2981,15 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                                 return NM_EMIT_ERR_UNSUPPORTED_FEATURE;
                             }
                         } else if (plan.total_tiles > 1u && pass_body_unsafe_for_multitile_gmem(ci, cur_end_ci)) {
+                            if (log_vsc_enabled()) g_vsc_diag_unsafe_mt.fetch_add(1u, std::memory_order_relaxed);
                             if (can_fallback_to_sysmem(rp)) {
                                 fallback_sysmem = true;
                             } else {
                                 return NM_EMIT_ERR_UNSUPPORTED_FEATURE;
                             }
-                        } else if (gmem_budget.combined_words + 72ULL + hoisted_fence_dw > UINT32_MAX ||
-                                   gmem_budget.combined_words + 72ULL + hoisted_fence_dw > limits.max_dwords_per_ib) {
+                        } else if (gmem_budget.combined_words + 72ULL + hoisted_fence_dw + vsc_overhead_dw + vsc_bin_ib2_dw > UINT32_MAX ||
+                                   gmem_budget.combined_words + 72ULL + hoisted_fence_dw + vsc_overhead_dw + vsc_bin_ib2_dw > limits.max_dwords_per_ib) {
+                            if (log_vsc_enabled()) g_vsc_diag_over_budget.fetch_add(1u, std::memory_order_relaxed);
                             if (can_fallback_to_sysmem(rp)) {
                                 fallback_sysmem = true;
                             } else {
@@ -2825,8 +3014,8 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                                 return unseen;
                             };
                             const uint32_t req_ib1 = static_cast<uint32_t>(
-                                gmem_budget.ib1_words + 72ULL + hoisted_fence_dw);
-                            const uint32_t req_ib2 = static_cast<uint32_t>(gmem_budget.ib2_words);
+                                gmem_budget.ib1_words + 72ULL + hoisted_fence_dw + vsc_overhead_dw);
+                            const uint32_t req_ib2 = static_cast<uint32_t>(gmem_budget.ib2_words + vsc_bin_ib2_dw);
                             // If CCU is currently in GMEM mode from the prior pass and this pass
                             // requires a segment split, flush the GMEM epilogue onto the closing
                             // segment BEFORE splitting so no IB1 ever ends in GMEM CCU mode!
@@ -2919,6 +3108,42 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                                 if (st != NM_EMIT_OK) return st;
                             }
 
+                            // Hardware VSC Binning Pass: run VS-only binning IB2 (zero CP_LOAD_STATE6_FRAG)
+                            // once in BINNING_PASS mode to populate per-tile visibility streams in vsc_bo!
+                            const bool run_hw_vsc = use_hw_vsc && !split_body_for_fb_load &&
+                                                    gmem_budget.use_ib2 && body_word_count > 0u &&
+                                                    !binning_body_batch.words.empty();
+                            if (run_hw_vsc) {
+                                uint32_t bin_ib2_offset = 0u;
+                                const uint32_t bin_ib2_count = static_cast<uint32_t>(binning_body_batch.words.size());
+                                st = writer.append_ib2_block(binning_body_batch.words.data(), bin_ib2_count,
+                                                             &bin_ib2_offset);
+                                if (st != NM_EMIT_OK) return st;
+                                st = emit_gmem_binning_pass_begin(writer, rp, plan, vsc_plan, limits.vsc_bo_va);
+                                if (st != NM_EMIT_OK) return st;
+                                st = writer.emit_ib2_call(bin_ib2_offset, bin_ib2_count);
+                                if (st != NM_EMIT_OK) return st;
+                                st = emit_gmem_binning_pass_end(writer, limits.vsc_bo_va);
+                                if (st != NM_EMIT_OK) return st;
+
+                                const uint64_t vp = g_hw_vsc_passes.fetch_add(1u, std::memory_order_relaxed) + 1u;
+                                g_hw_vsc_tiles.fetch_add(gmem_active_tiles, std::memory_order_relaxed);
+                                if (vsc_promoted_tiled63) {
+                                    g_hw_vsc_promoted_3d.fetch_add(1u, std::memory_order_relaxed);
+                                }
+                                if (vp == 1u || vp == 200u || (log_vsc_enabled() && (vp % 100u) == 0u)) {
+                                    std::fprintf(stderr,
+                                                 "[NM-V2 pid=%d] HW-VSC active: vsc_passes=%llu vsc_tiles=%llu promoted_3d=%llu non_vsc_gmem=%llu\n",
+                                                 static_cast<int>(::getpid()),
+                                                 static_cast<unsigned long long>(vp),
+                                                 static_cast<unsigned long long>(g_hw_vsc_tiles.load(std::memory_order_relaxed)),
+                                                 static_cast<unsigned long long>(g_hw_vsc_promoted_3d.load(std::memory_order_relaxed)),
+                                                 static_cast<unsigned long long>(g_hw_vsc_non_vsc_gmem.load(std::memory_order_relaxed)));
+                                }
+                            } else {
+                                g_hw_vsc_non_vsc_gmem.fetch_add(1u, std::memory_order_relaxed);
+                            }
+
                             const NmA740GmemClipRect *tile_clip =
                                 scissor_clip.active ? &scissor_clip.rect : nullptr;
                             bool is_first_tile = true;
@@ -2928,10 +3153,15 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                                     if (scissor_clip.active && !gmem_tile_hits_clip(plan, scissor_clip.rect, tx, ty)) {
                                         continue;
                                     }
+                                    // After HW VSC binning pass ran body_batch, reset mutated dynamic
+                                    // state on Tile #0 as well so binning-pass state never leaks!
+                                    const uint32_t cur_reset_mask =
+                                        (is_first_tile && !run_hw_vsc) ? 0u : tile_reset_mask;
                                     st = emit_gmem_tile_begin(writer, rp, plan, tx, ty,
-                                                              is_first_tile ? 0u : tile_reset_mask,
+                                                              cur_reset_mask,
                                                               fb_desc_word_offset, gmem_fb_tex_count,
-                                                              !split_body_for_fb_load, tile_clip);
+                                                              !split_body_for_fb_load, tile_clip,
+                                                              run_hw_vsc ? &vsc_plan : nullptr);
                                     is_first_tile = false;
                                     if (st != NM_EMIT_OK) return st;
                                     if (split_body_for_fb_load) {
@@ -2958,7 +3188,7 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                                         if (st != NM_EMIT_OK) return st;
                                     }
                                     st = emit_gmem_tile_end_mrt(writer, rp, plan, resolve_colors, resolve_mask,
-                                                                tile_clip);
+                                                                tile_clip, run_hw_vsc);
                                     if (st != NM_EMIT_OK) return st;
                                 }
                             }
@@ -5049,9 +5279,12 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
             case NM_CMD_BARRIER: {
                 const bool flush = (cmd.flags & NM_CMD_FLAG_REQUIRES_CACHE_FLUSH) != 0;
                 const bool inv = (cmd.flags & NM_CMD_FLAG_REQUIRES_CACHE_INVALIDATE) != 0;
+                const uint32_t src_stages = static_cast<uint32_t>(cmd.inline_args[0] & 0xFFFFFFFFu);
+                const uint32_t dst_stages = static_cast<uint32_t>(cmd.inline_args[1] & 0xFFFFFFFFu);
+                const uint32_t res_hints = static_cast<uint32_t>(cmd.inline_args[2] & 0xFFFFFFFFu);
                 st = writer.ensure_budget(32, 0, 0, NM_IB_SEG_HAS_POST_BARRIER);
                 if (st != NM_EMIT_OK) return st;
-                st = writer.emit_a740_barrier(flush, inv, flush || inv);
+                st = writer.emit_a740_barrier_ex(flush, inv, flush || inv, src_stages, dst_stages, res_hints);
                 if (st != NM_EMIT_OK) return st;
                 break;
             }
@@ -5375,6 +5608,8 @@ NmEmitStatus emit_batch_cabi_impl(const uint8_t *batch_bytes, size_t batch_len,
             limits.lrz_scratch_va = config->lrz_scratch_va;
             limits.lrz_scratch_bytes = config->lrz_scratch_bytes;
             limits.lrz_tracker = config->lrz_tracker;
+            limits.vsc_bo_va = config->vsc_bo_va;
+            limits.vsc_bo_bytes = config->vsc_bo_bytes;
         }
 
         nm::pm4::SegmentedBatch batch;

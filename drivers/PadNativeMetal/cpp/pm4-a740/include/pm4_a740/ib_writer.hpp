@@ -29,6 +29,8 @@ struct IbLimits {
     uint64_t lrz_scratch_va = 0ULL;
     uint32_t lrz_scratch_bytes = 0u;
     NmPm4LrzTracker *lrz_tracker = nullptr;
+    uint64_t vsc_bo_va = 0ULL;
+    uint32_t vsc_bo_bytes = 0u;
 };
 
 // Optional 64-byte POD compute shader reflection payload passed via
@@ -246,8 +248,22 @@ public:
     NmEmitStatus emit_context_reg_bunch(const std::vector<std::pair<uint32_t, uint32_t>> &reg_vals);
     NmEmitStatus emit_raw_words(const uint32_t *words, uint32_t count);
 
+    // Per-domain dirty cache tracking (Mesa Turnip tu_cache_state model) for fast-sync barrier slimming.
+    enum NmDirtyDomain : uint32_t {
+        NM_DIRTY_CCU_COLOR   = 1u << 0,
+        NM_DIRTY_CCU_DEPTH   = 1u << 1,
+        NM_DIRTY_BLIT_CACHE  = 1u << 2,
+        NM_DIRTY_UCHE_WRITE  = 1u << 3,
+        NM_DIRTY_IMAGE_WRITE = 1u << 4,
+        NM_DIRTY_ALL         = 0x1Fu,
+    };
+    void mark_dirty(uint32_t domains) { dirty_domains_ |= domains; }
+    [[nodiscard]] uint32_t dirty_domains() const { return dirty_domains_; }
+
     // Emit A740 barrier sequence (CP_EVENT_WRITE7 + CP_WAIT_MEM_WRITES + CP_WAIT_FOR_IDLE).
     NmEmitStatus emit_a740_barrier(bool flush_writes, bool invalidate_reads, bool clean_ccu);
+    NmEmitStatus emit_a740_barrier_ex(bool flush_writes, bool invalidate_reads, bool clean_ccu,
+                                      uint32_t src_stages, uint32_t dst_stages, uint32_t resource_hints);
 
     // Emit lightweight SYSMEM RB-color -> TPL1 framebuffer-fetch barrier:
     // CCU_CLEAN_COLOR + CP_WAIT_MEM_WRITES + CP_WAIT_FOR_IDLE + CACHE_INVALIDATE7
@@ -309,6 +325,7 @@ private:
         barrier_ccu_flushed_ = false;
         barrier_uche_invalidated_ = false;
         barrier_ccu_invalidated_ = false;
+        barrier_cche_invalidated_ = false;
         barrier_wfi_done_ = false;
     }
     uint32_t current_segment_dwords() const;
@@ -325,7 +342,9 @@ private:
     bool barrier_ccu_flushed_ = false;
     bool barrier_uche_invalidated_ = false;
     bool barrier_ccu_invalidated_ = false;
+    bool barrier_cche_invalidated_ = false;
     bool barrier_wfi_done_ = false;
+    uint32_t dirty_domains_ = NM_DIRTY_ALL;
     uint32_t current_segment_ib2_dwords_ = 0;
     uint32_t active_pass_id_ = 0;
     bool pass_unsplittable_ = false;
@@ -383,6 +402,14 @@ NmEmitStatus emit_gmem_pass_preamble(IbWriter &writer,
                                      const NmA740GmemTilePlan &plan,
                                      bool raster_order_feedback = false,
                                      bool skip_ccu_setup = false);
+// Adreno 740/750 Hardware VSC Tile Visibility Binning (Mesa tu_cmd_buffer.cc + fd6_gmem.cc):
+bool plan_gmem_vsc_pipes(const NmA740GmemTilePlan &plan, NmA740VscPlan &out_vsc);
+NmEmitStatus emit_gmem_binning_pass_begin(IbWriter &writer,
+                                          const NmRenderPassBeginPayload &rp,
+                                          const NmA740GmemTilePlan &plan,
+                                          const NmA740VscPlan &vsc,
+                                          uint64_t vsc_bo_va);
+NmEmitStatus emit_gmem_binning_pass_end(IbWriter &writer, uint64_t vsc_bo_va);
 NmEmitStatus emit_gmem_tile_begin(IbWriter &writer,
                                   const NmRenderPassBeginPayload &rp,
                                   const NmA740GmemTilePlan &plan,
@@ -392,7 +419,8 @@ NmEmitStatus emit_gmem_tile_begin(IbWriter &writer,
                                   uint32_t fb_fetch_desc_off = 0u,
                                   uint32_t fb_fetch_tex_count = 0u,
                                   bool emit_fb_fetch_load = true,
-                                  const NmA740GmemClipRect *clip = nullptr);
+                                  const NmA740GmemClipRect *clip = nullptr,
+                                  const NmA740VscPlan *vsc = nullptr);
 NmEmitStatus emit_gmem_tile_end(IbWriter &writer,
                                 const NmRenderPassBeginPayload &rp,
                                 const NmA740GmemTilePlan &plan,
@@ -403,7 +431,8 @@ NmEmitStatus emit_gmem_tile_end_mrt(IbWriter &writer,
                                     const NmA740GmemTilePlan &plan,
                                     const NmRenderPassAttachmentDesc *resolve_colors,
                                     uint32_t resolve_mask,
-                                    const NmA740GmemClipRect *clip = nullptr);
+                                    const NmA740GmemClipRect *clip = nullptr,
+                                    bool hw_vsc_active = false);
 NmEmitStatus emit_gmem_inter_pass_sync(IbWriter &writer);
 NmEmitStatus emit_gmem_pass_epilogue(IbWriter &writer);
 NmEmitStatus emit_render_pipeline_state(IbWriter &writer, const NmRenderPipelinePayload &pl,

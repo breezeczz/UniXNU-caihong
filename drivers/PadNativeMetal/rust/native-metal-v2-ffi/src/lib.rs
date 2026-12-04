@@ -148,6 +148,9 @@ struct NmPm4EmitConfig {
     lrz_scratch_bytes: u32,
     reserved_lrz: u32,
     lrz_tracker: *mut NmPm4LrzTracker,
+    vsc_bo_va: u64,
+    vsc_bo_bytes: u32,
+    reserved_vsc: u32,
 }
 
 #[repr(C)]
@@ -358,6 +361,9 @@ struct DeviceInner {
     /// Lazily allocated persistent 2 MiB zeroed scratch BO for Sysmem Hardware LRZ:
     /// `(as_generation, token, gpu_va, size_bytes)`.
     lrz_scratch_bo: Option<(u64, NmResourceToken, u64, u32)>,
+    /// Lazily allocated persistent 4 MiB zeroed BO for Adreno 740/750 Hardware VSC Binning:
+    /// `(as_generation, token, gpu_va, size_bytes)`.
+    vsc_bo: Option<(u64, NmResourceToken, u64, u32)>,
     /// Freed BO `(va, size_bytes)` ranges pending cross-pass LRZ slot invalidation in Phase 2.
     pending_lrz_invalidations: Vec<(u64, u64)>,
     /// Bounded diagnostic detail string for the most recent failed FFI call on this device.
@@ -419,6 +425,9 @@ impl DeviceInner {
 impl Drop for DeviceInner {
     fn drop(&mut self) {
         if let Some((_, tok, _, _)) = self.lrz_scratch_bo.take() {
+            let _ = self.backend.free_bo(tok);
+        }
+        if let Some((_, tok, _, _)) = self.vsc_bo.take() {
             let _ = self.backend.free_bo(tok);
         }
     }
@@ -717,6 +726,7 @@ fn device_create_with_backend(backend: XnuAdrenoBackend<ActiveTransport>) -> *mu
             retired_freed_ex_roots: BTreeSet::new(),
             root_cpu_write_gen: metal_plan::FxHashMap::default(),
             lrz_scratch_bo: None,
+            vsc_bo: None,
             pending_lrz_invalidations: Vec::new(),
             last_error: String::new(),
             plan_pool: Vec::new(),
@@ -5198,7 +5208,8 @@ pub extern "C" fn nm_v2_batch_barrier(
             return NM_V2_ERR_FAULT;
         };
         let fb_fetch_only = flush_cache == 2;
-        p.explicit_barrier_ex(flush_cache != 0, invalidate_cache != 0, fb_fetch_only);
+        let cs_buf_only = flush_cache == 3;
+        p.explicit_barrier_scoped(flush_cache != 0, invalidate_cache != 0, fb_fetch_only, cs_buf_only);
         NM_V2_OK
     })
 }
@@ -6361,7 +6372,7 @@ fn batch_commit_impl(
         // Phase 1 (locked): drain queued CPU writes, resolve registry/hazards/cache ownership
         // (deferring wire `Vec<u8>` serialization copies to unlocked Phase 2!), drain freed-BO
         // LRZ invalidations, and lazily allocate the persistent 2 MiB LRZ scratch BO.
-        let (as_gen, prepared, lrz_scratch_va, lrz_scratch_bytes, lrz_reset_tracker, lrz_invals) = {
+        let (as_gen, prepared, lrz_scratch_va, lrz_scratch_bytes, lrz_reset_tracker, lrz_invals, vsc_bo_va, vsc_bo_bytes) = {
             let Ok(mut g) = d.inner.lock() else {
                 return NM_V2_ERR_FAULT;
             };
@@ -6393,6 +6404,8 @@ fn batch_commit_impl(
             let mut lrz_va = 0u64;
             let mut lrz_bytes = 0u32;
             let mut lrz_reset = false;
+            let mut vsc_va = 0u64;
+            let mut vsc_bytes = 0u32;
             let lrz_invals = if g.pending_lrz_invalidations.is_empty() {
                 Vec::new()
             } else {
@@ -6457,11 +6470,64 @@ fn batch_commit_impl(
                         lrz_reset = true;
                     }
                 }
+                static VSC_DISABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+                let vsc_disabled = *VSC_DISABLED.get_or_init(|| {
+                    matches!(std::env::var("NATIVE_METAL_DISABLE_HW_VSC").as_deref(), Ok(v) if !v.is_empty() && v != "0")
+                });
+                if !vsc_disabled {
+                    let has_rp = prepared.telemetry.sysmem_pass_count > 0
+                        || prepared.telemetry.gmem_pass_count > 0;
+                    let need_vsc_alloc = match g.vsc_bo {
+                        Some((saved_gen, _, va, sz)) if saved_gen == as_gen && va != 0 && sz > 0 => {
+                            vsc_va = va;
+                            vsc_bytes = sz;
+                            false
+                        }
+                        _ => has_rp,
+                    };
+                    if need_vsc_alloc {
+                        if let Some((_, old_tok, _, _)) = g.vsc_bo.take() {
+                            let _ = g.backend.free_bo(old_tok);
+                        }
+                        const VSC_BO_BYTES: u64 = 8 * 1024 * 1024;
+                        let req = ResourceAllocRequest {
+                            kind: ResourceKind::Buffer as u16,
+                            size_bytes: VSC_BO_BYTES,
+                            align_bytes: 4096,
+                            layout: ImageLayout::Linear as u16,
+                            pixel_format: 0,
+                            width: VSC_BO_BYTES as u32,
+                            height: 1,
+                            stride_bytes: VSC_BO_BYTES as u32,
+                            visibility: NmVisibilityContract {
+                                coherency_mode: CoherencyMode::OwnedCoherent as u32,
+                                cpu_access_mask: 3,
+                                gpu_access_mask: 3,
+                                capability_flags: 0,
+                            },
+                            external_handle: None,
+                        };
+                        if let Ok(desc) = g.backend.allocate_or_import(&req) {
+                            if let Some((ptr, len)) = g.backend.bo_cpu_ptr(desc.token) {
+                                let zero_n = len.min(VSC_BO_BYTES as usize);
+                                if !ptr.is_null() && zero_n > 0 {
+                                    unsafe {
+                                        core::ptr::write_bytes(ptr, 0, zero_n);
+                                    }
+                                }
+                            }
+                            let _ = g.backend.make_gpu_visible(desc.token);
+                            vsc_va = desc.gpu_addr.va;
+                            vsc_bytes = VSC_BO_BYTES as u32;
+                            g.vsc_bo = Some((as_gen, desc.token, vsc_va, vsc_bytes));
+                        }
+                    }
+                }
             }
-            (as_gen, prepared, lrz_va, lrz_bytes, lrz_reset, lrz_invals)
+            (as_gen, prepared, lrz_va, lrz_bytes, lrz_reset, lrz_invals, vsc_va, vsc_bytes)
         };
         #[cfg(any(not(target_os = "macos"), test))]
-        let _ = (lrz_scratch_va, lrz_scratch_bytes, lrz_reset_tracker, lrz_invals);
+        let _ = (lrz_scratch_va, lrz_scratch_bytes, lrz_reset_tracker, lrz_invals, vsc_bo_va, vsc_bo_bytes);
 
         // Phase 2 (UNLOCKED): Serialize wire batch AND emit A740/A750 PM4 IB segments via C++
         // `pm4-a740` completely outside `d.inner.lock()` so concurrent worker threads
@@ -6523,6 +6589,9 @@ fn batch_commit_impl(
                 lrz_scratch_bytes,
                 reserved_lrz: 0,
                 lrz_tracker: lrz_tracker_ptr,
+                vsc_bo_va,
+                vsc_bo_bytes,
+                reserved_vsc: 0,
             };
             let mut seg_res = NmPm4SegmentedResult {
                 words: core::ptr::null_mut(),
