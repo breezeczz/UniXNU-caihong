@@ -3642,7 +3642,7 @@ NmEmitStatus emit_draw_primitives(IbWriter &writer, uint32_t prim_type, uint32_t
     const auto d0 = CP_DRAW_INDX_OFFSET_0(
         .prim_type = pt,
         .source_select = DI_SRC_SEL_AUTO_INDEX,
-        .vis_cull = IGNORE_VISIBILITY,
+        .vis_cull = USE_VISIBILITY,
     );
     const uint32_t pkt[3] = {
         static_cast<uint32_t>(d0.value),
@@ -3711,7 +3711,7 @@ NmEmitStatus emit_draw_indexed_primitives(IbWriter &writer, uint32_t prim_type, 
     const auto d0 = CP_DRAW_INDX_OFFSET_0(
         .prim_type = pt,
         .source_select = DI_SRC_SEL_DMA,
-        .vis_cull = IGNORE_VISIBILITY,
+        .vis_cull = USE_VISIBILITY,
         .index_size = is_u32 ? INDEX4_SIZE_32_BIT : INDEX4_SIZE_16_BIT,
     );
     // Word 6 is MAX_INDICES (element count, NOT byte length; Mesa tu_cmd_buffer.cc:9085, #336 P0 #4).
@@ -3761,7 +3761,7 @@ NmEmitStatus emit_draw_primitives_indirect(IbWriter &writer, uint32_t prim_type,
     const uint32_t w0 =
         A6XX_CP_DRAW_INDIRECT_MULTI_0_PRIM_TYPE(pt) |
         A6XX_CP_DRAW_INDIRECT_MULTI_0_SOURCE_SELECT(DI_SRC_SEL_AUTO_INDEX) |
-        A6XX_CP_DRAW_INDIRECT_MULTI_0_VIS_CULL(IGNORE_VISIBILITY);
+        A6XX_CP_DRAW_INDIRECT_MULTI_0_VIS_CULL(USE_VISIBILITY);
     const uint32_t w1 =
         A6XX_CP_DRAW_INDIRECT_MULTI_1_OPCODE(INDIRECT_OP_NORMAL) |
         A6XX_CP_DRAW_INDIRECT_MULTI_1_DST_OFF(vs_dp_dst_off);
@@ -3828,7 +3828,7 @@ NmEmitStatus emit_draw_indexed_primitives_indirect(IbWriter &writer, uint32_t pr
     const uint32_t w0 =
         A6XX_CP_DRAW_INDIRECT_MULTI_0_PRIM_TYPE(pt) |
         A6XX_CP_DRAW_INDIRECT_MULTI_0_SOURCE_SELECT(DI_SRC_SEL_DMA) |
-        A6XX_CP_DRAW_INDIRECT_MULTI_0_VIS_CULL(IGNORE_VISIBILITY) |
+        A6XX_CP_DRAW_INDIRECT_MULTI_0_VIS_CULL(USE_VISIBILITY) |
         A6XX_CP_DRAW_INDIRECT_MULTI_0_INDEX_SIZE(is_u32 ? INDEX4_SIZE_32_BIT : INDEX4_SIZE_16_BIT);
     const uint32_t w1 =
         A6XX_CP_DRAW_INDIRECT_MULTI_1_OPCODE(INDIRECT_OP_INDEXED) |

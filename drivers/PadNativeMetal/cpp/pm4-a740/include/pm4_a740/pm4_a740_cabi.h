@@ -56,6 +56,9 @@ typedef struct NmPm4EmitConfig {
     uint32_t lrz_scratch_bytes; /* byte capacity of lrz_scratch_va (0 disables HW LRZ) */
     uint32_t reserved_lrz;
     NmPm4LrzTracker *lrz_tracker; /* optional cross-pass persistent LRZ slot tracker (NULL = intra-pass only) */
+    uint64_t vsc_bo_va;         /* optional 4 KiB-aligned GPU VA for HW VSC binning streams (0 disables HW VSC) */
+    uint32_t vsc_bo_bytes;      /* byte capacity of vsc_bo_va (>= 4 MiB for 32-pipe A750 VSC) */
+    uint32_t reserved_vsc;
 } NmPm4EmitConfig;
 
 /* Intra-BO IB2 relocation entry emitted when NM_PM4_EMIT_FLAG_GMEM_IB2 outlines a multi-tile
