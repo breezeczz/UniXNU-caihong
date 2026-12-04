@@ -9,7 +9,7 @@
     361,
     362
   ],
-  "archive_sha256": "bd0baf93af6a02ca6b164a1da060d5e712f1b9c8bab0355b2877c1d7c9010f66",
+  "archive_sha256": "9df8e84ae527a387e57e557fb5447b645247326e9558beccff129433e50cd12d",
   "board_source_sha256": "3ec9c4b78eb5cbbc7e3fc6d0cabc44471b5d882f3bb56358fe90b91ea3e2d142",
   "logical_power_source_sha256": "a12bfdc868093526273a9abbc5616da0682c563b8c06bf1a39bb2ab27b8b73cf",
   "digital_mode_source_sha256": "af9cc8e2a03c3de67b53d79b99919b1be49dd0f9f0eaeb07524bcfd532a03d57",
@@ -17,7 +17,7 @@
     "kits/opd2404/PadLegacyDisplay.cpp": "3ec9c4b78eb5cbbc7e3fc6d0cabc44471b5d882f3bb56358fe90b91ea3e2d142",
     "scripts/build_pad_display.py": "74bd398a054bb858a16e64ce21e23b74aafa25f30733a4812096efd13b6eddee",
     "scripts/legacy-display-26C5035r.json": "fbb7a8ffddb3dadcdc60bf9e8da9b76038b1dee68066ad528f317464e1916e3f",
-    "build/opd2404-drivers/ShengEthernet.cpp": "aa490847b9be945d49945e45237fbbfa9d7db97cbab9e2adf2f0dc02b88e23aa"
+    "build/opd2404-drivers/ShengEthernet.cpp": "876fe1f9cbf65278af7774ce93bc6f01f4b086707a5e89b4cb27afeb74c0cdcf"
   },
   "archive": "build/native-legacy-display/libNativeLegacyDisplay.late.a",
   "physical_dpi": 305,

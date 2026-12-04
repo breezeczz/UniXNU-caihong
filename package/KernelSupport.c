@@ -73,6 +73,7 @@ extern int opd2404_pogo_pad_inject(const uint8_t *, size_t) __attribute__((weak_
 extern int opd2404_pogo_get_power(int32_t *) __attribute__((weak_import));
 extern int opd2404_pogo_set_power(int32_t) __attribute__((weak_import));
 extern unsigned opd2404_bluetooth_report(char *, size_t) __attribute__((weak_import));
+extern unsigned opd2404_wifi_power_report(char *, size_t) __attribute__((weak_import));
 extern unsigned opd2404_wifi_sysctl_report(char *, size_t) __attribute__((weak_import));
 extern unsigned opd2404_watchdog_report(char *, size_t) __attribute__((weak_import));
 extern int opd2404_watchdog_arm_sec(int) __attribute__((weak_import));
@@ -520,10 +521,22 @@ static int
 pad_wifi_status SYSCTL_HANDLER_ARGS
 {
     char text[4096];
+    unsigned used = 0;
+    text[0] = '\0';
+    if (opd2404_wifi_power_report) {
+        used += opd2404_wifi_power_report(text, sizeof(text));
+    }
     if (!opd2404_wifi_sysctl_report) {
-        strlcpy(text, "disabled\n", sizeof(text));
-    } else if (!opd2404_wifi_sysctl_report(text, sizeof(text))) {
-        strlcpy(text, "pending\n", sizeof(text));
+        if (!used) {
+            strlcpy(text, "disabled\n", sizeof(text));
+        }
+    } else {
+        unsigned added = opd2404_wifi_sysctl_report(text + used, sizeof(text) - used);
+        if (!added && !used) {
+            strlcpy(text, "pending\n", sizeof(text));
+        } else if (!added && used < sizeof(text)) {
+            strlcat(text, "OPD2404 ath12k: pending\n", sizeof(text));
+        }
     }
     return SYSCTL_OUT(req, text, strlen(text) + 1);
 }

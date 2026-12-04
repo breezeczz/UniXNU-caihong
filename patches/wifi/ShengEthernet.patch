@@ -59,7 +59,7 @@
      // The family's start waits for IOBSD unless the controller says not to; that wait needs IOResources matched, which it is not while
      // this controller, attached to IOResources, is being started there: a random boot deadlock (macOS-DroidVM 0855e2a, DroidVMEthernet).
      UInt32 getFeatures() const override { return kIONetworkFeatureNoBSDWait; }
-@@ -232,29 +263,81 @@
+@@ -232,29 +263,91 @@
          memcpy(out->bytes, address, sizeof address);
          return kIOReturnSuccess;
      }
@@ -150,6 +150,16 @@
 +        if (interface) interface->signalOutputThread();
 +        IORecursiveLockUnlock(packetLock);
 +    }
++    void notifyWifiAttached() {
++        IORecursiveLockLock(packetLock);
++        IOEthernetInterface *net = interface;
++        if (net) net->retain();
++        IORecursiveLockUnlock(packetLock);
++        if (net) {
++            net->registerService();
++            net->release();
++        }
++    }
 +    ifnet_t bsdIfnet() const {
 +        IORecursiveLockLock(packetLock);
 +        ifnet_t result = interface ? interface->getIfnet() : nullptr;
@@ -161,7 +171,7 @@
      IOReturn setPromiscuousMode(bool) override { return kIOReturnSuccess; }
      IOReturn setMulticastMode(bool) override { return kIOReturnSuccess; }
      IOReturn setMulticastList(IOEthernetAddress *, UInt32) override { return kIOReturnSuccess; }
-@@ -266,7 +349,9 @@
+@@ -266,7 +359,9 @@
  
  bool ShengEthernet::start(IOService *provider)
  {
@@ -172,7 +182,7 @@
      OSDictionary *media = OSDictionary::withCapacity(1);
      // An IEEE 802.11 medium, as the interface's SIOCGIFMEDIA answer (the family answers from this dictionary).
      IONetworkMedium *auto1g = IONetworkMedium::medium(IOMediumType(kIOMediumIEEE80211Auto), 1000ULL * 1000 * 1000);
-@@ -278,7 +363,13 @@
+@@ -278,7 +373,13 @@
      setProperty("IOBuiltin", true);
      setProperty("IOClassNameOverride", "IO80211Controller");
      if (!attachInterface(reinterpret_cast<IONetworkInterface **>(&interface), false)) return false;
@@ -186,7 +196,7 @@
      // The daemons whose profiles allow the original Wi-Fi user client and that open this one.
      interface->setProperty("NativeSandboxGrantProcess", "airportd,sharingd,wifivelocityd");
      interface->registerService();
-@@ -287,7 +378,18 @@
+@@ -287,7 +388,18 @@
  
  void ShengEthernet::stop(IOService *provider)
  {
@@ -206,7 +216,7 @@
      IOEthernetController::stop(provider);
  }
  
-@@ -303,16 +405,28 @@
+@@ -303,16 +415,28 @@
      sheng_ethernet_static_init();
      if (OSMetaClass::postModLoad(handle)) {sheng_ethernet_state = -3; thread_terminate(current_thread());}
      ShengEthernet *controller = OSTypeAlloc(ShengEthernet);
@@ -241,7 +251,7 @@
      OSSafeReleaseNULL(controller);
      thread_terminate(current_thread());
  }
-@@ -326,19 +440,17 @@
+@@ -326,19 +450,18 @@
  {
      ShengEthernet *controller = gController;
      if (!controller || !output) return false;
@@ -251,6 +261,7 @@
      gWifiOutput = output;
 -    if (controller->enabled) controller->link(false);
 +    controller->link(false);
++    controller->notifyWifiAttached();
      return true;
  }
  // The module's link: up after a join, down when it is lost or left.
@@ -263,7 +274,7 @@
  }
  // The interface's ifnet: none until the network configuration has named the interface (IONetworkStack attaches it then).
  extern "C" ifnet_t sheng_ethernet_ifnet(void)
-@@ -347,6 +459,20 @@
+@@ -347,6 +470,20 @@
      return controller ? controller->bsdIfnet() : nullptr;
  }
  

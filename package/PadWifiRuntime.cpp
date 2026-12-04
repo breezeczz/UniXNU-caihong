@@ -27,6 +27,7 @@ extern "C" void sheng_wifi_wake(void);
 extern "C" void nwk_nw_wifi_rx_state(char *, int);
 extern "C" void nwk_nw_wifi_ring_state(char *, int);
 extern "C" void opd2404_wifi_notify_link_lost(int) __attribute__((weak_import));
+extern "C" bool opd2404_wifi_retrain_pci(void) __attribute__((weak_import));
 
 namespace {
 volatile uint32_t *gCfg;
@@ -45,7 +46,7 @@ int runtimeResult;
 char startupMessage[144];
 char dpRxState[240], dpTxReasons[160], dpRingState[200], dpLinkState[128];
 char dpFailDump[640], dpStallDump[640];
-unsigned stallRecoveries;
+unsigned stallRecoveries, bootRetries;
 constexpr unsigned kBootMsgCap = 64;
 struct BootMessage { unsigned seq; char line[128]; };
 BootMessage bootMessages[kBootMsgCap]{};
@@ -198,7 +199,7 @@ static unsigned formatWifiReport(char *text, size_t room, bool consumeLogs, unsi
         "OPD2404 ath12k: stage=%u start=%d driver=%u err=%d scans=%u bss=%u frames=%u station=%u dma_kib=%u fail=%u ee=%x bhi=%x gfsr=%x fsr=%x far=%x:%08x control=%llu:%llu result=%d freq=%u dispatch=%llu:%llu op=%u:%u"
         " ioctl=%u userclient=%u api_scans=%u assoc_ok=%u assoc_err=%u assoc_errno=%d wakes=%u idle_polls=%u active_polls=%u country_ok=%u country_err=%u country_len=%u"
         " linked_short=%u linked_long=%u dhcp_request=%u dhcp_renew_rebind=%u dhcp_ack=%u dhcp_nak=%u"
-        " last_renew_ms=%llu last_ack_ms=%llu input_handed=%u input_accounted=%llu input_stalls=%u stall_rec=%u\n"
+        " last_renew_ms=%llu last_ack_ms=%llu input_handed=%u input_accounted=%llu input_stalls=%u stall_rec=%u boot_retries=%u\n"
         "OPD2404 ath12k dp: rx=[%s] tx=[%s] ring=[%s] link=[%s]\n"
         "%s%s"
         "OPD2404 ath12k startup: %s\n", stage, runtimeResult, nw_wifi_stats.stage, nw_wifi_stats.last_err,
@@ -221,6 +222,7 @@ static unsigned formatWifiReport(char *text, size_t room, bool consumeLogs, unsi
         (unsigned long long)__atomic_load_n(&inputAccounted, __ATOMIC_RELAXED),
         __atomic_load_n(&inputStalls, __ATOMIC_RELAXED),
         __atomic_load_n(&stallRecoveries, __ATOMIC_RELAXED),
+        __atomic_load_n(&bootRetries, __ATOMIC_RELAXED),
         rx, tx, ring, link, failDump, stallDump, message);
     if (n <= 0 || size_t(n) >= room) return 0;
     unsigned used = n;
@@ -266,41 +268,125 @@ extern "C" void opd2404_wifi_start() {
     };
     OSSharedPtr<IOMemoryMap> config(map(0x60100000, 0x1000), OSNoRetain);
     OSSharedPtr<IOMemoryMap> bar(map(0x60400000, 0x200000), OSNoRetain);
-    if (!config || !bar || !arenaInit()) return;
+    if (!config || !bar) {
+        IOLog("OPD2404 ath12k: failed to map PCIe config/BAR0\n");
+        return;
+    }
     gCfg = reinterpret_cast<volatile uint32_t *>(config->getVirtualAddress());
-    if (gCfg[0] != 0x110717cb || (gCfg[4] & ~15u) != 0x60400000 || (gCfg[1] & 6) != 2 || !findCaps()) return;
+    auto *registers = reinterpret_cast<volatile uint32_t *>(bar->getVirtualAddress());
+    bar->retain(); // Boot-lifetime BHI readback also covers a failed driver start.
+    bootRegs = registers;
     publishMac();
     const uint8_t *image = nullptr; size_t bytes = 0;
     setStage(2);
     for (unsigned attempts = 0; attempts < 180 && pFwGet("amss.bin", &image, &bytes); ++attempts) IOSleep(500);
-    if (!image || !bytes) return;
-    auto *registers = reinterpret_cast<volatile uint32_t *>(bar->getVirtualAddress());
-    bhiOffset = registers[0x28 / 4];
-    if (!bhiOffset || (bhiOffset & 3) || bhiOffset > 0x200000 - 0x40) return;
-    bar->retain(); // Boot-lifetime BHI readback also covers a failed driver start.
-    bootRegs = registers;
-    // Stage 18 of board bring-up owns a 128 MiB stage-1 DMA window. All MSI
-    // writes land in the reserved first page while the driver polls its rings.
-    gCfg[1] = (gCfg[1] & 0xffff) | 6;
-    __asm__ volatile("dsb sy" ::: "memory");
-    if ((gCfg[1] & 6) != 6) return;
+    if (!image || !bytes) {
+        IOLog("OPD2404 ath12k: amss.bin firmware unavailable\n");
+        return;
+    }
     static const lx_platform platform = {pNow, pSleep, pPoll, pLog, pHalt, hAlloc, hFree, pDmaAlloc,
         pDmaFree, pDmaMap, pDmaSync, pFwGet, pNowNs, pBootNs, pBusyDelayUs, _disable_preemption, _enable_preemption};
     static nw_board board{};
     board.bar = reinterpret_cast<void *>(bar->getVirtualAddress());
-    board.bar_len = 0x200000; board.device_id = 0x1107; board.msi_cap = gMsiCap; board.irq_base = 1000;
+    board.bar_len = 0x200000; board.device_id = 0x1107; board.irq_base = 1000;
     board.cfg_read = pCfgRead; board.cfg_write = pCfgWrite; board.msi_target = pMsiTarget;
     nw_wifi_set_platform(&platform);
-    setStage(3);
     // cfg80211 binds its nl80211 dispatch during nw_wifi_start. The
     // Darwin control endpoint must already provide its send callback.
     runtimeResult = controlStart();
-    if (runtimeResult) native_wifi_logf(3, "wifi: control endpoint registration failed: %d", runtimeResult);
-    else runtimeResult = nw_wifi_start(&platform, &board);
-    if (runtimeResult) { gCfg[1] = (gCfg[1] & 0xffff) & ~4u; return; }
-    setStage(4);
-    nw_wifi_irq_mode(0);
+    if (runtimeResult) {
+        native_wifi_logf(3, "wifi: control endpoint registration failed: %d", runtimeResult);
+        IOLog("OPD2404 ath12k: control endpoint registration failed: %d\n", runtimeResult);
+        return;
+    }
+    constexpr unsigned kMaxBootAttempts = 3;
+    constexpr uint64_t kBootTimeoutMs = 25000;
     bool published = false;
+    for (unsigned attempt = 1; attempt <= kMaxBootAttempts && !published; ++attempt) {
+        if (attempt > 1) {
+            __atomic_add_fetch(&bootRetries, 1u, __ATOMIC_RELAXED);
+            setStage(2); // Keep sysctl off BAR0 while PCIe0 resets.
+            gCfg[1] = (gCfg[1] & 0xffff) & ~4u;
+            __asm__ volatile("dsb sy" ::: "memory");
+            if (!opd2404_wifi_retrain_pci || !opd2404_wifi_retrain_pci()) {
+                IOLog("OPD2404 ath12k: boot retry %u PCIe retrain failed\n", attempt);
+                continue;
+            }
+        }
+        if (!arenaInit() || gCfg[0] != 0x110717cb || (gCfg[4] & ~15u) != 0x60400000 ||
+            (gCfg[1] & 6) != 2 || !findCaps()) {
+            IOLog("OPD2404 ath12k: attempt %u preflight failed ep=%08x bar=%08x cmd=%04x\n",
+                  attempt, gCfg[0], gCfg[4], gCfg[1] & 0xffff);
+            continue;
+        }
+        bhiOffset = registers[0x28 / 4];
+        if (!bhiOffset || (bhiOffset & 3) || bhiOffset > 0x200000 - 0x40) {
+            IOLog("OPD2404 ath12k: attempt %u invalid bhiOffset=0x%x\n", attempt, bhiOffset);
+            continue;
+        }
+        // Stage 18 of board bring-up owns a 128 MiB stage-1 DMA window. All MSI
+        // writes land in the reserved first page while the driver polls its rings.
+        gCfg[1] = (gCfg[1] & 0xffff) | 6;
+        __asm__ volatile("dsb sy" ::: "memory");
+        if ((gCfg[1] & 6) != 6) {
+            IOLog("OPD2404 ath12k: attempt %u failed to enable bus master cmd=%04x\n", attempt, gCfg[1] & 0xffff);
+            continue;
+        }
+        board.msi_cap = gMsiCap;
+        nw_wifi_stats.stage = 0;
+        nw_wifi_stats.last_err = 0;
+        setStage(3);
+        runtimeResult = nw_wifi_start(&platform, &board);
+        if (runtimeResult) {
+            gCfg[1] = (gCfg[1] & 0xffff) & ~4u;
+            __asm__ volatile("dsb sy" ::: "memory");
+            IOLog("OPD2404 ath12k: attempt %u nw_wifi_start failed err=%d ee=%x bhi=%x\n",
+                  attempt, runtimeResult, bootRegs[(bhiOffset + 0x28) / 4], bootRegs[(bhiOffset + 0x2c) / 4]);
+            continue;
+        }
+        setStage(4);
+        nw_wifi_irq_mode(0);
+        const uint64_t bootStartMs = pNow();
+        while (!published) {
+            const int busy = nw_wifi_step();
+            if (nw_wifi_stats.stage >= 4) {
+                nw_wifi_status st{}; nw_wifi_status_get(&st);
+                sheng_wifi_net_start(st.mac);
+                nw_wifi_scan(nullptr, 0);
+                published = true;
+                IOLog("OPD2404 ath12k: published on attempt %u (%llu ms) mac=%02x:%02x:%02x:%02x:%02x:%02x\n",
+                      attempt, (unsigned long long)(pNow() - bootStartMs),
+                      st.mac[0], st.mac[1], st.mac[2], st.mac[3], st.mac[4], st.mac[5]);
+                break;
+            }
+            const uint64_t elapsed = pNow() - bootStartMs;
+            const uint32_t curEe = bootRegs[(bhiOffset + 0x28) / 4];
+            // MHI EE 4 = RDDM (crash dump), EE >= 8 = dead/unmapped link (0xffffffff).
+            const bool fwDead = elapsed >= 5000 && (curEe == 4 || curEe >= 8);
+            if (elapsed >= kBootTimeoutMs || fwDead) {
+                IOLog("OPD2404 ath12k: attempt %u bringup %s after %llu ms (driver=%u err=%d ee=%x bhi=%x)\n",
+                      attempt, fwDead ? "firmware fault" : "timed out",
+                      (unsigned long long)elapsed, nw_wifi_stats.stage, nw_wifi_stats.last_err,
+                      curEe, bootRegs[(bhiOffset + 0x2c) / 4]);
+                nw_wifi_stop();
+                gCfg[1] = (gCfg[1] & 0xffff) & ~4u;
+                __asm__ volatile("dsb sy" ::: "memory");
+                break;
+            }
+            if (busy) {
+                thread_yield_to_preemption();
+            } else {
+                __atomic_add_fetch(&activePolls, 1u, __ATOMIC_RELAXED);
+                waitForRadio(1);
+            }
+        }
+    }
+    if (!published) {
+        IOLog("OPD2404 ath12k: failed to publish after %u attempts (stage=%u driver=%u err=%d)\n",
+              kMaxBootAttempts, __atomic_load_n(&runtimeStage, __ATOMIC_ACQUIRE),
+              nw_wifi_stats.stage, nw_wifi_stats.last_err);
+        return;
+    }
     uint64_t quietSince = 0;
     uint64_t nextDpSnap = 0;
     uint32_t quietState = UINT32_MAX;
@@ -313,12 +399,6 @@ extern "C" void opd2404_wifi_start() {
     int prevResult = 0;
     for (;;) {
         const int busy = nw_wifi_step();
-        if (!published && nw_wifi_stats.stage >= 4) {
-            nw_wifi_status st{}; nw_wifi_status_get(&st);
-            sheng_wifi_net_start(st.mac);
-            nw_wifi_scan(nullptr, 0);
-            published = true;
-        }
         if (published) {
             const uint64_t nowSnap = pNow();
             if (nowSnap >= nextDpSnap) {
