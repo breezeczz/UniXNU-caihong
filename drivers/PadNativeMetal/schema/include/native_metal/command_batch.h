@@ -58,7 +58,23 @@ enum NmCommandOpcode {
     NM_CMD_DRAW_PRIMITIVES_INDIRECT   = 52,
     NM_CMD_DRAW_INDEXED_PRIMITIVES_INDIRECT = 53,
     NM_CMD_SET_DEPTH_BIAS             = 54,
+    NM_CMD_SET_VISIBILITY_RESULT      = 55,
 };
+
+enum NmVisibilityResultMode {
+    NM_VISIBILITY_RESULT_DISABLED = 0,
+    NM_VISIBILITY_RESULT_BOOLEAN  = 1,
+    NM_VISIBILITY_RESULT_COUNTING = 2,
+};
+
+enum NmVisibilityResultType {
+    NM_VISIBILITY_RESULT_TYPE_RESET      = 0,
+    NM_VISIBILITY_RESULT_TYPE_ACCUMULATE = 1,
+};
+
+/* Inline flag bits for NM_CMD_BEGIN_PASS (`inline_args[2]`). */
+#define NM_BEGIN_PASS_FLAG_RASTER_ORDER_FEEDBACK (UINT64_C(1) << 0)
+#define NM_BEGIN_PASS_FLAG_VISIBILITY_ACCUMULATE (UINT64_C(1) << 1)
 
 /* Phase 3 3D Graphics enums (ABI v1.1) */
 enum NmLoadAction {
@@ -225,6 +241,7 @@ enum NmIbSegmentFlags {
 #define NM_ATT_FLAG_STENCIL_STORE_MASK   0x3u
 #define NM_ATT_FLAG_HAS_STENCIL_ACTIONS  (1u << 4)
 #define NM_ATT_FLAG_HAS_RESOLVE_TARGET   (1u << 5)
+#define NM_ATT_FLAG_HAS_SEPARATE_STENCIL (1u << 6)
 
 /* Inline flag bits for NM_CMD_SET_DEPTH_BIAS (inline_args[2]). */
 #define NM_DEPTH_BIAS_FLAG_POLY_OFFSET_EN  (1u << 0)
@@ -485,6 +502,7 @@ typedef struct NmRenderPipelineMrtState {
 #define NM_LINK_FLAG_DUAL_SRC_BLEND      (1u << 6)
 #define NM_LINK_FLAG_FORCE_LATE_Z        (1u << 7)
 #define NM_LINK_FLAG_PREFETCH_END_OF_QUAD (1u << 8)
+#define NM_LINK_FLAG_FS_HAS_KILL         (1u << 9)
 
 /* NmRenderPipelineExt2Payload.ext2_flags bits (VS/FS private scratch, clip/cull, VS driver params). */
 #define NM_EXT2_FLAG_VS_PVT_PER_WAVE     (1u << 0)
@@ -493,6 +511,9 @@ typedef struct NmRenderPipelineMrtState {
 #define NM_EXT2_FLAG_ALPHA_TO_COVERAGE   (1u << 3)
 #define NM_EXT2_FLAG_ALPHA_TO_ONE        (1u << 4)
 #define NM_EXT2_FLAG_RASTER_DISCARD      (1u << 5)
+#define NM_EXT2_FLAG_LOGIC_OP_ENABLE     (1u << 6)
+#define NM_EXT2_FLAG_LOGIC_OP_SHIFT      8u
+#define NM_EXT2_FLAG_LOGIC_OP_MASK       (0xFu << NM_EXT2_FLAG_LOGIC_OP_SHIFT)
 
 typedef struct NmRenderPipelineMrtExtPayload {
     uint32_t mrt_count;

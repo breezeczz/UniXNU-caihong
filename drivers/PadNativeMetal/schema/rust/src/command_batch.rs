@@ -50,6 +50,22 @@ pub enum CommandOpcode {
     DrawPrimitivesIndirect = 52,
     DrawIndexedPrimitivesIndirect = 53,
     SetDepthBias = 54,
+    SetVisibilityResult = 55,
+}
+
+#[repr(u32)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum VisibilityResultMode {
+    Disabled = 0,
+    Boolean = 1,
+    Counting = 2,
+}
+
+#[repr(u32)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum VisibilityResultType {
+    Reset = 0,
+    Accumulate = 1,
 }
 
 #[repr(u16)]
@@ -228,6 +244,7 @@ pub mod attachment_flags {
     pub const STENCIL_STORE_MASK: u32 = 0x3;
     pub const HAS_STENCIL_ACTIONS: u32 = 1 << 4;
     pub const HAS_RESOLVE_TARGET: u32 = 1 << 5;
+    pub const HAS_SEPARATE_STENCIL: u32 = 1 << 6;
 }
 
 /// Inline flag bits for `CommandOpcode::SetDepthBias` (`inline_args[2]`).
@@ -238,6 +255,12 @@ pub mod depth_bias_flags {
     pub const CULL_SHIFT: u32 = 3;
     pub const CULL_MASK: u32 = 0x3;
     pub const FRONT_CW: u32 = 1 << 5;
+}
+
+/// Inline flag bits for `CommandOpcode::BeginPass` (`inline_args[2]`).
+pub mod begin_pass_flags {
+    pub const RASTER_ORDER_FEEDBACK: u64 = 1 << 0;
+    pub const VISIBILITY_ACCUMULATE: u64 = 1 << 1;
 }
 
 /// Flag bits for `NmRenderPipelineLinkageExtPayload.flags` (P0-1 full 3D linkage & FS sysvals).
@@ -251,6 +274,7 @@ pub mod linkage_flags {
     pub const DUAL_SRC_BLEND: u32 = 1 << 6;
     pub const FORCE_LATE_Z: u32 = 1 << 7;
     pub const PREFETCH_END_OF_QUAD: u32 = 1 << 8;
+    pub const FS_HAS_KILL: u32 = 1 << 9;
 }
 
 /// Flag bits for `NmRenderPipelineExt2Payload.ext2_flags` (PVT_MEM, clip/cull, VS driver params, MSAA alpha).
@@ -816,7 +840,7 @@ fn read_struct_copy<T: Copy>(bytes: &[u8], offset: usize) -> Result<T, EmitStatu
 
 /// Internal serializer shared by `serialize_command_batch` and `serialize_command_batch_inprocess`.
 #[allow(clippy::too_many_arguments)]
-fn serialize_command_batch_opts(
+fn serialize_command_batch_opts_into(
     backend_kind: BackendKind,
     feature_bits: u64,
     flags: u32,
@@ -828,7 +852,8 @@ fn serialize_command_batch_opts(
     fences: &[NmFenceDependency],
     payload: &[u8],
     verify_checksum: bool,
-) -> Result<Vec<u8>, EmitStatus> {
+    out: &mut Vec<u8>,
+) -> Result<(), EmitStatus> {
     if backend_kind == BackendKind::Invalid {
         return Err(EmitStatus::InvalidArgument);
     }
@@ -916,8 +941,11 @@ fn serialize_command_batch_opts(
         reserved: 0,
     };
 
-    let mut out = Vec::with_capacity(total_bytes);
-    push_struct_bytes(&mut out, &hdr);
+    out.clear();
+    if out.capacity() < total_bytes {
+        out.reserve(total_bytes - out.len());
+    }
+    push_struct_bytes(out, &hdr);
     out.resize(commands_offset, 0);
     if !commands.is_empty() {
         // SAFETY: NmCommandRecord is #[repr(C)] POD with no padding-dependent invariants.
@@ -951,11 +979,43 @@ fn serialize_command_batch_opts(
     out.extend_from_slice(payload);
 
     if verify_checksum {
-        let crc = compute_batch_checksum(&out);
+        let crc = compute_batch_checksum(out);
         let csum_off = offset_of!(NmCommandBatchHeader, checksum);
         out[csum_off..csum_off + 4].copy_from_slice(&crc.to_le_bytes());
-        validate_command_batch_opts(&out, address_space_generation, true)?;
+        validate_command_batch_opts(out, address_space_generation, true)?;
     }
+    Ok(())
+}
+
+#[allow(clippy::too_many_arguments)]
+fn serialize_command_batch_opts(
+    backend_kind: BackendKind,
+    feature_bits: u64,
+    flags: u32,
+    address_space_generation: u64,
+    batch_id: u64,
+    commands: &[NmCommandRecord],
+    resources: &[NmResourceDescriptor],
+    relocs: &[NmRelocEntry],
+    fences: &[NmFenceDependency],
+    payload: &[u8],
+    verify_checksum: bool,
+) -> Result<Vec<u8>, EmitStatus> {
+    let mut out = Vec::new();
+    serialize_command_batch_opts_into(
+        backend_kind,
+        feature_bits,
+        flags,
+        address_space_generation,
+        batch_id,
+        commands,
+        resources,
+        relocs,
+        fences,
+        payload,
+        verify_checksum,
+        &mut out,
+    )?;
     Ok(out)
 }
 
@@ -1016,6 +1076,36 @@ pub fn serialize_command_batch_inprocess(
         fences,
         payload,
         false,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn serialize_command_batch_inprocess_into(
+    backend_kind: BackendKind,
+    feature_bits: u64,
+    flags: u32,
+    address_space_generation: u64,
+    batch_id: u64,
+    commands: &[NmCommandRecord],
+    resources: &[NmResourceDescriptor],
+    relocs: &[NmRelocEntry],
+    fences: &[NmFenceDependency],
+    payload: &[u8],
+    out: &mut Vec<u8>,
+) -> Result<(), EmitStatus> {
+    serialize_command_batch_opts_into(
+        backend_kind,
+        feature_bits,
+        flags,
+        address_space_generation,
+        batch_id,
+        commands,
+        resources,
+        relocs,
+        fences,
+        payload,
+        false,
+        out,
     )
 }
 

@@ -14,7 +14,7 @@ extern "C" {
 
 #define NM_AIR_CHIP_ADRENO_740      UINT32_C(0x43050a01)
 #define NM_AIR_CHIP_ADRENO_750      UINT32_C(0x43051401)
-#define NM_AIR_CABI_VERSION         UINT32_C(3) /* v3: per-linked-function FCs + NmAirStitchGraph */
+#define NM_AIR_CABI_VERSION         UINT32_C(5) /* v5: NmAirFuncConstValue 32-byte data[32] for 64-bit/bfloat FCs */
 #define NM_AIR_MAX_SAMPLER_PREFETCH UINT32_C(4)
 #define NM_AIR_INVALID_REGID        UINT32_C(0xFC)
 
@@ -57,7 +57,8 @@ enum NmAirCompileFlags {
     NM_AIR_FLAG_FS_DESC_SET_1   = 1u << 5, /* Emit Fragment bindless resources in desc_set=1 (SP_BINDLESS_BASE[1]) for VS/FS isolation */
     NM_AIR_FLAG_RASTER_SAMPLES_2 = 1u << 6, /* Render pipeline rasterSampleCount == 2 (air.get_num_samples) */
     NM_AIR_FLAG_RASTER_SAMPLES_4 = 1u << 7, /* Render pipeline rasterSampleCount == 4 (air.get_num_samples) */
-    NM_AIR_FLAG_TIER2_ARGBUF    = 1u << 8, /* Lower air.indirect_buffer pointers as Tier-2 64-bit GlobalAddr / desc_set 2&3 */
+    NM_AIR_FLAG_SINGLE_SAMPLE    = 1u << 8, /* Lower texture2d_ms/MS fb-fetch/sample queries to 1x 2D */
+    NM_AIR_FLAG_TIER2_ARGBUF     = 1u << 9, /* Lower air.indirect_buffer pointers as Tier-2 64-bit GlobalAddr / desc_set 2&3 */
 };
 
 enum NmAirReflectionFlags {
@@ -531,6 +532,48 @@ NmAirStatus nm_air_metallib_inspect_reflection(const uint8_t *metallib_bytes,
                                                uint32_t func_constant_count,
                                                NmAirInspectedReflection *out_refl);
 void        nm_air_free_inspected_reflection(NmAirInspectedReflection *refl);
+
+/* On-demand metadata-only argument-buffer layout inspection for
+ * -[MTLFunction newArgumentEncoderWithBufferIndex:] and
+ * -[MTLArgumentEncoder newArgumentEncoderForBufferAtIndex:]. */
+typedef enum NmAirArgBufFieldKind {
+    NM_AIR_ARGBUF_CONSTANT = 0,
+    NM_AIR_ARGBUF_BUFFER   = 1,
+    NM_AIR_ARGBUF_TEXTURE  = 2,
+    NM_AIR_ARGBUF_SAMPLER  = 3,
+    NM_AIR_ARGBUF_VFT      = 4,
+} NmAirArgBufFieldKind;
+
+typedef struct NmAirArgBufSlot {
+    uint32_t argument_index;  /* Flattened Metal [[id(N)]] index */
+    uint32_t kind;            /* NmAirArgBufFieldKind */
+    uint32_t byte_offset;     /* Byte offset from start of this argument buffer */
+    uint32_t byte_size;       /* Byte size (8 for resource handles; exact size for constants) */
+    uint32_t nested_layout;   /* Index into layouts[] for nested air.indirect_buffer, or UINT32_MAX */
+} NmAirArgBufSlot;
+
+typedef struct NmAirArgBufLayout {
+    uint32_t encoded_length;
+    uint32_t alignment;
+    uint32_t slot_start;
+    uint32_t slot_count;
+} NmAirArgBufLayout;
+
+typedef struct NmAirInspectedArgBuf {
+    NmAirArgBufLayout *layouts; /* layouts[0] is the root argument buffer */
+    uint32_t           layout_count;
+    NmAirArgBufSlot   *slots;
+    uint32_t           slot_count;
+} NmAirInspectedArgBuf;
+
+NmAirStatus nm_air_metallib_inspect_argument_buffer(const uint8_t *metallib_bytes,
+                                                    size_t metallib_size,
+                                                    const char *function_name,
+                                                    uint32_t buffer_index,
+                                                    const NmAirFuncConstValue *func_constants,
+                                                    uint32_t func_constant_count,
+                                                    NmAirInspectedArgBuf *out_argbuf);
+void        nm_air_free_inspected_argument_buffer(NmAirInspectedArgBuf *argbuf);
 
 NmAirStatus nm_air_compile(NmAirCompiler *compiler,
                            const NmAirCompileRequest *req,

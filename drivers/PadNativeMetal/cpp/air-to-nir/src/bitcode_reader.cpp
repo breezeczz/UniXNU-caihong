@@ -131,10 +131,20 @@ enum MetadataCode : uint32_t {
     MD_NODE = 3,
     MD_NAME = 4,
     MD_DISTINCT_NODE = 5,
+    MD_KIND = 6,
     MD_NAMED_NODE = 10,
+    MD_ATTACHMENT = 11,
     MD_STRINGS = 35,
+    MD_GLOBAL_DECL_ATTACHMENT = 36,
     MD_INDEX_OFFSET = 38,
     MD_INDEX = 39,
+};
+
+enum ValueSymtabCode : uint32_t {
+    VST_ENTRY = 1,
+    VST_BBENTRY = 2,
+    VST_FNENTRY = 3,
+    VST_COMBINED_ENTRY = 5,
 };
 
 int64_t decode_svbr(uint64_t v) {
@@ -568,8 +578,12 @@ private:
                         mod_.types.push_back(make_type(TypeKind::Void));
                         return true;
                     case TYPE_HALF:
-                    case TYPE_BFLOAT:
                         mod_.types.push_back(make_type(TypeKind::Half, 16));
+                        return true;
+                    case TYPE_BFLOAT:
+                        // Parse distinctly so mixed-precision libraries with unused BF16 siblings
+                        // still load; air_to_nir fails closed if the selected entrypoint uses BF16.
+                        mod_.types.push_back(make_type(TypeKind::BFloat16, 16));
                         return true;
                     case TYPE_FLOAT:
                         mod_.types.push_back(make_type(TypeKind::Float, 32));
@@ -896,6 +910,9 @@ private:
                         pending_md_name.clear();
                         return true;
                     }
+                    case MD_KIND:
+                    case MD_ATTACHMENT:
+                    case MD_GLOBAL_DECL_ATTACHMENT:
                     case MD_INDEX_OFFSET:
                     case MD_INDEX:
                         return true;
@@ -1571,6 +1588,46 @@ private:
             err);
     }
 
+    bool parse_value_symtab_block(unsigned abbrev_w, size_t end_pos, std::string &err) {
+        return walk_block(
+            BLK_VALUE_SYMTAB, abbrev_w, end_pos,
+            [&](uint32_t, unsigned, size_t, std::string &) { return true; },
+            [&](const Record &rec, std::string &) {
+                uint32_t vid = 0;
+                size_t name_start = 0;
+                if (rec.code == VST_ENTRY) {
+                    if (rec.vals.size() < 2) return true;
+                    vid = static_cast<uint32_t>(rec.vals[0]);
+                    name_start = 1;
+                } else if (rec.code == VST_FNENTRY) {
+                    // LLVM bitcode v1 FNENTRY: [valueid, func_bitcode_offset, namechar x N]
+                    if (rec.vals.size() < 3) return true;
+                    vid = static_cast<uint32_t>(rec.vals[0]);
+                    name_start = 2;
+                } else {
+                    return true;
+                }
+                if (vid >= mod_.values.size()) return true;
+                std::string name;
+                name.reserve(rec.vals.size() - name_start);
+                for (size_t i = name_start; i < rec.vals.size(); ++i) {
+                    name.push_back(static_cast<char>(rec.vals[i] & 0xFFu));
+                }
+                const AirValueRef &ref = mod_.values[vid];
+                if (ref.kind == ValueKind::Function && ref.index < mod_.functions.size()) {
+                    if (mod_.functions[ref.index].name.empty()) {
+                        mod_.functions[ref.index].name = std::move(name);
+                    }
+                } else if (ref.kind == ValueKind::GlobalVar && ref.index < mod_.globals.size()) {
+                    if (mod_.globals[ref.index].name.empty()) {
+                        mod_.globals[ref.index].name = std::move(name);
+                    }
+                }
+                return true;
+            },
+            err);
+    }
+
     bool parse_module_block(unsigned abbrev_w, size_t end_pos, std::string &err) {
         return walk_block(
             BLK_MODULE, abbrev_w, end_pos,
@@ -1582,12 +1639,14 @@ private:
                         return parse_type_block(saw, sub_end, e);
                     case BLK_CONSTANTS:
                         return parse_constants_block(saw, sub_end, nullptr, e);
+                    case BLK_VALUE_SYMTAB:
+                        return parse_value_symtab_block(saw, sub_end, e);
                     case BLK_METADATA:
                         return parse_metadata_block(saw, sub_end, e);
                     case BLK_FUNCTION:
                         return parse_function_block(saw, sub_end, e);
                     default:
-                        // PARAMATTR, PARAMATTR_GROUP, VALUE_SYMTAB, METADATA_ATTACHMENT, USELIST
+                        // PARAMATTR, PARAMATTR_GROUP, METADATA_ATTACHMENT, USELIST
                         return true;
                 }
             },
@@ -1764,83 +1823,165 @@ static uint32_t align_up(uint32_t v, uint32_t a) {
     return a <= 1 ? v : (v + a - 1u) & ~(a - 1u);
 }
 
-uint32_t AirModule::type_align_bytes(uint32_t id) const {
-    if (id >= types.size()) return 4;
+static uint32_t compute_type_size_memo(const std::vector<AirType> &types, uint32_t id,
+                                       std::vector<uint32_t> *size_cache,
+                                       std::vector<uint32_t> *align_cache,
+                                       uint32_t depth);
+
+static uint32_t compute_type_align_memo(const std::vector<AirType> &types, uint32_t id,
+                                        std::vector<uint32_t> *size_cache,
+                                        std::vector<uint32_t> *align_cache,
+                                        uint32_t depth) {
+    if (id >= types.size() || depth > 256u) return 4u;
+    if (align_cache && (*align_cache)[id] != 0u) return (*align_cache)[id];
+    if (align_cache) (*align_cache)[id] = 4u;
     const AirType &t = types[id];
+    uint32_t res = 4u;
     switch (t.kind) {
         case TypeKind::Void:
         case TypeKind::Label:
         case TypeKind::Metadata:
         case TypeKind::Opaque:
-            return 1;
-        case TypeKind::Half:   return 2;
-        case TypeKind::Float:  return 4;
-        case TypeKind::Double: return 8;
+            res = 1u;
+            break;
+        case TypeKind::Half:
+        case TypeKind::BFloat16:
+            res = 2u;
+            break;
+        case TypeKind::Float:
+            res = 4u;
+            break;
+        case TypeKind::Double:
+            res = 8u;
+            break;
         case TypeKind::Pointer:
         case TypeKind::Function:
-            return 8;
+            res = 8u;
+            break;
         case TypeKind::Integer:
-            if (t.bit_width <= 8) return 1;
-            if (t.bit_width <= 16) return 2;
-            if (t.bit_width <= 32) return 4;
-            return 8;
+            if (t.bit_width <= 8) res = 1u;
+            else if (t.bit_width <= 16) res = 2u;
+            else if (t.bit_width <= 32) res = 4u;
+            else res = 8u;
+            break;
         case TypeKind::Array:
-            return type_align_bytes(t.elem_type);
+            res = compute_type_align_memo(types, t.elem_type, size_cache, align_cache, depth + 1u);
+            break;
         case TypeKind::Vector: {
             // Metal/AIR datalayout: v16:16, v24:32, v32:32, v48:64, v64:64, v96:128, v128:128
-            const uint32_t raw = type_size_bytes(t.elem_type) * static_cast<uint32_t>(t.count);
-            if (raw <= 2) return 2;
-            if (raw <= 4) return 4;
-            if (raw <= 8) return 8;
-            if (raw <= 16) return 16;
-            return 32;
+            const uint32_t raw = compute_type_size_memo(types, t.elem_type, size_cache, align_cache, depth + 1u) *
+                                 static_cast<uint32_t>(t.count);
+            if (raw <= 2) res = 2u;
+            else if (raw <= 4) res = 4u;
+            else if (raw <= 8) res = 8u;
+            else if (raw <= 16) res = 16u;
+            else res = 32u;
+            break;
         }
         case TypeKind::Struct: {
-            if (t.is_packed) return 1;
-            uint32_t a = 1;
-            for (uint32_t fid : t.fields) a = std::max(a, type_align_bytes(fid));
-            return a;
+            if (t.is_packed) {
+                res = 1u;
+            } else {
+                uint32_t a = 1u;
+                for (uint32_t fid : t.fields) {
+                    a = std::max(a, compute_type_align_memo(types, fid, size_cache, align_cache, depth + 1u));
+                }
+                res = a;
+            }
+            break;
         }
     }
-    return 4;
+    if (align_cache) (*align_cache)[id] = res;
+    return res;
+}
+
+static uint32_t compute_type_size_memo(const std::vector<AirType> &types, uint32_t id,
+                                       std::vector<uint32_t> *size_cache,
+                                       std::vector<uint32_t> *align_cache,
+                                       uint32_t depth) {
+    if (id >= types.size() || depth > 256u) return 0u;
+    if (size_cache && (*size_cache)[id] != UINT32_MAX) return (*size_cache)[id];
+    if (size_cache) (*size_cache)[id] = 0u;
+    const AirType &t = types[id];
+    uint32_t res = 0u;
+    switch (t.kind) {
+        case TypeKind::Void:
+        case TypeKind::Label:
+        case TypeKind::Metadata:
+        case TypeKind::Opaque:
+        case TypeKind::Function:
+            res = 0u;
+            break;
+        case TypeKind::Half:
+        case TypeKind::BFloat16:
+            res = 2u;
+            break;
+        case TypeKind::Float:
+            res = 4u;
+            break;
+        case TypeKind::Double:
+            res = 8u;
+            break;
+        case TypeKind::Pointer:
+            res = 8u;
+            break;
+        case TypeKind::Integer:
+            res = (t.bit_width + 7u) / 8u;
+            break;
+        case TypeKind::Array: {
+            const uint32_t esz = compute_type_size_memo(types, t.elem_type, size_cache, align_cache, depth + 1u);
+            const uint32_t eal = compute_type_align_memo(types, t.elem_type, size_cache, align_cache, depth + 1u);
+            const uint32_t stride = align_up(esz, eal);
+            res = stride * static_cast<uint32_t>(t.count);
+            break;
+        }
+        case TypeKind::Vector: {
+            const uint32_t raw = compute_type_size_memo(types, t.elem_type, size_cache, align_cache, depth + 1u) *
+                                 static_cast<uint32_t>(t.count);
+            res = align_up(raw, compute_type_align_memo(types, id, size_cache, align_cache, depth + 1u));
+            break;
+        }
+        case TypeKind::Struct: {
+            uint32_t off = 0u;
+            uint32_t max_a = 1u;
+            for (uint32_t fid : t.fields) {
+                const uint32_t fa = t.is_packed ? 1u : compute_type_align_memo(types, fid, size_cache, align_cache, depth + 1u);
+                max_a = std::max(max_a, fa);
+                off = align_up(off, fa);
+                off += compute_type_size_memo(types, fid, size_cache, align_cache, depth + 1u);
+            }
+            res = t.is_packed ? off : align_up(off, max_a);
+            break;
+        }
+    }
+    if (size_cache) (*size_cache)[id] = res;
+    return res;
+}
+
+void AirModule::precompute_type_layouts() {
+    const size_t n = types.size();
+    type_size_cache_.assign(n, UINT32_MAX);
+    type_align_cache_.assign(n, 0u);
+    for (size_t i = 0; i < n; ++i) {
+        (void)compute_type_align_memo(types, static_cast<uint32_t>(i), &type_size_cache_, &type_align_cache_, 0u);
+        (void)compute_type_size_memo(types, static_cast<uint32_t>(i), &type_size_cache_, &type_align_cache_, 0u);
+    }
+}
+
+uint32_t AirModule::type_align_bytes(uint32_t id) const {
+    if (id >= types.size()) return 4u;
+    if (type_align_cache_.size() == types.size() && type_align_cache_[id] != 0u) {
+        return type_align_cache_[id];
+    }
+    return compute_type_align_memo(types, id, nullptr, nullptr, 0u);
 }
 
 uint32_t AirModule::type_size_bytes(uint32_t id) const {
-    if (id >= types.size()) return 0;
-    const AirType &t = types[id];
-    switch (t.kind) {
-        case TypeKind::Void:
-        case TypeKind::Label:
-        case TypeKind::Metadata:
-        case TypeKind::Opaque:
-        case TypeKind::Function:
-            return 0;
-        case TypeKind::Half:    return 2;
-        case TypeKind::Float:   return 4;
-        case TypeKind::Double:  return 8;
-        case TypeKind::Pointer: return 8;
-        case TypeKind::Integer:
-            return (t.bit_width + 7u) / 8u;
-        case TypeKind::Array:
-            return static_cast<uint32_t>(t.count) * align_up(type_size_bytes(t.elem_type), type_align_bytes(t.elem_type));
-        case TypeKind::Vector: {
-            const uint32_t raw = type_size_bytes(t.elem_type) * static_cast<uint32_t>(t.count);
-            // vec3 in Metal/AIR occupies 4 elements in storage (v24:32, v48:64, v96:128)
-            return align_up(raw, type_align_bytes(id));
-        }
-        case TypeKind::Struct: {
-            uint32_t off = 0;
-            uint32_t max_a = 1;
-            for (uint32_t fid : t.fields) {
-                const uint32_t fa = t.is_packed ? 1 : type_align_bytes(fid);
-                off = align_up(off, fa);
-                off += type_size_bytes(fid);
-                max_a = std::max(max_a, fa);
-            }
-            return t.is_packed ? off : align_up(off, max_a);
-        }
+    if (id >= types.size()) return 0u;
+    if (type_size_cache_.size() == types.size() && type_size_cache_[id] != UINT32_MAX) {
+        return type_size_cache_[id];
     }
-    return 0;
+    return compute_type_size_memo(types, id, nullptr, nullptr, 0u);
 }
 
 uint32_t AirModule::struct_field_offset(uint32_t struct_tid, uint32_t field_idx) const {
@@ -1867,7 +2008,9 @@ bool parse_air_bitcode(const uint8_t *data, size_t size, AirModule &out, std::st
         return false;
     }
     BitcodeParser parser(bc_ptr, bc_size, out);
-    return parser.run(err);
+    if (!parser.run(err)) return false;
+    out.precompute_type_layouts();
+    return true;
 }
 
 } // namespace nm::air

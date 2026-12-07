@@ -31,6 +31,9 @@ struct IbLimits {
     NmPm4LrzTracker *lrz_tracker = nullptr;
     uint64_t vsc_bo_va = 0ULL;
     uint32_t vsc_bo_bytes = 0u;
+    uint64_t oq_scratch_va = 0ULL;
+    uint32_t oq_scratch_bytes = 0u;
+    NmResourceToken oq_scratch_token{};
 };
 
 // Optional 64-byte POD compute shader reflection payload passed via
@@ -186,6 +189,10 @@ struct SegmentedBatch {
 class IbWriter {
 public:
     explicit IbWriter(IbLimits limits = IbLimits{});
+    IbWriter(IbLimits limits, SegmentedBatch &&recycled);
+    void reserve_words(size_t n) {
+        if (n > batch_.words.capacity()) batch_.words.reserve(n);
+    }
 
     // Begin/End pass tracking for Contract 3 unsplittable-pass enforcement.
     NmEmitStatus begin_pass(uint32_t pass_id, bool unsplittable);
@@ -250,20 +257,31 @@ public:
 
     // Per-domain dirty cache tracking (Mesa Turnip tu_cache_state model) for fast-sync barrier slimming.
     enum NmDirtyDomain : uint32_t {
-        NM_DIRTY_CCU_COLOR   = 1u << 0,
-        NM_DIRTY_CCU_DEPTH   = 1u << 1,
-        NM_DIRTY_BLIT_CACHE  = 1u << 2,
-        NM_DIRTY_UCHE_WRITE  = 1u << 3,
-        NM_DIRTY_IMAGE_WRITE = 1u << 4,
-        NM_DIRTY_ALL         = 0x1Fu,
+        NM_DIRTY_CCU_COLOR    = 1u << 0,
+        NM_DIRTY_CCU_DEPTH    = 1u << 1,
+        NM_DIRTY_BLIT_CACHE   = 1u << 2,
+        NM_DIRTY_UCHE_WRITE   = 1u << 3,
+        NM_DIRTY_IMAGE_WRITE  = 1u << 4,
+        NM_DIRTY_CP_MEM_WRITE = 1u << 5,
+        NM_DIRTY_ALL          = 0x3Fu,
     };
     void mark_dirty(uint32_t domains) { dirty_domains_ |= domains; }
     [[nodiscard]] uint32_t dirty_domains() const { return dirty_domains_; }
+    [[nodiscard]] bool is_pure_uche_dirty() const { return dirty_domains_ == NM_DIRTY_UCHE_WRITE; }
+    [[nodiscard]] bool barrier_wfi_done() const { return barrier_wfi_done_; }
 
     // Emit A740 barrier sequence (CP_EVENT_WRITE7 + CP_WAIT_MEM_WRITES + CP_WAIT_FOR_IDLE).
     NmEmitStatus emit_a740_barrier(bool flush_writes, bool invalidate_reads, bool clean_ccu);
     NmEmitStatus emit_a740_barrier_ex(bool flush_writes, bool invalidate_reads, bool clean_ccu,
                                       uint32_t src_stages, uint32_t dst_stages, uint32_t resource_hints);
+    // Mesa Turnip tu_clear_blit.cc:5401-5411 exact SYSMEM A2D clear sync:
+    // flushes CCU color (+ CCU depth if ds_cleared) and invalidates only the cleared CCU domain(s)
+    // with a single WFI — ZERO CACHE_CLEAN and ZERO CACHE_INVALIDATE7 (keeps L2 UCHE hot).
+    NmEmitStatus emit_a740_sysmem_pre_ds_clear_sync();
+    NmEmitStatus emit_a740_sysmem_clear_sync(bool color_cleared, bool ds_cleared);
+    // Mesa Turnip UCHE-coherent compute->compute barrier: WFI + CP_CCHE_INVALIDATE only
+    // (preserves NM_DIRTY_UCHE_WRITE so any later CCU/indirect/blit/end-of-CB boundary flushes to DRAM).
+    NmEmitStatus emit_a740_uche_coherent_barrier();
 
     // Emit lightweight SYSMEM RB-color -> TPL1 framebuffer-fetch barrier:
     // CCU_CLEAN_COLOR + CP_WAIT_MEM_WRITES + CP_WAIT_FOR_IDLE + CACHE_INVALIDATE7
@@ -368,7 +386,8 @@ NmEmitStatus emit_sysmem_render_pass_begin(IbWriter &writer, const NmRenderPassB
 NmEmitStatus emit_sysmem_render_pass_begin_mrt(IbWriter &writer, const NmRenderPassBeginPayload &pl,
                                                const NmRenderPassAttachmentDesc *resolve_colors,
                                                uint32_t resolve_mask,
-                                               bool raster_order_feedback = false);
+                                               bool raster_order_feedback = false,
+                                               const NmRenderPassAttachmentDesc *sep_stencil = nullptr);
 NmEmitStatus emit_sysmem_render_pass_end(IbWriter &writer);
 NmEmitStatus emit_sysmem_msaa_resolve(IbWriter &writer,
                                       const NmRenderPassAttachmentDesc &src_msaa,
@@ -401,7 +420,8 @@ NmEmitStatus emit_gmem_pass_preamble(IbWriter &writer,
                                      const NmRenderPassBeginPayload &rp,
                                      const NmA740GmemTilePlan &plan,
                                      bool raster_order_feedback = false,
-                                     bool skip_ccu_setup = false);
+                                     bool skip_ccu_setup = false,
+                                     const NmRenderPassAttachmentDesc *sep_stencil = nullptr);
 // Adreno 740/750 Hardware VSC Tile Visibility Binning (Mesa tu_cmd_buffer.cc + fd6_gmem.cc):
 bool plan_gmem_vsc_pipes(const NmA740GmemTilePlan &plan, NmA740VscPlan &out_vsc);
 NmEmitStatus emit_gmem_binning_pass_begin(IbWriter &writer,
@@ -409,7 +429,7 @@ NmEmitStatus emit_gmem_binning_pass_begin(IbWriter &writer,
                                           const NmA740GmemTilePlan &plan,
                                           const NmA740VscPlan &vsc,
                                           uint64_t vsc_bo_va);
-NmEmitStatus emit_gmem_binning_pass_end(IbWriter &writer, uint64_t vsc_bo_va);
+NmEmitStatus emit_gmem_binning_pass_end(IbWriter &writer, uint64_t vsc_bo_va, bool flush_lrz = false);
 NmEmitStatus emit_gmem_tile_begin(IbWriter &writer,
                                   const NmRenderPassBeginPayload &rp,
                                   const NmA740GmemTilePlan &plan,
@@ -420,7 +440,9 @@ NmEmitStatus emit_gmem_tile_begin(IbWriter &writer,
                                   uint32_t fb_fetch_tex_count = 0u,
                                   bool emit_fb_fetch_load = true,
                                   const NmA740GmemClipRect *clip = nullptr,
-                                  const NmA740VscPlan *vsc = nullptr);
+                                  const NmA740VscPlan *vsc = nullptr,
+                                  bool disable_sample_counter = false,
+                                  const NmRenderPassAttachmentDesc *sep_stencil = nullptr);
 NmEmitStatus emit_gmem_tile_end(IbWriter &writer,
                                 const NmRenderPassBeginPayload &rp,
                                 const NmA740GmemTilePlan &plan,
@@ -432,7 +454,9 @@ NmEmitStatus emit_gmem_tile_end_mrt(IbWriter &writer,
                                     const NmRenderPassAttachmentDesc *resolve_colors,
                                     uint32_t resolve_mask,
                                     const NmA740GmemClipRect *clip = nullptr,
-                                    bool hw_vsc_active = false);
+                                    bool hw_vsc_active = false,
+                                    bool disable_sample_counter = false,
+                                    const NmRenderPassAttachmentDesc *sep_stencil = nullptr);
 NmEmitStatus emit_gmem_inter_pass_sync(IbWriter &writer);
 NmEmitStatus emit_gmem_pass_epilogue(IbWriter &writer);
 NmEmitStatus emit_render_pipeline_state(IbWriter &writer, const NmRenderPipelinePayload &pl,
@@ -476,19 +500,27 @@ struct NmSysmemLrzState {
     bool active = false;                 // Pass has valid cleared LRZ buffer bound
     bool valid = false;                  // LRZ contents remain valid for remaining draws in pass
     bool dirty = false;                  // Re-evaluate & emit LRZ regs before next draw
+    bool zmode_dirty = false;            // Re-evaluate & emit DEPTH_PLANE_CNTL (EARLY_Z_LATE_Z) before next draw
     bool disable_write_for_rp = false;   // Permanently disable lrz_write for rest of pass
+    bool is_gmem_binning = false;        // VSC BINNING_PASS mode: enforce strict Mesa tu_lrz binning write guards
     bool color_written_with_z_test = false;
     uint8_t prev_dir = 0u;               // 0=UNKNOWN, 1=LESS(LE), 2=GREATER(GE)
     // Pipeline-derived LRZ inputs updated on NM_CMD_BIND_RENDER_PIPELINE:
-    bool pipe_force_late_z = false;      // discard/kill, writes_z, writes_smask, writes_sref, no_earlyz
+    bool pipe_force_late_z = false;      // writes_z, writes_sref, no_earlyz (disables LRZ)
+    bool pipe_fs_kill_fragments = false; // discard/kill or writes_smask (disables lrz_write only, allows EARLY_Z_LATE_Z)
+    bool pipe_sample_shading = false;    // per-sample FS (incompatible with EARLY_Z_LATE_Z)
     bool pipe_alpha_to_coverage = false;
     bool pipe_blend_reads_or_partial = false;
     bool pipe_all_color_writes_skipped = false;
-    // Dedup cache for emitted GRAS_LRZ_CNTL / GRAS_LRZ_CNTL2 / RB_LRZ_CNTL:
+    bool has_depth_plane = true;
+    bool ds_is_s8_only = false;
+    // Dedup cache for emitted GRAS_LRZ_CNTL / GRAS_LRZ_CNTL2 / RB_LRZ_CNTL / DEPTH_PLANE_CNTL:
     bool last_regs_valid = false;
     uint32_t last_gras_lrz_cntl = 0u;
     uint32_t last_gras_lrz_cntl2 = 0u;
     uint32_t last_rb_lrz_cntl = 0u;
+    bool last_z_mode_valid = false;
+    uint32_t last_z_mode = 0u;
     // Cross-pass persistence metadata (-1 when intra-pass-only):
     int32_t tracker_slot = -1;
     bool keep_for_next_pass = false;
@@ -503,8 +535,27 @@ NmEmitStatus emit_sysmem_lrz_begin(IbWriter &writer, uint64_t lrz_scratch_va,
 NmEmitStatus emit_sysmem_lrz_update_for_draw(IbWriter &writer, NmSysmemLrzState &lrz,
                                              const NmDepthStencilPayload &ds, bool ds_valid);
 NmEmitStatus emit_sysmem_lrz_end(IbWriter &writer, NmSysmemLrzState &lrz);
+
+// Adreno 7xx (`a7xx_gen2` A732/A740/A750) hardware occlusion query scratch-slot helpers.
+// Each unique pass offset maps to a 32B scratch slot `[begin@+0, accum@+8, end@+16]` so
+// `CP_EVENT_WRITE7(ZPASS_DONE)` safely accumulates across both SYSMEM and GMEM multi-bin tiles
+// without overflowing adjacent 8B Metal slots in `visibilityResultBuffer`.
+struct NmOqSlotDesc {
+    uint64_t offset = 0ULL;
+    uint32_t mode = 0u;
+    bool closed_in_pass = false;
+};
+
+NmEmitStatus emit_oq_init(IbWriter &writer, uint64_t oq_scratch_va, uint32_t slot_count,
+                          bool wait_mem_writes = true);
+NmEmitStatus emit_oq_begin(IbWriter &writer, uint64_t slot_va, bool need_wfi);
+NmEmitStatus emit_oq_end(IbWriter &writer, uint64_t slot_va);
+NmEmitStatus emit_oq_epilogue(IbWriter &writer, uint64_t oq_scratch_va, uint64_t vis_buf_va,
+                              bool vis_accumulate, const NmOqSlotDesc *slots, uint32_t slot_count);
 NmEmitStatus emit_graphics_constants(IbWriter &writer, uint32_t stage, uint32_t dst_off_vec4s,
                                      const uint8_t *data, uint32_t byte_len);
+NmEmitStatus emit_graphics_constants_indirect(IbWriter &writer, uint32_t stage, uint32_t dst_off_vec4s,
+                                              uint64_t src_va, uint32_t num_vec4s);
 NmEmitStatus emit_graphics_bindless(IbWriter &writer, uint32_t slot, uint64_t bindless_va,
                                     bool emit_update_cntl = true);
 NmEmitStatus emit_graphics_bindless_update(IbWriter &writer);

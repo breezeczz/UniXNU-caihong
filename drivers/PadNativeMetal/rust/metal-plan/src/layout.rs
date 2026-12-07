@@ -65,7 +65,7 @@ const fn align_up_u64(v: u64, a: u64) -> u64 {
 
 #[inline]
 const fn ceil_div_u32(v: u32, d: u32) -> u32 {
-    (v + d - 1) / d
+    (((v as u64) + (d as u64) - 1) / (d as u64)) as u32
 }
 
 #[inline]
@@ -351,11 +351,38 @@ const fn base_cpp_tiled63(pixel_format: u16) -> u32 {
         || pixel_format == PixelFormat::Rgba16Uint as u16
         || pixel_format == PixelFormat::Rgba16Sint as u16
         || pixel_format == PixelFormat::Rgba16Float as u16
+        || pixel_format == PixelFormat::Bc1Rgba as u16
+        || pixel_format == PixelFormat::Bc1RgbaSrgb as u16
+        || pixel_format == PixelFormat::Bc4RUnorm as u16
+        || pixel_format == PixelFormat::Bc4RSnorm as u16
+        || pixel_format == PixelFormat::EacR11Unorm as u16
+        || pixel_format == PixelFormat::EacR11Snorm as u16
+        || pixel_format == PixelFormat::Etc2Rgb8 as u16
+        || pixel_format == PixelFormat::Etc2Rgb8Srgb as u16
+        || pixel_format == PixelFormat::Etc2Rgb8A1 as u16
+        || pixel_format == PixelFormat::Etc2Rgb8A1Srgb as u16
     {
         8
     } else if pixel_format == PixelFormat::Rgba32Uint as u16
         || pixel_format == PixelFormat::Rgba32Sint as u16
         || pixel_format == PixelFormat::Rgba32Float as u16
+        || pixel_format == PixelFormat::Bc2Rgba as u16
+        || pixel_format == PixelFormat::Bc2RgbaSrgb as u16
+        || pixel_format == PixelFormat::Bc3Rgba as u16
+        || pixel_format == PixelFormat::Bc3RgbaSrgb as u16
+        || pixel_format == PixelFormat::Bc5RgUnorm as u16
+        || pixel_format == PixelFormat::Bc5RgSnorm as u16
+        || pixel_format == PixelFormat::Bc6hRgbFloat as u16
+        || pixel_format == PixelFormat::Bc6hRgbUfloat as u16
+        || pixel_format == PixelFormat::Bc7RgbaUnorm as u16
+        || pixel_format == PixelFormat::Bc7RgbaUnormSrgb as u16
+        || pixel_format == PixelFormat::EacRg11Unorm as u16
+        || pixel_format == PixelFormat::EacRg11Snorm as u16
+        || pixel_format == PixelFormat::EacRgba8 as u16
+        || pixel_format == PixelFormat::EacRgba8Srgb as u16
+        || (pixel_format >= PixelFormat::Astc4x4Srgb as u16
+            && pixel_format <= PixelFormat::Astc12x12Hdr as u16
+            && format_block_info(pixel_format).2 == 16)
     {
         16
     } else {
@@ -365,6 +392,8 @@ const fn base_cpp_tiled63(pixel_format: u16) -> u32 {
 
 /// Computes the exact Adreno 740 non-UBWC macrotiled (`TILE6_3`) layout matching
 /// `nm_a740_compute_tiled63_layout` and Mesa `fd6_layout.c:78-92`.
+/// For 4x4 block-compressed formats (`BC1..BC7`), `pixel_height_aligned` is expressed in
+/// block rows (`align(ceil(height / 4), height_align)`) and `samples` must be `1`.
 pub fn compute_tiled63_layout(
     width: u32,
     height: u32,
@@ -377,6 +406,13 @@ pub fn compute_tiled63_layout(
     }
     let samples = if sample_count == 0 { 1 } else { sample_count };
     if !matches!(samples, 1 | 2 | 4) {
+        return None;
+    }
+    let (bw, bh, bpb) = format_block_info(pixel_format);
+    if bpb == 0 {
+        return None;
+    }
+    if (bw > 1 || bh > 1) && samples != 1 {
         return None;
     }
     let nlayers = if layers == 0 { 1 } else { layers };
@@ -398,15 +434,17 @@ pub fn compute_tiled63_layout(
             (cpp_shift, 16u32)
         };
     let pitch_align_bytes = 1u32 << (pitchalign_rel + 6);
+    let blocks_x = ceil_div_u32(width, bw);
+    let blocks_y = ceil_div_u32(height, bh);
     let pitch_64 = align_up_u64(
-        u64::from(width) * u64::from(cpp),
+        u64::from(blocks_x) * u64::from(cpp),
         u64::from(pitch_align_bytes),
     );
     if pitch_64 > 0x3F_FFC0 {
         return None;
     }
     let pixel_pitch = pitch_64 as u32;
-    let pixel_height_aligned = align_up_u32(align_up_u32(height, height_align), 4);
+    let pixel_height_aligned = align_up_u32(align_up_u32(blocks_y, height_align), 4);
     let mut layer_size = align_up_u64(
         u64::from(pixel_height_aligned) * u64::from(pixel_pitch),
         ADRENO740_UBWC_BASE_ALIGN,
@@ -493,9 +531,9 @@ pub struct LinearMipLayout {
 }
 
 /// Computes the exact Adreno 740 linear mipmap chain layout:
-/// - `pitch0 = align_up(width0 * cpp, 64)`
+/// - `pitch0 = align_up(ceil(width0 / block_w) * bytes_per_block, 64)`
 /// - `level_pitch[L] = align_up(max(pitch0 >> L, 1), 64)` (matches hardware `fdl_pitch`)
-/// - last level height aligned up to 4 rows for 16x4 safety
+/// - `nblocksy[L] = ceil(max(height0 >> L, 1) / block_h)`, last level aligned up to 4 block rows
 /// - `layer_size_bytes` aligned up to 4096 bytes for `TEX_MEMOBJ_3_ARRAY_PITCH`.
 pub fn compute_linear_mip_layout_with_pitch0(
     width0: u32,
@@ -513,14 +551,12 @@ pub fn compute_linear_mip_layout_with_pitch0(
     if mips as usize > ADRENO740_MAX_MIP_LEVELS || layers > 2048 {
         return None;
     }
-    let bw = block_width(pixel_format);
-    let bh = block_height(pixel_format);
-    let cpp = block_size_bytes(pixel_format);
+    let (bw, bh, cpp) = format_block_info(pixel_format);
     if cpp == 0 {
         return None;
     }
-    let nblocksx0 = ceil_div_u32(width0, bw);
-    let min_pitch0_64 = align_up_u64(u64::from(nblocksx0) * u64::from(cpp), 64);
+    let blocks_x0 = ceil_div_u32(width0, bw);
+    let min_pitch0_64 = align_up_u64(u64::from(blocks_x0) * u64::from(cpp), 64);
     if min_pitch0_64 > 0x3F_FFC0 {
         return None;
     }
@@ -543,11 +579,11 @@ pub fn compute_linear_mip_layout_with_pitch0(
     for lvl in 0..mips {
         let li = lvl as usize;
         let lh_raw = (height0 >> lvl).max(1);
-        let nblocksy = ceil_div_u32(lh_raw, bh);
+        let rows_raw = ceil_div_u32(lh_raw, bh);
         let lh = if lvl + 1 == mips {
-            align_up_u32(nblocksy, 4)
+            align_up_u32(rows_raw, 4)
         } else {
-            nblocksy
+            rows_raw
         };
         let lp = align_up_u32((pitch0 >> lvl).max(1), 64);
         let lsz = u64::from(lp).checked_mul(u64::from(lh))?;
@@ -767,6 +803,42 @@ pub fn attachment_safe_for_fast_gmem_resolve(
     attachment_safe_for_fast_gmem_resolve_msaa(desc, render_w, render_h, 1, needs_mem_io)
 }
 
+/// One attachment of a pass for the GMEM decision, with its load/store and colour/depth role.
+#[derive(Debug, Clone, Copy)]
+pub struct GmemAttachmentCheck<'a> {
+    pub desc: &'a NmResourceDescriptor,
+    pub needs_load: bool,
+    pub needs_store: bool,
+    pub is_color: bool,
+    pub skip_stencil_plane: bool,
+    pub stencil_plane_only: bool,
+}
+
+/// A 1x linear colour attachment that is not loaded is stored from GMEM with an exact-rect
+/// `store_cp_blit` (`nm_a740_gmem_color_store_uses_cp_blit`), so it only needs memory for the
+/// render rect, not for the 16x4-aligned store rect, nor the backend's GMEM approval (which
+/// covers that padding). `BLIT_EVENT_LOAD` reads whole 16x4 blocks, so a load still needs both.
+fn exact_rect_color_store_ok(check: &GmemAttachmentCheck<'_>, samples: u32, render_w: u32, render_h: u32) -> bool {
+    let desc = check.desc;
+    if !check.is_color || check.needs_load || samples != 1 || desc.layout != ImageLayout::Linear as u16 {
+        return false;
+    }
+    let cpp = bytes_per_pixel_gmem(desc.pixel_format);
+    let row_bytes = u64::from(render_w).saturating_mul(u64::from(cpp));
+    let min_bytes = u64::from(render_h.saturating_sub(1))
+        .saturating_mul(u64::from(desc.stride_bytes))
+        .saturating_add(row_bytes);
+    cpp > 0
+        && desc.width >= render_w
+        && desc.height >= render_h
+        && desc.gpu_addr.va != 0
+        && (desc.gpu_addr.va & 63) == 0
+        && desc.stride_bytes != 0
+        && (desc.stride_bytes & 63) == 0
+        && u64::from(desc.stride_bytes) >= row_bytes
+        && desc.gpu_addr.size_bytes >= min_bytes
+}
+
 /// Full Phase 3 Layer 2/5/7 GMEM vs SYSMEM decision supporting Multi-MRT `1..=8` and per-MRT
 /// optional 1x MSAA resolve targets (`BLIT_EVENT_STORE` or Mesa `store_cp_blit`), matching
 /// `nm_a740_plan_gmem_tiles_mrt` bit-for-bit.
@@ -791,36 +863,6 @@ pub fn decide_render_mode_for_pass_mrt(
     )
 }
 
-/// One attachment of a pass for the GMEM decision, with its load/store and colour/depth role.
-#[derive(Debug, Clone, Copy)]
-pub struct GmemAttachmentCheck<'a> {
-    pub desc: &'a NmResourceDescriptor,
-    pub needs_load: bool,
-    pub needs_store: bool,
-    pub is_color: bool,
-}
-
-fn exact_rect_color_store_ok(check: &GmemAttachmentCheck<'_>, samples: u32, render_w: u32, render_h: u32) -> bool {
-    let desc = check.desc;
-    if !check.is_color || check.needs_load || samples != 1 || desc.layout != ImageLayout::Linear as u16 {
-        return false;
-    }
-    let cpp = bytes_per_pixel_gmem(desc.pixel_format);
-    let row_bytes = u64::from(render_w).saturating_mul(u64::from(cpp));
-    let min_bytes = u64::from(render_h.saturating_sub(1))
-        .saturating_mul(u64::from(desc.stride_bytes))
-        .saturating_add(row_bytes);
-    cpp > 0
-        && desc.width >= render_w
-        && desc.height >= render_h
-        && desc.gpu_addr.va != 0
-        && (desc.gpu_addr.va & 63) == 0
-        && desc.stride_bytes != 0
-        && (desc.stride_bytes & 63) == 0
-        && u64::from(desc.stride_bytes) >= row_bytes
-        && desc.gpu_addr.size_bytes >= min_bytes
-}
-
 pub fn decide_render_mode_for_pass_mrt_for_chip(
     chip_id: u32,
     attachments: &[(&NmResourceDescriptor, bool)],
@@ -831,6 +873,7 @@ pub fn decide_render_mode_for_pass_mrt_for_chip(
     allow_gmem_flag: bool,
     has_self_feedback: bool,
 ) -> RenderModeDecision {
+    // Without load/store roles every attachment needs the 16x4 store padding, as before.
     let checks: Vec<GmemAttachmentCheck<'_>> = attachments
         .iter()
         .map(|&(desc, needs_mem_io)| GmemAttachmentCheck {
@@ -838,6 +881,8 @@ pub fn decide_render_mode_for_pass_mrt_for_chip(
             needs_load: needs_mem_io,
             needs_store: needs_mem_io,
             is_color: false,
+            skip_stencil_plane: false,
+            stencil_plane_only: false,
         })
         .collect();
     decide_render_mode_for_pass_mrt_checked_for_chip(
@@ -852,6 +897,9 @@ pub fn decide_render_mode_for_pass_mrt_for_chip(
     )
 }
 
+/// [`decide_render_mode_for_pass_mrt`] with per-attachment load/store and colour/depth roles,
+/// so 1x linear colour attachments that are not loaded can stay in GMEM without 16x4 padding
+/// (exact-rect `store_cp_blit` store), matching `nm_a740_plan_gmem_tiles_mrt`.
 pub fn decide_render_mode_for_pass_mrt_checked(
     attachments: &[GmemAttachmentCheck<'_>],
     resolves: &[&NmResourceDescriptor],
@@ -966,7 +1014,11 @@ pub fn decide_render_mode_for_pass_mrt_checked_for_chip(
                 },
             };
         }
-        let cpp = bytes_per_pixel_gmem(att.pixel_format).saturating_mul(samples);
+        let cpp = if check.stencil_plane_only {
+            samples
+        } else {
+            bytes_per_pixel_gmem(att.pixel_format).saturating_mul(samples)
+        };
         if cpp == 0 {
             return RenderModeDecision::Sysmem {
                 reason: "zero_bpp_attachment",
@@ -975,7 +1027,10 @@ pub fn decide_render_mode_for_pass_mrt_checked_for_chip(
         min_cpp = min_cpp.min(cpp);
         cpp_total = cpp_total.saturating_add(cpp);
         cpps.push(cpp);
-        if att.pixel_format == PixelFormat::Depth32FloatStencil8 as u16 {
+        if !check.skip_stencil_plane
+            && !check.stencil_plane_only
+            && att.pixel_format == PixelFormat::Depth32FloatStencil8 as u16
+        {
             // Allocate separate 1B/px * samples stencil plane in GMEM (#214.3, Mesa tu_pass.cc).
             let stencil_cpp = samples;
             min_cpp = min_cpp.min(stencil_cpp);
@@ -1208,62 +1263,103 @@ pub const fn bytes_per_pixel(pixel_format: u16) -> u32 {
     {
         4
     } else {
-        // Multi-plane YCbCr (420v/420f/P010) and unknown formats have no single-plane bpp.
+        // Multi-plane YCbCr (420v/420f/P010), 4x4 block-compressed BC1..BC7 (use `format_block_info`),
+        // and unknown formats have no single-pixel bpp.
         0
     }
 }
 
+/// Returns `(block_width, block_height, bytes_per_block)` for any known single-plane `PixelFormat`.
+/// - Uncompressed formats: `(1, 1, bytes_per_pixel(fmt))`
+/// - `BC1` / `BC4` / `EAC_R11` / `ETC2_RGB8` / `ETC2_RGB8A1`: `(4, 4, 8)`
+/// - `BC2` / `BC3` / `BC5` / `BC6H` / `BC7` / `EAC_RG11` / `EAC_RGBA8`: `(4, 4, 16)`
+/// - `ASTC_WxH` (all 14 footprints, sRGB/LDR/HDR): `(W, H, 16)`
+/// - `None`, multi-plane YCbCr, or unknown formats: `(0, 0, 0)`.
+pub const fn format_block_info(pixel_format: u16) -> (u32, u32, u32) {
+    match pixel_format {
+        // 4x4 8-byte blocks (BC1, BC4, EAC_R11, ETC2_RGB8, ETC2_RGB8A1)
+        130 | 131 | 140 | 141 | 170 | 172 | 180 | 181 | 182 | 183 => (4, 4, 8),
+        // 4x4 16-byte blocks (BC2, BC3, BC5, BC6H, BC7, EAC_RG11, EAC_RGBA8, ASTC 4x4)
+        132 | 133 | 134 | 135 | 142 | 143 | 150 | 151 | 152 | 153 | 174 | 176 | 178 | 179
+        | 186 | 204 | 222 => (4, 4, 16),
+        // ASTC non-4x4 footprints (16 bytes/block, sRGB / LDR / HDR)
+        187 | 205 | 223 => (5, 4, 16),
+        188 | 206 | 224 => (5, 5, 16),
+        189 | 207 | 225 => (6, 5, 16),
+        190 | 208 | 226 => (6, 6, 16),
+        192 | 210 | 228 => (8, 5, 16),
+        193 | 211 | 229 => (8, 6, 16),
+        194 | 212 | 230 => (8, 8, 16),
+        195 | 213 | 231 => (10, 5, 16),
+        196 | 214 | 232 => (10, 6, 16),
+        197 | 215 | 233 => (10, 8, 16),
+        198 | 216 | 234 => (10, 10, 16),
+        199 | 217 | 235 => (12, 10, 16),
+        200 | 218 | 236 => (12, 12, 16),
+        _ => {
+            let bpp = bytes_per_pixel(pixel_format);
+            if bpp > 0 {
+                (1, 1, bpp)
+            } else {
+                (0, 0, 0)
+            }
+        }
+    }
+}
+
+/// Returns `true` for block-compressed formats (`BC1..BC7`).
+pub const fn is_compressed_format(pixel_format: u16) -> bool {
+    let (bw, bh, bpb) = format_block_info(pixel_format);
+    bpb > 0 && (bw > 1 || bh > 1)
+}
+
 pub const fn is_bc_format(pixel_format: u16) -> bool {
-    pixel_format == PixelFormat::Bc1Rgba as u16
-        || pixel_format == PixelFormat::Bc1RgbaSrgb as u16
-        || pixel_format == PixelFormat::Bc2Rgba as u16
-        || pixel_format == PixelFormat::Bc2RgbaSrgb as u16
-        || pixel_format == PixelFormat::Bc3Rgba as u16
-        || pixel_format == PixelFormat::Bc3RgbaSrgb as u16
-        || pixel_format == PixelFormat::Bc4RUnorm as u16
-        || pixel_format == PixelFormat::Bc4RSnorm as u16
-        || pixel_format == PixelFormat::Bc5RgUnorm as u16
-        || pixel_format == PixelFormat::Bc5RgSnorm as u16
-        || pixel_format == PixelFormat::Bc6hRgbFloat as u16
-        || pixel_format == PixelFormat::Bc6hRgbUfloat as u16
-        || pixel_format == PixelFormat::Bc7RgbaUnorm as u16
-        || pixel_format == PixelFormat::Bc7RgbaUnormSrgb as u16
+    is_compressed_format(pixel_format)
 }
 
 pub const fn block_width(pixel_format: u16) -> u32 {
-    if is_bc_format(pixel_format) { 4 } else { 1 }
+    let (bw, _, bpb) = format_block_info(pixel_format);
+    if bpb > 0 { bw } else { 1 }
 }
 
 pub const fn block_height(pixel_format: u16) -> u32 {
-    if is_bc_format(pixel_format) { 4 } else { 1 }
+    let (_, bh, bpb) = format_block_info(pixel_format);
+    if bpb > 0 { bh } else { 1 }
 }
 
 pub const fn block_size_bytes(pixel_format: u16) -> u32 {
-    if pixel_format == PixelFormat::Bc1Rgba as u16
-        || pixel_format == PixelFormat::Bc1RgbaSrgb as u16
-        || pixel_format == PixelFormat::Bc4RUnorm as u16
-        || pixel_format == PixelFormat::Bc4RSnorm as u16
-    {
-        8
-    } else if pixel_format == PixelFormat::Bc2Rgba as u16
-        || pixel_format == PixelFormat::Bc2RgbaSrgb as u16
-        || pixel_format == PixelFormat::Bc3Rgba as u16
-        || pixel_format == PixelFormat::Bc3RgbaSrgb as u16
-        || pixel_format == PixelFormat::Bc5RgUnorm as u16
-        || pixel_format == PixelFormat::Bc5RgSnorm as u16
-        || pixel_format == PixelFormat::Bc6hRgbFloat as u16
-        || pixel_format == PixelFormat::Bc6hRgbUfloat as u16
-        || pixel_format == PixelFormat::Bc7RgbaUnorm as u16
-        || pixel_format == PixelFormat::Bc7RgbaUnormSrgb as u16
-    {
-        16
+    format_block_info(pixel_format).2
+}
+
+/// Number of block rows required to cover `height` texels (`height` for uncompressed,
+/// `ceil(height / 4)` for 4x4 block-compressed `BC1..BC7`).
+pub const fn format_block_rows(pixel_format: u16, height: u32) -> u32 {
+    let (_, bh, bpb) = format_block_info(pixel_format);
+    if bpb == 0 || height == 0 {
+        0
+    } else if bh <= 1 {
+        height
     } else {
-        bytes_per_pixel(pixel_format)
+        ceil_div_u32(height, bh)
+    }
+}
+
+/// Tight unaligned byte width of one block-row covering `width` texels (`width * bpp` for
+/// uncompressed, `ceil(width / 4) * bytes_per_block` for 4x4 `BC1..BC7`).
+pub const fn format_tight_row_bytes(pixel_format: u16, width: u32) -> u64 {
+    let (bw, _, bpb) = format_block_info(pixel_format);
+    if bpb == 0 || width == 0 {
+        0
+    } else if bw <= 1 {
+        (width as u64).saturating_mul(bpb as u64)
+    } else {
+        let blocks_x = ((width as u64).saturating_add((bw - 1) as u64)) / (bw as u64);
+        blocks_x.saturating_mul(bpb as u64)
     }
 }
 
 pub const fn required_linear_row_alignment(pixel_format: u16) -> u32 {
-    if is_bc_format(pixel_format) {
+    if is_compressed_format(pixel_format) {
         64
     } else if bytes_per_pixel(pixel_format) >= 8 {
         ADRENO740_LINEAR_ALIGN_RGBA16F
@@ -1277,17 +1373,25 @@ pub const fn required_linear_bytes_per_row_msaa(
     width: u32,
     sample_count: u32,
 ) -> u32 {
-    if is_bc_format(pixel_format) {
+    let samples = if sample_count == 0 { 1 } else { sample_count };
+    let (bw, bh, bpb) = format_block_info(pixel_format);
+    if bpb > 0 && (bw > 1 || bh > 1) {
+        if samples > 1 {
+            return 0;
+        }
         let w = if width == 0 { 1 } else { width };
-        let nblocksx = ceil_div_u32(w, 4);
-        let raw = nblocksx.saturating_mul(block_size_bytes(pixel_format));
+        let blocks_x = ceil_div_u32(w, bw);
+        let raw = blocks_x.saturating_mul(bpb);
         let align = 64u32;
         let rem = raw % align;
-        return if rem == 0 { raw } else { raw.saturating_add(align - rem) };
+        return if rem == 0 {
+            raw
+        } else {
+            raw.saturating_add(align - rem)
+        };
     }
     let bpp = bytes_per_pixel(pixel_format);
     let bpp_eff = if bpp == 0 { 1 } else { bpp };
-    let samples = if sample_count == 0 { 1 } else { sample_count };
     let align = if samples > 1 {
         let min_msaa_align = 16u32.saturating_mul(bpp_eff).saturating_mul(samples);
         if min_msaa_align > 64 { min_msaa_align } else { 64 }

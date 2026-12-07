@@ -10,7 +10,7 @@
 extern "C" {
 #endif
 
-#define NM_AIR_CACHE_FORMAT_VERSION UINT32_C(5) /* v5: promote FP16 derivatives (dfdx/dfdy/fwidth) to FP32 for Adreno A7xx */
+#define NM_AIR_CACHE_FORMAT_VERSION UINT32_C(11) /* v11: dynamic multi-slot threadgroup bases via slot-31 UBO + Selected ptr fix */
 #define NM_AIR_CACHE_KEY_BYTES      UINT32_C(32)
 #define NM_AIR_CACHE_KEY_HEX_LEN    UINT32_C(65) /* 64 lowercase hex chars + NUL */
 
@@ -43,6 +43,22 @@ NmAirCacheStatus nm_air_cache_load(const char *cache_dir,
                                    uint32_t chip_id,
                                    const NmAirCacheKey *key,
                                    NmAirCompiledShader *out_shader);
+
+/* Load and SHA-256-validate a cached IR3 shader from a single read-only packed NMAIRPK1 file
+ * (process-wide PROT_READ mmap + O(log N) binary search). */
+NmAirCacheStatus nm_air_cache_load_pack(const char *pack_path,
+                                        uint32_t chip_id,
+                                        const NmAirCacheKey *key,
+                                        NmAirCompiledShader *out_shader);
+
+/* Load from NMAIRPK1 pack with explicit mmap control: allow_mmap != 0 permits shared PROT_READ
+ * mmap (for immutable read-only bundle resources); allow_mmap == 0 always reads into a bounded
+ * private buffer so writable/user-controlled override files cannot raise SIGBUS on truncation. */
+NmAirCacheStatus nm_air_cache_load_pack_ex(const char *pack_path,
+                                           uint32_t chip_id,
+                                           const NmAirCacheKey *key,
+                                           int allow_mmap,
+                                           NmAirCompiledShader *out_shader);
 
 /* Atomically persist a compiled IR3 shader + reflection to `<cache_dir>/<h01>/<h23>/<hex>.nmir3`
  * via unique temp file + fsync + POSIX atomic rename (never leaves partial/torn cache files). */

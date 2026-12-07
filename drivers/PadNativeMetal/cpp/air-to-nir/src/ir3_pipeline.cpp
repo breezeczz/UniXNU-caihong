@@ -2,6 +2,7 @@
 #include "air_to_nir_internal.hpp"
 #include "air_to_nir/mtlb_parser.hpp"
 
+#include <atomic>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -273,7 +274,37 @@ void promote_readonly_ssbo_can_reorder(nir_shader *nir) {
     }
 }
 
-void run_frontend_nir_passes(nir_shader *nir) {
+bool count_ssa_def_cb(nir_def *def, void *state) {
+    (void)def;
+    (*static_cast<uint64_t *>(state))++;
+    return true;
+}
+
+bool exceeds_ir3_spill_matrix_budget(const nir_shader *nir,
+                                     uint64_t limit,
+                                     const char *phase,
+                                     std::string &detail) {
+    nir_foreach_function_impl(impl, nir) {
+        uint64_t nblocks = 0u;
+        uint64_t ndefs = 0u;
+        nir_foreach_block(block, impl) {
+            ++nblocks;
+            nir_foreach_instr(instr, block) {
+                nir_foreach_def(instr, count_ssa_def_cb, &ndefs);
+            }
+        }
+        if (ir3_spill_matrix_exceeds_budget(nblocks, ndefs, limit)) {
+            detail = std::string("IR3 spill-matrix complexity budget exceeded (") + phase +
+                     ", blocks=" + std::to_string(nblocks) +
+                     ", defs=" + std::to_string(ndefs) +
+                     ", limit=" + std::to_string(limit) + ")";
+            return true;
+        }
+    }
+    return false;
+}
+
+bool run_frontend_nir_passes(nir_shader *nir, std::string &budget_err) {
     promote_readonly_ssbo_can_reorder(nir);
     mark_readonly_global_loads(nir);
     nir_lower_global_vars_to_local(nir);
@@ -344,6 +375,11 @@ void run_frontend_nir_passes(nir_shader *nir) {
             nir_opt_combine_stores(nir, nir_var_function_temp);
             nir_lower_vars_to_ssa(nir);
             nir_remove_dead_variables(nir, nir_var_function_temp, nullptr);
+            const uint64_t pre_limit = ir3_spill_matrix_limit_for_stage(
+                nir->info.stage == MESA_SHADER_COMPUTE, false);
+            if (exceeds_ir3_spill_matrix_budget(nir, pre_limit, "post-unroll", budget_err)) {
+                return false;
+            }
         }
         progress |= nir_opt_remove_phis(nir);
         progress |= nir_opt_undef(nir);
@@ -389,7 +425,13 @@ void run_frontend_nir_passes(nir_shader *nir) {
     nir_opt_sink(nir, static_cast<nir_move_options>(
                           nir_move_const_undef | nir_move_copies | nir_move_load_ubo));
 
+    const uint64_t pre_limit = ir3_spill_matrix_limit_for_stage(
+        nir->info.stage == MESA_SHADER_COMPUTE, false);
+    if (exceeds_ir3_spill_matrix_budget(nir, pre_limit, "pre-finalize", budget_err)) {
+        return false;
+    }
     nir_shader_gather_info(nir, nir_shader_get_entrypoint(nir));
+    return true;
 }
 
 // NativeMetal packs a single FMT6_16_UINT SSBO descriptor (kElemSize=2, 2B-aligned gpu_va,
@@ -564,6 +606,24 @@ void mark_nonuniform_bindless_accesses(nir_shader *nir) {
     }
 }
 
+// Detect Adreno cat1 relative GPR mov (`mov-relgpr`: `r<a0.x+k>` src or DST_REL dst) in
+// encoded 64-bit IR3 machine code (exact bit layout from Mesa ir3-cat1.xml:125-400).
+bool ir3_bin_uses_relgpr_a0(const uint32_t *bin, uint32_t sizedwords) {
+    if (!bin || sizedwords < 2u) return false;
+    const uint32_t n_insns = sizedwords / 2u;
+    for (uint32_t i = 0u; i < n_insns; ++i) {
+        const uint64_t w = static_cast<uint64_t>(bin[i * 2u]) |
+                           (static_cast<uint64_t>(bin[i * 2u + 1u]) << 32u);
+        if (((w >> 61u) & 7u) != 1u) continue; // cat1 only
+        if (((w >> 57u) & 3u) != 0u) continue; // mov/cov/mova only
+        // mov-relgpr: bits[54:53]==00, bit 11==1, bit 10==0, bits[31:12]==0
+        if (((w >> 53u) & 3u) == 0u && ((w >> 10u) & 0x3FFFFFu) == 2u) return true;
+        // DST_REL (bit 49): relative dest r<a0.x+k>
+        if (((w >> 49u) & 1u) != 0u) return true;
+    }
+    return false;
+}
+
 } // namespace
 #endif
 
@@ -571,10 +631,12 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
                                         uint32_t chip_id,
                                         const AirModule &mod,
                                         const AirEntryPointMeta &entry,
-                                        const LoweringOptions &opts) {
+                                        const LoweringOptions &opts,
+                                        void *mesa_ir3_safe_compiler) {
     LoweringResult res;
 #ifndef NM_AIR_HAS_MESA
     (void)mesa_ir3_compiler;
+    (void)mesa_ir3_safe_compiler;
     (void)chip_id;
     (void)mod;
     (void)entry;
@@ -584,6 +646,7 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
     return res;
 #else
     auto *compiler = static_cast<struct ir3_compiler *>(mesa_ir3_compiler);
+    auto *safe_compiler = static_cast<struct ir3_compiler *>(mesa_ir3_safe_compiler);
     if (!compiler) {
         res.status = NM_AIR_ERR_BACKEND_UNAVAILABLE;
         res.error_detail = "null Mesa ir3_compiler handle";
@@ -604,7 +667,13 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
 #ifndef NDEBUG
     nir_validate_shader(nir, "air-to-nir raw");
 #endif
-    run_frontend_nir_passes(nir);
+    std::string budget_err;
+    if (!run_frontend_nir_passes(nir, budget_err)) {
+        ralloc_free(nir);
+        res.status = NM_AIR_ERR_IR3_COMPILE_FAILED;
+        res.error_detail = std::move(budget_err);
+        return res;
+    }
     lower_ssbo_sub16_and_unaligned(nir);
     mark_nonuniform_bindless_accesses(nir);
 #ifndef NDEBUG
@@ -623,6 +692,78 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
         ralloc_free(nir);
         res.status = NM_AIR_ERR_IR3_COMPILE_FAILED;
         res.error_detail = std::move(ssbo_err);
+        return res;
+    }
+
+    // Hard compile-time safety invariant (R5): Adreno a6xx/a7xx ir3_a6xx.c:emit_atomic() only
+    // supports integer atomic ops; float atomics (fadd/fmin/fmax) hit UNREACHABLE("boo").
+    // Reject unsupported atomic ops cleanly before calling ir3_shader_from_nir().
+    {
+        bool unsupported_atomic = false;
+        nir_atomic_op bad_op = nir_atomic_op_iadd;
+        nir_foreach_function_impl(impl, nir) {
+            nir_foreach_block(block, impl) {
+                nir_foreach_instr(instr, block) {
+                    if (instr->type != nir_instr_type_intrinsic) continue;
+                    nir_intrinsic_instr *intr = nir_instr_as_intrinsic(instr);
+                    switch (intr->intrinsic) {
+                        case nir_intrinsic_ssbo_atomic:
+                        case nir_intrinsic_ssbo_atomic_swap:
+                        case nir_intrinsic_global_atomic:
+                        case nir_intrinsic_global_atomic_swap:
+                        case nir_intrinsic_image_atomic:
+                        case nir_intrinsic_image_atomic_swap:
+                        case nir_intrinsic_bindless_image_atomic:
+                        case nir_intrinsic_bindless_image_atomic_swap:
+                        case nir_intrinsic_shared_atomic:
+                        case nir_intrinsic_shared_atomic_swap: {
+                            const nir_atomic_op aop = nir_intrinsic_atomic_op(intr);
+                            switch (aop) {
+                                case nir_atomic_op_iadd:
+                                case nir_atomic_op_imin:
+                                case nir_atomic_op_umin:
+                                case nir_atomic_op_imax:
+                                case nir_atomic_op_umax:
+                                case nir_atomic_op_iand:
+                                case nir_atomic_op_ior:
+                                case nir_atomic_op_ixor:
+                                case nir_atomic_op_xchg:
+                                case nir_atomic_op_cmpxchg:
+                                    break;
+                                default:
+                                    unsupported_atomic = true;
+                                    bad_op = aop;
+                                    break;
+                            }
+                            break;
+                        }
+                        default:
+                            break;
+                    }
+                    if (unsupported_atomic) break;
+                }
+                if (unsupported_atomic) break;
+            }
+            if (unsupported_atomic) break;
+        }
+        if (unsupported_atomic) {
+            ralloc_free(nir);
+            res.status = NM_AIR_ERR_UNSUPPORTED_INTRINSIC;
+            res.error_detail = "unsupported Adreno atomic op=" + std::to_string(static_cast<unsigned>(bad_op));
+            return res;
+        }
+    }
+
+    // Hard compile-time memory safety guard (#387): bound live NIR blocks * SSA defs before
+    // ir3_shader_from_nir -> ir3_ra -> ir3_spill::compute_next_distance() allocates
+    // 2 * sizeof(unsigned) * block_count * definitions_count (~8B per pair).
+    std::string spill_budget_err;
+    const uint64_t post_limit = ir3_spill_matrix_limit_for_stage(
+        nir->info.stage == MESA_SHADER_COMPUTE, true);
+    if (exceeds_ir3_spill_matrix_budget(nir, post_limit, "post-finalize", spill_budget_err)) {
+        ralloc_free(nir);
+        res.status = NM_AIR_ERR_IR3_COMPILE_FAILED;
+        res.error_detail = std::move(spill_budget_err);
         return res;
     }
 
@@ -657,12 +798,17 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
         sh_opts.real_wavesize == IR3_SINGLE_OR_DOUBLE;
     nir_shader *spill_retry_nir =
         eligible_single_on_spill ? nir_shader_clone(nullptr, nir) : nullptr;
+    nir_shader *safe_delay_nir =
+        (safe_compiler && safe_compiler != compiler && nir_uses_fp16)
+            ? nir_shader_clone(nullptr, nir)
+            : nullptr;
 
     // ir3_shader_from_nir takes ownership of `nir`!
     struct ir3_shader *shader = ir3_shader_from_nir(compiler, nir, &sh_opts);
     if (!shader) {
         ralloc_free(nir);
         if (spill_retry_nir) ralloc_free(spill_retry_nir);
+        if (safe_delay_nir) ralloc_free(safe_delay_nir);
         res.status = NM_AIR_ERR_IR3_COMPILE_FAILED;
         res.error_detail = "ir3_shader_from_nir returned null";
         return res;
@@ -674,11 +820,13 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
     if (!v || !v->bin || v->info.size == 0 || v->info.sizedwords == 0) {
         ir3_shader_destroy(shader);
         if (spill_retry_nir) ralloc_free(spill_retry_nir);
+        if (safe_delay_nir) ralloc_free(safe_delay_nir);
         res.status = NM_AIR_ERR_IR3_COMPILE_FAILED;
         res.error_detail = "ir3_shader_get_variant failed to emit Adreno 740 IR3 binary";
         return res;
     }
 
+    struct ir3_shader_options final_sh_opts = sh_opts;
     if (spill_retry_nir) {
         if (v->info.double_threadsize && v->pvtmem_size > 0u) {
             struct ir3_shader_options single_opts = sh_opts;
@@ -701,6 +849,7 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
                     ir3_shader_destroy(shader);
                     shader = s2;
                     v = v2;
+                    final_sh_opts = single_opts;
                 } else {
                     ir3_shader_destroy(s2);
                 }
@@ -708,6 +857,28 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
         } else {
             ralloc_free(spill_retry_nir);
             spill_retry_nir = nullptr;
+        }
+    }
+
+    if (safe_delay_nir) {
+        if ((v->info.max_half_reg >= 0 || nir_uses_fp16) &&
+            ir3_bin_uses_relgpr_a0(v->bin, v->info.sizedwords)) {
+            struct ir3_shader *s_safe = ir3_shader_from_nir(safe_compiler, safe_delay_nir, &final_sh_opts);
+            safe_delay_nir = nullptr;
+            if (s_safe) {
+                struct ir3_shader_variant *v_safe =
+                    ir3_shader_get_variant(s_safe, &key, false, opts.capture_disasm, nullptr, nullptr);
+                if (v_safe && v_safe->bin && v_safe->info.size > 0 && v_safe->info.sizedwords > 0) {
+                    ir3_shader_destroy(shader);
+                    shader = s_safe;
+                    v = v_safe;
+                } else {
+                    ir3_shader_destroy(s_safe);
+                }
+            }
+        } else {
+            ralloc_free(safe_delay_nir);
+            safe_delay_nir = nullptr;
         }
     }
 
@@ -902,6 +1073,7 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
         refl.fs_stencilref_regid = ir3_find_output_regid(v, FRAG_RESULT_STENCIL);
         if (VALIDREG(refl.fs_depth_regid)) refl.flags |= NM_AIR_REFL_WRITES_DEPTH;
 
+        uint32_t fs_alias_comps = 0u;
         for (unsigned i = 0; i < 8u; ++i) {
             int oidx = ir3_find_output(v, static_cast<gl_varying_slot>(FRAG_RESULT_DATA0 + i));
             if (oidx >= 0) {
@@ -910,6 +1082,30 @@ LoweringResult compile_air_entry_to_ir3(void *mesa_ir3_compiler,
                 if (VALIDREG(fo.regid) || fo.aliased_components) {
                     refl.fs_mrt_written_mask |= (1u << i);
                     if (fo.half) refl.fs_mrt_half_mask |= (1u << i);
+                    fs_alias_comps += static_cast<uint32_t>(__builtin_popcount(fo.aliased_components & 0xFu));
+                }
+            }
+        }
+        {
+            static const bool sLogAlias = []() {
+                const char *e = std::getenv("NM_AIR_LOG_ALIAS_RT");
+                return e && e[0] != '\0' && e[0] != '0';
+            }();
+            if (sLogAlias) {
+                static std::atomic<uint64_t> g_fs_tot{0};
+                static std::atomic<uint64_t> g_fs_hit{0};
+                static std::atomic<uint64_t> g_fs_comps{0};
+                const uint64_t t = g_fs_tot.fetch_add(1u, std::memory_order_relaxed) + 1u;
+                if (fs_alias_comps > 0u) {
+                    g_fs_hit.fetch_add(1u, std::memory_order_relaxed);
+                    g_fs_comps.fetch_add(fs_alias_comps, std::memory_order_relaxed);
+                }
+                if (t == 1u || t == 25u || (t % 100u) == 0u) {
+                    std::fprintf(stderr,
+                                 "[NM-AIR] AliasRT: fs_aliased=%llu/%llu total_comps=%llu\n",
+                                 static_cast<unsigned long long>(g_fs_hit.load(std::memory_order_relaxed)),
+                                 static_cast<unsigned long long>(t),
+                                 static_cast<unsigned long long>(g_fs_comps.load(std::memory_order_relaxed)));
                 }
             }
         }

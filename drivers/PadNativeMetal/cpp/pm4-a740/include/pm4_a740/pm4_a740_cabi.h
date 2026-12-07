@@ -61,6 +61,15 @@ typedef struct NmPm4EmitConfig {
     uint32_t reserved_vsc;
 } NmPm4EmitConfig;
 
+/* Optional occlusion query scratch configuration passed to `*_with_oq` emit entry points
+ * (preserves `sizeof(NmPm4EmitConfig) == 48` backwards compatibility). */
+typedef struct NmPm4OqConfig {
+    uint64_t scratch_va;          /* 32B-aligned GPU VA for 32B OQ scratch slots (0 disables OQ) */
+    uint32_t scratch_bytes;       /* byte capacity of scratch_va (multiple of 32) */
+    uint32_t reserved;
+    NmResourceToken scratch_token;/* optional BO token (id != 0 -> added to segment bo_refs iff OQ emitted) */
+} NmPm4OqConfig;
+
 /* Intra-BO IB2 relocation entry emitted when NM_PM4_EMIT_FLAG_GMEM_IB2 outlines a multi-tile
  * GMEM draw body. `ib1_word_offset` points to payload[0] (`IB_BASE_LO`) of a 4-dword
  * `CP_INDIRECT_BUFFER` (0x3f) packet inside `segments[segment_index]`. */
@@ -102,6 +111,29 @@ NmEmitStatus nm_pm4_a740_emit_batch_inprocess(const uint8_t *batch_bytes, size_t
                                               const NmPm4EmitConfig *config,
                                               NmPm4SegmentedResult *out_result);
 
+/* Zero-copy borrowed-TLS variant for synchronous single-thread in-process commits:
+ * populates `out_result` with read-only pointers directly into the calling thread's
+ * `SegmentedBatch` scratch (zero malloc/memcpy/free). Caller MUST call
+ * `nm_pm4_a740_release_borrowed()` on the same thread before issuing another emit call. */
+NmEmitStatus nm_pm4_a740_emit_batch_inprocess_borrowed(const uint8_t *batch_bytes, size_t batch_len,
+                                                       uint64_t expected_as_generation,
+                                                       const NmPm4EmitConfig *config,
+                                                       NmPm4SegmentedResult *out_result);
+NmEmitStatus nm_pm4_a740_emit_batch_with_oq(const uint8_t *batch_bytes, size_t batch_len,
+                                            uint64_t expected_as_generation,
+                                            const NmPm4EmitConfig *config,
+                                            const NmPm4OqConfig *oq_config,
+                                            NmPm4SegmentedResult *out_result);
+NmEmitStatus nm_pm4_a740_emit_batch_inprocess_with_oq(
+    const uint8_t *batch_bytes, size_t batch_len, uint64_t expected_as_generation,
+    const NmPm4EmitConfig *config, const NmPm4OqConfig *oq_config,
+    NmPm4SegmentedResult *out_result);
+NmEmitStatus nm_pm4_a740_emit_batch_inprocess_borrowed_with_oq(
+    const uint8_t *batch_bytes, size_t batch_len, uint64_t expected_as_generation,
+    const NmPm4EmitConfig *config, const NmPm4OqConfig *oq_config,
+    NmPm4SegmentedResult *out_result);
+void nm_pm4_a740_release_borrowed(void);
+
 /* Free buffers owned by NmPm4SegmentedResult. Safe to call on zeroed structs. */
 void nm_pm4_a740_result_free(NmPm4SegmentedResult *result);
 
@@ -131,6 +163,39 @@ typedef struct NmPm4FbGuardStats {
 } NmPm4FbGuardStats;
 
 void nm_pm4_a740_get_fb_guard_stats(NmPm4FbGuardStats *out_stats);
+
+/* Post-emitter render-pass mode telemetry (counts actually emitted GMEM vs SYSMEM passes). */
+typedef struct NmPm4PassEmitStats {
+    uint64_t gmem_emitted;
+    uint64_t sysmem_emitted;
+    uint64_t a740_high_tile_demoted;
+} NmPm4PassEmitStats;
+
+void nm_pm4_a740_get_pass_emit_stats(NmPm4PassEmitStats *out_stats);
+uint64_t nm_pm4_a740_get_msaa_gmem_emitted(void);
+void nm_pm4_a740_reset_pass_emit_stats(void);
+
+/* Optional per-pass hardware CP_ALWAYS_ON_COUNTER profiler (zero overhead when unarmed). */
+typedef struct NmPm4PassProfileEntry {
+    uint32_t kind;        /* 1=RP_GMEM, 2=RP_SYSMEM, 3=COMPUTE, 4=BLIT */
+    uint32_t width;
+    uint32_t height;
+    uint16_t draws;
+    uint16_t mrt;
+    uint16_t tiles;
+    uint16_t flags;       /* bit0=vsc, bit1=lrz, bit2=has_ds, bit3=c0_ubwc, bit4=c0_tiled, bit5=ds_ubwc, bit6=ds_load, bit7=ds_store, bit8=c0_load, bit9=c0_store */
+    uint16_t c0_fmt;
+    uint16_t ds_fmt;
+    uint32_t ts_start_slot;
+    uint32_t ts_end_slot;
+    uint32_t barriers_before;
+    uint32_t fs_stats;    /* bits0..5=max_full_regs, 6..11=max_half_regs, 12=spill, 13=w64, 14=late_z, 15=kill, 16=prefetch, 17..24=max_instrlen, 25=fb_fetch */
+} NmPm4PassProfileEntry;
+
+void nm_pm4_a740_profile_arm(uint64_t ts_bo_va, uint32_t max_slots);
+uint32_t nm_pm4_a740_profile_take(NmPm4PassProfileEntry *out_entries, uint32_t max_entries,
+                                  uint32_t *out_total_slots, uint32_t *out_batch_start_slot,
+                                  uint32_t *out_batch_end_slot);
 
 #ifdef __cplusplus
 }
