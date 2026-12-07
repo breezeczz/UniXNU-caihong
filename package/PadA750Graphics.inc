@@ -149,9 +149,41 @@ static volatile uint32_t padA750GpuIrqStormMasked;
 
 static void padA750GpuInterrupt(void *cookie)
 {
+    const bool ifpc = __atomic_load_n(&padA750IfpcActive, __ATOMIC_ACQUIRE) != 0;
+    if (ifpc) {
+        // Hold GMU keepalive and wait for AHB fence open (matching Linux a6xx_irq)
+        // so GX cannot collapse between SPI assertion and RBBM_INT_0_STATUS/CLEAR.
+        padA750KeepaliveSet(true);
+        uint32_t fenceCtrl = 1u;
+        for (unsigned poll = 0; poll < 500; ++poll) {
+            if (!padReadA750GmuCoreReg(REG_GMU_AO_AHB_FENCE_CTRL, fenceCtrl) && !fenceCtrl)
+                break;
+            IODelay(1);
+        }
+        if (fenceCtrl) {
+            padA750KeepaliveSet(false);
+            // GX already collapsed after CP updated the DDR fence page; still kick
+            // the completion worker so completed submits are never left pending.
+            native_adreno_gpu_interrupt(1u << 20);
+            if (__atomic_load_n(&padGpuIdleWaiters, __ATOMIC_ACQUIRE)) {
+                __atomic_add_fetch(&padGpuIdleWakeGeneration, 1u, __ATOMIC_RELEASE);
+                thread_wakeup(event_t(&padGpuIdleEvent));
+            }
+            return;
+        }
+    }
+    const auto &io = *static_cast<const ShengGmuIo *>(cookie);
     uint32_t status;
-    if (padReadA750Cp(cookie, PAD_CP_RBBM_INT_0_STATUS, &status) || status == UINT32_MAX) {
-        (void)armcpu_spi_mask(kPadA750GpuSpi, true);
+    if (io.read32(io.cookie, ShengGmuGpu, PAD_CP_RBBM_INT_0_STATUS * 4, &status) || status == UINT32_MAX) {
+        if (!ifpc) {
+            (void)armcpu_spi_mask(kPadA750GpuSpi, true);
+        } else {
+            if (__atomic_add_fetch(&padA750GpuIrqEmptyStreak, 1u, __ATOMIC_RELAXED) > 10000u) {
+                __atomic_store_n(&padA750GpuIrqStormMasked, 1u, __ATOMIC_RELEASE);
+                (void)armcpu_spi_mask(kPadA750GpuSpi, true);
+            }
+            padA750KeepaliveSet(false);
+        }
         return;
     }
     status &= PAD_CP_A750_GPU_IRQ_MASK;
@@ -161,6 +193,7 @@ static void padA750GpuInterrupt(void *cookie)
             (void)padWriteA750Cp(cookie, PAD_CP_RBBM_INT_0_MASK, 0);
             (void)armcpu_spi_mask(kPadA750GpuSpi, true);
         }
+        if (ifpc) padA750KeepaliveSet(false);
         return;
     }
     __atomic_store_n(&padA750GpuIrqEmptyStreak, 0u, __ATOMIC_RELAXED);
@@ -170,7 +203,6 @@ static void padA750GpuInterrupt(void *cookie)
     static constexpr uint32_t kFatalGpuIrqMask =
         (1u << 1) | (1u << 6) | (1u << 7) | (1u << 9) |
         (1u << 22) | (1u << 23) | (1u << 24) | (1u << 25) | (1u << 28) | (1u << 29);
-    const auto &io = *static_cast<const ShengGmuIo *>(cookie);
     if (status & kFatalGpuIrqMask) {
         uint32_t cpSt = 0, cpProt = 0, cpFault = 0, rbbmSt = 0;
         (void)padReadA750Cp(cookie, 0x823u /* CP_INTERRUPT_STATUS */, &cpSt);
@@ -186,8 +218,10 @@ static void padA750GpuInterrupt(void *cookie)
     }
     if (padWriteA750Cp(cookie, PAD_CP_RBBM_INT_CLEAR_CMD, status) || io.barrier(io.cookie)) {
         (void)armcpu_spi_mask(kPadA750GpuSpi, true);
+        if (ifpc) padA750KeepaliveSet(false);
         return;
     }
+    if (ifpc) padA750KeepaliveSet(false);
     native_adreno_gpu_interrupt(status);
     // Normal Metal fence waits have their own completion worker. Only enter
     // the fallback waitq when a ring-clock caller has registered for it.
@@ -202,29 +236,42 @@ static IOReturn padRestartA750Gpu(void *, NativeAdrenoRing *ring, uint32_t compl
     if (ring != &padA750CpRing || !padA750HfiHealthy() ||
         __atomic_load_n(&padA750SmmuGlobalFault, __ATOMIC_ACQUIRE))
         return kIOReturnNotReady;
+    const bool hadIfpc = __atomic_load_n(&padA750IfpcActive, __ATOMIC_ACQUIRE) != 0;
+    if (hadIfpc) {
+        if (!padA750OobGpuSet())
+            return kIOReturnNotReady;
+        // Permanently hold OOB_GPU after a GX RBBM_SW_RESET: resetting GX/CP out from
+        // under GMU while HFI_FEATURE_IFPC is active desynchronizes GMU's IFPC state machine,
+        // causing GMU to lock AHB_FENCE_CTRL closed on the next collapse. Keeping OOB_GPU
+        // held after crash recovery guarantees safe post-hang operation without wedging GMU.
+        __atomic_store_n(&padA750IfpcActive, 0u, __ATOMIC_RELEASE);
+    }
+    auto restoreIfpc = [&](IOReturn rc) {
+        return rc;
+    };
     auto &io = padA750GmuDevice.io;
     auto *context = NativeAdrenoGpuContextObject();
     uint32_t readback;
     if (!context || padWriteA750Cp(&io, PAD_CP_RBBM_INT_0_MASK, 0) ||
         padWriteA750Cp(&io, PAD_CP_CP_SQE_CNTL, 3) || io.barrier(io.cookie))
-        return kIOReturnIOError;
+        return restoreIfpc(kIOReturnIOError);
     const auto drained = ring->busHalt(true, 100000);
     if (drained)
-        return drained;
+        return restoreIfpc(drained);
     __atomic_add_fetch(&padBlockEpoch, uint64_t(1), __ATOMIC_ACQ_REL);
     if (padWriteA750Cp(&io, PAD_CP_RBBM_SW_RESET_CMD, 1) ||
         padReadA750Cp(&io, PAD_CP_RBBM_SW_RESET_CMD, &readback))
-        return kIOReturnIOError;
+        return restoreIfpc(kIOReturnIOError);
     IODelay(100);
     if (padWriteA750Cp(&io, PAD_CP_RBBM_SW_RESET_CMD, 0) ||
         padReadA750Cp(&io, PAD_CP_RBBM_SW_RESET_CMD, &readback))
-        return kIOReturnIOError;
+        return restoreIfpc(kIOReturnIOError);
     if (context->writeTtbr0(context->vm()->ttbr0()))
-        return kIOReturnIOError;
+        return restoreIfpc(kIOReturnIOError);
     __atomic_store_n(&padA750GpuContextFault, 0, __ATOMIC_RELEASE);
     PadA750CpObservation cp{};
     if (const auto started = padInitializeA750Cp(cp, true, completed))
-        return started;
+        return restoreIfpc(started);
 
     // The already authenticated ZAP remains loaded outside the GX reset.
     uint32_t mode[2]{};
@@ -232,8 +279,8 @@ static IOReturn padRestartA750Gpu(void *, NativeAdrenoRing *ring, uint32_t compl
         ring->idle(&padA750RingClock, 20000) ||
         padWriteA750Cp(&io, PAD_CP_RBBM_INT_CLEAR_CMD, PAD_CP_A750_GPU_IRQ_MASK) ||
         padWriteA750Cp(&io, PAD_CP_RBBM_INT_0_MASK, PAD_CP_A750_GPU_IRQ_MASK) || io.barrier(io.cookie))
-        return kIOReturnIOError;
-    return kIOReturnSuccess;
+        return restoreIfpc(kIOReturnIOError);
+    return restoreIfpc(kIOReturnSuccess);
 }
 
 #include "PadA750Coherence.inc"
@@ -299,11 +346,14 @@ static IOReturn padPublishA750Graphics(unsigned &stage, uint32_t &irq)
         mem->release();
     }
 
+    if (!padA750KeepaliveLock) padA750KeepaliveLock = IOSimpleLockAlloc();
     stage = 3;
     if (const auto status = padA750Submit.attach(vm, &padA750CpRing))
         return status;
-    const NativeAdrenoTimeIo timerIo{&io, padReadA750Cp};
-    const IOReturn timing = padA750Timer.attach(&timerIo, NativeAdrenoTimeCp);
+    // Read always-on GPU counter from CX-domain GMU_ALWAYS_ON_COUNTER (0x1f888/0x1f889)
+    // so timestamp queries remain safe when GX is power-collapsed by IFPC.
+    const NativeAdrenoTimeIo timerIo{nullptr, padReadA750GmuTimer};
+    const IOReturn timing = padA750Timer.attach(&timerIo, NativeAdrenoTimeGmu);
 #if defined(XNU_PAD_A750_CP_TIMESTAMPS)
     // The sheng ring stores 64 timestamp pairs starting at offset 512 in
     // its fence page. This board reserves a separate 4 KiB GPU extent.

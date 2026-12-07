@@ -89,6 +89,8 @@ if direct_ufs:
     shutil.copyfile(device / "sources/UniXNU-sheng/package/QcomRpmh.h", ufs_source / "QcomRpmh.h")
     shutil.copyfile(device / "sources/UniXNU-sheng/package/GpuPowerBoard.h", ufs_source / "GpuPowerBoard.h")
     changes = {
+        "constexpr uint32_t kDpuWindow = 0x10000000U, kDpuSlots = 4, kDpuSlotBytes = 32U << 20, kDpuSlotTables = kDpuSlotBytes >> 21;":
+            "constexpr uint32_t kDpuWindow = 0x10000000U, kDpuSlots = 8, kDpuSlotBytes = 32U << 20, kDpuSlotTables = kDpuSlotBytes >> 21;",
         "write32 (cb, 0x10, 5U | (7U << 15));": "write32 (cb, 0x10, outputSize | (7U << 15));",
         'PE_parse_boot_argn ("dpu-scanout", &scanout, sizeof (scanout));':
             'PE_get_default("opd2404-dpu-scanout", &scanout, sizeof(scanout));',

@@ -87,7 +87,8 @@ static unsigned kindOf(const NativeAdrenoMemory *memory,unsigned permissions)"""
 {
     return native_adreno_io_coherent && writeback && shareability == 3 &&
            ((memory->system() && !memory->poolGrant() && !memory->writeCombined()) ||
-            padGpuSnoopsReadImport(memory, permissions));
+            padGpuSnoopsReadImport(memory, permissions) ||
+            padGpuSnoopsRwHostImport(memory, permissions, writeback, shareability));
 }""",
         "coherentMapping(writeback)": "coherentMapping(memory, writeback, shareability, permissions)",
         "coherentMapping(record->writeback)": "coherentMapping(record->memory, record->writeback, record->shareability, record->permissions)",

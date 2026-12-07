@@ -189,4 +189,3 @@ python3 /root/unixnuPad/scripts/pad_remote_boot.py \
 | `adb shell cat /sys/class/power_supply/...` 报 `Permission denied` | 非 root shell 权限不足 | 改用 `su -c` 或 `pad_remote_boot.bound(...)` |
 | `media volume` 返回 exit 127 | Android 14+ 移除旧 `media` CLI | 改用 `cmd media_session volume --stream 3 --set 0` |
 | 平板黑屏且无 ADB/Fastboot，USB 显示高通 crashdump | 进入 Sahara / 900E 内存转储模式 | 运行 `scripts/pad_sahara_recover.py` 下发标准复位 |
-| `git fetch/push` 报 `Failed to receive SOCKS response` 而 `gh` 正常 | 全局 `~/.gitconfig` 配置了 `socks5h://127.0.0.1:10808`，而本地代理仅监听 HTTP | 命令级覆盖 `-c http.proxy=http://127.0.0.1:10808 -c https.proxy=http://127.0.0.1:10808` |

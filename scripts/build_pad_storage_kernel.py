@@ -76,9 +76,14 @@ def main():
         roots = ctx.board["kernel"]["prelink"]["roots"]
         if hid_driver not in roots:
             roots.append(hid_driver)
-    # Keep the OS credential and FairPlay providers available for supported operations.
+    # Keep the OS credential and FairPlay providers (including AppleFairplayTextCrypter
+    # for FairPlay-encrypted App Store binaries with cryptid=1) available.
     roots = ctx.board["kernel"]["prelink"]["roots"]
-    for extra_root in ("com.apple.driver.AppleCredentialManager", "com.apple.driver.FairPlayIOKit"):
+    for extra_root in (
+        "com.apple.driver.AppleCredentialManager",
+        "com.apple.driver.FairPlayIOKit",
+        "com.apple.IOTextEncryptionFamily",
+    ):
         if extra_root not in roots:
             roots.append(extra_root)
     base = ctx.work

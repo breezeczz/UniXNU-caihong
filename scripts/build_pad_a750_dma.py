@@ -128,8 +128,15 @@ void fenceCall(""",
         })
         user_client = compile_source_view(adreno / "NativeAdrenoUserClient.cpp", {
             "const bool coherent=(entry->memory.imported() && native_adreno_io_coherent && !(permissions&2u)) || (!entry->memory.imported() && ownedCoherent());":
-                "bool coherent = padGpuSnoopsReadImport(&entry->memory, permissions) || "
-                "(ownedCoherent() && entry->memory.system() && !entry->memory.poolGrant() && !entry->memory.writeCombined());",
+                "bool coherent = padGpuSnoopsReadImport(&entry->memory, permissions) ||\n"
+                "        padGpuSnoopsRwHostImport(&entry->memory, permissions, request->writeback, request->shareability) ||\n"
+                "        (ownedCoherent() && entry->memory.system() && !entry->memory.poolGrant() && !entry->memory.writeCombined());\n"
+                "    // If an imported RW buffer explicitly asked for WB inner-shareable coherence\n"
+                "    // and could not be qualified (e.g. uncached/pool pages), reject so userspace\n"
+                "    // falls back to explicit non-coherent maintenance without silent mismatch.\n"
+                "    if (!coherent && entry->memory.imported() && (permissions & 2u) &&\n"
+                "        request->writeback == 1u && request->shareability == 3u)\n"
+                "        return kIOReturnBadArgument;",
             "    const IOReturn status=vm_->map(&entry->memory,0,request->iova,permissions,\n"
             "        coherent?1u:request->writeback,coherent?3u:request->shareability,&handle);":
                 """    IOReturn status=vm_->map(&entry->memory,0,request->iova,permissions,

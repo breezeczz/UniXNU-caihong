@@ -35,6 +35,19 @@ pad_psci_system_off(void)
 }
 
 static uint64_t
+pad_psci_smc2(uint64_t fn, uint64_t a1)
+{
+    register uint64_t x0 __asm__("x0") = fn;
+    register uint64_t x1 __asm__("x1") = a1;
+    register uint64_t x2 __asm__("x2") = 0;
+    register uint64_t x3 __asm__("x3") = 0;
+    __asm__ volatile("dsb sy\n\tsmc #0" : "+r" (x0), "+r" (x1), "+r" (x2), "+r" (x3)
+        :: "x4", "x5", "x6", "x7", "x8", "x9", "x10", "x11", "x12", "x13",
+        "x14", "x15", "x16", "x17", "cc", "memory");
+    return x0;
+}
+
+static uint64_t
 pad_psci_system_reset(void)
 {
     register uint64_t x0 __asm__("x0") = 0x84000009;
@@ -548,6 +561,71 @@ uint64_t opd2404_aks_stats[6];
 uint64_t opd2404_display_pacing[12];
 int opd2404_timed_present_mode = 1;
 int opd2404_relbuf_notify_mode = 1;
+int opd2404_panel_active_hz = 120;
+int opd2404_panel_auto_hz = 0;
+uint32_t opd2404_panel_hz_switches = 0;
+uint32_t opd2404_dpu_detach_stats[52];
+extern int opd2404_panel_set_hz(int hz) __attribute__((weak_import));
+
+static int
+pad_panel_hz SYSCTL_HANDLER_ARGS
+{
+    int value = __atomic_load_n(&opd2404_panel_active_hz, __ATOMIC_ACQUIRE);
+    int error = sysctl_handle_int(oidp, &value, 0, req);
+    if (error || !req->newptr) {
+        return error;
+    }
+    if (proc_suser(current_proc()) != 0) {
+        return EPERM;
+    }
+    if (!opd2404_panel_set_hz) {
+        return ENODEV;
+    }
+    if (value != 0 && value != 60 && value != 120) {
+        return EINVAL;
+    }
+    int rc = opd2404_panel_set_hz(value);
+    return rc == 0 ? 0 : EIO;
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_panel_hz, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
+    NULL, 0, pad_panel_hz, "I", "OPD2404 CSOT panel live VFP refresh rate (0=auto, 60, or 120 Hz)");
+
+static int
+pad_psci_status SYSCTL_HANDLER_ARGS
+{
+    char text[512];
+    const uint32_t ver = (uint32_t)pad_psci_smc2(0x84000000ULL, 0);
+    const int32_t f_suspend = (int32_t)pad_psci_smc2(0x8400000AULL, 0xC4000001ULL);
+    const int32_t f_setmode = (int32_t)pad_psci_smc2(0x8400000AULL, 0x8400000EULL);
+    const int32_t f_res = (int32_t)pad_psci_smc2(0x8400000AULL, 0xC4000010ULL);
+    const int32_t f_cnt = (int32_t)pad_psci_smc2(0x8400000AULL, 0xC4000011ULL);
+    const int32_t f_syssusp = (int32_t)pad_psci_smc2(0x8400000AULL, 0xC400000EULL);
+    const int32_t f_cpuoff = (int32_t)pad_psci_smc2(0x8400000AULL, 0x84000002ULL);
+    snprintf(text, sizeof(text),
+        "psci: ver=%u.%u (%#x) cpu_suspend=%#x set_suspend_mode=%#x stat_res=%#x stat_cnt=%#x sys_suspend=%#x cpu_off=%#x\n",
+        ver >> 16, ver & 0xffffu, ver,
+        (unsigned)f_suspend, (unsigned)f_setmode, (unsigned)f_res, (unsigned)f_cnt,
+        (unsigned)f_syssusp, (unsigned)f_cpuoff);
+    return SYSCTL_OUT(req, text, strlen(text) + 1);
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_psci_status, CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_LOCKED,
+    NULL, 0, pad_psci_status, "A", "OPD2404 SM8650 PSCI 1.0 read-only capability probe");
+
+extern unsigned armcpu_pad_sgi_probe(char *out, unsigned size) __attribute__((weak_import));
+
+static int
+pad_sgi_probe SYSCTL_HANDLER_ARGS
+{
+    char text[512];
+    if (&armcpu_pad_sgi_probe) {
+        armcpu_pad_sgi_probe(text, sizeof(text));
+    } else {
+        snprintf(text, sizeof(text), "unavailable\n");
+    }
+    return SYSCTL_OUT(req, text, strlen(text) + 1);
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_sgi_probe, CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_LOCKED,
+    NULL, 0, pad_sgi_probe, "A", "OPD2404 GICv3 hardware SGI1R probe and live IPI fastpath");
 
 extern uint64_t opd2404_clutch_ageout_stats[3] __attribute__((weak_import));
 extern uint64_t opd2404_conn_tg_count __attribute__((weak_import));
@@ -615,7 +693,7 @@ pad_display_pacing_status SYSCTL_HANDLER_ARGS
     snprintf(text, sizeof(text),
         "relbuf(en=%d): sent=%llu no_client=%llu err=%llu\n"
         "timed(en=%d): nonzero=%llu due=%llu early=%llu needs_phase=%llu unphased=%llu latchup_broken=%llu bypass=%llu period_us=%llu/%llu\n"
-        "cadence: latches=%u avg_present_us=%llu streak=%u max=%u consec=%u miss(b=%u,a=%u,both=%u) vblank(irq=%u,hw=%u,tm=%u)\n",
+        "cadence: latches=%u avg_present_us=%llu streak=%u max=%u consec=%u miss(b=%u,a=%u,both=%u) vblank(irq=%u,hw=%u,tm=%u) panel_hz=%d(auto=%d,sw=%u)\n",
         __atomic_load_n(&opd2404_relbuf_notify_mode, __ATOMIC_RELAXED),
         (unsigned long long)__atomic_load_n(&opd2404_display_pacing[0], __ATOMIC_RELAXED),
         (unsigned long long)__atomic_load_n(&opd2404_display_pacing[1], __ATOMIC_RELAXED),
@@ -630,11 +708,51 @@ pad_display_pacing_status SYSCTL_HANDLER_ARGS
         (unsigned long long)__atomic_load_n(&opd2404_display_pacing[11], __ATOMIC_RELAXED),
         (unsigned long long)(meas_ns / 1000ULL), (unsigned long long)(nom_ns / 1000ULL),
         latches, latches ? (unsigned long long)(pres_us / latches) : 0ULL,
-        c_streak, c_max, c_consec, c_miss_b, c_miss_a, c_miss_2, vb_irq, vb_hw, vb_tm);
+        c_streak, c_max, c_consec, c_miss_b, c_miss_a, c_miss_2, vb_irq, vb_hw, vb_tm,
+        __atomic_load_n(&opd2404_panel_active_hz, __ATOMIC_RELAXED),
+        __atomic_load_n(&opd2404_panel_auto_hz, __ATOMIC_RELAXED),
+        __atomic_load_n(&opd2404_panel_hz_switches, __ATOMIC_RELAXED));
     return SYSCTL_OUT(req, text, strlen(text) + 1);
 }
 SYSCTL_PROC(_hw, OID_AUTO, opd2404_display_pacing, CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_LOCKED,
     NULL, 0, pad_display_pacing_status, "A", "OPD2404 display relbuf_info, timed present, and 120 Hz cadence stats");
+
+static int
+pad_dpu_detach_status SYSCTL_HANDLER_ARGS
+{
+    char text[1024];
+    uint32_t s[52];
+    for (unsigned i = 0; i < 52; ++i)
+        s[i] = __atomic_load_n(&opd2404_dpu_detach_stats[i], __ATOMIC_RELAXED);
+    snprintf(text, sizeof(text),
+        "accept(full=%u detach1=%u two_layer=%u) flips(detach1=%u two_layer=%u) reject(total=%u reason=%u upd=%#x dis=%#x bg=%#x opt=%#x/%#x/%#x layers=%#x)\n"
+        "last_l0: surf=%ux%u fmt=%#x stride=%u src=(%u,%u,%u,%u) dst=(%u,%u,%u,%u)\n"
+        "last_l1: surf=%ux%u src=(%u,%u,%u,%u) dst=(%u,%u,%u,%u)\n"
+        "hw_snap: ctl_layer=(%#x,%#x,%#x,%#x) qseed_ver=%#x qseed_op=%#x vig1_out_xy=%#x lm0_b3_op=%#x\n"
+        "diag: multi_calls=%u multi_fail=%u kick_ext_fail=%u kick_ext_info=%#x dslot_calls=%u dslot_fail=%u dslot_info=%#x cand_info=%#x\n",
+        s[0], s[1], s[32], s[2], s[33], s[3], s[4], s[5], s[6], s[7], s[8], s[9], s[10], s[11],
+        s[20], s[21], s[22], s[23], s[12], s[13], s[14], s[15], s[16], s[17], s[18], s[19],
+        s[34], s[35], s[36], s[37], s[38], s[39], s[40], s[41], s[42], s[43],
+        s[24], s[25], s[26], s[27], s[28], s[29], s[30], s[31],
+        s[44], s[45], s[46], s[47], s[48], s[49], s[50], s[51]);
+    return SYSCTL_OUT(req, text, strlen(text) + 1);
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_dpu_detach, CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_LOCKED,
+    NULL, 0, pad_dpu_detach_status, "A", "OPD2404 DPU direct-scanout detached layer and QSEED4 telemetry");
+
+extern int opd2404_dpu_regs_report(char *, size_t) __attribute__((weak_import));
+
+static int
+pad_dpu_regs_status SYSCTL_HANDLER_ARGS
+{
+    char text[4096];
+    if (!opd2404_dpu_regs_report || !opd2404_dpu_regs_report(text, sizeof(text))) {
+        strlcpy(text, "unavailable\n", sizeof(text));
+    }
+    return SYSCTL_OUT(req, text, strlen(text) + 1);
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_dpu_regs, CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_LOCKED,
+    NULL, 0, pad_dpu_regs_status, "A", "OPD2404 DPU boot vs live hardware register dump");
 
 static int
 pad_timed_present_sysctl SYSCTL_HANDLER_ARGS
@@ -716,6 +834,10 @@ SYSCTL_PROC(_hw, OID_AUTO, opd2404_dpu_swap_overlap, CTLTYPE_INT | CTLFLAG_RW | 
 #if defined(XNU_PAD_A750_GRAPHICS)
 int opd2404_gpu_display_wake = 1;
 int opd2404_gpu_measured_bw = 1;
+int opd2404_gpu_ifpc_pause = 0;
+int opd2404_gpu_min_level = 0;
+int opd2404_gpu_max_level = 0;
+int opd2404_gpu_bcl = 0;
 static int
 pad_gpu_display_wake SYSCTL_HANDLER_ARGS
 {
@@ -730,6 +852,44 @@ pad_gpu_measured_bw SYSCTL_HANDLER_ARGS
 }
 SYSCTL_PROC(_hw, OID_AUTO, opd2404_gpu_measured_bw, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
     NULL, 0, pad_gpu_measured_bw, "I", "Use measured A750 bus traffic for GMU average bandwidth");
+static int
+pad_gpu_ifpc_pause SYSCTL_HANDLER_ARGS
+{
+    return pad_set_boolean(&opd2404_gpu_ifpc_pause, req);
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_gpu_ifpc_pause, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
+    NULL, 0, pad_gpu_ifpc_pause, "I", "Hold GMU keepalive to pause A750 IFPC");
+static int
+pad_gpu_bcl SYSCTL_HANDLER_ARGS
+{
+    return pad_set_boolean(&opd2404_gpu_bcl, req);
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_gpu_bcl, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
+    NULL, 0, pad_gpu_bcl, "I", "Enable GMU BCL feature control");
+static int
+pad_gpu_level_bound(int *slot, struct sysctl_req *req)
+{
+    int value = __atomic_load_n(slot, __ATOMIC_RELAXED);
+    const int error = sysctl_handle_int(NULL, &value, 0, req);
+    if (error || !req->newptr) return error;
+    if (value < 0 || value > 12) return EINVAL;
+    __atomic_store_n(slot, value, __ATOMIC_RELAXED);
+    return 0;
+}
+static int
+pad_gpu_min_level SYSCTL_HANDLER_ARGS
+{
+    return pad_gpu_level_bound(&opd2404_gpu_min_level, req);
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_gpu_min_level, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
+    NULL, 0, pad_gpu_min_level, "I", "Optional minimum A750 DCVS OPP level (0=auto, 1..12)");
+static int
+pad_gpu_max_level SYSCTL_HANDLER_ARGS
+{
+    return pad_gpu_level_bound(&opd2404_gpu_max_level, req);
+}
+SYSCTL_PROC(_hw, OID_AUTO, opd2404_gpu_max_level, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
+    NULL, 0, pad_gpu_max_level, "I", "Optional maximum A750 DCVS OPP level (0=auto, 1..12)");
 #endif
 
 static int

@@ -1964,6 +1964,7 @@
   "setFrameInfoNotificationState": 428,
   "doSwapInfoNotify": 429,
   "notifyCrcReady": 463,
+  "finfoSupportIOSharedQueue": 461,
   "setDisplayDevice": 289,
   "setDigitalOutMode": 291,
   "getDigitalModeBlock": 333,
@@ -1995,6 +1996,7 @@
   "setFrameInfoNotificationState": "IOReturn setFrameInfoNotificationState(void *,bool)=0",
   "doSwapInfoNotify": "IOReturn doSwapInfoNotify(void *,const void *)=0",
   "notifyCrcReady": "IOReturn notifyCrcReady(uint32_t)=0",
+  "finfoSupportIOSharedQueue": "bool finfoSupportIOSharedQueue()",
   "setDisplayDevice": "IOReturn setDisplayDevice(uint32_t)",
   "setDigitalOutMode": "IOReturn setDigitalOutMode(uint32_t,uint32_t)",
   "getDigitalModeBlock": "IOReturn getDigitalModeBlock(task_t,uint32_t,uint32_t,const uint64_t *,uint32_t,uint8_t *,size_t) const",
@@ -2014,6 +2016,7 @@
   "_native_legacy_surface_width": "0xfffffe000aee275c",
   "_native_legacy_surface_height": "0xfffffe000aee2768",
   "_native_legacy_surface_stride": "0xfffffe000aee2780",
+  "_native_legacy_surface_plane_stride": "0xfffffe000aee2da4",
   "_native_legacy_surface_format": "0xfffffe000aee2744",
   "_native_legacy_surface_planes": "0xfffffe000aee27b0",
   "_native_legacy_surface_create": "0xfffffe000aef4218",
@@ -2812,7 +2815,7 @@
    "opaque460_137093",
    "Ev"
   ],
-  "opaque461": [
+  "finfoSupportIOSharedQueue": [
    "opaque461_202156",
    "Ev"
   ],

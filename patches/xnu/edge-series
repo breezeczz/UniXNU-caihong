@@ -2,3 +2,4 @@ opd2404-edge-scheduler.patch
 opd2404-sched-clutch-tg.patch
 opd2404-bindfs-mount-label.patch
 opd2404-assets-staging-reclaim.patch
+opd2404-ktrace-bg-policy.patch

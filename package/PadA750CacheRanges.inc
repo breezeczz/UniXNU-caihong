@@ -15,6 +15,7 @@ uint32_t opd2404_import_read_snoops;
 uint32_t opd2404_import_rw_pin_snoops;
 uint64_t opd2404_snooped_imports[3];
 uint64_t opd2404_read_clean_bytes[2];
+extern volatile uint32_t native_adreno_io_coherent, native_adreno_owned_coherent;
 }
 
 bool padGpuSnoopsReadImport(const NativeAdrenoMemory *memory, unsigned permissions)
@@ -27,6 +28,32 @@ bool padGpuSnoopsReadImport(const NativeAdrenoMemory *memory, unsigned permissio
     if (!memory->readOnly() &&
         (!__atomic_load_n(&opd2404_import_rw_pin_snoops, __ATOMIC_ACQUIRE) ||
          NativeAdrenoMemory::ownsAnyPage(memory->spans(), memory->spanCount()))) return false;
+    for (size_t i = 0; i < memory->spanCount(); ++i) {
+        const auto &span = memory->spans()[i];
+        const uint64_t end = span.physical + span.bytes;
+        for (uint64_t page = span.physical & ~uint64_t(kPadGpuCpuPageMask); page < end; page += kPadGpuCpuPageBytes) {
+            if (!kernelPage(page) || pmap_cache_attributes(static_cast<ppnum_t>(page >> kPadGpuCpuPageShift)) != VM_WIMG_DEFAULT)
+                return false;
+        }
+    }
+    return true;
+}
+
+// Opt-in WB inner-shareable coherence for non-IOSurface RW host imports
+// (newBufferWithBytesNoCopy: on ordinary VM_WIMG_DEFAULT RAM) once bidirectional
+// A750 IO coherence is proven. IOSurfaces pass writeback=0,shareability=2 and
+// keep explicit DPU/WindowServer maintenance untouched.
+bool padGpuSnoopsRwHostImport(const NativeAdrenoMemory *memory, unsigned permissions,
+                              unsigned writeback, unsigned shareability)
+{
+    if (!__atomic_load_n(&opd2404_import_read_snoops, __ATOMIC_ACQUIRE) ||
+        !__atomic_load_n(&opd2404_import_rw_pin_snoops, __ATOMIC_ACQUIRE) ||
+        !native_adreno_io_coherent || !native_adreno_owned_coherent ||
+        writeback != 1u || shareability != 3u ||
+        !(permissions & ArmSmmu4KWrite) || !memory->imported() ||
+        memory->readOnly() || memory->ownerUncached() || !memory->spanCount() ||
+        NativeAdrenoMemory::ownsAnyPage(memory->spans(), memory->spanCount()))
+        return false;
     for (size_t i = 0; i < memory->spanCount(); ++i) {
         const auto &span = memory->spans()[i];
         const uint64_t end = span.physical + span.bytes;

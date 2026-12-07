@@ -246,25 +246,74 @@ def main() -> None:
         if entries(addon_path) != files:
             raise ValueError("Addon readback differs")
 
-        # 3. Append cdhashes to trustcache (skip any already present)
+        # 3. Compact engineering trustcache modules and append new cdhashes
+        # DarwinBoot.c:ValidTrustCaches rejects bundles with Count > 128 (EFI_COMPROMISED_DATA).
+        # Keep the 3 original IPSW/base modules byte-for-byte intact and merge all engineering
+        # modules (indices >= 3) plus extra_cdhashes into one sorted v2 module (total = 4 modules).
         trust_name = PAYLOAD + ".trustcache"
         trust_path = tree / trust_name
         if sha(trust_path) != payload["trust_cache_sha256"]:
             raise ValueError("Parent trustcache sha256 mismatch")
         new_trust = out / "owner-trust.bundle"
-        shutil.copyfile(trust_path, new_trust)
         cdhash = coverd_report["cdhash"]
+        orig_modules = trust_modules(trust_path)
+        base_modules = orig_modules[:3]
+        eng_entries = {}
+        for mod in orig_modules[3:]:
+            ver, n_entries = struct.unpack_from("<I", mod, 0)[0], struct.unpack_from("<I", mod, 20)[0]
+            if ver != 2 or len(mod) != 24 + n_entries * 24:
+                raise ValueError("Unexpected engineering trustcache module layout")
+            for idx in range(n_entries):
+                ent = mod[24 + idx * 24 : 24 + (idx + 1) * 24]
+                eng_entries[ent[:20]] = ent[20:24]
         for h in extra_cdhashes:
-            if not any(bytes.fromhex(h) in m for m in trust_modules(new_trust)):
-                tmp_trust = Path(tmp) / f"trust-{h[:8]}.bundle"
-                subprocess.run(
-                    [sys.executable, str(CORE_SCRIPTS / "trust-append-module.py"),
-                     str(new_trust), str(tmp_trust), h],
-                    check=True,
-                )
-                if len(trust_modules(tmp_trust)) != len(trust_modules(new_trust)) + 1:
-                    raise ValueError("Trustcache module count did not increment")
-                shutil.copyfile(tmp_trust, new_trust)
+            hb = bytes.fromhex(h)
+            if len(hb) != 20:
+                raise ValueError(f"Invalid cdhash length: {h}")
+            if not any(hb in m for m in base_modules):
+                eng_entries.setdefault(hb, bytes([2, 0, 0, 0]))
+        final_modules = list(base_modules)
+        if eng_entries:
+            sorted_hashes = sorted(eng_entries.keys())
+            ident = uuid.uuid5(
+                uuid.NAMESPACE_URL,
+                "org.unixnu.owner:" + "".join(h.hex() for h in sorted_hashes),
+            ).bytes
+            eng_mod = struct.pack("<I16sI", 2, ident, len(sorted_hashes)) + b"".join(
+                h + eng_entries[h] for h in sorted_hashes
+            )
+            final_modules.append(eng_mod)
+        if not (1 <= len(final_modules) <= 128):
+            raise ValueError(f"Trustcache module count out of DarwinBoot limit [1..128]: {len(final_modules)}")
+        cursor = 4 + 4 * len(final_modules)
+        offsets = []
+        for m in final_modules:
+            if cursor & 3:
+                raise ValueError("Unaligned trustcache module offset")
+            offsets.append(cursor)
+            cursor += len(m)
+        bundle_bytes = struct.pack(f"<{len(final_modules) + 1}I", len(final_modules), *offsets) + b"".join(final_modules)
+        new_trust.write_bytes(bundle_bytes)
+        # Validate exact DarwinBoot.c:ValidTrustCaches invariants
+        v_mods = trust_modules(new_trust)
+        if len(v_mods) != len(final_modules) or len(v_mods) > 128:
+            raise ValueError(f"Trustcache readback module count mismatch: {len(v_mods)}")
+        for m in v_mods:
+            ver, n_entries = struct.unpack_from("<I", m, 0)[0], struct.unpack_from("<I", m, 20)[0]
+            if ver != 2 or len(m) != 24 + n_entries * 24:
+                raise ValueError("Invalid trustcache module after compaction")
+            prev_h = None
+            for idx in range(n_entries):
+                ent = m[24 + idx * 24 : 24 + (idx + 1) * 24]
+                if not (1 <= ent[20] <= 4):
+                    raise ValueError(f"Invalid trustcache hash_type: {ent[20]}")
+                if prev_h is not None and prev_h >= ent[:20]:
+                    raise ValueError("Trustcache hashes not strictly ascending")
+                prev_h = ent[:20]
+        for h in extra_cdhashes:
+            if not any(bytes.fromhex(h) in m for m in v_mods):
+                raise ValueError(f"Missing cdhash {h} after trustcache compaction")
+        print(f"Trustcache compacted: {len(orig_modules)} -> {len(v_mods)} modules ({len(eng_entries)} engineering hashes)")
         shutil.copyfile(new_trust, trust_path)
 
         # 4. Refresh ADT random-seed and verify board identity + SoC name

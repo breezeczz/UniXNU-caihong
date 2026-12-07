@@ -42,6 +42,7 @@ static bool padReadBlockCounter(const PadBlockCounter &reg, uint64_t &value)
 // query requests a short collection window and returns the latest snapshot.
 static void padSampleBlockCycles()
 {
+    if (__atomic_load_n(&padA750IfpcActive, __ATOMIC_ACQUIRE)) return;
     const auto now = mach_absolute_time();
     if (now >= __atomic_load_n(&padBlockDeadline, __ATOMIC_RELAXED) || now < padNextBlockSample) return;
     clock_interval_to_deadline(50, kMillisecondScale, &padNextBlockSample);

@@ -9,6 +9,126 @@ static char padA750HfiReport[620];
 static unsigned padA750HfiReady;
 static char padA750GxReport[240];
 static unsigned padA750GxReady;
+static uint32_t padA750AcdState, padA750AcdQmpStage, padA750AcdHfiError;
+
+// Qualcomm SM8650 AOSS QMP (power-controller@0c300000, size 0x400, IPCC MPROC@0x406000
+// client=0 AOP, signal=0). Sends "{class: gpu, res: acd, val: 0|1}" to AOP so AOSS lowers
+// GX voltage margin when Adreno 750 Adaptive Clock Distribution (ACD) is active.
+static bool padSendAossGpuAcd(bool enable, uint32_t &stageOut)
+{
+    constexpr uint64_t kAossQmpBase = 0x0c300000ULL, kIpccBase = 0x00406000ULL;
+    constexpr unsigned kIpccSendOff = 0x0cu;
+    constexpr uint32_t kQmpMagic = 0x4d41494cu; // "MAIL"
+    constexpr uint32_t kQmpStateUp = 0x0000ffffu;
+    constexpr unsigned kDescMagic = 0x00u, kDescVersion = 0x04u;
+    constexpr unsigned kDescUcoreLink = 0x0cu, kDescUcoreLinkAck = 0x10u;
+    constexpr unsigned kDescUcoreCh = 0x14u, kDescUcoreChAck = 0x18u;
+    constexpr unsigned kDescMcoreLink = 0x24u, kDescMcoreLinkAck = 0x28u;
+    constexpr unsigned kDescMcoreCh = 0x2cu, kDescMcoreChAck = 0x30u;
+    constexpr unsigned kDescMcoreSize = 0x34u, kDescMcoreOff = 0x38u;
+
+    stageOut = 1;
+    auto qmp = padMapA750Mmio(kAossQmpBase, 0x400, true);
+    auto ipcc = padMapA750Mmio(kIpccBase, 0x1000, true);
+    if (!qmp || !ipcc) return false;
+    const uintptr_t base = qmp->getVirtualAddress();
+    const uintptr_t ipccBase = ipcc->getVirtualAddress();
+    auto kickAop = [&]() {
+        __asm__ volatile("dsb sy" ::: "memory");
+        write32(ipccBase, kIpccSendOff, 0u); // client=0 (AOP), signal=0
+        __asm__ volatile("dsb sy" ::: "memory");
+    };
+
+    stageOut = 2;
+    if (read32(base, kDescMagic) != kQmpMagic || read32(base, kDescVersion) != 1u)
+        return false;
+    const uint32_t mboxSize = read32(base, kDescMcoreSize);
+    const uint32_t mboxOff = read32(base, kDescMcoreOff);
+    if (mboxSize < 64u || mboxOff < 0x3cu || (mboxOff & 3u) || mboxOff + mboxSize > 0x400u)
+        return false;
+
+    // Match proven QcomQmp.c / Linux qcom_aoss.c handshake sequence.
+    const bool alreadyOpen =
+        read32(base, kDescMcoreLink) == kQmpStateUp &&
+        read32(base, kDescMcoreLinkAck) == kQmpStateUp &&
+        read32(base, kDescMcoreCh) == kQmpStateUp &&
+        read32(base, kDescUcoreCh) == kQmpStateUp &&
+        read32(base, kDescMcoreChAck) == kQmpStateUp;
+
+    if (!alreadyOpen) {
+        // 1. Link handshake.
+        stageOut = 3;
+        write32(base, kDescUcoreLinkAck, read32(base, kDescUcoreLink));
+        write32(base, kDescMcoreLink, kQmpStateUp);
+        kickAop();
+        bool linkReady = false;
+        for (unsigned i = 0; i < 200; ++i) {
+            if (read32(base, kDescMcoreLinkAck) == kQmpStateUp) {
+                linkReady = true;
+                break;
+            }
+            IOSleep(1);
+        }
+        if (!linkReady) return false;
+
+        // 2. Channel handshake: MCORE_CH=UP -> wait UCORE_CH=UP -> UCORE_CH_ACK=UP -> wait MCORE_CH_ACK=UP.
+        stageOut = 4;
+        write32(base, kDescMcoreCh, kQmpStateUp);
+        kickAop();
+        bool ucoreChReady = false;
+        for (unsigned i = 0; i < 200; ++i) {
+            if (read32(base, kDescUcoreCh) == kQmpStateUp) {
+                ucoreChReady = true;
+                break;
+            }
+            IOSleep(1);
+        }
+        if (!ucoreChReady) return false;
+        write32(base, kDescUcoreChAck, kQmpStateUp);
+        kickAop();
+        bool mcoreChAck = false;
+        for (unsigned i = 0; i < 200; ++i) {
+            if (read32(base, kDescMcoreChAck) == kQmpStateUp) {
+                mcoreChAck = true;
+                break;
+            }
+            IOSleep(1);
+        }
+        if (!mcoreChAck) return false;
+    }
+
+    // 3. Transmit zero-padded 4-byte-aligned ASCII JSON message (Linux QMP_MSG_LEN = 96).
+    stageOut = 5;
+    for (unsigned i = 0; i < 50 && read32(base, mboxOff) != 0u; ++i) IOSleep(1);
+    if (read32(base, mboxOff) != 0u) return false;
+
+    const char *msg = enable ? "{class: gpu, res: acd, val: 1}" : "{class: gpu, res: acd, val: 0}";
+    uint8_t buf[96]{};
+    const size_t rawLen = strlen(msg); // 30 bytes
+    memcpy(buf, msg, rawLen);
+    const uint32_t msgLen = (mboxSize >= 100u) ? 96u : 32u;
+    for (uint32_t off = 0; off < msgLen; off += 4u) {
+        uint32_t word = 0;
+        memcpy(&word, buf + off, 4u);
+        write32(base, mboxOff + 4u + off, word);
+    }
+    __asm__ volatile("dsb sy" ::: "memory");
+    write32(base, mboxOff, msgLen);
+    kickAop();
+
+    stageOut = 6;
+    for (unsigned i = 0; i < 200; ++i) {
+        if (read32(base, mboxOff) == 0u) {
+            stageOut = 7; // ACKed by AOP
+            return true;
+        }
+        IOSleep(1);
+    }
+    // Abandon timed-out send so AOP mailbox is not left wedged.
+    write32(base, mboxOff, 0u);
+    __asm__ volatile("dsb sy" ::: "memory");
+    return false;
+}
 
 struct PadA750HfiQueueSnapshot {
     uint32_t table;
@@ -67,15 +187,31 @@ static int padWriteA750HfiCore(uint32_t reg, uint32_t value)
         io.barrier(io.cookie);
 }
 
+static constexpr uint32_t kPadGmuRegAoHostIntrClr = 0x23b04u;
+static uint32_t padA750FenceErrCleared;
+
 static bool padA750HfiHealthy()
 {
     uint32_t reset, ready, ao, cm3;
-    return !__atomic_load_n(&padA750SmmuGlobalFault, __ATOMIC_ACQUIRE) &&
-        !__atomic_load_n(&padA750SmmuContextFault, __ATOMIC_ACQUIRE) &&
-        !padReadA750HfiCore(REG_GMU_CM3_SYSRESET, reset) && reset == 0 &&
-        !padReadA750HfiCore(REG_GMU_HFI_CTRL_STATUS, ready) && (ready & 1) &&
-        !padReadA750HfiCore(REG_GMU_AO_HOST_INTERRUPT_STATUS, ao) && !(ao & SHENG_GMU_AO_FATAL_MASK) &&
-        !padReadA750HfiCore(REG_GMU_GMU2HOST_INTR_INFO, cm3) && !(cm3 & SHENG_GMU_CM3_FATAL_MASK);
+    if (__atomic_load_n(&padA750SmmuGlobalFault, __ATOMIC_ACQUIRE) ||
+        __atomic_load_n(&padA750SmmuContextFault, __ATOMIC_ACQUIRE) ||
+        padReadA750HfiCore(REG_GMU_CM3_SYSRESET, reset) || reset != 0 ||
+        padReadA750HfiCore(REG_GMU_HFI_CTRL_STATUS, ready) || !(ready & 1) ||
+        padReadA750HfiCore(REG_GMU_AO_HOST_INTERRUPT_STATUS, ao) ||
+        padReadA750HfiCore(REG_GMU_GMU2HOST_INTR_INFO, cm3) || (cm3 & SHENG_GMU_CM3_FATAL_MASK))
+        return false;
+    // Under IFPC, GMU_AO_HOST_INTERRUPT_STATUS bit 3 (FENCE_ERR) is a recoverable
+    // AHB fence notification (matching Linux a6xx_gmu.c), not a fatal GMU fault.
+    // Clear it and keep DCVS/HFI alive; only WDOG_BITE (bit 0) and HOST_AHB_BUS_ERROR (bit 5) are fatal.
+    if (__atomic_load_n(&padA750IfpcActive, __ATOMIC_ACQUIRE)) {
+        constexpr uint32_t kFenceErrBit = 1u << 3;
+        if (ao & kFenceErrBit) {
+            (void)padWriteA750HfiCore(kPadGmuRegAoHostIntrClr, kFenceErrBit);
+            __atomic_add_fetch(&padA750FenceErrCleared, 1u, __ATOMIC_RELAXED);
+            ao &= ~kFenceErrBit;
+        }
+    }
+    return !(ao & SHENG_GMU_AO_FATAL_MASK);
 }
 
 static AdrenoHfiStartupStatus padA750HfiVotes(AdrenoHfiStartupConfig &config, ShengGmuDbStatus &dbStatus)
@@ -190,10 +326,25 @@ static IOReturn padObserveA750Gx(PadA750GxObservation &seen)
         if (PE_parse_boot_argn("opd2404-a750-cp", &startCp, sizeof(startCp)) && startCp == 1)
             padStartA750Cp();
     }
-    // Own the OOB vote for the lifetime of the published graphics service.
-    // Otherwise release this request after the command-processor handoff.
+    // Release OOB_GPU once graphics bring-up finishes if GMU IFPC is enabled so
+    // the hardware power-collapses GX during idle and inter-frame gaps.
+    // Otherwise hold OOB_GPU for the lifetime of the published graphics service.
 #if defined(XNU_PAD_A750_GRAPHICS)
-    seen.held = padA750GraphicsLive;
+    const bool allowIfpc = padA750GraphicsLive && !result &&
+        __atomic_load_n(&padA750IfpcState, __ATOMIC_ACQUIRE) == 2u;
+    if (allowIfpc) {
+        // Select countable 0x4 on XOCLK_4 (0x1f84c) to observe hardware IFPC collapse count.
+        uint32_t sel1 = 0, cntEn = 0;
+        if (!padReadA750HfiCore(kPadGmuRegPwrCntSel1, sel1) &&
+            !padReadA750HfiCore(kPadGmuRegPwrCntEnable, cntEn)) {
+            (void)padWriteA750HfiCore(kPadGmuRegPwrCntSel1, (sel1 & ~0xffu) | 0x4u);
+            (void)padWriteA750HfiCore(kPadGmuRegPwrCntEnable, cntEn | (1u << 4));
+        }
+        __atomic_store_n(&padA750IfpcActive, 1u, __ATOMIC_RELEASE);
+        seen.held = 0;
+    } else {
+        seen.held = padA750GraphicsLive;
+    }
 #endif
     if (padWriteA750HfiCore(REG_GMU_GMU2HOST_INTR_CLR, kOobGpuAck) ||
         (!seen.held && padWriteA750HfiCore(REG_GMU_HOST2GMU_INTR_SET, kOobGpuAck)))
@@ -218,7 +369,7 @@ static void padStartA750Gx()
         seen.interrupt, seen.gxBefore, seen.gxDuring, seen.fence, seen.held);
     __atomic_store_n(&padA750GxReady, 1, __ATOMIC_RELEASE);
 #if defined(XNU_PAD_A750_GRAPHICS)
-    if (!result && seen.held) padStartA750Dcvs();
+    if (!result && (seen.held || padA750GraphicsLive)) padStartA750Dcvs();
 #endif
 }
 
@@ -257,7 +408,95 @@ static void padStartA750Hfi()
         }
         stage = AdrenoHfiStagePerformance;
         exchange = padA750HfiExchange(15, payload, size, header, error);
-        const AdrenoHfiStartupStage next[] = {AdrenoHfiStageBandwidth, AdrenoHfiStageCoreStart, AdrenoHfiStageStart};
+        if (exchange == AdrenoHfiSuccess) {
+            acknowledged |= 1u << stage;
+            stage = AdrenoHfiStageBandwidth;
+            uint32_t id = 0;
+            if (AdrenoHfiStartupEncode(&config, AdrenoHfiStageBandwidth, &id, payload, sizeof(payload) / sizeof(payload[0]), &size)) {
+                exchange = AdrenoHfiInvalid;
+            } else {
+                exchange = padA750HfiExchange(id, payload, size, header, error);
+            }
+        }
+        // Keep ACD disabled by default without sending AOSS acd=0 (matching v99-v151):
+        // stock ACD tables drooped 231-578 MHz to 208/289 MHz in Genshin, while sending
+        // an explicit AOSS acd=0 message is unnecessary when ACD is never enabled.
+        unsigned acdDisable = 1;
+        PE_parse_boot_argn("opd2404-gpu-no-acd", &acdDisable, sizeof(acdDisable));
+        if (acdDisable) {
+            __atomic_store_n(&padA750AcdQmpStage, 0u, __ATOMIC_RELAXED);
+            __atomic_store_n(&padA750AcdState, 0u, __ATOMIC_RELAXED);
+        }
+        if (exchange == AdrenoHfiSuccess && !acdDisable && stock == 1 && config.gpu_count == 13) {
+            static constexpr uint32_t kOpd2404AcdLevels[12] = {
+                0xc82f5ffdu, // 231 MHz (lvl 1)
+                0xc82c5ffdu, // 310 MHz (lvl 2)
+                0xc02e5ffdu, // 366 MHz (lvl 3)
+                0xc02d5ffdu, // 422 MHz (lvl 4)
+                0xc02a5ffdu, // 500 MHz (lvl 5)
+                0x882c5ffdu, // 578 MHz (lvl 6)
+                0x882a5ffdu, // 629 MHz (lvl 7)
+                0x882a5ffdu, // 680 MHz (lvl 8)
+                0x882a5ffdu, // 720 MHz (lvl 9)
+                0x882a5ffdu, // 770 MHz (lvl 10)
+                0x882a5ffdu, // 834 MHz (lvl 11)
+                0x882a5ffdu, // 903 MHz (lvl 12)
+            };
+            uint32_t qmpStage = 0;
+            if (padSendAossGpuAcd(true, qmpStage)) {
+                __atomic_store_n(&padA750AcdQmpStage, qmpStage, __ATOMIC_RELAXED);
+                config.acd_version = 1;
+                config.acd_enable_mask = 0x1ffeu; // bits 1..12
+                config.acd_stride = 1;
+                config.acd_count = 12;
+                for (unsigned i = 0; i < 12; ++i) config.acd_data[i] = kOpd2404AcdLevels[i];
+                uint32_t acdId = 0, acdHdr = 0, acdErr = 0;
+                size_t acdWords = 0;
+                AdrenoHfiStatus acdRc = AdrenoHfiInvalid;
+                if (!AdrenoHfiStartupEncode(&config, AdrenoHfiStageAcdEnable, &acdId, payload, sizeof(payload) / sizeof(payload[0]), &acdWords)) {
+                    acdRc = padA750HfiExchange(acdId, payload, acdWords, acdHdr, acdErr);
+                }
+                if (acdRc == AdrenoHfiSuccess && !acdErr) {
+                    if (!AdrenoHfiStartupEncode(&config, AdrenoHfiStageAcdTable, &acdId, payload, sizeof(payload) / sizeof(payload[0]), &acdWords)) {
+                        acdRc = padA750HfiExchange(acdId, payload, acdWords, acdHdr, acdErr);
+                    }
+                }
+                if (acdRc == AdrenoHfiSuccess && !acdErr) {
+                    __atomic_store_n(&padA750AcdState, 2u, __ATOMIC_RELAXED); // AOSS + GMU ACD active!
+                } else {
+                    __atomic_store_n(&padA750AcdState, 3u, __ATOMIC_RELAXED);
+                    __atomic_store_n(&padA750AcdHfiError, acdErr ? acdErr : uint32_t(acdRc), __ATOMIC_RELAXED);
+                    uint32_t revStage = 0;
+                    (void)padSendAossGpuAcd(false, revStage);
+                }
+            } else {
+                __atomic_store_n(&padA750AcdQmpStage, qmpStage, __ATOMIC_RELAXED);
+                __atomic_store_n(&padA750AcdState, 1u, __ATOMIC_RELAXED); // QMP failed
+            }
+        }
+        // Enable stock OPD2404 Adreno 750 Inter-Frame Power Collapse (IFPC) with stock
+        // 300 us hysteresis (0x1680) via HFI_FEATURE_IFPC (id=11, {9, 1, 0x1680}).
+        // Fail-safe: if GMU rejects IFPC, OOB_GPU stays held and GPU runs without IFPC.
+        unsigned ifpcDisable = 0;
+        PE_parse_boot_argn("opd2404-gpu-no-ifpc", &ifpcDisable, sizeof(ifpcDisable));
+        if (exchange == AdrenoHfiSuccess && !ifpcDisable && stock == 1) {
+            config.enable_ifpc = 1;
+            uint32_t ifpcId = 0, ifpcHdr = 0, ifpcErr = 0;
+            size_t ifpcWords = 0;
+            AdrenoHfiStatus ifpcRc = AdrenoHfiInvalid;
+            if (!AdrenoHfiStartupEncode(&config, AdrenoHfiStageIfpc, &ifpcId, payload, sizeof(payload) / sizeof(payload[0]), &ifpcWords)) {
+                ifpcRc = padA750HfiExchange(ifpcId, payload, ifpcWords, ifpcHdr, ifpcErr);
+            }
+            if (ifpcRc == AdrenoHfiSuccess && !ifpcErr) {
+                __atomic_store_n(&padA750IfpcState, 2u, __ATOMIC_RELEASE);
+                acknowledged |= 1u << AdrenoHfiStageIfpc;
+            } else {
+                config.enable_ifpc = 0;
+                __atomic_store_n(&padA750IfpcState, 3u, __ATOMIC_RELEASE);
+                __atomic_store_n(&padA750IfpcHfiError, ifpcErr ? ifpcErr : uint32_t(ifpcRc), __ATOMIC_RELAXED);
+            }
+        }
+        const AdrenoHfiStartupStage next[] = {AdrenoHfiStageCoreStart, AdrenoHfiStageStart};
         for (const auto nextStage : next) {
             if (exchange != AdrenoHfiSuccess)
                 break;

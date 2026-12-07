@@ -22,6 +22,7 @@ bool qcom_ucsi_polling(void) __attribute__((weak_import));
 bool opd2404_sc8547_init(void) __attribute__((weak_import));
 bool opd2404_sc8547_set_pdqc_config(void) __attribute__((weak_import));
 unsigned opd2404_sc8547_report(char *, size_t) __attribute__((weak_import));
+extern volatile int32_t opd2404_thermal_now[5] __attribute__((weak_import));
 }
 
 namespace {
@@ -61,6 +62,8 @@ struct Session {
     uint32_t attachPolls;
     uint32_t hvWaitPolls;
     bool weSuspendedCharger;
+    bool bypassActive;
+    bool fccInitialized;
     bool fastPollNeeded;
     uint32_t fastPollMs;
     PadChargerState chg;
@@ -108,6 +111,8 @@ void resetFastChargeSession(Session *s) {
     s->attachPolls = 0;
     s->hvWaitPolls = 0;
     s->weSuspendedCharger = false;
+    s->bypassActive = false;
+    s->fccInitialized = false;
     s->fastPollNeeded = false;
     s->fastPollMs = 2000u;
     s->chg.thermalSuspended = 0;
@@ -383,6 +388,28 @@ void evaluateFastCharge(Session *s, const PadBatteryReading &r) {
         targetIcl = s->chg.collapseCeilingUa;
     }
 
+    // 3b. Full-charge & gaming thermal bypass: keep full USB ICL powering VSYS directly
+    // from the wall adapter while dropping battery FCC to 0 uA when already full (100% CV tail)
+    // or hot under load (SoC >= 72 C with >= 90% SoC), eliminating 4+ W of charging heat.
+    const int32_t socPct = (valid & (1u << Capacity)) && v[Capacity] >= 0 ? (v[Capacity] + 50) / 100 : 0;
+    int32_t maxSocTempMc = 0;
+    if (&opd2404_thermal_now) {
+        for (unsigned ti = 0; ti < 5; ++ti) {
+            const int32_t tmc = __atomic_load_n(&opd2404_thermal_now[ti], __ATOMIC_RELAXED);
+            if (tmc > maxSocTempMc && tmc < 150000) maxSocTempMc = tmc;
+        }
+    }
+    const bool fullCutoff = (status == 4) || (socPct >= 100 && vbattUv >= 4420000);
+    const bool hotBypass = (socPct >= 90 && maxSocTempMc >= 72000);
+    if (!s->bypassActive) {
+        if (fullCutoff || hotBypass) s->bypassActive = true;
+    } else {
+        if (socPct < 85 || (socPct <= 95 && maxSocTempMc < 65000)) s->bypassActive = false;
+    }
+    if (s->bypassActive) {
+        targetFcc = 0u;
+    }
+
     s->chg.targetIclUa = targetIcl;
     s->chg.targetFccUa = targetFcc;
 
@@ -394,9 +421,10 @@ void evaluateFastCharge(Session *s, const PadBatteryReading &r) {
         s->fastPollNeeded = true;
     }
 
-    if (s->chg.appliedFccUa != targetFcc) {
+    if (!s->fccInitialized || s->chg.appliedFccUa != targetFcc) {
         if (enqueueSetCmd(s, kBatterySet, kBattPropFcc, targetFcc)) {
             s->chg.appliedFccUa = targetFcc;
+            s->fccInitialized = true;
         }
     }
     const bool iclDrifted = !collapsed && ((curIcl + 100000u < stepIcl) || (stepIcl + 100000u < curIcl));

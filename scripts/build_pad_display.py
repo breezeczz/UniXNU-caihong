@@ -100,12 +100,34 @@ def main():
         # EDID 1.4 feature bits: preferred timing and standard sRGB. The
         # existing primaries, gamma, timing and checksum code apply to both.
         ("edid[24]=0x02;", "edid[24]=0x06;"),
-        # The GOP scanout consumes linear pixels. WindowServer reads these
-        # integer flags from IOMFBMaxSrcPixels when choosing swap surfaces.
+        # NativeAdrenoMetalV2 writes linear BGRA8888 rows at plane 0 offset 0
+        # for both plain 'BGRA' (0x42475241) and Apple's '&BGA' (0x26424741,
+        # 1 plane) CAMetalLayer drawables (framebufferOnly=YES). Advertise
+        # compression support so WindowServer detaches '&BGA' CAMetalLayers
+        # directly to the SM8650 DPU using plane 0's linear stride.
         ('!putNumber(source,"IOMFBMaxCompressedSizeInBytes",0)',
-         '!putNumber(source,"IOMFBMaxCompressedSizeInBytes",0) ||\n'
-         '               !putNumber(source,"IOMFBCompressionSupport",0) ||\n'
+         '!putNumber(source,"IOMFBMaxCompressedSizeInBytes",32u*1024u*1024u) ||\n'
+         '               !putNumber(source,"IOMFBCompressionSupport",1) ||\n'
          '               !putNumber(source,"IOMFBAsyncRGBCompressionSupport",0)'),
+        ('extern "C" uint64_t native_legacy_surface_stride(OSObject *),native_legacy_surface_allocation(OSObject *);',
+         'extern "C" uint64_t native_legacy_surface_stride(OSObject *),native_legacy_surface_allocation(OSObject *);\n'
+         'extern "C" uint64_t native_legacy_surface_plane_stride(OSObject *, uint32_t);'),
+        ('static inline bool nativeBgra(uint32_t format,uint32_t planes) {\n'
+         '    return (format==0x42475241 && !planes) || (format==0x26424741 && planes<=1);\n'
+         '}',
+         'static inline bool nativeBgra(uint32_t format,uint32_t planes) {\n'
+         '    return (format==0x42475241 && !planes) || (format==0x26424741 && planes<=1);\n'
+         '}\n'
+         'static inline uint64_t padSurfaceStride(OSObject *surface) {\n'
+         '    if (!surface) return 0;\n'
+         '    if (native_legacy_surface_format(surface)==0x26424741u && native_legacy_surface_planes(surface)==1u) {\n'
+         '        const uint64_t pb=native_legacy_surface_plane_stride(surface,0);\n'
+         '        if (pb) return pb;\n'
+         '    }\n'
+         '    return native_legacy_surface_stride(surface);\n'
+         '}'),
+        ('uint64_t sourceStride=native_legacy_surface_stride(surface);',
+         'uint64_t sourceStride=padSurfaceStride(surface);'),
     ):
         if display_source.count(previous) != 1:
             raise SystemExit(f"Review the upstream GOP display declaration: {previous}")
@@ -121,10 +143,11 @@ def main():
         flip = (DEVICE / "package/PadDpuScanout.inc").read_text()
         surface_copy = """        if (directCandidate) {
             const int slot = directSlot(surface, memory);
-            if (slot >= 0 && slot != shownSlot) {
+            if (slot >= 0) {
                 const uint64_t began = nowUs();
                 padCleanDirectScanout(request, slot, directSlots[slot].physical, source->getVirtualAddress(), static_cast<unsigned>(sourceStride * height));
                 opd2404_source_views[3] = static_cast<uint32_t>(nowUs() - began);
+                OSSafeReleaseNULL(padNextView);
                 padNextView = source;
                 countFormat(5);
                 padSubmit(request, slot, uint32_t(sourceStride));
@@ -177,14 +200,27 @@ def main():
              "        padArmVblank();\n        if(!vsyncTimer || vsyncArmed || !vsyncWanted())return;"),
             ("        native_legacy_vsync_notify(this,now,mach_continuous_time(),vsyncInterval);\n"
              "        native_legacy_vsync_observed(1,vsyncHz);",
-             """        if (!padLastHwNotify || now - padLastHwNotify >= 2 * vsyncInterval) {
+             """        const uint64_t effPeriod = padEffectivePeriod();
+        if (!padLastHwNotify || now - padLastHwNotify >= 2 * effPeriod) {
             padLastNotify = now;
-            native_legacy_vsync_notify(this,now,mach_continuous_time(),vsyncInterval);
-            native_legacy_vsync_observed(1,vsyncHz);
+            native_legacy_vsync_notify(this,now,mach_continuous_time(),effPeriod);
+            native_legacy_vsync_observed(1,padActivePanelHz ? padActivePanelHz : vsyncHz);
             ++opd2404_vblank_stats[5];
         }"""),
+            ("static constexpr unsigned kDirectSlots=4;",
+             "static constexpr unsigned kDirectSlots=8;"),
+            ("if(int(k)==shownSlot || int(k)==pendingSlot)continue;",
+             "if(int(k)==shownSlot || int(k)==pendingSlot || int(k)==padShownSlot1 || int(k)==padPendingSlot1 || int(k)==padAllocSlot0)continue;"),
+            ("        ++directClock;\n        int pick=-1;",
+             "        __atomic_fetch_add(&opd2404_dpu_detach_stats[48],1u,__ATOMIC_RELAXED);\n        ++directClock;\n        int pick=-1;"),
+            ("if(pick<0)return -1;",
+             "if(pick<0){opd2404_dpu_detach_stats[49]=1;return -1;}"),
+            ("if(memory->getLength()>8192ull*4096 || memory->prepare()!=kIOReturnSuccess){native_legacy_direct[2]=native_legacy_direct[2]+1;return -1;}",
+             "if(memory->getLength()>8192ull*4096 || memory->prepare()!=kIOReturnSuccess){opd2404_dpu_detach_stats[49]=3;opd2404_dpu_detach_stats[50]=uint32_t(memory->getLength());native_legacy_direct[2]=native_legacy_direct[2]+1;return -1;}"),
+            ("if(!iova){memory->complete();native_legacy_direct[2]=native_legacy_direct[2]+1;return -1;}",
+             "if(!iova){opd2404_dpu_detach_stats[49]=ok?6u:5u;opd2404_dpu_detach_stats[50]=(count<<8)|uint32_t(pick&0xff);memory->complete();native_legacy_direct[2]=native_legacy_direct[2]+1;return -1;}"),
             ("slot.memory->complete();OSSafeReleaseNULL(slot.memory);OSSafeReleaseNULL(slot.surface);",
-             "if (!native_ufs_dpu_map(unsigned(pick),nullptr,0)) return -1;\n            "
+             "if (!native_ufs_dpu_map(unsigned(pick),nullptr,0)) { opd2404_dpu_detach_stats[49]=2; return -1; }\n            "
              "padSlotUncached[pick] = false;\n            "
              "slot.memory->complete();OSSafeReleaseNULL(slot.memory);OSSafeReleaseNULL(slot.surface);"),
             ("slot={surface,memory,iova,directClock,directPages[0]};",
@@ -194,14 +230,19 @@ def main():
              "if(!pa || (pa&0xfff) || !length || (length < memory->getLength()-offset && (length&0xfff))){ok=false;break;}"),
             ("    void startDirect() {", flip + "\n    void startDirect() {"),
             ("        if(!request || !isValidated(request)){stat(4);return;}",
-             """        if(!request || !isValidated(request)){stat(4);return;}
+             """        if(!request){stat(4);padUpdateLiveDiag(4u);return;}
+        if(!isValidated(request) && !padAdoptUnvalidatedSwap(request)){
+            stat(4); padUpdateLiveDiag(5u);
+            finishTransfer(request, true);
+            return;
+        }
         // A timer retry owns the same validated queue head and captured fence.
         // Wait before fetching surface geometry or acquiring scanout again.
         const bool retryFence = padReady && fenceFor == request && fenceSince;
-        if (!retryFence && padPresentNotDue(request)) return;
-        if (retryFence && !gpuWrote(request)) { transferred = true; return; }"""),
+        if (!retryFence && padPresentNotDue(request)) { padUpdateLiveDiag(6u); return; }
+        if (retryFence && !gpuWrote(request)) { transferred = true; padUpdateLiveDiag(7u); return; }"""),
             ("        if(!gpuBypass) {\n            if(!native_legacy_prepare_scanout())",
-             "        if (!retryFence && padInitialize() && !gpuWrote(request)) { transferred = true; return; }\n"
+             "        if (!retryFence && padInitialize() && !gpuWrote(request)) { transferred = true; padUpdateLiveDiag(12u); return; }\n"
              "        if(!gpuBypass) {\n            if(!native_legacy_prepare_scanout())"),
             ("        fenceTimer->setTimeoutUS(200);",
              "        if (known && padUseSlots && opd2404_panel_mode[1] == 120 && ns >= 1000000 && ns < 17000000)\n"
@@ -209,8 +250,19 @@ def main():
              "        padWaitForGpu(request, fenceCaptured, fenceTarget);"),
             ("    void fenceTick() {transferred=false;kickSwapQueue();}",
              """    void fenceTick() {
-        if (padPending || !fenceFor || !fenceSince || !isValidated(fenceFor)) { padEndGpuWait(); return; }
+        if (padPending) return;
+        if (!fenceFor || !fenceSince || !isValidated(fenceFor) || pendingSwapRequest() != fenceFor) {
+            padEndGpuWait();
+            fenceFor = nullptr; fenceSince = 0; fenceCaptured = false; fenceSlow = false;
+            if (!gpuRequest && !latchRequest) {
+                transferred = false;
+                padUpdateLiveDiag(15u);
+                kickSwapQueue();
+            }
+            return;
+        }
         transferred=false;
+        padUpdateLiveDiag(14u);
         kickSwapQueue();
     }"""),
             ("        const bool known=&native_adreno_fences_detail?native_adreno_fences_detail(&submitted,&retired,detail):\n"
@@ -220,27 +272,256 @@ def main():
              "        const bool known = hardware == 1;"),
             ("        if(known && int32_t(retired-fenceTarget)>=0) {",
              "        if(known && int32_t(retired-fenceTarget)>=0) {\n            padMarkReadyFence(request);\n            if (fenceSince) padEndGpuWait();"),
-            ("void removeValidated(const OriginalLegacySwapRequest *request) {",
-             "void removeValidated(const OriginalLegacySwapRequest *request) {padForgetSwapFence(request);"),
-            ("        validated[0]=request;validatedAt[0]=nowUs();",
-             "        padForgetSwapFence(validated[0]);\n        validated[0]=request;validatedAt[0]=nowUs();"),
+            ("const OriginalLegacySwapRequest *validated[8]={};",
+             "const OriginalLegacySwapRequest *validated[32];"),
+            ("    bool isValidated(const OriginalLegacySwapRequest *request) const {\n"
+             "        if(!request)return false;\n"
+             "        for(auto entry: validated)if(entry==request)return true;\n"
+             "        return false;\n"
+             "    }",
+             "    bool isValidated(const OriginalLegacySwapRequest *request) const {\n"
+             "        if(!request)return false;\n"
+             "        bool found=false;\n"
+             "        const IOInterruptState st=padValLock();\n"
+             "        for(unsigned i=0;i<32;++i)if(validated[i]==request){found=true;break;}\n"
+             "        padValUnlock(st);\n"
+             "        return found;\n"
+             "    }"),
+            ("void removeValidated(const OriginalLegacySwapRequest *request) {for(unsigned i=0;i<8;++i)if(validated[i]==request){validated[i]=nullptr;validatedAt[i]=0;traceRequestIds[i]=0;}}",
+             "void removeValidated(const OriginalLegacySwapRequest *request) {const IOInterruptState st=padValLock();padForgetValidatedPlan(request);for(unsigned i=0;i<32;++i)if(validated[i]==request){validated[i]=nullptr;validatedAt[i]=0;traceRequestIds[i]=0;}padValUnlock(st);padForgetSwapFence(request);}"),
+            ("uint64_t traceRequestIds[8];",
+             "uint64_t traceRequestIds[32];"),
+            ("uint64_t traceId(const OriginalLegacySwapRequest *r) {for(unsigned i=0;i<8;++i)if(validated[i]==r){if(!traceRequestIds[i])traceRequestIds[i]=++traceNextRequest;return traceRequestIds[i];}return 0;}",
+             "uint64_t traceId(const OriginalLegacySwapRequest *r) {uint64_t id=0;const IOInterruptState st=padValLock();for(unsigned i=0;i<32;++i)if(validated[i]==r){if(!traceRequestIds[i])traceRequestIds[i]=++traceNextRequest;id=traceRequestIds[i];break;}padValUnlock(st);return id;}"),
+            ("uint64_t validatedAt[8];",
+             "uint64_t validatedAt[32];"),
+            ("for(unsigned i=0;i<8;++i)if(validated[i]==request && validatedAt[i])return nowUs()-validatedAt[i];",
+             "uint64_t age=0;const IOInterruptState st=padValLock();for(unsigned i=0;i<32;++i)if(validated[i]==request && validatedAt[i]){age=nowUs()-validatedAt[i];break;}padValUnlock(st);if(age)return age;"),
+            ("    void addValidated(const OriginalLegacySwapRequest *request) {\n"
+             "        if(isValidated(request))return;\n"
+             "        for(unsigned i=0;i<8;++i)if(!validated[i]){validated[i]=request;validatedAt[i]=nowUs();return;}\n"
+             "        validated[0]=request;validatedAt[0]=nowUs();\n"
+             "    }",
+             "    void addValidated(const OriginalLegacySwapRequest *request) {\n"
+             "        const OriginalLegacySwapRequest *evicted=nullptr;\n"
+             "        const IOInterruptState st=padValLock();\n"
+             "        for(unsigned i=0;i<32;++i)if(validated[i]==request){validatedAt[i]=nowUs();padValUnlock(st);return;}\n"
+             "        for(unsigned i=0;i<32;++i)if(!validated[i]){validated[i]=request;validatedAt[i]=nowUs();traceRequestIds[i]=0;padValUnlock(st);return;}\n"
+             "        const unsigned ev=padPickValidatedEvictSlotLocked();\n"
+             "        evicted=validated[ev];padForgetValidatedPlan(evicted);\n"
+             "        validated[ev]=request;validatedAt[ev]=nowUs();traceRequestIds[ev]=0;\n"
+             "        padValUnlock(st);\n"
+             "        if(evicted)padForgetSwapFence(evicted);\n"
+             "    }"),
             ("        if(fenceFor!=request) {\n            fenceFor=request;",
              "        if(fenceFor!=request) {\n            padForgetSwapFence(fenceFor);\n            fenceFor=request;"),
-            ("        if(transferred){stat(2);return;}", "        if(transferred || padPending){stat(2);return;}"),
+            ("        if(transferred){stat(2);return;}",
+             """        if(transferred && !padPending && !gpuRequest && !latchRequest && !fenceSince) {
+            ++padDpuDiag.staleTransRescued;
+            transferred = false;
+        }
+        if(transferred || padPending){stat(2);padUpdateLiveDiag(padPending ? 3u : 2u);return;}"""),
             ("        if(!activateOnlyPendingSwap(request))return false;",
              """        if (padActiveRequest == request) {
             if (padFamilyCurrent() != request) return false;
             padActiveRequest = nullptr;
         } else if (!activateOnlyPendingSwap(request)) return false;"""),
+            ("        if(!retireSwap(request,force))return;",
+             """        if(!retireSwap(request,force)) {
+            ++padDpuDiag.retireFailCount;
+            padUpdateLiveDiag(16u);
+            if (!padPending && !gpuRequest && !latchRequest && !fenceSince) {
+                transferred = false;
+                kickSwapQueue();
+            }
+            return;
+        }
+        if (validatedCount() > 8u) padPruneStaleValidated();"""),
             ("    void clear_up_swap_queue_gated() override {",
-             "    void clear_up_swap_queue_gated() override {\n        padCancelTimedPresent();\n        padEndGpuWait();\n        if (padPending) padCanceled = true;"),
+             "    void clear_up_swap_queue_gated() override {\n        padRecordClearSnap();\n        padCancelTimedPresent();\n        padEndGpuWait();\n        padClearValidatedPlans();\n        padSyncValidatedState();\n        if (padPending) padCanceled = true;\n        padActiveRequest = nullptr;"),
+            ("        memcpy(&info.words[0],self+kLegacySwapInfoTime,8);",
+             "        const uint64_t padSwapTs = padSwapCompletionTime();\n        memcpy(&info.words[0],self+kLegacySwapInfoTime,8);"),
+            ("    IOReturn supportedFrameInfo(uint32_t,uint32_t *count,char *key,uint32_t *mask) override {\n"
+             "        if(!count || !key || !mask)return kIOReturnBadArgument;\n"
+             "        *count=0;*mask=0;bzero(key,64);return kIOReturnUnsupported;\n"
+             "    }",
+             """    IOReturn supportedFrameInfo(uint32_t index,uint32_t *count,char *key,uint32_t *mask) override {
+        static const char *const kPadFrameInfoKeys[5]={
+            "Presentation_time",
+            "Presentation_delta",
+            "Requested_presentation",
+            "Flags",
+            "CA_mode",
+        };
+        if(!count || !key || !mask)return kIOReturnBadArgument;
+        *count=5;
+        if(index>=5){*mask=0;bzero(key,64);return kIOReturnBadArgument;}
+        *mask=0;
+        bzero(key,64);
+        strlcpy(key,kPadFrameInfoKeys[index],64);
+        return kIOReturnSuccess;
+    }
+    bool finfoSupportIOSharedQueue() override {
+        return false;
+    }"""),
             ("        if(held){swapInfoWrite=(swapInfoWrite+1)%kSwapInfoRing;return kIOReturnSuccess;}",
-             "        padNotifyRelbuf(swapID);\n        if(held){swapInfoWrite=(swapInfoWrite+1)%kSwapInfoRing;return kIOReturnSuccess;}"),
+             "        padNotifyRelbuf(swapID, padSwapTs);\n        if(held){swapInfoWrite=(swapInfoWrite+1)%kSwapInfoRing;return kIOReturnSuccess;}"),
+            ("        IOService::registerService(options);native_legacy_registration_observed(this);",
+             "        setProperty(\"SupportRelbufInfoCb\", 1ULL, 32);\n        IOService::registerService(options);native_legacy_registration_observed(this);"),
+            ("    void publishOneLayer() {\n"
+             "        OSDictionary *layers=OSDictionary::withCapacity(1);\n"
+             "        OSNumber *count=OSNumber::withNumber(1ULL,32);\n"
+             "        if(layers && count && layers->setObject(\"MaxNumLayers\",count))setProperty(\"IOMFBNumLayers\",layers);\n"
+             "        OSSafeReleaseNULL(count);OSSafeReleaseNULL(layers);\n"
+             "    }",
+             "    void publishOneLayer() {\n"
+             "        const bool detach = padDetachEnabled();\n"
+             "        OSDictionary *layers=OSDictionary::withCapacity(1);\n"
+             "        OSNumber *count=OSNumber::withNumber(detach ? 2ULL : 1ULL,32);\n"
+             "        if(layers && count && layers->setObject(\"MaxNumLayers\",count))setProperty(\"IOMFBNumLayers\",layers);\n"
+             "        if(detach) setProperty(\"IOMFBDisableFlip\",kOSBooleanTrue);\n"
+             "        setProperty(\"SupportRelbufInfoCb\", 1ULL, 32);\n"
+             "        OSSafeReleaseNULL(count);OSSafeReleaseNULL(layers);\n"
+             "    }"),
+            ("        OSObject *surface=nullptr;\n"
+             "        memcpy(&surface,reinterpret_cast<const unsigned char *>(request)+kRequestSurfaces,sizeof(surface));",
+             "        OSObject *surface=nullptr;\n"
+             "        PadSwapPlan storedPlan{};\n"
+             "        if(padCopyValidatedPlan(request, &storedPlan)) {\n"
+             "            const PadSwapPlan execPlan = padResolvePlanForKick(storedPlan);\n"
+             "            if(!execPlan.blank && !execPlan.singleFull) {\n"
+             "                if(!retryFence && padInitialize() && !gpuWrote(request)) { transferred=true; padUpdateLiveDiag(8u); return; }\n"
+             "                padTryMultiLayerSwap(request, execPlan);\n"
+             "                padUpdateLiveDiag(9u);\n"
+             "                return;\n"
+             "            }\n"
+             "            surface = execPlan.blank ? nullptr : execPlan.layers[0].surface;\n"
+             "        } else {\n"
+             "            __atomic_fetch_add(&opd2404_dpu_detach_stats[46],1u,__ATOMIC_RELAXED);\n"
+             "            uint32_t u=0; memcpy(&u,reinterpret_cast<const unsigned char *>(request)+kRequestMasks,4);\n"
+             "            opd2404_dpu_detach_stats[47]=u;\n"
+             "            memcpy(&surface,reinterpret_cast<const unsigned char *>(request)+kRequestSurfaces,sizeof(surface));\n"
+             "        }"),
+            ("        OSObject *surface=nullptr;unsigned reason=1;bool accepted=false;",
+             "        OSObject *surface=nullptr;unsigned reason=1;bool accepted=false;PadSwapPlan padAcceptedPlan{};bool padHaveAcceptedPlan=false;"),
+            ("            addValidated(request);stat(0);note(1,-1,request);",
+             "            addValidated(request);if(padHaveAcceptedPlan)padStoreValidatedPlan(request,padAcceptedPlan);stat(0);note(1,-1,request);"),
+            ("        if(enabled==1 && logicalPM && primary && bootMapping && request) {\n"
+             "            reason=2;OSObject *surfaces[4]={};memcpy(surfaces,bytes+kRequestSurfaces,sizeof(surfaces));surface=surfaces[0];\n"
+             "            uint32_t width=0,height=0;getDisplayDimensions(&width,&height);\n"
+             "            if(surface && surface->metaCast(\"IOSurface\") && !surfaces[1] && !surfaces[2] && !surfaces[3] &&\n"
+             "               native_legacy_single_layer_state(word(kRequestMasks),word(kRequestMasks+4),word(kRequestMasks+8))) {\n"
+             "                reason=3;bool rectangles=true;\n"
+             "                const unsigned rectOffsets[]={kRequestRect0,kRequestRect1};\n"
+             "                for(unsigned offset: rectOffsets) {\n"
+             "                    uint32_t rect[4]={};memcpy(rect,bytes+offset,sizeof(rect));\n"
+             "                    rectangles=rectangles && rect[0]==0 && rect[1]==0 && rect[2]==width && rect[3]==height;\n"
+             "                }\n"
+             "                bool options=true;for(unsigned offset=kRequestOptions;offset<=kRequestOptions+8;offset+=4)options=options && word(offset)==0;\n"
+             "                if(width && height && rectangles && options && word(kRequestDims)==width && word(kRequestDims+4)==height) {\n"
+             "                    reason=4;\n"
+             "                    IOMemoryDescriptor *memory=native_legacy_surface_descriptor(surface);\n"
+             "                    // A surface larger than the display (rows or lines padded to the GPU's alignment) is accepted: only the visible rectangle,\n"
+             "                    // which the request's rectangles already name as the whole display, is copied.\n"
+             "                    const uint32_t format=native_legacy_surface_format(surface),planes=native_legacy_surface_planes(surface);\n"
+             "                    if(native_legacy_surface_width(surface)>=width && native_legacy_surface_height(surface)>=height &&\n"
+             "                       nativeScanoutFormat(format,planes) &&\n"
+             "                       memory && memory->metaCast(\"IOMemoryDescriptor\") &&\n"
+             "                       native_legacy_surface_bounds(width,height,native_legacy_surface_stride(surface),\n"
+             "                           native_legacy_surface_allocation(surface),memory->getLength())) {\n"
+             "                        reason=0;accepted=true;\n"
+             "                        countFormat(nativeHalf(format,planes)?2:format==0x26424741?1:0);\n"
+             "                    } else {\n"
+             "                        if(!nativeScanoutFormat(format,planes)) {countFormat(3);native_legacy_formats[4]=format;}\n"
+             "                        native_legacy_surface_rejected(native_legacy_surface_width(surface),native_legacy_surface_height(surface),\n"
+             "                            native_legacy_surface_format(surface),native_legacy_surface_planes(surface),native_legacy_surface_stride(surface),\n"
+             "                            native_legacy_surface_allocation(surface),memory?memory->getLength():0);\n"
+             "                    }\n"
+             "                }\n"
+             "            }\n"
+             "        }",
+             "        if(enabled==1 && logicalPM && primary && bootMapping && request) {\n"
+             "            reason=2;\n"
+             "            uint32_t width=0,height=0;getDisplayDimensions(&width,&height);\n"
+             "            PadSwapPlan plan{};\n"
+             "            if(padExtractSwap(request,width,height,padValActive,padValScaled,&plan,&reason)) {\n"
+             "                if(plan.blank) {\n"
+             "                    reason=5;accepted=true;padAcceptedPlan=plan;padHaveAcceptedPlan=true;\n"
+             "                    padValActive[0]=padValActive[1]=false;\n"
+             "                    padValScaled[0]=padValScaled[1]=false;\n"
+             "                } else {\n"
+             "                    reason=4;bool layersOk=true;\n"
+             "                    for(unsigned l=0;l<2 && layersOk;++l) {\n"
+             "                        if(!plan.layers[l].active || !plan.layers[l].updated) continue;\n"
+             "                        OSObject *ls=plan.layers[l].surface;\n"
+             "                        if(!surface) surface=ls;\n"
+             "                        IOMemoryDescriptor *memory=native_legacy_surface_descriptor(ls);\n"
+             "                        const uint32_t format=native_legacy_surface_format(ls),planes=native_legacy_surface_planes(ls);\n"
+             "                        const uint64_t surfW=native_legacy_surface_width(ls),surfH=native_legacy_surface_height(ls);\n"
+             "                        const uint64_t stride=padSurfaceStride(ls),alloc=native_legacy_surface_allocation(ls);\n"
+             "                        const PadScanGeom &g=plan.layers[l].geom;\n"
+             "                        const uint32_t reqW=plan.singleFull?width:(g.sx+g.sw);\n"
+             "                        const uint32_t reqH=plan.singleFull?height:(g.sy+g.sh);\n"
+             "                        const bool fmtOk=plan.singleFull?nativeScanoutFormat(format,planes):\n"
+             "                            (nativeBgra(format,planes) && stride<=0xffff && !(stride&3) && stride*reqH<=UINT32_MAX && memory && memory->getLength()<=8192ull*4096);\n"
+             "                        if(surfW>=reqW && surfH>=reqH && fmtOk &&\n"
+             "                           memory && memory->metaCast(\"IOMemoryDescriptor\") &&\n"
+             "                           native_legacy_surface_bounds(reqW,reqH,stride,alloc,memory->getLength())) {\n"
+             "                            if(l==0) countFormat(nativeHalf(format,planes)?2:format==0x26424741?1:0);\n"
+             "                        } else {\n"
+             "                            layersOk=false;\n"
+             "                            if(!nativeScanoutFormat(format,planes)) {countFormat(3);native_legacy_formats[4]=format;}\n"
+             "                            native_legacy_surface_rejected(surfW,surfH,format,planes,stride,alloc,memory?memory->getLength():0);\n"
+             "                        }\n"
+             "                    }\n"
+             "                    if(layersOk) {\n"
+             "                        reason=0;accepted=true;padAcceptedPlan=plan;padHaveAcceptedPlan=true;\n"
+             "                        for(unsigned l=0;l<2;++l) {\n"
+             "                            padValActive[l]=plan.layers[l].active;\n"
+             "                            padValScaled[l]=plan.layers[l].active && plan.layers[l].scaled;\n"
+             "                        }\n"
+             "                        if(plan.singleFull) __atomic_fetch_add(&opd2404_dpu_detach_stats[0],1u,__ATOMIC_RELAXED);\n"
+             "                        else if(plan.activeMask==3u) __atomic_fetch_add(&opd2404_dpu_detach_stats[32],1u,__ATOMIC_RELAXED);\n"
+             "                        else __atomic_fetch_add(&opd2404_dpu_detach_stats[1],1u,__ATOMIC_RELAXED);\n"
+             "                        if(!plan.singleFull) {\n"
+             "                            if(plan.layers[0].active && plan.layers[0].updated) {\n"
+             "                                OSObject *s0=plan.layers[0].surface;\n"
+             "                                const PadScanGeom &g0=plan.layers[0].geom;\n"
+             "                                opd2404_dpu_detach_stats[12]=g0.sx;opd2404_dpu_detach_stats[13]=g0.sy;\n"
+             "                                opd2404_dpu_detach_stats[14]=g0.sw;opd2404_dpu_detach_stats[15]=g0.sh;\n"
+             "                                opd2404_dpu_detach_stats[16]=g0.dx;opd2404_dpu_detach_stats[17]=g0.dy;\n"
+             "                                opd2404_dpu_detach_stats[18]=g0.dw;opd2404_dpu_detach_stats[19]=g0.dh;\n"
+             "                                opd2404_dpu_detach_stats[20]=static_cast<uint32_t>(native_legacy_surface_width(s0));\n"
+             "                                opd2404_dpu_detach_stats[21]=static_cast<uint32_t>(native_legacy_surface_height(s0));\n"
+             "                                opd2404_dpu_detach_stats[22]=native_legacy_surface_format(s0);\n"
+             "                                opd2404_dpu_detach_stats[23]=static_cast<uint32_t>(padSurfaceStride(s0));\n"
+             "                            }\n"
+             "                            if(plan.layers[1].active && plan.layers[1].updated) {\n"
+             "                                OSObject *s1=plan.layers[1].surface;\n"
+             "                                const PadScanGeom &g1=plan.layers[1].geom;\n"
+             "                                opd2404_dpu_detach_stats[34]=static_cast<uint32_t>(native_legacy_surface_width(s1));\n"
+             "                                opd2404_dpu_detach_stats[35]=static_cast<uint32_t>(native_legacy_surface_height(s1));\n"
+             "                                opd2404_dpu_detach_stats[36]=g1.sx;opd2404_dpu_detach_stats[37]=g1.sy;\n"
+             "                                opd2404_dpu_detach_stats[38]=g1.sw;opd2404_dpu_detach_stats[39]=g1.sh;\n"
+             "                                opd2404_dpu_detach_stats[40]=g1.dx;opd2404_dpu_detach_stats[41]=g1.dy;\n"
+             "                                opd2404_dpu_detach_stats[42]=g1.dw;opd2404_dpu_detach_stats[43]=g1.dh;\n"
+             "                            }\n"
+             "                        }\n"
+             "                    }\n"
+             "                }\n"
+             "            }\n"
+             "        }"),
+            ("        else removeValidated(request);\n"
+             "        native_legacy_swap_validation_observed(accepted,reason,request,surface);return accepted;",
+             "        else { removeValidated(request); padRecordRejectedSwap(request, reason); }\n"
+             "        native_legacy_swap_validation_observed(accepted,reason,request,surface);return accepted;"),
             ("IOMemoryMap *source=memory->map(kIOMapAnywhere|kIOMapReadOnly|kIOMapCopybackCache);",
              "const bool dpuReady = padInitialize();\n"
-             "        const bool directCandidate = dpuReady && padUseSlots && native_legacy_surface_format(surface) == 0x42475241 &&\n"
-             "            !native_legacy_surface_planes(surface) && !padBlanked && sourceStride <= 0xffff && !(sourceStride & 3) &&\n"
+             "        const bool directCandidate = dpuReady && padUseSlots &&\n"
+             "            nativeBgra(native_legacy_surface_format(surface), native_legacy_surface_planes(surface)) &&\n"
+             "            !padBlanked && sourceStride <= 0xffff && !(sourceStride & 3) &&\n"
              "            sourceStride * height <= UINT32_MAX;\n"
+             "        opd2404_dpu_detach_stats[51] = (dpuReady?1u:0u) | (padUseSlots?2u:0u) | (directCandidate?4u:0u) | ((&native_ufs_dpu_state ? native_ufs_dpu_state : 0u) & 0xffff0000u) | ((uint32_t)(&native_ufs_dpu_state ? (native_ufs_dpu_state & 0xffu) : 0u) << 8);\n"
              "        const uint64_t mappingStart = nowUs();\n"
              "        IOMemoryMap *source=padMapSource(memory, directCandidate);"),
             ("        flush_dcache64((addr64_t)source->getVirtualAddress(),(unsigned)source->getLength(),false);",
@@ -275,6 +556,7 @@ def main():
                           'extern "C" uint32_t opd2404_direct_latches, opd2404_display_cadence[11];\n'
                           'extern "C" uint64_t opd2404_present_us[2];\n'
                           'extern "C" uint32_t opd2404_dpu_interrupts[5];\n'
+                          'extern "C" uint32_t opd2404_dpu_detach_stats[52];\n'
                           'extern "C" void opd2404_display_fence_wait();\n'
                           'extern "C" void opd2404_scanout_latched(const uintptr_t *, unsigned, uintptr_t);\n' + display_source)
         # Publish the measured hardware mode through the refresh callback, timing

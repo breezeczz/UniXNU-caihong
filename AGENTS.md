@@ -93,3 +93,9 @@ visual check before and after compute load, Cyberpunk 2077 `-benchmark` +
 gameplay screenshots, Geekbench 6.7.1 Metal 8/8 & CPU 16/16, `llama-bench`
 Metal `fa=0`/`fa=1` & CPU, 7-Zip 1T/8T & kernel runtime sysctls, with
 `hw.opd2404_gpu_fault_reset == 0` and zero WindowServer CB completion errors).
+
+## Git / GitHub policy
+
+Never automatically commit or push changes to GitHub (`git commit` / `git push`).
+Leave changes in the local working tree unless the user explicitly asks to commit
+or push.

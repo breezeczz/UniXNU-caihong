@@ -26,6 +26,7 @@ extern uint64_t opd2404_cpu_idle_mach(int cpu) __attribute__((weak_import));
 extern volatile uint32_t native_adreno_method_stats[22][4] __attribute__((weak_import));
 extern volatile int32_t opd2404_thermal_now[8] __attribute__((weak_import));
 extern void opd2404_thermal_sample(void) __attribute__((weak_import));
+extern unsigned armcpu_pad_sgi_probe(char *out, unsigned size) __attribute__((weak_import));
 }
 
 namespace {
@@ -392,6 +393,9 @@ void initEnabledWindows(bool applyStaticVote) {
 
 void governorThread(void *, wait_result_t) {
     thread_set_thread_name(current_thread(), "caihong-cpufreq");
+    if (&armcpu_pad_sgi_probe) {
+        armcpu_pad_sgi_probe(nullptr, 0);
+    }
     uint64_t lastIdle[kCpus] = {};
     uint64_t lastT = mach_absolute_time();
     for (unsigned c = 0; c < kCpus; ++c) {
@@ -399,7 +403,6 @@ void governorThread(void *, wait_result_t) {
     }
     unsigned cur[kDomains] = {};
     unsigned down[kDomains] = {};
-    unsigned quiet[kDomains] = {};
     bool ready[kDomains] = {};
     bool l3Ready = false;
     unsigned curL3 = 0;
@@ -408,11 +411,15 @@ void governorThread(void *, wait_result_t) {
     unsigned downDdr = 0;
 
     uint64_t frameAbs = 0, frameEnd = 0;
+    uint64_t gameHoldAbs = 0, gameEnd = 0;
     nanoseconds_to_absolutetime(static_cast<uint64_t>(gFrameMs) * 1000000ull, &frameAbs);
+    nanoseconds_to_absolutetime(600000000ull, &gameHoldAbs);
     uint32_t submits = &native_adreno_method_stats
         ? (native_adreno_method_stats[5][0] + native_adreno_method_stats[19][0] + native_adreno_method_stats[21][0])
         : 0;
     uint32_t recent = 0;
+    uint64_t subWinNs = 0;
+    uint32_t subWinCount = 0;
 
     uint64_t winNs = 0;
     uint64_t khzNs[kDomains] = {};
@@ -420,6 +427,8 @@ void governorThread(void *, wait_result_t) {
     uint32_t changes[kDomains] = {};
     bool fastPoll = false;
     unsigned thermTick = 0;
+    uint64_t ewmaBusy[kDomains] = {};
+    uint8_t highStreak[kDomains] = {};
 
     for (;;) {
         IOSleep(fastPoll ? 8 : 16);
@@ -446,15 +455,34 @@ void governorThread(void *, wait_result_t) {
         lastT = t;
         if (!dt) continue;
 
+        uint64_t ns = 0;
+        absolutetime_to_nanoseconds(dt, &ns);
+        winNs += ns;
+
         if (frameAbs && &native_adreno_method_stats) {
             const uint32_t now = native_adreno_method_stats[5][0] + native_adreno_method_stats[19][0] + native_adreno_method_stats[21][0];
-            recent = ((recent << 1) | (now != submits ? 1u : 0u)) & 15u;
-            if (now != submits) {
+            const uint32_t delta = now - submits;
+            recent = ((recent << 1) | (delta != 0u ? 1u : 0u)) & 15u;
+            if (delta != 0u) {
                 frameEnd = t + frameAbs;
+                subWinCount += delta;
             }
             submits = now;
+            subWinNs += ns;
+            if (subWinCount >= 6u) {
+                // >= 6 GPU submits inside <= 250 ms (>= 24 submits/s: real 3D gaming / heavy GPU).
+                // Occasional WindowServer cursor/clock redraws (1-4 submits/s during 7-Zip/Geekbench CPU)
+                // never trip activeGaming, preserving full 3.30 GHz + 2035 MHz L3 + 16.5 GB/s DDR!
+                gameEnd = t + gameHoldAbs;
+                subWinNs = 0;
+                subWinCount = 0;
+            } else if (subWinNs >= 250000000ull) {
+                subWinNs = 0;
+                subWinCount = 0;
+            }
         }
         const bool framing = t < frameEnd;
+        const bool activeGaming = t < gameEnd;
         if (framing) __atomic_fetch_add(&gFrameWindows, 1u, __ATOMIC_RELAXED);
 
         uint64_t busy[kDomains] = {};
@@ -466,16 +494,31 @@ void governorThread(void *, wait_result_t) {
             const unsigned d = kCpuDomain[c];
             if (b > busy[d]) busy[d] = b;
         }
-
-        uint64_t ns = 0;
-        absolutetime_to_nanoseconds(dt, &ns);
-        winNs += ns;
+        for (unsigned d = 0; d < kDomains; ++d) {
+            if (busy[d] >= 880) {
+                if (highStreak[d] < 8) ++highStreak[d];
+            } else {
+                highStreak[d] = 0;
+            }
+            // PELT-like EWMA utilization (~32-48 ms time constant) ignores single-tick
+            // 8-16 ms idle wakeups that previously pinned d3=3.15 GHz, L3=2035 MHz and
+            // DDR=16.5 GB/s+ACV, while fast-attacking in ~24-32 ms on sustained 100% CPU load.
+            if (highStreak[d] >= 2) {
+                ewmaBusy[d] = (ewmaBusy[d] + busy[d] * 3u) / 4u;
+            } else {
+                ewmaBusy[d] = (ewmaBusy[d] * 3u + busy[d]) / 4u;
+            }
+        }
 
         uint64_t maxPBusy = 0;
-        const unsigned downHold = fastPoll ? 6u : 4u;
+        for (unsigned d = 1; d < kDomains; ++d) {
+            if (ewmaBusy[d] > maxPBusy) maxPBusy = ewmaBusy[d];
+        }
+        const unsigned downHold = activeGaming ? 12u : (fastPoll ? 5u : 3u);
         IOLockLock(gLock);
         for (unsigned d = 0; d < kDomains; ++d) {
-            gCurBusyPm[d] = static_cast<uint32_t>(busy[d]);
+            const uint64_t effBusy = ewmaBusy[d];
+            gCurBusyPm[d] = static_cast<uint32_t>(effBusy);
             Window &w = gDomain[d];
             if (!w.va || !(rd32(w.va, kRegEnable) & 1)) continue;
             Levels &l = gLevels[d];
@@ -490,15 +533,23 @@ void governorThread(void *, wait_result_t) {
                 setDomainLevel(d, cur[d]);
                 ready[d] = true;
             }
-            if (d > 0 && busy[d] > maxPBusy) maxPBusy = busy[d];
 
+            // Per-cluster independent DVFS at SM8650's low-voltage efficiency knee:
+            // Each cluster scales from its own utilization (target ~78%, utilMul=128) so
+            // lightly-loaded clusters (e.g. X4 d2 @ 25% busy, d1 @ 42% busy) stay in the
+            // ~1.55-1.75 GHz low-voltage band instead of burning ~1.0V at 2.55-2.75 GHz,
+            // while any busy cluster ramps immediately up to kGameMaxKHz to lock 60.0 FPS.
+            // Pure CPU workloads (!activeGaming) remain completely uncapped.
             unsigned want = l.count - 1;
-            if (busy[d] < 650) {
-                const uint64_t need = static_cast<uint64_t>(l.khz[cur[d]]) * busy[d] * 175 / 100000;
+            const uint64_t effLoad = effBusy;
+            const uint64_t maxJumpBusy = 820u;
+            if (effLoad < maxJumpBusy) {
+                const uint64_t utilMul = activeGaming ? ((d == 2) ? 138u : 128u) : 125u;
+                const uint64_t need = static_cast<uint64_t>(l.khz[cur[d]]) * effLoad * utilMul / 100000;
                 want = 0;
                 while (want + 1 < l.count && l.khz[want] < need) ++want;
             }
-            if (busy[d] >= 500 && cur[d] < l.count) {
+            if (effBusy >= 500 && cur[d] < l.count) {
                 const uint32_t stateKHz = (rd32(w.va, kRegDomainState) & 0xff) * kXoKHz;
                 gThrottleBusy[d] = gThrottleBusy[d] + 1;
                 if (stateKHz && stateKHz * 5 < l.khz[cur[d]] * 4) {
@@ -508,33 +559,80 @@ void governorThread(void *, wait_result_t) {
                 }
             }
             if (framing) {
-                const unsigned floorPct = (d > 0 && busy[d] >= 150) ? (gFramePct > 80u ? gFramePct : 80u) : gFramePct;
-                while (want + 1 < l.count &&
-                       static_cast<uint64_t>(l.khz[want]) * 100 < static_cast<uint64_t>(l.khz[l.count - 1]) * floorPct) {
+                uint32_t floorKHz = static_cast<uint32_t>(
+                    (static_cast<uint64_t>(l.khz[l.count - 1]) * gFramePct) / 100u);
+                if (activeGaming && maxPBusy >= 350) {
+                    // SM8650 low-voltage efficiency knee landing pad: keeps 3-core d3 (A720)
+                    // at 2035 MHz (~0.74V, avoiding the 2.6+ GHz +1.5W cliff) while giving
+                    // single-core X4 (d2) 1958 MHz high-IPC headroom for Unity's main thread.
+                    static constexpr uint32_t kGameFloorKHz[kDomains] = {
+                        1056000u, 1555200u, 1958400u, 2035200u
+                    };
+                    if (d > 0 || effBusy >= 350) {
+                        if (floorKHz < kGameFloorKHz[d]) floorKHz = kGameFloorKHz[d];
+                    }
+                } else if (activeGaming && d > 0 && effBusy >= 500) {
+                    const uint32_t midKHz = static_cast<uint32_t>(
+                        (static_cast<uint64_t>(l.khz[l.count - 1]) * 45u) / 100u);
+                    if (floorKHz < midKHz) floorKHz = midKHz;
+                }
+                while (want + 1 < l.count && l.khz[want] < floorKHz) {
                     ++want;
                 }
             }
-            if (d > 0) {
-                quiet[d] = busy[d] < 100 ? quiet[d] + 1 : 0;
-                if (quiet[d] < (fastPoll ? 24u : 12u)) {
-                    while (want + 1 < l.count && l.khz[want] * 2 < l.khz[l.count - 1]) ++want;
-                }
+            if (activeGaming && l.count > 1) {
+                // Keep multi-core A720 clusters (d1/d3) below the 2.7+ GHz voltage cliff while
+                // allowing single-core X4 (d2) up to 2.75 GHz for Unity main-thread spikes.
+                static constexpr uint32_t kGameMaxKHz[kDomains] = {
+                    1804800u, 2553600u, 2745600u, 2553600u
+                };
+                unsigned gMax = 0;
+                while (gMax + 1 < l.count && l.khz[gMax + 1] <= kGameMaxKHz[d]) ++gMax;
+                if (want > gMax) want = gMax;
             }
-            // Thermal protection: smoothly cap CPU cluster clocks starting at 82 C so SM8650
-            // never approaches hardware critical thermal trip (~110 C) under sustained gaming load.
+            // Anti-LMh + GPU thermal-budget-sharing curve aligned with stock OPD2404:
+            // During active 3D gaming (activeGaming == true), keep CPU in SM8650's peak-efficiency
+            // V/F knee above 82-84 C so total SoC stays cool without triggering CPU LMh
+            // (480-729 MHz clamp) or GPU BCL, letting Adreno 750 hold 60 FPS.
+            // Pure CPU benchmarks (!activeGaming: 7-Zip, Geekbench CPU, llama CPU) keep full turbo <89 C.
             const int32_t effTempMc = (domTempMc[d] > maxCpuTempMc - 4000) ? domTempMc[d] : (maxCpuTempMc - 4000);
-            if (effTempMc >= 82000 && l.count > 1) {
+            if (l.count > 1) {
                 unsigned capPct = 100u;
-                if (effTempMc >= 96000) capPct = 25u;
-                else if (effTempMc >= 92000) capPct = 45u;
-                else if (effTempMc >= 88000) capPct = 65u;
-                else if (effTempMc >= 85000) capPct = 80u;
-                else capPct = 90u;
-                const uint32_t capKHz = static_cast<uint32_t>(
-                    (static_cast<uint64_t>(l.khz[l.count - 1]) * capPct) / 100u);
-                unsigned maxIdx = 0;
-                while (maxIdx + 1 < l.count && l.khz[maxIdx + 1] <= capKHz) ++maxIdx;
-                if (want > maxIdx) want = maxIdx;
+                if (activeGaming) {
+                    if (d == 2) {
+                        if (effTempMc >= 94000) capPct = 36u;
+                        else if (effTempMc >= 90000) capPct = 44u;
+                        else if (effTempMc >= 86000) capPct = 52u;
+                        else if (effTempMc >= 82000) capPct = 62u;
+                    } else if (effTempMc >= 84000) {
+                        if (effTempMc >= 98000) { capPct = 32u; }
+                        else if (effTempMc >= 94000) { capPct = (d == 0) ? 45u : 48u; }
+                        else if (effTempMc >= 90000) { capPct = (d == 0) ? 54u : 56u; }
+                        else if (effTempMc >= 87000) { capPct = (d == 0) ? 62u : 64u; }
+                        else { capPct = (d == 0) ? 72u : 74u; }
+                    }
+                } else {
+                    if (d == 2) {
+                        if (effTempMc >= 99000) capPct = 35u;
+                        else if (effTempMc >= 95000) capPct = 55u;
+                        else if (effTempMc >= 92000) capPct = 66u;
+                        else if (effTempMc >= 89000) capPct = 75u;
+                        else if (effTempMc >= 86000) capPct = 82u;
+                    } else if (effTempMc >= 89000) {
+                        if (effTempMc >= 102000) capPct = 25u;
+                        else if (effTempMc >= 99000) capPct = 50u;
+                        else if (effTempMc >= 95000) capPct = 70u;
+                        else if (effTempMc >= 92000) capPct = 82u;
+                        else capPct = 92u;
+                    }
+                }
+                if (capPct < 100u) {
+                    const uint32_t capKHz = static_cast<uint32_t>(
+                        (static_cast<uint64_t>(l.khz[l.count - 1]) * capPct) / 100u);
+                    unsigned maxIdx = 0;
+                    while (maxIdx + 1 < l.count && l.khz[maxIdx + 1] <= capKHz) ++maxIdx;
+                    if (want > maxIdx) want = maxIdx;
+                }
             }
             if (want > cur[d]) {
                 cur[d] = want;
@@ -554,9 +652,14 @@ void governorThread(void *, wait_result_t) {
             khzNs[d] += static_cast<uint64_t>(l.khz[cur[d]]) / 1000 * ns;
             busyNs[d] += busy[d] * ns / 10;
         }
-        fastPoll = framing || maxPBusy >= 350;
+        fastPoll = framing || maxPBusy >= 500;
+        const uint64_t avgPBusy = (ewmaBusy[1] * 2u + ewmaBusy[2] + ewmaBusy[3] * 3u) / 6u;
+        const uint64_t blendedPBusy = (avgPBusy > maxPBusy / 2u) ? avgPBusy : (maxPBusy / 2u);
+        // Sustained 1T/8T pure-CPU load (7-Zip -mmt1 / Geekbench / llama CPU) gets full L3/DDR;
+        // desktop idle and gaming scale proportionally from smoothed blended P-core utilization.
+        const uint64_t busPBusy = (!activeGaming && maxPBusy >= 820u) ? maxPBusy : blendedPBusy;
 
-        // Dynamic L3 scaling: full L3 when framing or any P-domain >= 50% busy, else proportional.
+        // Dynamic L3 scaling: full L3 under sustained heavy P-core load; otherwise scale smoothly.
         if (gL3.va && (rd32(gL3.va, kRegEnable) & 1)) {
             if (!l3Ready) {
                 if (!gL3.usableRows) buildLevels(gL3, gL3Levels, false);
@@ -568,15 +671,28 @@ void governorThread(void *, wait_result_t) {
             }
             if (l3Ready && gL3Levels.count) {
                 unsigned wantL3 = gL3Levels.count - 1;
-                if (!framing && maxPBusy < 500) {
-                    wantL3 = static_cast<unsigned>(maxPBusy * (gL3Levels.count - 1) / 500);
+                if (busPBusy < 820) {
+                    wantL3 = static_cast<unsigned>(busPBusy * (gL3Levels.count - 1) / 820);
+                    if (activeGaming && wantL3 < (gL3Levels.count - 1) / 3) {
+                        wantL3 = (gL3Levels.count - 1) / 3;
+                    }
+                }
+                if (activeGaming && gL3Levels.count > 8) {
+                    // During active gaming, cap L3 at 1344 MHz (1152 MHz >= 78 C) so L3 voltage
+                    // stays in SM8650's efficiency knee; pure CPU (!activeGaming) keeps 2035 MHz.
+                    unsigned maxGameL3 = 0;
+                    const uint32_t l3CapKHz = maxCpuTempMc >= 78000 ? 1152000u : 1344000u;
+                    while (maxGameL3 + 1 < gL3Levels.count && gL3Levels.khz[maxGameL3 + 1] <= l3CapKHz) {
+                        ++maxGameL3;
+                    }
+                    if (wantL3 > maxGameL3) wantL3 = maxGameL3;
                 }
                 if (wantL3 > curL3) {
                     curL3 = wantL3;
                     downL3 = 0;
                     setL3Level(curL3);
                 } else if (wantL3 < curL3) {
-                    if (++downL3 >= 8) {
+                    if (++downL3 >= 6) {
                         curL3 = wantL3;
                         downL3 = 0;
                         setL3Level(curL3);
@@ -597,22 +713,26 @@ void governorThread(void *, wait_result_t) {
             }
             if (gDdr.ready) {
                 unsigned wantDdr = 0u;
-                if (framing || maxPBusy >= 500u) {
-                    wantDdr = kDdrLevels - 1u;  // 16.5 GB/s/ch + ACV perfmode
-                } else if (maxPBusy >= 200u) {
-                    wantDdr = 3u + static_cast<unsigned>((maxPBusy - 200u) * (kDdrLevels - 4u) / 300u);
+                if (activeGaming) {
+                    // GPU DCVS independently votes DDR bandwidth for GPU traffic via RPMh BCM;
+                    // CPU DDR vote only covers CPU cache-miss bandwidth (lvl 2..4 = 3.0..6.67 GB/s/ch).
+                    wantDdr = (busPBusy >= 700u) ? 4u : ((busPBusy >= 480u) ? 3u : 2u);
+                } else if (busPBusy >= 820u) {
+                    wantDdr = kDdrLevels - 1u;  // 16.5 GB/s/ch + ACV perfmode (7-Zip / Geekbench / llama CPU)
+                } else if (busPBusy >= 220u) {
+                    wantDdr = 2u + static_cast<unsigned>((busPBusy - 220u) * (kDdrLevels - 3u) / 600u);
                     if (wantDdr >= kDdrLevels) wantDdr = kDdrLevels - 1u;
-                } else if (maxPBusy >= 80u || busy[0] >= 500u) {
+                } else if (busPBusy >= 90u || ewmaBusy[0] >= 550u) {
                     wantDdr = 2u;  // 3.0 GB/s/ch light active floor
                 }
-                if (maxCpuTempMc >= 94000 && wantDdr > 4u) wantDdr = 4u;
-                else if (maxCpuTempMc >= 90000 && wantDdr > 6u) wantDdr = 6u;
+                if (maxCpuTempMc >= 99000 && wantDdr > 4u) wantDdr = 4u;
+                else if (maxCpuTempMc >= 95000 && wantDdr > 6u) wantDdr = 6u;
 
                 if (wantDdr > gDdr.curLevel) {
                     downDdr = 0u;
                     sendCpuDdrVote(wantDdr);
                 } else if (wantDdr < gDdr.curLevel) {
-                    if (++downDdr >= (fastPoll ? 24u : 12u)) {
+                    if (++downDdr >= (fastPoll ? 16u : 8u)) {
                         downDdr = 0u;
                         sendCpuDdrVote(wantDdr);
                     }
@@ -641,7 +761,7 @@ extern "C" void opd2404_cpufreq_start(void) {
     unsigned expected = 0;
     if (!__atomic_compare_exchange_n(&gStarted, &expected, 1u, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) return;
 
-    unsigned mode = 4, capMHz = 0, minMHz = 0, frameMs = 300, framePct = 60, ddrEn = 1;
+    unsigned mode = 4, capMHz = 0, minMHz = 0, frameMs = 300, framePct = 35, ddrEn = 1;
     PE_parse_boot_argn("opd2404-cpufreq", &mode, sizeof(mode));
     PE_parse_boot_argn("opd2404-cpufreq-cap", &capMHz, sizeof(capMHz));
     PE_parse_boot_argn("opd2404-cpufreq-min", &minMHz, sizeof(minMHz));
