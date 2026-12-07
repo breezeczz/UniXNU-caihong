@@ -1,6 +1,7 @@
 private/
 sources/
 out/
+evidence/
 __pycache__/
 .cache/
 build/
