@@ -195,7 +195,7 @@ struct PlanArenas {
     spare_color_vecs: Vec<Vec<RenderPassAttachment>>,
     render_pipelines: Vec<PlannedRenderPipeline>,
     compute_pipelines: Vec<PlannedComputePipeline>,
-    viewports: Vec<(ViewportRect, ScissorRect, u32)>,
+    viewports: Vec<(ViewportRect, ScissorRect, u32, u32)>,
     vb_bindings: Vec<VertexBufferBindingSpec>,
     vb_sizes: Vec<u64>,
     vb_attrs: Vec<VertexAttributeSpec>,
@@ -309,6 +309,7 @@ enum PlannedOp {
         viewport: ViewportRect,
         scissor: ScissorRect,
         viewport_index: u32,
+        flags: u32,
     },
     SetViewportsScissors {
         entries: ArenaRange,
@@ -1174,6 +1175,16 @@ impl CommandPlan {
         scissor: ScissorRect,
         viewport_index: u32,
     ) -> Result<(), PlanError> {
+        self.set_viewport_and_scissor_with_flags(viewport, scissor, viewport_index, 0)
+    }
+
+    pub fn set_viewport_and_scissor_with_flags(
+        &mut self,
+        viewport: ViewportRect,
+        scissor: ScissorRect,
+        viewport_index: u32,
+        flags: u32,
+    ) -> Result<(), PlanError> {
         if self.active_pass_id == 0 {
             return Err(PlanError::PassNotOpen);
         }
@@ -1181,6 +1192,7 @@ impl CommandPlan {
             viewport,
             scissor,
             viewport_index,
+            flags,
         });
         Ok(())
     }
@@ -1195,6 +1207,32 @@ impl CommandPlan {
     pub fn set_viewports_and_scissors_slice(
         &mut self,
         entries: &[(ViewportRect, ScissorRect, u32)],
+    ) -> Result<(), PlanError> {
+        if entries.is_empty() || entries.len() > 16 {
+            return Err(EmitStatus::InvalidArgument.into());
+        }
+        let mut with_flags = [(
+            ViewportRect { origin_x: 0.0, origin_y: 0.0, width: 0.0, height: 0.0, znear: 0.0, zfar: 0.0 },
+            ScissorRect { x: 0, y: 0, width: 0, height: 0 },
+            0u32,
+            0u32,
+        ); 16];
+        for (dst, &(vp, sc, idx)) in with_flags.iter_mut().zip(entries) {
+            *dst = (vp, sc, idx, 0);
+        }
+        self.set_viewports_and_scissors_with_flags_slice(&with_flags[..entries.len()])
+    }
+
+    pub fn set_viewports_and_scissors_with_flags(
+        &mut self,
+        entries: Vec<(ViewportRect, ScissorRect, u32, u32)>,
+    ) -> Result<(), PlanError> {
+        self.set_viewports_and_scissors_with_flags_slice(&entries)
+    }
+
+    pub fn set_viewports_and_scissors_with_flags_slice(
+        &mut self,
+        entries: &[(ViewportRect, ScissorRect, u32, u32)],
     ) -> Result<(), PlanError> {
         if self.active_pass_id == 0 {
             return Err(PlanError::PassNotOpen);
@@ -2510,7 +2548,7 @@ impl CommandPlan {
         let mut pending_cache_prep = vecs.pending_cache_prep;
         let mut commands = vecs.commands;
         let mut relocs = vecs.relocs;
-        let mut fences: Vec<NmFenceDependency> = Vec::new();
+        let mut fences = vecs.fences;
         let mut payload = vecs.payload;
         let hazards = &mut scratch.hazards;
         let mut telemetry = BatchTelemetryStats::default();
@@ -3155,11 +3193,15 @@ impl CommandPlan {
         let pass_visibility = &self.pass_visibility;
         let pass_separate_stencil = &self.pass_separate_stencil;
         let mut cur_pass_vis_buf_size: u64 = 0;
-        // Per-op relocation scratch, reused across ops instead of a new list per draw.
-        let mut ext2_relocs: Vec<(u32, u64)> = Vec::new();
-        let mut vb_relocs: Vec<(u32, u64, u64)> = Vec::new();
-        let mut ref_indices: Vec<(u32, u32)> = Vec::new();
-        let mut bound_indices: Vec<(u32, u32)> = Vec::new();
+        // Per-op & per-pass scratch borrowed from `PrepareScratch` (zero per-batch Vec allocs).
+        let ext2_relocs = &mut scratch.ext2_relocs;
+        let vb_relocs = &mut scratch.vb_relocs;
+        let ref_indices = &mut scratch.ref_indices;
+        let bound_indices = &mut scratch.bound_indices;
+        let att_relocs = &mut scratch.att_relocs;
+        let gmem_checks = &mut scratch.gmem_checks;
+        let resolve_descs = &mut scratch.resolve_descs;
+        let resolve_atts = &mut scratch.resolve_atts;
         let mut last_ib_read: Option<(NmResourceToken, u32)> = None;
         let hoist_att_domains = &mut scratch.hoist_att_domains;
         let hoist_seen = &mut scratch.hoist_seen;
@@ -3191,7 +3233,7 @@ impl CommandPlan {
                     let sep_stencil_entry = pass_separate_stencil_for(pass_separate_stencil, pass_id);
                     let mut pay_off = 0u32;
                     let mut pay_len = 0u32;
-                    let mut att_relocs: Vec<(u32, u64)> = Vec::new();
+                    att_relocs.clear();
                     let mut vis_buf_va = 0u64;
                     let mut vis_buf_size = 0u64;
                     let mut vis_flag_bit = 0u64;
@@ -3208,9 +3250,9 @@ impl CommandPlan {
                             reserved: array_len,
                             ..NmRenderPassBeginPayload::default()
                         };
-                        let mut gmem_checks: Vec<PassGmemAttachment> = Vec::new();
-                        let mut resolve_descs: Vec<NmResourceDescriptor> = Vec::new();
-                        let mut resolve_atts: Vec<NmRenderPassAttachmentDesc> = Vec::new();
+                        gmem_checks.clear();
+                        resolve_descs.clear();
+                        resolve_atts.clear();
                         let samples = rp.sample_count.max(1);
                         if !matches!(samples, 1 | 2 | 4) {
                             return Err(PlanError::Emit(EmitStatus::UnsupportedFeature));
@@ -4046,7 +4088,7 @@ impl CommandPlan {
                             for i in 0..(pl.color_count as usize) {
                                 validate_linear_att(&pl.colors[i], samples)?;
                             }
-                            for ratt in &resolve_atts {
+                            for ratt in resolve_atts.iter() {
                                 validate_linear_att(ratt, 1)?;
                             }
                             let ds_stencil_clears = if pl.has_depth_stencil != 0
@@ -4242,7 +4284,7 @@ impl CommandPlan {
                         };
                         payload.extend_from_slice(raw);
                         pay_len = raw.len() as u32;
-                        for res_att in &resolve_atts {
+                        for res_att in resolve_atts.iter() {
                             let res_raw = unsafe {
                                 core::slice::from_raw_parts(
                                     (res_att as *const NmRenderPassAttachmentDesc).cast::<u8>(),
@@ -4302,7 +4344,7 @@ impl CommandPlan {
                             vis_buf_size,
                         ],
                     });
-                    for (ridx, va) in att_relocs {
+                    for &(ridx, va) in att_relocs.iter() {
                         relocs.push(NmRelocEntry {
                             command_index: cmd_idx,
                             resource_index: ridx,
@@ -4497,7 +4539,7 @@ impl CommandPlan {
                             reserved: 0,
                         });
                     }
-                    for &(ridx, rva) in &ext2_relocs {
+                    for &(ridx, rva) in ext2_relocs.iter() {
                         relocs.push(NmRelocEntry {
                             command_index: cmd_idx,
                             resource_index: ridx,
@@ -4512,8 +4554,9 @@ impl CommandPlan {
                     viewport,
                     scissor,
                     viewport_index,
+                    flags,
                 } => {
-                    let pl = viewport.to_payload(scissor, viewport_index);
+                    let pl = viewport.to_payload_with_flags(scissor, viewport_index, flags);
                     while payload.len() % 4 != 0 {
                         payload.push(0);
                     }
@@ -4546,8 +4589,8 @@ impl CommandPlan {
                     }
                     let pay_off = payload.len() as u32;
                     let count = entries.len() as u32;
-                    for &(vp, sc, idx) in entries {
-                        let mut pl = vp.to_payload(sc, idx);
+                    for &(vp, sc, idx, vp_flags) in entries {
+                        let mut pl = vp.to_payload_with_flags(sc, idx, vp_flags);
                         pl.viewport_count = count;
                         let raw = unsafe {
                             core::slice::from_raw_parts(
@@ -4651,7 +4694,7 @@ impl CommandPlan {
                         payload_bytes: raw.len() as u32,
                         inline_args: [bindings.len() as u64, attrs.len() as u64, 0, 0, 0],
                     });
-                    for &(ridx, off, va) in &vb_relocs {
+                    for &(ridx, off, va) in vb_relocs.iter() {
                         relocs.push(NmRelocEntry {
                             command_index: cmd_idx,
                             resource_index: ridx,
@@ -4926,7 +4969,7 @@ impl CommandPlan {
                         access_flags: ACCESS_READ,
                         reserved: 0,
                     });
-                    for &(idx, access) in &ref_indices {
+                    for &(idx, access) in ref_indices.iter() {
                         relocs.push(NmRelocEntry {
                             command_index: cmd_idx,
                             resource_index: idx,
@@ -5007,7 +5050,7 @@ impl CommandPlan {
                         access_flags: ACCESS_READ,
                         reserved: 0,
                     });
-                    for &(idx, access) in &ref_indices {
+                    for &(idx, access) in ref_indices.iter() {
                         relocs.push(NmRelocEntry {
                             command_index: cmd_idx,
                             resource_index: idx,
@@ -5569,7 +5612,7 @@ impl CommandPlan {
                             reserved: 0,
                         });
                     }
-                    for &(ridx, mask) in &bound_indices {
+                    for &(ridx, mask) in bound_indices.iter() {
                         let va = resources[ridx as usize].gpu_addr.va;
                         relocs.push(NmRelocEntry {
                             command_index: cmd_idx,
@@ -5730,7 +5773,7 @@ impl CommandPlan {
                             reserved: 0,
                         });
                     }
-                    for &(ridx, mask) in &bound_indices {
+                    for &(ridx, mask) in bound_indices.iter() {
                         let va = resources[ridx as usize].gpu_addr.va;
                         relocs.push(NmRelocEntry {
                             command_index: cmd_idx,
@@ -6817,6 +6860,14 @@ pub struct PrepareScratch {
     hoist_seen: crate::FxHashMap<(u64, u32, u16, u16), usize>,
     hoist_targets: Vec<(NmResourceToken, u32, u32)>,
     pass_read_synced: crate::FxHashSet<(u64, u32)>,
+    ext2_relocs: Vec<(u32, u64)>,
+    vb_relocs: Vec<(u32, u64, u64)>,
+    ref_indices: Vec<(u32, u32)>,
+    bound_indices: Vec<(u32, u32)>,
+    att_relocs: Vec<(u32, u64)>,
+    gmem_checks: Vec<PassGmemAttachment>,
+    resolve_descs: Vec<NmResourceDescriptor>,
+    resolve_atts: Vec<NmRenderPassAttachmentDesc>,
     /// R15-1: Verified `StorageModeManaged`-only NoCopy root BO token IDs for this commit.
     /// Populated under device lock by the FFI caller right before `prepare_inprocess_in_place_with_scratch`.
     pub managed_root_ids: crate::FxHashSet<u64>,
@@ -6840,12 +6891,20 @@ impl PrepareScratch {
         self.pass_depth_read_only.resize(need_passes, false);
         self.pass_stencil_read_only.clear();
         self.pass_stencil_read_only.resize(need_passes, false);
-        self.scan_targets.clear();
+        clear_and_cap(&mut self.scan_targets);
         self.scan_seen.clear();
-        self.hoist_att_domains.clear();
+        clear_and_cap(&mut self.hoist_att_domains);
         self.hoist_seen.clear();
-        self.hoist_targets.clear();
+        clear_and_cap(&mut self.hoist_targets);
         self.pass_read_synced.clear();
+        clear_and_cap(&mut self.ext2_relocs);
+        clear_and_cap(&mut self.vb_relocs);
+        clear_and_cap(&mut self.ref_indices);
+        clear_and_cap(&mut self.bound_indices);
+        clear_and_cap(&mut self.att_relocs);
+        clear_and_cap(&mut self.gmem_checks);
+        clear_and_cap(&mut self.resolve_descs);
+        clear_and_cap(&mut self.resolve_atts);
     }
 }
 
@@ -6858,6 +6917,7 @@ pub struct PreparedVecs {
     pub pending_cache_prep: Vec<(NmResourceDescriptor, u32)>,
     pub commands: Vec<NmCommandRecord>,
     pub relocs: Vec<NmRelocEntry>,
+    pub fences: Vec<NmFenceDependency>,
     pub payload: Vec<u8>,
 }
 
@@ -6876,9 +6936,11 @@ impl PreparedVecs {
             self.commands.reserve(est_ops);
         }
         self.relocs.clear();
-        if self.relocs.capacity() < est_ops {
-            self.relocs.reserve(est_ops);
+        let est_relocs = est_ops.saturating_mul(2);
+        if self.relocs.capacity() < est_relocs {
+            self.relocs.reserve(est_relocs);
         }
+        self.fences.clear();
         self.payload.clear();
         let est_payload = est_ops.saturating_mul(64);
         if self.payload.capacity() < est_payload {
@@ -6891,6 +6953,7 @@ impl PreparedVecs {
         self.pending_cache_prep.clear();
         self.commands.clear();
         self.relocs.clear();
+        self.fences.clear();
         self.payload.clear();
     }
 
@@ -6899,6 +6962,7 @@ impl PreparedVecs {
             && self.pending_cache_prep.capacity() <= 8192
             && self.commands.capacity() <= 32768
             && self.relocs.capacity() <= 65536
+            && self.fences.capacity() <= 256
             && self.payload.capacity() <= 4 * 1024 * 1024
     }
 }
@@ -6932,6 +6996,7 @@ impl PreparedInProcessBatch {
             pending_cache_prep: self.pending_cache_prep,
             commands: self.commands,
             relocs: self.relocs,
+            fences: self.fences,
             payload: self.payload,
         };
         Ok((
@@ -7028,6 +7093,7 @@ fn is_draw_op(op: &PlannedOp) -> bool {
 }
 
 /// A render-pass attachment as seen by the GMEM decision.
+#[derive(Debug)]
 struct PassGmemAttachment {
     desc: NmResourceDescriptor,
     needs_load: bool,
@@ -7516,7 +7582,7 @@ fn pass_uses_multi_viewport(ops: &[PlannedOp], arenas: &PlanArenas) -> bool {
                 || entries
                     .of(&arenas.viewports)
                     .iter()
-                    .any(|&(_, _, idx)| idx != 0)
+                    .any(|&(_, _, idx, _)| idx != 0)
         }
         _ => false,
     })
@@ -7687,7 +7753,7 @@ fn estimate_fused_gmem_ib_budget(
                 any_vp = true;
                 if in_first_span
                     && !seen_first_draw
-                    && entries.of(&arenas.viewports).iter().any(|&(_, _, idx)| idx == 0)
+                    && entries.of(&arenas.viewports).iter().any(|&(_, _, idx, _)| idx == 0)
                 {
                     vp0_before_first_draw = true;
                 }
@@ -8157,6 +8223,7 @@ fn fuse_legal_intra_cb_gmem_passes(
                     height: h,
                 },
                 viewport_index: 0,
+                flags: 0,
             });
             out.push(PlannedOp::SetFsPrefetch {
                 payload: NmFsPrefetchPayload::default(),
@@ -8373,7 +8440,7 @@ impl BatchLifecycleManager {
                     let mut freed =
                         registry.release_leases_on_completion(&batch.leases, completed_fence);
                     retired.append(&mut freed);
-                    if lease_pool.len() < max_pool && batch.leases.capacity() <= 1024 {
+                    if lease_pool.len() < max_pool && batch.leases.capacity() <= 2048 {
                         batch.leases.clear();
                         lease_pool.push(batch.leases);
                     }

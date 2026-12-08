@@ -137,6 +137,10 @@ void nm_pm4_a740_release_borrowed(void);
 /* Free buffers owned by NmPm4SegmentedResult. Safe to call on zeroed structs. */
 void nm_pm4_a740_result_free(NmPm4SegmentedResult *result);
 
+/* Read and clear the thread-local last failure site recorded during PM4 emit/pack. */
+int nm_pm4_a740_take_last_failure(char *site_out, size_t site_cap,
+                                  uint32_t *cmd_index_out, uint32_t *opcode_out);
+
 /* Export a SegmentedResult to a Mesa .rd file on disk for offline cffdump verification. */
 NmEmitStatus nm_pm4_a740_write_rd(const NmPm4SegmentedResult *result, uint64_t base_ib_va,
                                   const char *out_path);

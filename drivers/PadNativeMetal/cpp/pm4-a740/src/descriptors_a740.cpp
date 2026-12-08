@@ -4,6 +4,7 @@
 // and Mesa 85fda3b36405 `fd6_view.cc` + `tu_sampler.cc`.
 
 #include "pm4_a740/descriptors_a740.h"
+#include "pm4_a740/fail_site.hpp"
 #include "pm4_a740/mesa_a740_regs.hpp"
 #include "pm4_a740/ubwc_a740.h"
 
@@ -885,7 +886,7 @@ NmEmitStatus nm_a740_pack_texture_descriptor_ex(const NmA740TextureDescParams *p
     bool srgb = false;
     bool is_ycbcr_2plane = false;
     if (!map_tex_format(params->pixel_format, params->layout, hw_fmt, swap, srgb, is_ycbcr_2plane)) {
-        return NM_EMIT_ERR_UNSUPPORTED_FEATURE;
+        return NM_EMIT_FAIL(NM_EMIT_ERR_UNSUPPORTED_FEATURE);
     }
 
     // Typed texture buffer (MTLTextureTypeTextureBuffer): encode A6XX_TEX_BUFFER using
@@ -897,7 +898,7 @@ NmEmitStatus nm_a740_pack_texture_descriptor_ex(const NmA740TextureDescParams *p
         const uint32_t mips = params->mip_levels ? params->mip_levels : 1u;
         if (is_ycbcr_2plane || elem_size == 0u || params->layout != NM_LAYOUT_LINEAR ||
             samples > 1u || mips > 1u) {
-            return NM_EMIT_ERR_UNSUPPORTED_FEATURE;
+            return NM_EMIT_FAIL(NM_EMIT_ERR_UNSUPPORTED_FEATURE);
         }
         if ((params->gpu_va % elem_size) != 0ULL) {
             return NM_EMIT_ERR_INVALID_ALIGNMENT;
@@ -939,19 +940,30 @@ NmEmitStatus nm_a740_pack_texture_descriptor_ex(const NmA740TextureDescParams *p
         return NM_EMIT_ERR_INVALID_ARGUMENT;
     }
 
+    uint32_t comp_bw = 1u, comp_bh = 1u;
+    tex_format_block_dims(params->pixel_format, comp_bw, comp_bh);
+    const bool is_compressed = (comp_bw > 1u || comp_bh > 1u);
+
     if (params->stride_bytes == 0 || (params->stride_bytes & 0x3Fu) != 0) {
         return NM_EMIT_ERR_INVALID_ALIGNMENT;
     }
+    if (is_compressed) {
+        const uint32_t block_bytes = tex_format_block_bytes(params->pixel_format);
+        const uint32_t min_row = ((params->width + comp_bw - 1u) / comp_bw) * block_bytes;
+        if (params->stride_bytes < min_row) {
+            return NM_EMIT_ERR_INVALID_ALIGNMENT;
+        }
+    }
     if (is_ycbcr_2plane) {
         if (is_ubwc) {
-            return NM_EMIT_ERR_UNSUPPORTED_FEATURE;
+            return NM_EMIT_FAIL(NM_EMIT_ERR_UNSUPPORTED_FEATURE);
         }
         if (params->plane1_gpu_va == 0 || (params->plane1_gpu_va & 0x3FULL) != 0 ||
             params->plane1_stride_bytes == 0 || (params->plane1_stride_bytes & 0x3Fu) != 0) {
             return NM_EMIT_ERR_INVALID_ALIGNMENT;
         }
         if (params->tex_type == NM_A740_TEX_3D) {
-            return NM_EMIT_ERR_UNSUPPORTED_FEATURE;
+            return NM_EMIT_FAIL(NM_EMIT_ERR_UNSUPPORTED_FEATURE);
         }
     }
 
@@ -974,7 +986,10 @@ NmEmitStatus nm_a740_pack_texture_descriptor_ex(const NmA740TextureDescParams *p
         case 2: msaa = MSAA_TWO; break;
         case 4: msaa = MSAA_FOUR; break;
         case 8: msaa = MSAA_EIGHT; break;
-        default: return NM_EMIT_ERR_UNSUPPORTED_FEATURE;
+        default: return NM_EMIT_FAIL(NM_EMIT_ERR_UNSUPPORTED_FEATURE);
+    }
+    if (is_compressed && samples > 1u) {
+        return NM_EMIT_FAIL(NM_EMIT_ERR_UNSUPPORTED_FEATURE);
     }
 
     const uint32_t mips = params->mip_levels ? params->mip_levels : 1u;
@@ -1003,7 +1018,7 @@ NmEmitStatus nm_a740_pack_texture_descriptor_ex(const NmA740TextureDescParams *p
         if (params->tex_type == NM_A740_TEX_1D ||
             params->tex_type == NM_A740_TEX_3D ||
             params->tex_type == NM_A740_TEX_BUFFER) {
-            return NM_EMIT_ERR_UNSUPPORTED_FEATURE;
+            return NM_EMIT_FAIL(NM_EMIT_ERR_UNSUPPORTED_FEATURE);
         }
         NmEmitStatus ust = nm_a740_validate_ubwc4_surface(
             params->gpu_va, 0u, 0u /* check_size=0 */,
@@ -1026,7 +1041,7 @@ NmEmitStatus nm_a740_pack_texture_descriptor_ex(const NmA740TextureDescParams *p
         if (params->tex_type == NM_A740_TEX_1D ||
             params->tex_type == NM_A740_TEX_3D ||
             params->tex_type == NM_A740_TEX_BUFFER || mips > 1u) {
-            return NM_EMIT_ERR_UNSUPPORTED_FEATURE;
+            return NM_EMIT_FAIL(NM_EMIT_ERR_UNSUPPORTED_FEATURE);
         }
         NmEmitStatus tst = nm_a740_validate_tiled63_surface(
             params->gpu_va, 0u, 0u /* check_size=0 */,
@@ -1164,7 +1179,8 @@ NmEmitStatus nm_a740_pack_texture_descriptor_ex(const NmA740TextureDescParams *p
          params->pixel_format == NM_FMT_DEPTH32_FLOAT ||
          params->pixel_format == NM_FMT_STENCIL8 ||
          params->pixel_format == NM_FMT_DEPTH32_FLOAT_STENCIL8);
-    if (is_depth_stencil_fmt && (is_ubwc || is_tiled63)) {
+    if ((is_depth_stencil_fmt && (is_ubwc || is_tiled63)) ||
+        (is_compressed && is_tiled63 && params->width < 16u)) {
         out_dwords[3] |= A6XX_TEX_MEMOBJ_3_TILE_ALL;
     }
     out_dwords[4] = static_cast<uint32_t>(pixel_va & 0xFFFFFFFFULL);

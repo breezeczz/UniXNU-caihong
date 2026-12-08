@@ -160,6 +160,8 @@ int32_t nm_v2_resource_destroy_ex(NmV2Device *dev, uint64_t token_id, uint32_t t
 int32_t nm_v2_resource_mark_cpu_written(NmV2Device *dev, uint64_t token_id,
                                         uint32_t token_generation, uint16_t token_kind,
                                         uint16_t token_flags);
+int32_t nm_v2_resources_mark_cpu_written_batch(NmV2Device *dev, const NmV2ResourceInfo *infos,
+                                               size_t count);
 int32_t nm_v2_resource_mark_cpu_written_range(NmV2Device *dev, uint64_t token_id,
                                               uint32_t token_generation, uint16_t token_kind,
                                               uint16_t token_flags,
@@ -377,8 +379,12 @@ typedef struct NmV2ViewportScissorEntry {
     uint32_t scissor_w;
     uint32_t scissor_h;
     uint32_t viewport_index;
-    uint32_t reserved;
+    uint32_t flags;
 } NmV2ViewportScissorEntry;
+
+#define NM_V2_VIEWPORT_DEPTH_CLIP_NEG1_TO_1    (1u << 0)
+#define NM_V2_DEPTH_BIAS_DEPTH_CLIP_NEG1_TO_1  (1u << 6)
+#define NM_V2_DEPTH_BIAS_VP_XFORM_DISABLE      (1u << 7)
 
 int32_t nm_v2_batch_begin_render_pass(NmV2CommandBatch *batch, const NmV2RenderPassDesc *desc);
 int32_t nm_v2_batch_begin_render_pass_ex(NmV2CommandBatch *batch, const NmV2RenderPassDesc *desc,
@@ -655,6 +661,7 @@ int32_t nm_v2_batch_bind_render_pipeline_full(NmV2CommandBatch *batch,
 #define NM_V2_RP_EXT2_ALPHA_TO_ONE       (1u << 4)
 #define NM_V2_RP_EXT2_RASTER_DISCARD     (1u << 5)
 #define NM_V2_RP_EXT2_LOGIC_OP_ENABLE    (1u << 6)
+#define NM_V2_RP_EXT2_DEPTH_CLIP_NEG1_TO_1 (1u << 7)
 #define NM_V2_RP_EXT2_LOGIC_OP_SHIFT     8u
 #define NM_V2_RP_EXT2_LOGIC_OP_MASK      (0xFu << NM_V2_RP_EXT2_LOGIC_OP_SHIFT)
 
