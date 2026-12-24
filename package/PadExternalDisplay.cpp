@@ -11,6 +11,7 @@
 #include "OriginalLegacyFramebufferABI.h"
 #include "NativeHalfCodes.h"
 #include "PadDp.h"
+#include "PadDpuColor.h"
 #include "PadDpuSurface.h"
 
 #include <IOKit/IOBufferMemoryDescriptor.h>
@@ -51,6 +52,7 @@ uint64_t native_legacy_surface_plane_stride(OSObject *, uint32_t);
 uint64_t native_legacy_surface_allocation(OSObject *);
 uint32_t native_legacy_surface_format(OSObject *);
 uint32_t native_legacy_surface_planes(OSObject *);
+OSObject *pad_surface_copy_value(OSObject *, const char *, uint32_t *) __attribute__((weak_import));
 
 void native_legacy_vsync_notify(void *display, uint64_t timestamp, uint64_t continuousTime, uint64_t interval);
 bool native_legacy_set_refresh_properties(void *display);
@@ -93,6 +95,7 @@ namespace {
 constexpr unsigned kIOAVElementID    = 16;
 constexpr unsigned kIOAVElementScore = 24;
 constexpr uint64_t kExtColorID       = 200;
+constexpr uint64_t kExtColorIDMax    = 205;
 constexpr uint64_t kExtTimingBase    = 2000;
 constexpr size_t   kMacApiPowerOff        = 0x8c;
 constexpr size_t   kControllerPowerOffset = 0x21d4;
@@ -123,6 +126,29 @@ inline bool extIsHalf(uint32_t format, uint32_t planes) {
 inline bool extWideDirectEnabled() {
     return !&opd2404_dpu_wide_scanout ||
            __atomic_load_n(&opd2404_dpu_wide_scanout, __ATOMIC_RELAXED) != 0;
+}
+
+inline uint8_t extReadTransfer(OSObject *surface, uint32_t fourcc) {
+    if (!surface || fourcc == 0x42475241u || fourcc == 0x26424741u)
+        return static_cast<uint8_t>(pad_dpu::Transfer::Sdr);
+    uint8_t tr = (fourcc == 0x52476841u)
+        ? static_cast<uint8_t>(pad_dpu::Transfer::Linear)
+        : static_cast<uint8_t>(pad_dpu::Transfer::Sdr);
+    if (&pad_surface_copy_value) {
+        uint32_t seed = 0u;
+        OSObject *attr = pad_surface_copy_value(surface, "TransferFunction", &seed);
+        if (attr) {
+            if (auto *s = OSDynamicCast(OSString, attr)) {
+                if (s->isEqualTo("Linear")) tr = static_cast<uint8_t>(pad_dpu::Transfer::Linear);
+                else if (s->isEqualTo("SMPTE_ST_2084_PQ")) tr = static_cast<uint8_t>(pad_dpu::Transfer::Pq);
+                else if (s->isEqualTo("ITU_R_2100_HLG")) tr = static_cast<uint8_t>(pad_dpu::Transfer::Hlg);
+                else if (s->isEqualTo("sRGB") || s->isEqualTo("ITU_R_709_2") || s->isEqualTo("ITU_R_2020"))
+                    tr = static_cast<uint8_t>(pad_dpu::Transfer::Sdr);
+            }
+            attr->release();
+        }
+    }
+    return tr;
 }
 
 inline uint64_t extSurfaceStride(OSObject *surface) {
@@ -219,6 +245,7 @@ class PadExternalDisplay : public IOMobileFramebufferLegacy {
     unsigned activeModeIdx;
     PadDpTiming activeMode;
     uint32_t activeTimingID;
+    uint32_t activeColorID;
     uint32_t activeWidth;
     uint32_t activeHeight;
     uint32_t vsyncHz;
@@ -520,8 +547,8 @@ class PadExternalDisplay : public IOMobileFramebufferLegacy {
         if (!name[0]) strlcpy(name, "External Display", sizeof(name));
 
         OSObject *color = native_legacy_ioav_color(2, 8, 0, 0, 0, 16, false, nullptr, nullptr, nullptr, nullptr);
-        OSArray *colors = OSArray::withCapacity(1);
-        OSArray *timingColors = OSArray::withCapacity(1);
+        OSArray *colors = OSArray::withCapacity(6);
+        OSArray *timingColors = OSArray::withCapacity(6);
         OSArray *timings = OSArray::withCapacity(modeCount);
         OSDictionary *attributes = OSDictionary::withCapacity(16);
         OSDictionary *product = OSDictionary::withCapacity(8);
@@ -543,6 +570,26 @@ class PadExternalDisplay : public IOMobileFramebufferLegacy {
             };
             setElemId(color, kExtColorID, static_cast<uint32_t>(kExtColorID));
             if (!colors->setObject(color) || !timingColors->setObject(color)) break;
+            struct ExtColorSpec { uint64_t id; uint32_t depth, eotf, colorimetry; };
+            static constexpr ExtColorSpec kExtColors[5] = {
+                {kExtColorID + 1u,  8u, 0u, 10u}, // sRGB 8b SDR
+                {kExtColorID + 2u,  8u, 0u, 14u}, // Display P3 8b SDR
+                {kExtColorID + 3u, 10u, 0u, 14u}, // Display P3 10b SDR/EDR
+                {kExtColorID + 4u, 10u, 2u, 14u}, // Display P3 10b HDR10 PQ
+                {kExtColorID + 5u, 10u, 3u,  9u}, // BT.2020 10b HLG
+            };
+            bool colorsOk = true;
+            for (unsigned i = 0; i < 5u; ++i) {
+                OSObject *el = native_legacy_ioav_color(2u, kExtColors[i].depth, 0u, 0u,
+                                                        kExtColors[i].eotf, kExtColors[i].colorimetry,
+                                                        false, nullptr, nullptr, nullptr, nullptr);
+                if (!el) { colorsOk = false; break; }
+                setElemId(el, kExtColors[i].id, static_cast<uint32_t>(kExtColors[i].id));
+                const bool ok = colors->setObject(el) && timingColors->setObject(el);
+                el->release();
+                if (!ok) { colorsOk = false; break; }
+            }
+            if (!colorsOk) break;
 
             bool timingsOk = true;
             for (unsigned i = 0; i < modeCount; ++i) {
@@ -592,7 +639,8 @@ class PadExternalDisplay : public IOMobileFramebufferLegacy {
                 !putPoint(chromaticity, "Blue", 9830, 3932) ||
                 !putNumber(white, "Gamma", 144179)) break;
 
-            if (!attributes->setObject("SupportsPQEOTF", kOSBooleanFalse) ||
+            if (!attributes->setObject("SupportsPQEOTF", kOSBooleanTrue) ||
+                !attributes->setObject("SupportsHLGEOTF", kOSBooleanTrue) ||
                 !attributes->setObject("ProductAttributes", product) ||
                 !attributes->setObject("Chromaticity", chromaticity) ||
                 !attributes->setObject("DefaultColorSpaceIsSRGB", kOSBooleanTrue) ||
@@ -866,6 +914,16 @@ class PadExternalDisplay : public IOMobileFramebufferLegacy {
         const bool isHalf = extIsHalf(fmt, planes);
         const bool isTen = extIsTen(fmt, planes);
         const bool allowDirect = extIsBgra(fmt, planes) || ((isTen || isHalf) && extWideDirectEnabled());
+        uint32_t layer0Flags = 0u;
+        memcpy(&layer0Flags, bytes + 0x268u, 4);
+        uint8_t flip = 0u;
+        (void)pad_dpu::decodeIomfbTransform(layer0Flags, flip);
+        const uint8_t srcTr = extReadTransfer(surface, fmt);
+        const uint8_t dstTr = (activeColorID == kExtColorID + 4u)
+            ? static_cast<uint8_t>(pad_dpu::Transfer::Pq)
+            : (activeColorID == kExtColorID + 5u)
+                ? static_cast<uint8_t>(pad_dpu::Transfer::Hlg)
+                : static_cast<uint8_t>(pad_dpu::Transfer::Sdr);
 
         if (allowDirect) {
             const int slotIdx = mapDirectSlot(surface, memory);
@@ -896,7 +954,7 @@ class PadExternalDisplay : public IOMobileFramebufferLegacy {
                 latchStart = mach_absolute_time();
                 latchFrameCount = opd2404_dp_dpu_frame_count();
                 opd2404_dp_dpu_flip_ex(s.iova, static_cast<uint32_t>(srcStride), activeWidth, activeHeight,
-                                       false, fmt, 0u, useUbwc, uOff, uFlag);
+                                       false, fmt, srcTr, useUbwc, uOff, uFlag, dstTr, flip);
                 __atomic_fetch_add(&gExtStats[8], 1u, __ATOMIC_RELAXED);
                 if (latchTimer) latchTimer->setTimeoutUS(2000);
                 return;
@@ -934,7 +992,8 @@ class PadExternalDisplay : public IOMobileFramebufferLegacy {
                     latchRequest = request;
                     latchStart = mach_absolute_time();
                     latchFrameCount = opd2404_dp_dpu_frame_count();
-                    opd2404_dp_dpu_flip(scratchIova, scratchStride, activeWidth, activeHeight, false);
+                    opd2404_dp_dpu_flip_ex(scratchIova, scratchStride, activeWidth, activeHeight,
+                                           false, 0u, 0u, false, 0u, 0u, dstTr, flip);
                     __atomic_fetch_add(&gExtStats[8], 1u, __ATOMIC_RELAXED);
                     OSSafeReleaseNULL(view);
                     if (latchTimer) latchTimer->setTimeoutUS(2000);
@@ -1108,6 +1167,7 @@ public:
         activeHeight = 1080;
         vsyncHz = 60;
         activeTimingID = static_cast<uint32_t>(kExtTimingBase);
+        activeColorID = static_cast<uint32_t>(kExtColorID);
         nanoseconds_to_absolutetime(1000000000ull / 60u, &vsyncInterval);
         shownSlot = -1;
         pendingSlot = -1;
@@ -1131,6 +1191,8 @@ public:
                  u[8], u[9], u[10], u[11], u[12], u[13], u[14], u[15]);
         setProperty("IOMFBUUID", uuidStr);
         setProperty("external", kOSBooleanTrue);
+        setProperty("IOMFBDisableFlip", kOSBooleanFalse);
+        setProperty("DPColorModeId", activeColorID, 32);
         publishBaselineLimits();
 
         // Start unplugged until DP link training completes and triggers hotPlug_notify(1)
@@ -1251,13 +1313,13 @@ public:
         if (block != 65) return kIOReturnUnsupported;
         if (offset != 0 || parameterCount != 0 || !output || length != 44) return kIOReturnBadArgument;
         if (!connected) return kIOReturnNotReady;
-        uint32_t mode[11] = {0, static_cast<uint32_t>(kExtColorID), activeTimingID};
+        uint32_t mode[11] = {0, activeColorID ? activeColorID : static_cast<uint32_t>(kExtColorID), activeTimingID};
         memcpy(output, mode, sizeof(mode));
         return kIOReturnSuccess;
     }
 
     IOReturn setDigitalOutMode(uint32_t colorID, uint32_t timingID) override {
-        if (colorID != kExtColorID) return kIOReturnBadArgument;
+        if (colorID < kExtColorID || colorID > kExtColorIDMax) return kIOReturnBadArgument;
         if (timingID < kExtTimingBase || timingID >= kExtTimingBase + modeCount) return kIOReturnBadArgument;
         const unsigned idx = timingID - static_cast<uint32_t>(kExtTimingBase);
         const PadDpTiming &m = modes[idx];
@@ -1268,6 +1330,7 @@ public:
         activeModeIdx  = idx;
         activeMode     = m;
         activeTimingID = timingID;
+        activeColorID  = colorID;
         activeWidth    = m.hActive;
         activeHeight   = m.vActive;
         vsyncHz        = m.refreshHz ? m.refreshHz : 60u;
@@ -1277,6 +1340,7 @@ public:
         setProperty("DisplayWidth", activeWidth, 32);
         setProperty("DisplayHeight", activeHeight, 32);
         setProperty("DPTimingModeId", activeTimingID, 32);
+        setProperty("DPColorModeId", activeColorID, 32);
         native_legacy_set_refresh_properties(this);
 
         gExtStats[1] = activeWidth;
@@ -1347,7 +1411,9 @@ public:
                 for (unsigned off = kRequestOptions; off <= kRequestOptions + 8; off += 4) {
                     optsOk = optsOk && word(off) == 0;
                 }
+                uint8_t extFlip = 0u;
                 if (width && height && rectsOk && optsOk &&
+                    pad_dpu::decodeIomfbTransform(word(0x268), extFlip) &&
                     word(kRequestDims) == width && word(kRequestDims + 4) == height) {
                     reason = 4;
                     IOMemoryDescriptor *memory = native_legacy_surface_descriptor(surface);

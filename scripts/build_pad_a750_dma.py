@@ -259,64 +259,14 @@ void fenceCall(""",
     }"""
             }
             publish.write_text(publish.read_text() + "\n" + (device / "package/PadDpuFence.inc").read_text())
-        user_client = compile_source_view(adreno / "NativeAdrenoUserClient.cpp", {
-            **alias_stats,
-            "        native_adreno_import_rw_coherent=on?1u:0u;":
-                "        native_adreno_import_rw_coherent=on;",
-            "        (importRwCoherentAllowed()?NativeAdrenoParamsImportRwCoherent:0u)|\n        NativeAdrenoParamsImportUncachedProbe;":
-                "        // Keep client ExternalIoSurface RW imports on explicit NC-OS + dc cvac/civac\n"
-                "        // maintenance: both WB-IS client IOSurface RW (ImportRwCoherent) and skipping\n"
-                "        // userspace cache maintenance on WCOMB-tagged CA Whippet Drawables\n"
-                "        // (ImportUncachedProbe for non-compositor clients) leave 16px/128B stale\n"
-                "        // stripes in Proxifier tables/logs. Compositor (stats_slot_==0) keeps\n"
-                "        // ImportUncachedProbe for zero-clean scanout, and non-IOSurface\n"
-                "        // ResourceKind::Buffer (newBufferWithBytesNoCopy:) keeps WB-IS.\n"
-                "        ((importRwCoherentAllowed() && native_adreno_import_rw_coherent>=2u)?NativeAdrenoParamsImportRwCoherent:0u)|\n"
-                "        (stats_slot_==0u?NativeAdrenoParamsImportUncachedProbe:0u);",
-            "        if(!importRwCoherentAllowed() || entry->memory.ownerUncached() || request->shareability!=3u)":
-                "        if(!(importRwCoherentAllowed() ||\n"
-                "             padGpuSnoopsRwHostImport(&entry->memory, permissions, request->writeback, request->shareability)) ||\n"
-                "           entry->memory.ownerUncached() || request->shareability!=3u)",
-            "const bool coherent=(entry->memory.imported() && native_adreno_io_coherent && !(permissions&2u)) || (!entry->memory.imported() && ownedCoherent());":
-                "const bool wantPrivateNonCoh = !entry->memory.imported() && ownedCoherent() &&\n"
-                "        entry->memory.system() && !entry->memory.writeCombined() &&\n"
-                "        entry->memory.poolGrant() != nullptr &&\n"
-                "        request->writeback == 0u && request->shareability == 2u;\n"
-                "    if (wantPrivateNonCoh && !padCleanInvalidatePrivatePoolBo(&entry->memory))\n"
-                "        return kIOReturnIOError;\n"
-                "    bool coherent = padGpuSnoopsReadImport(&entry->memory, permissions) ||\n"
-                "        padGpuSnoopsRwHostImport(&entry->memory, permissions, request->writeback, request->shareability) ||\n"
-                "        (!wantPrivateNonCoh && ownedCoherent() && entry->memory.system() && !entry->memory.writeCombined());\n"
-                "    // If an imported RW buffer explicitly asked for WB inner-shareable coherence\n"
-                "    // and could not be qualified (e.g. uncached/pool pages), reject so userspace\n"
-                "    // falls back to explicit non-coherent maintenance without silent mismatch.\n"
-                "    if (!coherent && entry->memory.imported() && (permissions & 2u) &&\n"
-                "        request->writeback == 1u && request->shareability == 3u)\n"
-                "        return kIOReturnBadArgument;",
-            "    const IOReturn status=vm_->map(&entry->memory,0,request->iova,permissions,\n"
-            "        coherent?1u:request->writeback,coherent?3u:request->shareability,&handle);":
-                """    IOReturn status=vm_->map(&entry->memory,0,request->iova,permissions,
-        coherent?1u:request->writeback,coherent?3u:request->shareability,&handle);
-    // An existing alias may require the caller's original cache class.
-    if (status == kIOReturnBadArgument && !handle && !vm_->poisoned() && coherent &&
-        entry->memory.imported() && !entry->memory.readOnly() &&
-        (request->writeback != 1 || request->shareability != 3)) {
-        coherent = false;
-        status = vm_->map(&entry->memory, 0, request->iova, permissions,
-                          request->writeback, request->shareability, &handle);
-    }""",
-            "entry->mapped=handle;entry->iova=request->iova;entry->mapped_state=true;":
-                """entry->mapped=handle;entry->iova=request->iova;entry->mapped_state=true;
-    if (coherent && entry->memory.imported()) {
-        __atomic_fetch_add(&opd2404_snooped_imports[0], 1, __ATOMIC_RELAXED);
-        __atomic_fetch_add(&opd2404_snooped_imports[1], entry->memory.bytes(), __ATOMIC_RELAXED);
-        if (!entry->memory.readOnly())
-            __atomic_fetch_add(&opd2404_snooped_imports[2], entry->memory.bytes(), __ATOMIC_RELAXED);
-    }""",
-            "    if(request->bytes)memcpy(entry->metadata,request->text,request->bytes);\n"
-            "    entry->metadata_bytes=request->bytes;\n"
-            "    return kIOReturnSuccess;":
-                """    if (entry->imported &&
+        user_client_src = (adreno / "NativeAdrenoUserClient.cpp").read_text()
+        ubwc_legacy_patches = {}
+        if "native_adreno_note_ubwc_surface(" not in user_client_src:
+            ubwc_legacy_patches = {
+                "    if(request->bytes)memcpy(entry->metadata,request->text,request->bytes);\n"
+                "    entry->metadata_bytes=request->bytes;\n"
+                "    return kIOReturnSuccess;":
+                    """    if (entry->imported &&
         ((request->bytes==28u && memcmp(request->text,"UBWC",4)==0) ||
          (request->bytes==20u && memcmp(request->text,"UBW4",4)==0) ||
          (request->bytes==4u && memcmp(request->text,"DPUQ",4)==0)) &&
@@ -369,9 +319,9 @@ void fenceCall(""",
     if (request->bytes) memcpy(entry->metadata, request->text, request->bytes);
     entry->metadata_bytes = request->bytes;
     return kIOReturnSuccess;""",
-            "    const size_t bytes=entry->memory.bytes();\n"
-            "    const IOReturn release=freed_pages_?entry->memory.releaseSystemInto(freed_pages_):entry->memory.release();":
-                """    if (entry->imported && entry->metadata_bytes == 20u &&
+                "    const size_t bytes=entry->memory.bytes();\n"
+                "    const IOReturn release=freed_pages_?entry->memory.releaseSystemInto(freed_pages_):entry->memory.release();":
+                    """    if (entry->imported && entry->metadata_bytes == 20u &&
         memcmp(entry->metadata, "UBW4", 4) == 0 && entry->memory.spanCount()) {
         opd2404_clear_ubwc_surface(entry->memory.spans()[0].physical);
     } else if (entry->imported && entry->metadata_bytes == 4u &&
@@ -380,6 +330,62 @@ void fenceCall(""",
     }
     const size_t bytes=entry->memory.bytes();
     const IOReturn release=freed_pages_?entry->memory.releaseSystemInto(freed_pages_):entry->memory.release();""",
+            }
+        user_client = compile_source_view(adreno / "NativeAdrenoUserClient.cpp", {
+            **alias_stats,
+            **ubwc_legacy_patches,
+            "        native_adreno_import_rw_coherent=on?1u:0u;":
+                "        native_adreno_import_rw_coherent=on;",
+            "        (importRwCoherentAllowed()?NativeAdrenoParamsImportRwCoherent:0u)|\n        NativeAdrenoParamsImportUncachedProbe;":
+                "        // Keep client ExternalIoSurface RW imports on explicit NC-OS + dc cvac/civac\n"
+                "        // maintenance: both WB-IS client IOSurface RW (ImportRwCoherent) and skipping\n"
+                "        // userspace cache maintenance on WCOMB-tagged CA Whippet Drawables\n"
+                "        // (ImportUncachedProbe for non-compositor clients) leave 16px/128B stale\n"
+                "        // stripes in Proxifier tables/logs. Compositor (stats_slot_==0) keeps\n"
+                "        // ImportUncachedProbe for zero-clean scanout, and non-IOSurface\n"
+                "        // ResourceKind::Buffer (newBufferWithBytesNoCopy:) keeps WB-IS.\n"
+                "        ((importRwCoherentAllowed() && native_adreno_import_rw_coherent>=2u)?NativeAdrenoParamsImportRwCoherent:0u)|\n"
+                "        (stats_slot_==0u?NativeAdrenoParamsImportUncachedProbe:0u);",
+            "        if(!importRwCoherentAllowed() || entry->memory.ownerUncached() || request->shareability!=3u)":
+                "        if(!(importRwCoherentAllowed() ||\n"
+                "             padGpuSnoopsRwHostImport(&entry->memory, permissions, request->writeback, request->shareability)) ||\n"
+                "           entry->memory.ownerUncached() || request->shareability!=3u)",
+            "const bool coherent=(entry->memory.imported() && native_adreno_io_coherent && !(permissions&2u)) || (!entry->memory.imported() && ownedCoherent());":
+                "const bool wantPrivateNonCoh = !entry->memory.imported() && ownedCoherent() &&\n"
+                "        entry->memory.system() && !entry->memory.writeCombined() &&\n"
+                "        entry->memory.poolGrant() != nullptr &&\n"
+                "        request->writeback == 0u && request->shareability == 2u;\n"
+                "    if (wantPrivateNonCoh && !padCleanInvalidatePrivatePoolBo(&entry->memory))\n"
+                "        return kIOReturnIOError;\n"
+                "    bool coherent = padGpuSnoopsReadImport(&entry->memory, permissions) ||\n"
+                "        padGpuSnoopsRwHostImport(&entry->memory, permissions, request->writeback, request->shareability) ||\n"
+                "        (!wantPrivateNonCoh && ownedCoherent() && entry->memory.system() && !entry->memory.writeCombined());\n"
+                "    // If an imported RW buffer explicitly asked for WB inner-shareable coherence\n"
+                "    // and could not be qualified (e.g. uncached/pool pages), reject so userspace\n"
+                "    // falls back to explicit non-coherent maintenance without silent mismatch.\n"
+                "    if (!coherent && entry->memory.imported() && (permissions & 2u) &&\n"
+                "        request->writeback == 1u && request->shareability == 3u)\n"
+                "        return kIOReturnBadArgument;",
+            "    const IOReturn status=vm_->map(&entry->memory,0,request->iova,permissions,\n"
+            "        coherent?1u:request->writeback,coherent?3u:request->shareability,&handle);":
+                """    IOReturn status=vm_->map(&entry->memory,0,request->iova,permissions,
+        coherent?1u:request->writeback,coherent?3u:request->shareability,&handle);
+    // An existing alias may require the caller's original cache class.
+    if (status == kIOReturnBadArgument && !handle && !vm_->poisoned() && coherent &&
+        entry->memory.imported() && !entry->memory.readOnly() &&
+        (request->writeback != 1 || request->shareability != 3)) {
+        coherent = false;
+        status = vm_->map(&entry->memory, 0, request->iova, permissions,
+                          request->writeback, request->shareability, &handle);
+    }""",
+            "entry->mapped=handle;entry->iova=request->iova;entry->mapped_state=true;":
+                """entry->mapped=handle;entry->iova=request->iova;entry->mapped_state=true;
+    if (coherent && entry->memory.imported()) {
+        __atomic_fetch_add(&opd2404_snooped_imports[0], 1, __ATOMIC_RELAXED);
+        __atomic_fetch_add(&opd2404_snooped_imports[1], entry->memory.bytes(), __ATOMIC_RELAXED);
+        if (!entry->memory.readOnly())
+            __atomic_fetch_add(&opd2404_snooped_imports[2], entry->memory.bytes(), __ATOMIC_RELAXED);
+    }""",
         }, '#include "PadA750NativePage.h"\n#include "NativeAdrenoMemory.h"\n'
            'extern "C" bool opd2404_dpu_ubwc_ready(void) __attribute__((weak_import));\n'
            'extern "C" uint32_t opd2404_manifest_diag[14];\n')

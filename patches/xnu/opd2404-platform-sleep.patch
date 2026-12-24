@@ -117,3 +117,39 @@ OPD2404 IOPMrootDomain platform sleep hooks (Stage C1):
 +#endif
  
  #if PM_VARS_SUPPORT
+@@ -1338,15 +1348,35 @@ IOService::handleRegisterPowerDriver( IOPMRequest * request )
+ 
+ 		root = getPlatform()->getProvider();
+ 		assert(root);
++#if __has_feature(ptrauth_member_function_pointer_type_discrimination) && \
++		!__has_builtin(__builtin_load_member_function_pointer)
++		// Under arm64e type-discriminated member function pointers without
++		// __builtin_load_member_function_pointer, OSMemberFunctionCast() returns
++		// the shared virtual dispatch thunk for both root and this, skipping
++		// self-registration in fInterestedDrivers (breaking AppleUSBXHCI::createPorts
++		// and every kext overriding powerStateWillChangeTo / powerStateDidChangeTo).
++		// Compare vtable slots 263 (0x838) and 264 (0x840) directly in __DATA_CONST.
++		const void *const *rootVt = root ?
++		    (const void *const *)ptrauth_strip(*(void *const *)root, ptrauth_key_asda) : NULL;
++		const void *const *selfVt =
++		    (const void *const *)ptrauth_strip(*(void *const *)this, ptrauth_key_asda);
++		const bool overridesPowerChange = !root || !rootVt || !selfVt ||
++		    (ptrauth_strip(rootVt[264], ptrauth_key_asia) !=
++		    ptrauth_strip(selfVt[264], ptrauth_key_asia)) ||
++		    (ptrauth_strip(rootVt[263], ptrauth_key_asia) !=
++		    ptrauth_strip(selfVt[263], ptrauth_key_asia));
++		if (overridesPowerChange) {
++#else
+ 		if (!root ||
+ 		    ((OSMemberFunctionCast(void (*)(void),
+ 		    root, &IOService::powerStateDidChangeTo)) !=
+ 		    ((OSMemberFunctionCast(void (*)(void),
+ 		    this, &IOService::powerStateDidChangeTo)))) ||
+ 		    ((OSMemberFunctionCast(void (*)(void),
+ 		    root, &IOService::powerStateWillChangeTo)) !=
+ 		    ((OSMemberFunctionCast(void (*)(void),
+ 		    this, &IOService::powerStateWillChangeTo))))) {
++#endif
+ 			if (fInterestedDrivers->findItem(powerDriver) == NULL) {
+ 				PM_LOCK();
+ 				fInterestedDrivers->appendNewInformee(powerDriver);

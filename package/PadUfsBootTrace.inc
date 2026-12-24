@@ -63,6 +63,9 @@ static uint32_t padWatchdogGpuStallTicks = 0;
 static uint32_t padWatchdogGpuLockTicks = 0;
 static uint32_t padWatchdogGpuLastDone = 0;
 static uint32_t padWatchdogGpuLastSub = 0;
+extern "C" volatile uint64_t opd2404_dpu_stuck_since_cnt __attribute__((weak_import));
+extern "C" volatile uint32_t opd2404_dpu_unrecovered_fail __attribute__((weak_import));
+extern "C" bool opd2404_gop_asleep(void) __attribute__((weak_import));
 extern "C" PadA750Progress opd2404_gpu_progress __attribute__((weak_import));
 static uint32_t padWatchdogGpuProgress, padWatchdogGpuBusySamples;
 static uint32_t padWatchdogBarkAttached = 0;
@@ -2258,6 +2261,41 @@ static void padRefreshBootWatchdog(void *, wait_result_t)
 #endif
                             padWatchdogDumpAndReset("wifi-down-60s", s, d, padWatchdogWifiDownTicks * 4000ULL);
                             break;
+                        }
+                    }
+                }
+            }
+            // 5. Check DPU unrecoverable panel/latch stall (awake only; >= 24s continuous stall
+            //    or >= 12s after both padRestorePanel and padColdBringup failed)
+            {
+                const bool dispAsleep = (&opd2404_gop_asleep != nullptr) && opd2404_gop_asleep();
+                if (!dispAsleep) {
+                    static uint32_t padWatchdogDpuFailTicks = 0;
+                    if (&opd2404_dpu_unrecovered_fail &&
+                        __atomic_load_n(&opd2404_dpu_unrecovered_fail, __ATOMIC_ACQUIRE) != 0u) {
+                        if (++padWatchdogDpuFailTicks >= 3u) { // 3 * 4s = 12s unrecovered panel/DPU fail
+                            uint32_t s = 0, d = 0;
+#if defined(XNU_PAD_A750_GRAPHICS)
+                            if (__atomic_load_n(&padA750GraphicsReady, __ATOMIC_ACQUIRE)) (void)native_adreno_fences(&s, &d);
+#endif
+                            padWatchdogDumpAndReset("dpu-recovery-failed", s, d, padWatchdogDpuFailTicks * 4000ULL);
+                            break;
+                        }
+                    } else {
+                        padWatchdogDpuFailTicks = 0;
+                    }
+                    if (&opd2404_dpu_stuck_since_cnt) {
+                        const uint64_t stuckSince = __atomic_load_n(&opd2404_dpu_stuck_since_cnt, __ATOMIC_ACQUIRE);
+                        if (stuckSince && now > stuckSince) {
+                            const uint64_t stuckMs = (now - stuckSince) * 1000ULL / frequency;
+                            if (stuckMs >= 24000ULL) {
+                                uint32_t s = 0, d = 0;
+#if defined(XNU_PAD_A750_GRAPHICS)
+                                if (__atomic_load_n(&padA750GraphicsReady, __ATOMIC_ACQUIRE)) (void)native_adreno_fences(&s, &d);
+#endif
+                                padWatchdogDumpAndReset("dpu-latch-stalled-24s", s, d, stuckMs);
+                                break;
+                            }
                         }
                     }
                 }

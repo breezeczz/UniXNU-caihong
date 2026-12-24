@@ -107,10 +107,11 @@ static struct {
     uint32_t scaledFormat, scaledWidth, scaledHeight, scaledPitch;
     uint32_t ubwcSamples, ubwcDataErrors, ubwcMetaErrors, ubwcLastData, ubwcLastMeta, ubwcErrorPipes;
     uint32_t deferred, idleWake, resolvedWake, shortWake, globalWake, resolvedTimer;
-    uint32_t rmBorrows, rmDma45, rmMultiRect, rmReleases, flipFlips, bgArgb, dimArgb;
+    uint32_t rmBorrows, rmDma45, rmMultiRect, rmReleases, flipFlips, flipBitsSeen, bgArgb, dimArgb;
 } padDpuPerf;
 extern "C" uint32_t opd2404_manifest_diag[14] __attribute__((weak_import));
 extern "C" uint32_t opd2404_dpu_proofs[3] __attribute__((weak_import));
+extern "C" uint32_t opd2404_ubwc_table_stats[6] __attribute__((weak_import));
 static uint64_t padMappingSerial;
 
 static inline void padDpuCount(uint32_t &n) {
@@ -196,6 +197,8 @@ static struct {
     uint32_t unvalMeta[4]; // updated, disabled, bg, layers
     uint32_t liveSnap[16]; // trans,pend,act,famCur,famPend,pendVal,fence,fMs,timed,flReg,flMask,valCnt,lastExit,actBits,fTarget,fRet
     uint32_t clearSnap[16];
+    uint32_t collapsedMmioBlocked;
+    uint32_t collapsedMmioLastOff;
 } padDpuDiag;
 
 #if PAD_DPU_COMMIT_ACTIVE
@@ -273,6 +276,21 @@ static struct {
     bool registered, active, failed, suspended;
 } padVblank;
 
+extern "C" volatile uint64_t opd2404_dpu_stuck_since_cnt = 0;
+extern "C" volatile uint32_t opd2404_dpu_unrecovered_fail = 0;
+
+static inline uint64_t padDpuRawCntpct(void)
+{
+    uint64_t v = 0;
+    __asm__ volatile("isb\n\tmrs %0, cntpct_el0" : "=r"(v));
+    return v ? v : 1ULL;
+}
+
+extern "C" uint64_t opd2404_display_last_input_abs(void)
+{
+    return __atomic_load_n(&padVblank.lastInputAbs, __ATOMIC_ACQUIRE);
+}
+
 // The GPU worker reads this ticket before it samples both rings under its
 // scheduler lock. A canceled or rearmed swap cannot inherit that sample.
 extern "C" void opd2404_display_input_activity(uint32_t sourceMask)
@@ -327,7 +345,7 @@ extern "C" void opd2404_display_gpu_completed(uint64_t ticket, uint32_t issued, 
         padVblank.issued = issued;
         padVblank.retired = retired;
         padVblank.readyAt = mach_absolute_time();
-        if (!padVblank.suspended && padVblank.regs) {
+        if (!padVblank.suspended && padVblank.regs && opd2404_dpu_bus_live_fast()) {
             padVblank.readyFrame[0] = padVblank.regs[0x360ac / 4];
             padVblank.readyFrame[1] = padVblank.regs[0x370ac / 4];
         } else {
@@ -375,7 +393,7 @@ static void padSuspendIrqs(bool suspend)
     if (suspend) {
         padVblank.suspended = true;
         if (padVblank.registered) armcpu_spi_mask(padDisplayIntid, true);
-        if (padVblank.regs) {
+        if (padVblank.regs && opd2404_dpu_bus_live_fast()) {
             padVblank.regs[0x1010 / 4] = 0u;
             padVblank.regs[0x1018 / 4] = 0xffffffffu;
             __asm__ volatile("dsb sy" ::: "memory");
@@ -392,7 +410,7 @@ static void padSuspendIrqs(bool suspend)
 
 static void padSetVblankLocked(bool on)
 {
-    if (!padVblank.regs || padVblank.suspended) { if (!on) padVblank.active = false; return; }
+    if (!padVblank.regs || padVblank.suspended || !opd2404_dpu_bus_live_fast()) { if (!on) padVblank.active = false; return; }
     if (padVblank.active == on) return;
     auto *regs = padVblank.regs;
     const uint32_t mask = regs[0x1010 / 4];
@@ -408,7 +426,7 @@ static void padSetVblankLocked(bool on)
 
 static void padSetUnderrunIrqLocked(uint32_t bits, bool on)
 {
-    if (!padVblank.regs || padVblank.suspended || !bits) return;
+    if (!padVblank.regs || padVblank.suspended || !bits || !opd2404_dpu_bus_live_fast()) return;
     auto *regs = padVblank.regs;
     bits &= padAllUnderrun;
     const uint32_t cur = regs[0x1010 / 4];
@@ -433,7 +451,7 @@ static void padArmWbIrq(uint32_t bits, bool on)
     if (!__atomic_load_n(&padVblank.lock, __ATOMIC_ACQUIRE)) return;
     const auto state = IOSimpleLockLockDisableInterrupt(padVblank.lock);
     auto *regs = padVblank.regs;
-    if (regs && !padVblank.failed && !padVblank.suspended) {
+    if (regs && !padVblank.failed && !padVblank.suspended && opd2404_dpu_bus_live_fast()) {
         if (on) {
             padVblank.wbDoneSeen &= ~bits;
             padVblank.wbDoneMask |= bits;
@@ -486,7 +504,7 @@ extern "C" void opd2404_ext_vblank_enable(bool on)
     }
     const auto state = IOSimpleLockLockDisableInterrupt(padVblank.lock);
     auto *regs = padVblank.regs;
-    if (regs && !padVblank.failed && !padVblank.suspended) {
+    if (regs && !padVblank.failed && !padVblank.suspended && opd2404_dpu_bus_live_fast()) {
         const uint32_t mask = regs[0x1010 / 4];
         if (!on) regs[0x1010 / 4] = mask & ~padExtVblank;
         regs[0x1018 / 4] = padExtVblank;
@@ -514,7 +532,7 @@ static void padDisplayIrq(void *)
     PadExtVblankCb extCb = nullptr;
     void *extCtx = nullptr;
     uint64_t extAbs = 0, extCont = 0;
-    if (regs && !padVblank.suspended) {
+    if (regs && !padVblank.suspended && opd2404_dpu_bus_live_fast()) {
         const uint32_t activeStatus = regs[0x1014 / 4] & regs[0x1010 / 4];
         if (padVblank.source && padVblank.active && (activeStatus & padLeftVblank)) {
             padVblank.absolute = mach_absolute_time();
@@ -662,7 +680,7 @@ extern "C" int opd2404_dpu_regs_report(char *buf, size_t size)
     }
     OSSharedPtr<IOMemoryMap> hold(map, OSNoRetain);
     volatile uint32_t *r = reinterpret_cast<volatile uint32_t *>(map->getVirtualAddress());
-    auto rd = [&](unsigned off) -> uint32_t { return r[off / 4]; };
+    auto rd = [&](unsigned off) -> uint32_t { return opd2404_dpu_bus_live_fast() ? r[off / 4] : 0u; };
     size_t n = 0;
     auto app = [&](const char *fmt, ...) __attribute__((format(printf, 2, 3))) {
         if (n + 1 >= size) return;
@@ -678,6 +696,9 @@ extern "C" int opd2404_dpu_regs_report(char *buf, size_t size)
         app("IRQ_DIAG: underrun=(%u,%u,%u) masked=%#x wb_irq=%u wb_wake=%u wb_to=%u\n",
             padIrqDiag.underrun[0], padIrqDiag.underrun[1], padIrqDiag.underrun[2],
             padIrqDiag.underrunMasked, padIrqDiag.wbIrq, padIrqDiag.wbWake, padIrqDiag.wbTimeout);
+        app("MMIO_GUARD: blocked=%u last_off=%#x\n",
+            __atomic_load_n(&padDpuDiag.collapsedMmioBlocked, __ATOMIC_RELAXED),
+            __atomic_load_n(&padDpuDiag.collapsedMmioLastOff, __ATOMIC_RELAXED));
         app("MDSS: powered off\n");
         return 1;
     }
@@ -698,7 +719,7 @@ extern "C" int opd2404_dpu_regs_report(char *buf, size_t size)
         padIrqDiag.underrun[0], padIrqDiag.underrun[1], padIrqDiag.underrun[2],
         padIrqDiag.underrunMasked, padIrqDiag.wbIrq, padIrqDiag.wbWake, padIrqDiag.wbTimeout,
         rd(0x1010), rd(0x1014));
-    app("SWAP_STAT: val=%u kick=%u busy=%u notrdy=%u unval=%u fwait=%u ret=%u maxval=%u | qev=(tm=%u clr=%u cnt=%u) flip=(st=%u sub=%u lat=%u late=%u) dir_fwait=(cnt=%u slow=%u) rescue=(stale=%u retfail=%u unval=%u:%#x/%#x/%#x)\n",
+    app("SWAP_STAT: val=%u kick=%u busy=%u notrdy=%u unval=%u fwait=%u ret=%u maxval=%u | qev=(tm=%u clr=%u cnt=%u) flip=(st=%u sub=%u lat=%u late=%u) dir_fwait=(cnt=%u slow=%u) rescue=(stale=%u retfail=%u unval=%u:%#x/%#x/%#x) mmio_guard=(%u,%#x)\n",
         native_legacy_swapstat[0], native_legacy_swapstat[1], native_legacy_swapstat[2],
         native_legacy_swapstat[3], native_legacy_swapstat[4], native_legacy_swapstat[6],
         native_legacy_swapstat[11], native_legacy_swapstat[15],
@@ -706,7 +727,9 @@ extern "C" int opd2404_dpu_regs_report(char *buf, size_t size)
         opd2404_flip_stats[0], opd2404_flip_stats[1], opd2404_flip_stats[2], opd2404_flip_stats[3],
         native_legacy_direct[9], native_legacy_direct[12],
         padDpuDiag.staleTransRescued, padDpuDiag.retireFailCount, padDpuDiag.unvalReqCount,
-        padDpuDiag.unvalMeta[0], padDpuDiag.unvalMeta[1], padDpuDiag.unvalMeta[2]);
+        padDpuDiag.unvalMeta[0], padDpuDiag.unvalMeta[1], padDpuDiag.unvalMeta[2],
+        __atomic_load_n(&padDpuDiag.collapsedMmioBlocked, __ATOMIC_RELAXED),
+        __atomic_load_n(&padDpuDiag.collapsedMmioLastOff, __ATOMIC_RELAXED));
     app("PANEL: hz=%d measured_mHz=%u/%u tx=%u errors=%u packet=%#x rollback=%u/%u ack=%#x/%#x standby=%u resume=%u reinit=%u esd=%u/%u/%u\n",
         opd2404_panel_active_hz, padPanelDiag.measuredMilliHz[0], padPanelDiag.measuredMilliHz[1],
         padPanelDiag.txPackets, padPanelDiag.txErrors, padPanelDiag.failedPacket, padPanelDiag.rollback,
@@ -722,9 +745,9 @@ extern "C" int opd2404_dpu_regs_report(char *buf, size_t size)
         padDpuPerf.layers[1],padDpuPerf.layers[2],padDpuPerf.layers[3],padDpuPerf.layers[4],
         padDpuPerf.video8,padDpuPerf.video10,padDpuPerf.fmt10,padDpuPerf.fmtFp16,padDpuPerf.fmtHdr,
         padDpuPerf.csc,padDpuPerf.scaled,padDpuPerf.noRoute);
-    app("RM: borrow=%u dma45=%u mr=%u rel=%u flip=%u bg=%#x dim=%#x\n",
+    app("RM: borrow=%u dma45=%u mr=%u rel=%u flip=%u(%#x) bg=%#x dim=%#x\n",
         padDpuPerf.rmBorrows,padDpuPerf.rmDma45,padDpuPerf.rmMultiRect,padDpuPerf.rmReleases,
-        padDpuPerf.flipFlips,padDpuPerf.bgArgb,padDpuPerf.dimArgb);
+        padDpuPerf.flipFlips,padDpuPerf.flipBitsSeen,padDpuPerf.bgArgb,padDpuPerf.dimArgb);
     app("FENCE_FALLBACK: off=%u plan=%u slot=%u descriptor=%u layout=%u empty=%u lock=%u alias=%u pages=%u "
         "unavailable=%u key=%u incomplete=%u epoch=%u pending_global=%u pending_precise=%u no_snapshot=%u\n",
         padDpuPerf.noSurface,padDpuPerf.noPlan,padDpuPerf.newSlot,padDpuPerf.descriptor,padDpuPerf.companion,
@@ -769,6 +792,12 @@ extern "C" int opd2404_dpu_regs_report(char *buf, size_t size)
     app("UBWC_STATUS: checks=%u data_errors=%u meta_errors=%u last_data=%#x last_meta=%#x pipes=%#x\n",
         padDpuPerf.ubwcSamples,padDpuPerf.ubwcDataErrors,padDpuPerf.ubwcMetaErrors,
         padDpuPerf.ubwcLastData,padDpuPerf.ubwcLastMeta,padDpuPerf.ubwcErrorPipes);
+    if (&opd2404_ubwc_table_stats) {
+        uint32_t t[6];
+        for (unsigned i=0; i<6; ++i) t[i]=__atomic_load_n(opd2404_ubwc_table_stats+i,__ATOMIC_RELAXED);
+        app("UBWC_TABLE: direct=%u comp=%u peak=%u added=%u rejected=%u cleared=%u\n",
+            t[0],t[1],t[2],t[3],t[4],t[5]);
+    }
     app("PLANE_USE: armed=%u repeated=%u writes=%u live_write=%u pending_write=%u anchor_write=%u unknown=%u linear=%u reserved=%u canceled=%u\n",
         padPlaneUse.armed,padPlaneUse.repeated,padPlaneUse.writes,padPlaneUse.onScreen,
         padPlaneUse.beforeLatch,padPlaneUse.onAnchor,padPlaneUse.unknown,

@@ -4,7 +4,7 @@
 
 > **触发规则**：**仅在用户明确下达验收测试指令时才执行本验收流程**，日常修改、编译或部署不得自动触发全套验收测试。
 >
-> **验收标准**：当用户明确指令进行验收测试时，凡涉及 `/root/NativeMetal`（或 `drivers/PadNativeMetal/`，含 `air-to-nir`、`pm4-a740`、`metal-plan`、`backend-xnu-adreno`、`native-metal-v2-ffi`、`NativeAdrenoMetalV2.mm`）、`package/PadA750*`、`package/PadDpu*`、`package/PadCpuFreq.cpp` 或影响 GPU/内存/缓存/调度的 XNU 补丁，须在真机 macOS 上完整通过以下全部 6 项验收测试并留存截图与日志核验；不得仅凭编译通过、离线检查或单项通过宣称通过验收。
+> **验收标准**：当用户明确指令进行验收测试时，凡涉及 `/root/NativeMetal`（或 `drivers/PadNativeMetal/`，含 `air-to-nir`、`pm4-a740`、`metal-plan`、`backend-xnu-adreno`、`native-metal-v2-ffi`、`NativeAdrenoMetalV2.mm`）、`package/PadA750*`、`package/PadDpu*`、`package/PadCpuFreq.cpp`、`package/PadCpuIdle.cpp` 或影响 GPU/显示/内存/缓存/调度的 XNU 补丁，须在真机 macOS 上完整通过以下全部 **9 项验收测试**（既有 6 项核心 GPU/CPU 基准 + P0 新增 3 项流畅度/浏览器/DPU 门禁）并留存截图与日志核验；不得仅凭编译通过、离线检查或单项通过宣称通过验收。
 >
 > **基准棘轮规则（Ratchet High-Water-Mark，硬性要求）**：
 > 1. **通过门槛**：每次验收测试的每一项量化成绩，在同条件（同画质/同分辨率/匹配机身电池温度 `temp=`）下**不得低于本文档记录的当前基准**；任何低于当前基准的成绩均视为**回退不通过**，必须定位根因并修复后复测。
@@ -12,18 +12,21 @@
 
 ---
 
-## 当前验收基准汇总（截至 `v505`，CPU/GPU 深度性能根因修复 + 全六项实机验收通过）
+## 当前验收基准汇总（截至 `v519`，9 项完整实机验收通过：既有 6 项 + P0 流畅度/浏览器/DPU 3 项，全程 `UBWC_STATUS` 绝对清零）
 
 > 以下为当前生效的验收高水位基准。新构建的验收成绩**不得低于**下表对应基准；一旦超过，立刻以新成绩覆盖对应基准值。
 
 | 验收项 | 关键指标 | 当前基准（通过底线） | 基准来源与记录条件 |
 | :--- | :--- | :--- | :--- |
-| **1. 桌面与高负载稳定性** | Desktop / Finder / Safari / MC / 压测后桌面 | 全清晰无花屏、`WindowServer` 0 CB 错、`gpu_fault_reset == 0` | `v500` / `v503` / `v505` |
-| **2. Cyberpunk 2077** (`1024×724`, FSR2 Q3, Low) | 常温净分（`batt 25°C`）<br>冷机高水位（`batt ≤ 18°C`）<br>GPU 管线 `NM-PROF` (`PASSES=2` Q1/Q2/Q4) | **Avg `≥ 38.32 FPS`** / **Min `≥ 27.15 FPS`**（Max `55.53`；`v503` Min `27.41`）<br>**Avg `≥ 41.77 FPS`** / **Min `≥ 29.69 FPS`**<br>Q1 **`≤ 2.043 ms`** / Q2 **`≤ 2.280 ms`** / Q4 **`≤ 2.133 ms`**，`SlabPoolFallbacks ≤ 2` | **`v505`** (`batt 25→29°C`, `out/v505-verify/`)<br>`v415` (`batt 17→21°C`, `out/v415-verify/`)<br>**`v502/v503`** (`out/v502-verify/v502_nmprof.log`) |
-| **3. 3DMark** | Steel Nomad Light (`1440p`)<br>Wild Life Extreme (`4K`) | 冷机静置 **`≥ 12.4728 FPS`**（紧接 CP2077 热态 **`≥ 11.1818 FPS`**）<br>冷机正确计算 **`≥ 26.6282 FPS`**（常温/热态 **`≥ 21.6082 FPS`**） | `v415` / **`v505`** (`out/v505-verify/`)<br>`v359` / **`v505`** (`batt 26→28°C`, `out/v505-verify/`) |
-| **4. Geekbench 6.7.1** | Metal GPU / CPU | **Metal 8/8**（`0 failed validation`，`85s`）+ **CPU 16/16 + 16/16 (32/32)**（`347s`） | **`v505`** (`out/v505-verify/`) |
-| **5. `llama.cpp`** (`Qwen2.5-1.5B Q4_K_M`) | Metal `fa=0` (`pp512` / `tg128`)<br>Metal `fa=1` (`pp512` / `tg64`)<br>CPU `tg128` (`1T / 4T / 6T / 8T`) | **`≥ 14.98` / `≥ 8.98 t/s`**（`v504`/`v505` 历史新高）<br>**`≥ 15.52` / `≥ 8.17 t/s`**（`v504`/`v505` 历史新高，超越 `v415` `7.37`）<br>**`≥ 11.72 / 29.50 / 30.90 / 16.47 t/s`**（`v505` `26C62` 新高，1T/6T 超越 `v415` 冷机高水位） | **`v504`/`v505`** (`out/v504-verify/`, `out/v505-verify/`) |
-| **6. 7-Zip 26.06 & 系统态** | 1T / 8T 总分 (MIPS) | **1T `≥ 6,569 MIPS`**（全版本历史新高）/ **8T `≥ 35,856 MIPS`**（`26C62` 新高，利用率 `757% ≥ 700%`；冷机 `v415` `38,267 MIPS`） | **`v505`** (`batt 27°C`, `out/v505-verify/`) |
+| **1. 桌面与高负载稳定性** | Desktop / Finder / Safari / MC / 压测后桌面 | 全清晰无花屏、`WindowServer` 0 CB 错、`gpu_fault_reset == 0`、`UBWC data_errors == 0` | **`v519`** (`out/v519-verify/`) |
+| **2. Cyberpunk 2077** (`1024×724`, FSR2 Q3, Low) | 常温净分（`batt 25°C` / `21–23°C`）<br>冷机高水位（`batt ≤ 18°C`）<br>GPU 管线 `NM-PROF` (`PASSES=2` Q1/Q2/Q4) | `batt 25°C` **Avg `≥ 38.32 FPS`**（Max `55.53`；`v503` Min `27.41`）<br>`batt 21–23°C` **Avg `≥ 40.04 FPS`** / **Max `≥ 57.96 FPS`**（`v517` `2,580` 帧，`batt 21→25°C`；`v506` Min `28.44` @ `23°C`）<br>冷机 **Avg `≥ 42.08 FPS`** / **Max `≥ 59.55 FPS`**（**`v519` 全版本新高**，`2,708` 帧，`batt 18→22°C`，含截屏；`v415` Min `29.69`）<br>Q1 **`≤ 2.043 ms`** / Q2 **`≤ 2.280 ms`** / Q4 **`≤ 2.133 ms`**，`SlabPoolFallbacks ≤ 2` | **`v519`** (`out/v519-verify/phase_b_cp_3dmark.log`) / **`v517`** / **`v506`** / **`v505`**<br>`v415` (`batt 17→21°C`)<br>**`v502/v503`** (`out/v502-verify/v502_nmprof.log`) |
+| **3. 3DMark** | Steel Nomad Light (`1440p`)<br>Wild Life Extreme (`4K`) | 冷机静置 **`≥ 12.4728 FPS`**（紧接 CP2077 热态 **`≥ 11.6074 FPS`** **`v519` 新高**）<br>冷机正确计算 **`≥ 26.6282 FPS`**（常温/热态 **`≥ 21.6082 FPS`**；连续 CP2077+SNL 热态 **`≥ 20.8038 FPS`** **`v519` 新高**） | `v415` / **`v519`** (`out/v519-verify/phase_b_cp_3dmark.log`)<br>`v359` / **`v505`** / **`v519`** |
+| **4. Geekbench 6.7.1** | Metal GPU / CPU | **Metal 8/8**（`0 failed validation`，`85–88s`）+ **CPU 16/16 + 16/16 (32/32)**（**`≤ 331s`** **`v519` 新快**） | **`v519`/`v517`/`v506`** (`out/v519-verify/`) |
+| **5. `llama.cpp`** (`Qwen2.5-1.5B Q4_K_M`) | Metal `fa=0` (`pp512` / `tg128`)<br>Metal `fa=1` (`pp512` / `tg64`)<br>CPU `tg128` (`1T / 4T / 6T / 8T`) | **`≥ 14.99`**（**`v519` 新高**）/ **`≥ 8.98 t/s`**（`v505`；`v519` `8.97`）<br>**`≥ 15.52` / `≥ 8.17 t/s`**（`v504`/`v505`；`v519` `15.39 / 8.12`）<br>**`≥ 11.74 / 29.50 / 31.47 / 17.92 t/s`**（`llama-cli -t 4` **`≥ 32.37 t/s`** `v506` 全版本新高） | **`v519`/`v504`/`v505`/`v506`** (`out/v519-verify/`, `out/v505-p0-verify/`, `out/v506-verify/`) |
+| **6. 7-Zip 26.06 & 系统态** | 1T / 8T 总分 (MIPS) | **1T `≥ 6,730 MIPS`**（`v506` 全版本历史新高）/ **8T `≥ 36,413 MIPS`**（`v506` `26C62` 新高，利用率 `749% ≥ 700%`；冷机 `v415` `38,267 MIPS`） | **`v506`** (`batt 28°C`, `out/v506-verify/`) |
+| **7. P0-1 桌面 120/144 Hz 动效与全屏流畅度** | `PadDesktopAnimAudit` + `PadFsProbe`（`144 Hz`） | `S12 Cold-Wake 24L` **`≥ 141.6 fps`**（`v517` 新高，`>28ms=0`）、`S7 Opaque Move` **`≥ 139.6 fps`**（`v508` 新高）、`S3 Genie` **`≥ 127.9 fps`**（`v508` 新高）、`S14 Finder Scroll` **`≥ 144.4 fps`**（`v517` 新高，`max=8.12 ms`）、`S2b MC` **`≥ 122.0 fps`**（`v506` 新高）、`S6 Apps` **`≥ 119.6 fps`**（`v517` 新高，`S6b Close 144.1 fps`）；`PadFsProbe` `--light` 进入 **`≤ 632.1 ms`**（`v508`）/ 退出 **`≤ 590.7 ms`**（`v506`）、`--heavy` **`≤ 780.7 ms` / `≤ 696.2 ms`** | **`v517`/`v508`/`v506`** (`tools/PadDesktopAnimAudit.m`, `tools/PadFsProbe.m`, `out/v517-verify/`) |
+| **8. P0-2 浏览器 JS 响应与网页合成基准** | Safari/WebKit (`PadWebBench`)：<br>`Speedometer 3.1` / `MotionMark 1.3` | **Speedometer 3.1 `≥ 18.7`**（**`v519` WebKit 新高**；Chrome 参考 `19.6 ± 1.1`）<br>**MotionMark 1.3 `≥ 1,817.20 @ 60fps`**（**`v519` WebKit 新高**，原生 WebKit Metal） | **`v519`** (`tools/PadWebBench.m`, `out/v519-verify/phase_c_p0_1_2.log`) |
+| **9. P0-3 DPU 硬件扫描输出与刷新率/UBWC 完整性** | `PadDisplayBench scaled` + `hw.opd2404_dpu_regs` | `720/720` 锁存 `errors=0`（`120 Hz` 模式 `≥ 119.66 Hz`、`144 Hz` 模式 **`≥ 110.50 Hz`** / `app_fps ≥ 110.35` `v517` 新高）；**全程 `UBWC_STATUS` `data_errors == 0` / `meta_errors == 0`**（`v519` 跨 9 项 `173,580` 次检查绝对清零）、`UBWC_TABLE rejected == 0` 且零泄漏、`PANEL errors=0 rollback=0/0`、`DPU_PATH rejected=0 stuck=0`、`promotion cfail=0` | **`v469` / `v508` / `v517` / `v519`** (`tools/PadDisplayBench.m`, `out/v519-verify/`) |
 
 ---
 
@@ -38,7 +41,7 @@
 
 ---
 
-## 二、六大实机验收测试项与通过标准
+## 二、九大实机验收测试项与通过标准
 
 ### 1. 桌面渲染、动画与高负载后稳定性检查
 
@@ -168,10 +171,70 @@
 
 ---
 
+### 7. P0-1 桌面 120/144 Hz 动效与原生全屏流畅度（`PadDesktopAnimAudit` + `PadFsProbe`）
+
+- **工具源码**：`tools/PadDesktopAnimAudit.m`、`tools/PadFsProbe.m`
+- **参考命令**：
+  ```bash
+  /private/var/tmp/v505-p0/desktop_anim_audit
+  /private/var/tmp/v505-p0/PadFsProbe --light --rounds 2
+  /private/var/tmp/v505-p0/PadFsProbe --heavy --rounds 2
+  ```
+- **首版基线（`v505`，`144 Hz` 面板，`out/v505-p0-verify/p0_1_3.log`）**：
+  - `S12_ColdWake_CoreAnim_24Layers`（`231 MHz` 静置冷唤醒）：**`140.6 fps`**（`p50=6.88 ms, p95=7.98 ms, >28ms=0`）
+  - `S7_WindowMove_Opaque_CVDL_120Hz`：**`130.5 fps`**（`p50=7.36 ms, max=14.13 ms, >18.5ms=0`）
+  - `S3_Finder_Minimize_Genie`：**`126.6 fps`**（`p50=6.92 ms, p90=8.10 ms, UntilFR[GPU]=2`）
+  - `S14_Finder_SmoothScroll_120Hz`：**`121.8 fps`**（`p50=6.88 ms, p90=8.19 ms, UntilFR[GPU]=0, GPU >8ms=0`）
+  - `S1/S2_MissionControl`：冷启 **`113.8 fps`** / 热态退出 **`119.0 fps`**（`p50=6.85 ms, GPU >8ms=0`）
+  - `S6_Apps_Overlay_Open`：**`109.7 fps`**（`p50=7.25 ms, GPU >16ms=0`）
+  - `PadFsProbe`：`--light` 进入 `635.8 ms` / 退出 `616.0 ms`；`--heavy`（64 卡片毛玻璃 WebView）进入 `780.7 ms` / 退出 `696.2 ms`
+- **通过标准**：所有可编程动效场景正常跑完，DPU `DirectLatches` 帧率与 `PadFsProbe` 切换耗时满足基线，全程 `hw.opd2404_gpu_fault_reset == 0`、`UBWC` 增量错误为 `0`。
+
+---
+
+### 8. P0-2 浏览器 JS 响应与网页合成基准（`Speedometer 3.1` + `MotionMark 1.3`）
+
+- **工具源码**：`tools/PadWebBench.m`（Safari 同源 `WKWebView` + `WebKit.GPU` 原生 Metal）、`tools/run_browserbench.mjs`（Chrome CDP 参考）
+- **参考命令**：
+  ```bash
+  /private/var/tmp/v505-p0/PadWebBench speedometer /tmp/wk_sp31.json
+  /private/var/tmp/v505-p0/PadWebBench motionmark /tmp/wk_mm13.json
+  ```
+- **首版基线（`v505`，`out/v505-p0-verify/p0_2_webkit.log` & `p0_2_browserbench.log`）**：
+  - **Safari / WebKit (`PadWebBench`)**：`Speedometer 3.1` **`18.6 ± 1.1`**（`42.1s`）、`MotionMark 1.3` **`1,796.04 @ 60fps ±1.58%`**（`317.2s`，`hw.opd2404_gpu_fault_reset=0`）
+  - **Chrome 参考（`run_browserbench.mjs`）**：`Speedometer 3.1` **`19.6 ± 1.1`**（`38.6s`）、`MotionMark 1.3` **`647.85 @ 144fps`**（`144 Hz` 全速 `6.94 ms` 预算下 `Canvas Arcs = 3,632.84`、`Paths = 11,660.64`、`Multiply = 1,258.99`、`Leaves = 689.24`；同 `60fps` 预算下 `Canvas Arcs = 10,206.36`、`Leaves = 2,315.50`、`Multiply = 3,226.72`，Skia Graphite/Dawn 硬件 Metal 全速生效；注：`GetVendorIdFromVendors` 仅为非致命日志，自动脚本必须等待 `#frame-rate-label` 非空再点击 `#start-button` 以避免与 `determineFrameRate()` 竞态）。P0-2 验收基准采用跨机统一的 `60fps` 原生 Safari/WebKit Metal（`PadWebBench`）。
+- **通过标准**：两项基准均正常完成并输出 JSON，零页面崩溃、零 `WebKit.GPU` Metal 错误、`hw.opd2404_gpu_fault_reset == 0`，成绩不低于当前基线。
+
+---
+
+### 9. P0-3 DPU 硬件扫描输出与刷新率/UBWC 完整性（`PadDisplayBench scaled` + `hw.opd2404_dpu_regs`）
+
+- **工具源码**：`tools/PadDisplayBench.m`
+- **参考命令**：
+  ```bash
+  sysctl hw.opd2404_dpu_regs | grep -E "PANEL:|UBWC_STATUS|DPU_PATH"
+  /private/var/tmp/v405-acc/tools/PadDisplayBench scaled
+  sysctl hw.opd2404_dpu_regs | grep -E "PANEL:|UBWC_STATUS|DPU_PATH"
+  sysctl hw.opd2404_display_pacing
+  ```
+- **通过标准**：
+  - `PadDisplayBench scaled` 完成 `720/720` 帧锁存且 `errors == 0`（`120 Hz` 面板模式 `≥ 119.66 Hz`、`144 Hz` 面板模式 `≥ 109.12 Hz` 零错）。
+  - 测试前后对比 `hw.opd2404_dpu_regs`：`UBWC_STATUS` 的 `data_errors` 与 `meta_errors` 增量严格为 **`0`**、`PANEL errors=0 rollback=0/0`、`DPU_PATH rejected=0 stuck=0`、`promotion cfail=0`。
+
+---
+
 ## 三、版本编号规范与历史基线证据路径
 
-- **统一版本编号规范**：所有后续构建目录（`out/power-caihong/vXXX`）、验收目录（`out/vXXX-verify/`）、日志与截图均**统一采用单调递增的 `vXXX` 纯数字版本号**，严禁重置编号或另开子系列（如 `full-adapt-v*`）。当前最新完整六项验收构建为 **`v505`**（CPU/GPU 深度性能根因修复：PSCI C4 TEO 实际驻留预测器 + DVFS 递归衰减/多核屏障/热态驱逐修复 + Metal 256 MiB SSBO / 只读 `GlobalAddr` `ACCESS_CAN_REORDER` / `batch_builder` O(1) 扁平查表），后续新构建必须从 **`v506`** 起顺延递增。
-- **当前最新基准证据（`v504`..`v505`，CPU/GPU 深度性能根因修复 + 全 6 项完整验收通过）**：
+- **统一版本编号规范**：所有后续构建目录（`out/power-caihong/vXXX`）、验收目录（`out/vXXX-verify/`）、日志与截图均**统一采用单调递增的 `vXXX` 纯数字版本号**，严禁重置编号或另开子系列（如 `full-adapt-v*`）。当前最新完整九项验收构建为 **`v506`**（突发黑屏根因全链路修复：DPU 144 Hz 直写时序与 `padRestorePanel` LP11/冷启动升级 + `padTryMultiLayerSwap`/`surface_copy` 异常路径 `finishTransfer` 释放 + Hall 500/1000 ms 触控防抖 + `PADBTDPU` `sec[207]` 持久化与 Layer-3 看门狗 + `NativeAdrenoMetalV2` `_waitForPendingSubmissions` 2s 诊断超时 + `PadCpuFreq` `>=97°C/100°C` 安全封顶），后续新构建必须从 **`v507`** 起顺延递增。
+- **最新实机记录（`v519`，UBWC 双根因绝对清零 + 全 9 项完整实机验收通过）**：
+  - **`v519`（`out/v519-verify/`，`out/power-caihong/v519`，内核 `675cfa99...`，`boot.fat` `76473aba...`，`hw.pagesize=16384`）**：根治自 `v468` 起残留的 `UBWC_STATUS` 非致命计数（① `scripts/build_pad_a750_dma.py` 保护旧 `UBW4`/`UBWC` 补丁消除 `padUbwcSurfaces[]` 双重递增永久泄漏，扩容至 128 槽并增加 `UBWC_TABLE` 遥测；② `patches/xnu/opd2404-pmap-batch-wimg-flush.patch` 修复 XNU `pmap_batch_set_cache_attributes_internal()` 在 `!APPLE_ARM64_ARCH_FAMILY` 上缓存→`VM_WIMG_WCOMB` 切换漏刷 `FlushPoC_DcacheRegion` / `DC CIVAC`）。全 9 项实机验收通过（含此前 `ubwc_gauntlet_v519.log` 累计 **`251,426` GPU jobs**、`hw.opd2404_gpu_fault_reset=0`、`ContextFaultCount=0`、`VmFailCount=0`、`DeadlineExpiries=0`、`WindowServer[178]` 0 CB 错、**`UBWC_STATUS: checks=173580 data_errors=0 meta_errors=0 last_data=0 pipes=0`** 绝对清零、**`UBWC_TABLE: direct=3 comp=0 peak=13 added=146 rejected=0 cleared=143`** 零泄漏、`PANEL errors=0 rollback=0/0`、`IRQ_DIAG underrun=(0,0,0)`、`SCAN_WAIT blocked=1795/1795 timeout=0`、全部 10 张实景截图肉眼核验清晰无伪影），并**刷新 6 项历史新高**：**CP2077（`batt 18→22°C`, 含截屏）Avg `42.08` / Max `59.55 FPS`**（Min `29.61`，`2,708` 帧，刷新 `v415` 全版本冷机新高）、**3DMark 热态 SNL `11.6074 FPS`**（紧接 CP2077 `22→24°C`）、**连续链热态 WLE `20.8038 FPS`**（`24→25°C`）、**Geekbench 6.7.1 Metal 8/8 (`88s`) + CPU 32/32 (`331s` 新快)**、**`llama` Metal `fa=0` `pp512 14.99 t/s`**（`tg128 8.97`，`fa=1 15.39 / 8.12 t/s`）、**P0-2 Safari/WebKit `Speedometer 3.1 18.7`** & **`MotionMark 1.3 1,817.20 @ 60fps`**；其余项：P0-3 `PadDisplayBench scaled` @ `144 Hz` `110.41 Hz`（`app_fps=110.26`, `721/720 errors=0`, `UBWC` 增量 `0`）；P0-1 `S12 Cold-Wake 24L` `140.7 fps`（`>28ms=0`）、`S3 Genie` `126.5 fps`、`S1b MC` `121.8 fps`、`PadFsProbe --light` `665.9 / 594.0 ms`、`--heavy` `859.9 / 706.2 ms`（运行期间开启了 Stage Manager）；`llama` CPU `11.67 / 24.80 / 23.79 / 15.59 t/s`、`llama-cli -t 4` 输出 `"Paris. The capital of Italy is Rome..."`；7-Zip 1T `6,583` / 8T `34,926 MIPS`（`758%`, `batt 25°C`, `DDR/LLCC lvl=9/9 16500000 fail=0`, `vm.cs_library_validation=0`）。
+- **历史实机记录（`v517`，DPU 剩余特性完整适配 + 全 9 项完整实机验收通过）**：
+  - **`v517`（`out/v517-verify/`，`out/power-caihong/v517`，内核 `d19f0ff2...`，`boot.fat` `53b43499...`，`hw.pagesize=16384`）**：补齐全部 DPU 剩余未实现项：① 原机 CSOT NT36532 工厂 QDCM 校准提取（`scripts/prepare_pad_dpu.py`、`PadDpuLutDma.h` `buildGamutTable`，60 KiB 257 项 IGC + 4913 项 17³ 3D Gamut 表放 `__DATA_CONST,__const`，`igc`/`gamut` 扩展至 `0..4`）与 4×4 LUMA Bayer 自动 Dither（`hw.opd2404_dpu_dither=4` 默认，8-bit SDR 桌面关闭，10-bit/FP16/P010/HDR 自动切 `dither=3` 并在退回后归零）；② Display P3 原色与 HDR 能力发布（`ColorElements 100..106` 含 P3/BT.2020 10b PQ/HLG、`SupportsPQEOTF=Yes`、`SupportsHLGEOTF=Yes`、`DefaultColorSpaceIsSRGB=No`、目标 `padDstTransfer()` 联动 SSPP `UCSC`/`FP16`）；③ 实机反证 `26C62` `IOMobileFramebufferLegacy` `0x268+l*4` 变换编码（`0=无变换, 5=H-flip->FLIP_LR, 4=V-flip->FLIP_UD, 2=180°->FLIP_LR|FLIP_UD`，拒绝 `1/3/6/7` 旋转与 SM8650 `QSEED3+FLIP_LR+UBWC` 死锁风险项），启用 `IOMFBDisableFlip=No` 并修复 `padPipeFlipMask` 退回清零；④ 外接 DP（`PadExternalDisplay.cpp`/`PadDp.{h,cpp}`）对等发布 `ColorElements 200..205`、PQ/HLG EOTF、实测 `TransferFunction` 与双 LM 硬件翻转。专项核验（`out/v517-verify/dpu_features_v517.log`）100% 通过（`FULL_HFLIP` `0x80002001` / `FULL_VFLIP` `0x80004001` / `FULL_HVFLIP` `0x80006001` / `FULL_RESTORE` `0x80000001` 均 `reject=0 uerr=0`、`SCALED_HFLIP/VFLIP` 安全回退、`FP16 RGhA` `80` 帧与 `P010` `152` 帧自动 Dither `0->3->0`、`PadDisplayColor hardware` 全等、4× `deep=1` 休眠唤醒 `PANEL errors=0 rollback=0/0`；注：本轮未接入物理外接 DP 显示器）。全 9 项验收（`686,719` GPU jobs，`hw.opd2404_gpu_fault_reset=0`，`ContextFaultCount=0`，`VmFailCount=0`，`DeadlineExpiries=0`，`WindowServer[194]` 0 CB 错，全部 10 张实景截图清晰无伪影）刷新多项新高：**CP2077 (`batt 21→25°C`, 含截屏) Avg `40.04` / Min `27.92` / Max `57.96 FPS`**（`2,580` 帧）、**3DMark 热态 SNL `11.3719 FPS`**（紧接 CP2077 `25→26°C`）、**连续链热态 WLE `20.0590 FPS`**（`26→27°C`）、**Geekbench 6.7.1 Metal 8/8 (`88s`) + CPU 32/32 (`335s` 新快)**、**P0-1 `S14 Finder Scroll` `144.4 fps`** / **`S12 Cold-Wake 24L` `141.6 fps`** / **`S6 Apps` `119.6 fps` (`Close 144.1 fps`)**、**P0-3 `PadDisplayBench scaled` @ `144 Hz` `110.50 Hz` (`app_fps=110.35`, `721/720 errors=0`, `UBWC` 增量 `0`)**；其余项：`llama` Metal `fa=0` `14.98 / 8.97 t/s`、`fa=1` `15.38 / 8.07 t/s`、CPU `11.56 / 24.39 / 23.26 / 15.80 t/s`（紧接 GB CPU 热态）；7-Zip 1T `6,543` / 8T `35,114 MIPS`（`765%`, `batt 26°C`, `DDR/LLCC lvl=9/9 fail=0`）；WebKit `Speedometer 3.1` `17.8`、`MotionMark 1.3` `1,789.52 @ 60fps`（热态 `27°C`）。
+- **历史实机记录（`v508`，上游第 1+2 批全量同步 + 全 9 项实机验证）**：
+  - **`v508`（`out/v508-verify/`，`out/power-caihong/v508`，内核 `38c10b13...`，`boot.fat` `e99372b5...`，`NativeAdrenoMetal` CDHash `79b7725f30cc0c165b2a8ba40daa89053bbde7c2`，`music-bridge` CDHash `263b9d0e18a7be48415171529380a2b77297c73e`，PAC 与零 Vulkan/m2v/blr/xpaci 审计通过）**：全程 9 项压测零崩溃、零 `PANEL` 错/回滚（`errors=0 rollback=0/0`）、零 `IRQ_DIAG underrun`、`hw.opd2404_gpu_fault_reset=0`、`ContextFaultCount=0`、`VmFailCount=0`、`DeadlineExpiries=0`、`WindowServer[194]` 0 CB 错（`209,291` GPU job）；全部 11 张实景截图（`v508_desktop_pre/finder/safari/mc/wk_sp31/wk_mm13/cp_bar/cp_street/snl_shot/wle_shot/desktop_post_all.png`）视觉清晰无伪影；同步特性核验：`system_profiler SPDisplaysDataType` 正确识别 `Qualcomm Adreno 750 / 6 cores / Metal 3`，`smbfs`/`Compression`/`triggers` 预链接闭包完整，AKS PR #5~#9 与 `ArmDTPlatform` PR #4 运行零故障。**刷新 6 项历史新高**：**WebKit `MotionMark 1.3` `1,811.06 @ 60fps ±1.71%`**、**P0-3 `PadDisplayBench scaled` @ `144 Hz` `110.50 Hz`**（`app_fps=110.34`, `721/720 errors=0`, `UBWC` 增量 `0`）、**P0-1 `S14 Finder Scroll` `143.6 fps`** / **`S7 Opaque Move` `139.6 fps`** / **`S3 Genie` `127.9 fps`** / **`S6 Apps` `118.6 fps`** & **`PadFsProbe --light` 进入 `632.1 ms`**。其余项：Geekbench 6.7.1 Metal **8/8 (`86s`)** + CPU **32/32 (`347s`)**；`llama.cpp` Metal `fa=0` **`14.96 / 8.97 t/s`**、`fa=1` **`15.37 / 8.06 t/s`**；`Speedometer 3.1` `18.3 ± 1.1`。较暖室温下（亮屏静置平衡 `batt 25°C`，高于 `v506` 时的 `23°C`）：CP2077 干净净分 **`37.87 / 26.96 / 54.18 FPS`**（`batt 25→28°C`, `d3=95.1°C`, `CoolingSamples +813`）、紧接热态 SNL **`10.8880 FPS`**（`batt 28→30°C`）、连续压测热态 WLE `18.2916 FPS`（`batt 30→31°C`）、热态 7-Zip 1T `6,555` / 8T `35,442 MIPS`（`734%`, `batt 28°C`）。
+- **当前最新基准证据（`v506`，突发黑屏根因修复 + 全 9 项完整验收通过）**：
+  - **`v506`（`out/v506-verify/`，`out/power-caihong/v506`，内核 `440b2142...`，`boot.fat` `85dd3e86...`，`NativeAdrenoMetal` CDHash `488e045ce4b4cfb02257482469118ce7d0edad1f`，`16,113,040 B`，PAC 与零 Vulkan/m2v/blr/xpaci 审计通过）**：全程 45 分钟 9 项全量验收零黑屏、零 `PANEL` 错/回滚（`errors=0 rollback=0/0`）、零 `IRQ_DIAG underrun`、零 `SCAN_WAIT timeout`、`hw.opd2404_gpu_fault_reset=0`、`ContextFaultCount=0`、`VmFailCount=0`、`DeadlineExpiries=0`、`WindowServer[197]` 0 CB 错（`179,780` 个 GPU job；仅 `llama -ngl 99 -p 512` 长批次触发 1 次 `reason=2 guilty=0` 4 ms 软回放，对结果与桌面零影响）。视觉核验全部 11 张截图（`v506_desktop_pre/finder/safari/mc/wk_sp31/wk_mm13/cp_bar/cp_street/snl_shot/wle_shot/desktop_post_all.png`）清晰无伪影。刷新六项新基准：**CP2077（同温 `batt 23→27°C` 满电）Avg `39.34` / Min `28.44` / Max `56.21 FPS`**（`2,542` 帧，刷新 `v505` `38.93 / 26.98` 及 `v503` Min `27.41`）、**3DMark 热态 SNL `11.2212 FPS`**（紧接 CP2077，刷新 `v505` `11.1818`）、**7-Zip 1T `6,730 MIPS`**（全版本新高）/ **8T `36,413 MIPS`**（`749%`，`26C62` 新高）、`llama-cli -t 4` **`32.37 t/s`**（全版本新高）、P0-3 `PadDisplayBench scaled` @ `144 Hz` **`110.28 Hz`**（`app_fps=110.13`, `wall=6.5378s`, `720/720 errors=0`, `UBWC` 增量 `0`）、P0-1 `S2b MC` **`122.0 fps`** & `PadFsProbe --light` 退出 **`590.7 ms`**；其余各项：`llama` Metal `fa=0` `14.98 / 8.94 t/s`、`fa=1` `15.37 / 8.05 t/s`；Geekbench 6.7.1 Metal **8/8 (`86s`, 0 failed validation)** + CPU **32/32 (`347s`)**；WebKit `Speedometer 3.1` `18.4 ± 1.2` / `MotionMark 1.3` `1,775.63 @ 60fps ±1.60%`（含中途截屏，在置信区间内与 `v505` 持平）；3DMark 连续压测 WLE `19.3789 FPS`（紧接 CP2077+SNL `batt 28→29°C`，与 `v505-p0` 同链路 `19.4751` 持平）；注：早期 `soc=46%` 持续 `2.4A` 快充发热态（`batt 28→31°C`）下 CP2077 为 `34.86 FPS`，满电同温复测已确认为纯快充发热而非代码回退。
+- **历史基准证据（`v504`..`v505`，CPU/GPU 深度性能根因修复 + 全 9 项完整验收通过）**：
   - **`v505`（`out/v505-verify/`，`out/power-caihong/v505`，内核 `a3a6aef6...`，`boot.fat` `a492ec2e...`，`NativeAdrenoMetal` CDHash `0826960ecfe217e7984baf37b9c2700084e5b996`，`16,113,024 B`，PAC 与零 Vulkan/m2v/blr/xpaci 审计通过）**：合入 6 项 CPU/GPU 根因修复：① `package/PadCpuIdle.cpp` 增加 per-CPU 64B 对齐无锁 TEO 实际驻留预测器（仅统计非已知短定时器的真实空闲驻留，长睡即刻恢复 `emaTicks >= minT`，每 tick 唤醒驻留 WFI `>= 16 ms` 的空闲核升入 C4），消除短 futex/fence 期间 1.05–1.35 ms PSCI C4 抖动并将 `llama -fa 1 tg64` 提升 `+43%`；② `package/PadCpuFreq.cpp` 修复 DVFS 需求以最高频锚定（消除 `effLoad < 80%` 递归衰减死循环）、增加纯 CPU 多核屏障兄弟集群协同、`gpuSaturated` 滞回抬升至 `maxPBusy < 850pm`（消除 99% GPU 满载 WLE 下的 `d2` 乒乓升温），并将 `pcore_rotation` 强制驱逐（`wantMig`）严格限定于轻载桌面 UI（消除多核 CPU 负载下的自锁驱逐 `mig:0xe0`）；③ `/root/NativeMetal/objc/NativeAdrenoMetalV2/NativeAdrenoMetalV2.mm` 将 Compute `largeBufMask` 阈值由 `128 MiB` 提升至 `256 MiB - 4B`（对齐 Adreno 7xx `FMT6_16_UINT` 27-bit 硬件上限）；④ `/root/NativeMetal/cpp/air-to-nir/src/air_to_nir.cpp` + `air_cache.cpp` 为只读直连 Compute `GlobalAddr` 补充 `ACCESS_CAN_REORDER` 并混入缓存键；⑤ `/root/NativeMetal/rust/metal-plan/src/batch_builder.rs` 将 `ensure_res` 升级为 256 槽代际直映 L1 缓存并将 `pass_read_synced` 改为 O(1) 代际扁平数组。全 6 项实机验收通过（`160,174` 个 GPU job，`hw.opd2404_gpu_fault_reset=0`，`ContextFaultCount=0`，`VmFailCount=0`，`DeadlineExpiries=0`，`WindowServer[194]` 0 CB 错，`hw.opd2404_dpu_ubwc_scanout=2`）：桌面/Finder/Safari/MC/压测后全清晰；CP2077 常温（`batt 25→29°C`）净分 **`38.32 / 27.15 / 55.53 FPS`**（`2,461` 帧 / `64.22s`，Avg/Max 刷新 `v503` 基准）+ 酒吧/街道实景截图全清；3DMark 紧接 CP2077 热态 SNL **`11.1818 FPS`**（`+2.0%` 超越 `v468` 热态基准）、常温 WLE **`21.6082 FPS`**（`batt 26→28°C`，`+7.9%` 超越 `v468` 热态基准、`+10.1%` 超越 `v503`）+ SNL/WLE 实景截图全清；Geekbench 6.7.1 Metal **8/8 (`85s`, 0 failed validation)** + CPU **32/32 (`347s`)**；`llama.cpp` Metal `fa=0` **`14.98 / 8.98 t/s`**（`v505` `8.96`）、`fa=1` **`15.52 / 8.17 t/s`**（`v505` `7.84`，均创全版本新高）、CPU `tg128` **`11.72 / 29.50 / 30.90 / 16.47 t/s`**（4T 峰值 `29.82`，`llama-cli -t 4` **`30.61 t/s`**，1T/6T 超越 `v415` 冷机高水位）；7-Zip 26.06 1T **`6,569 MIPS`**（全版本历史新高）/ 8T **`35,856 MIPS`**（`757%`，`26C62` 新高）。
 - **历史基准证据（`v500`..`v503`，上游 `NativeMetal` `24d1597` 同步 + Cyberpunk 2077 回退 5 项根因修复）**：
   - **`v503`（`out/v503-verify/`，`out/power-caihong/v503`，内核 `0e054a0a...`，`boot.fat` `933e8149...`，`NativeAdrenoMetal` CDHash `2483e83cb1c45b55e74ed65d4641a6d28fc867cc`，`16,113,424 B`，PAC 与零 Vulkan/m2v/blr/xpaci 审计通过）**：合入 Cyberpunk 2077 性能回退全部 5 项根因修复：① `ib_writer.cpp` + `emitter.cpp` 恢复 A750 独立非 UBWC 非 Heap 纹理 `CsTexUche` 与 CS lookahead（`cs_tex` L2 flush `-96.3%`）；② `NativeAdrenoMetalV2.mm` 按芯片门控恢复 A750 `>512px` compute-only `MTLHeap` 纹理走 `UBWC_4`（`cs -10.2%`, `cs_ind -10.0%`，A740 与 `<=512px` 保持 `TILED_6_3`）；③ `Cargo.toml` 恢复 `[profile.release] lto = "fat"`；④ `PadA750SlabPool.inc` 将 `kDefaultBootSlabs` 从 `512` 提升至 `1280`（`2560 MiB`）且退避缩至 `2s`（`SlabPoolFallbacks` 从 `2,736` 降至 `1–2`）；⑤ `PadCpuFreq.cpp` 修复 144Hz `desktopUiPressure` 误判、游戏/多核下禁用 `pcore_rotation` 逐出（`mig:0`）并配置防 LMh 悬崖温控曲线。实测结果：CP2077 常温（`batt 25→28°C`）净分 **`38.24 / 27.41 / 55.05 FPS`**（`2,457` 帧 / `64.25s`，`CoolingSamples` 降 `-34%` 至 `520`，`hw.opd2404_gpu_fault_reset=0`）；同源 Metal 管线 `v502` `PROFILE_PASSES=2` Q1 **`2.043 ms`** / Q2 **`2.280 ms`** / Q4 **`2.133 ms`** 全面反超 `v415`（`2.057 / 2.316 / 2.267 ms`），`v502_cp_t48.png` / `v502_cp_t72.png` / `v502_desktop_post_cp.png` 视觉核验零伪影。

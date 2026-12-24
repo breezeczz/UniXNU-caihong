@@ -54,11 +54,15 @@ Registration registerUbwc(UbwcEntry (&entries)[N], const UbwcEntry &incoming) {
 }
 
 template<unsigned N>
-void releaseDirect(UbwcEntry (&entries)[N], uint64_t physical) {
+bool releaseDirect(UbwcEntry (&entries)[N], uint64_t physical) {
     for (auto &entry:entries) {
         if (entry.physical!=physical || entry.compDesc || !entry.users) continue;
-        if (!--entry.users) entry={};
-        return;
+        if (!--entry.users) {
+            entry={};
+            return true;
+        }
+        return false;
     }
+    return false;
 }
 } // namespace pad_dpu

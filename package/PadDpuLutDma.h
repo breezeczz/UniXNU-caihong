@@ -142,6 +142,42 @@ inline uint32_t buildGamutIdentity(uint8_t *buf, size_t cap, bool enable) {
     return buildGamut(buf, cap, enable ? 1u : 0u);
 }
 
+// Build 3D Gamut v4.3 (0x1000) 17^3 payload from a factory RGB table indexed as
+// rgbTable[r + 17*g + 289*b] = {R_out, G_out, B_out} (12-bit values).
+// Maps into SM8650 DSPP hardware axes (a0=G, a1=R, a2=B) and LUTBUS order (c0=G, c2=R, c1=B).
+inline uint32_t buildGamutTable(uint8_t *buf, size_t cap, const uint16_t (*rgbTable)[3]) {
+    auto *w = reinterpret_cast<uint32_t *>(buf);
+    if (!buf || cap < 32768u || !rgbTable) return 0u;
+    size_t n = 0u;
+    w[n++] = kDecodeSelOp;
+    w[n++] = kDsppAllMask;
+    constexpr uint32_t padBytes = kGamutTables * kGamutRows * 3u * 2u; // 29496
+    constexpr uint32_t transBytes = kTransGamut * 4u;                  // 24
+    constexpr uint32_t lutCount = padBytes / transBytes;               // 1229
+    w[n++] = kLutBusWriteOp | kBlockGamut;
+    w[n++] = (kTransGamut << 16) | lutCount;
+    auto *u16 = reinterpret_cast<uint16_t *>(w + n);
+    memset(u16, 0, padBytes);
+    for (unsigned idx = 0; idx < 17u * 17u * 17u; ++idx) {
+        const unsigned g = idx % 17u;
+        const unsigned r = (idx / 17u) % 17u;
+        const unsigned b = idx / (17u * 17u);
+        const unsigned t = idx & 3u;
+        const unsigned j = idx >> 2u;
+        if (j >= kGamutRows) break;
+        const uint16_t *src = rgbTable[r + 17u * g + 289u * b];
+        const size_t base = (size_t(j) * kGamutTables + t) * 3u;
+        u16[base + 0u] = static_cast<uint16_t>((src[1] & 0xfffu) << 4); // c0 = G
+        u16[base + 1u] = static_cast<uint16_t>((src[0] & 0xfffu) << 4); // c2 = R
+        u16[base + 2u] = static_cast<uint16_t>((src[2] & 0xfffu) << 4); // c1 = B
+    }
+    n += padBytes / 4u;
+    w[n++] = 0u; w[n++] = 0u; w[n++] = 0u;
+    w[n++] = kSingleWriteOp | 0x1000u;
+    w[n++] = 1u; // GAMUT_EN | mode17(0)<<2
+    return static_cast<uint32_t>(n * 4u);
+}
+
 inline uint32_t cmd1Word(uint32_t payloadBytes, bool lastCommand) {
     return (lastCommand ? (1u << 24) : 0u) | (1u << 22) | ((payloadBytes / 4u) & 0x3fffu);
 }

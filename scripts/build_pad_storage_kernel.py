@@ -85,6 +85,10 @@ def main():
         "com.apple.driver.AppleCredentialManager",
         "com.apple.driver.FairPlayIOKit",
         "com.apple.IOTextEncryptionFamily",
+        # SMB client filesystem (UniXNU PR #420: smbfs + Compression/triggers deps)
+        "com.apple.kec.Compression",
+        "com.apple.kext.triggers",
+        "com.apple.filesystems.smbfs",
         # USB Audio (DACs, headsets, USB-C audio adapters, capture audio)
         "com.apple.driver.AppleUSBAudio",
         # USB Storage, SD/TF Card Readers, Optical & SCSI passthrough

@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Extract the bound CSOT panel's modes, DCS programs and DPU topology."""
 import hashlib
+import json
 from pathlib import Path
 import subprocess
 import sys
 
 DEVICE = Path(__file__).resolve().parents[1]
 FDT = DEVICE / "out/root-diagnosis/stock-fdt.bin"
+QDCM = DEVICE / "out/android-qdcm-nt36532.json"
 MDP = "/soc/qcom,mdss_mdp@ae00000"
 PANEL = MDP + "/qcom,mdss_dsi_panel_csot_nt36532_2120_3000_dual_dsc_144hz_vid"
 TIMING = PANEL + "/qcom,mdss-dsi-display-timings/timing@0"
@@ -185,6 +187,63 @@ def generate(out):
     u8_arr('padDsiPhyRegSettings', phy_reg)
     u32_arr('padDsiPhyLaneConfig', phy_lane)
     u8_arr('padDsiPhyStrengthCtrl', phy_str)
+
+    # Extract factory CSOT NT36532 QDCM calibration (StandardP3 & D65-HDR IGC,
+    # 17^3 3D Gamut LUTs, and LUMA 4x4 Bayer dither matrix) from stock Android.
+    if QDCM.is_file():
+        def decode_qdcm(hex_str):
+            raw = bytearray(bytes.fromhex(hex_str))
+            if raw[:2] == b'"{':
+                for i in range(0, len(raw) - 1, 2):
+                    raw[i], raw[i + 1] = raw[i + 1], raw[i]
+            elif raw[:2] != b'{"':
+                for i in range(1, len(raw) - 1, 2):
+                    raw[i], raw[i + 1] = raw[i + 1], raw[i]
+            return json.loads(raw.decode('latin1'))
+
+        qdcm_root = json.loads(QDCM.read_text())['Dual_dsi_csot_nt36532_video_mode_panel_with_DSC']
+        std_mode = qdcm_root['23926_StandardP3']
+        hdr_mode = qdcm_root['23926-D65-HDR']
+        dit = decode_qdcm(hdr_mode['PostBlendDither'])
+        require(len(dit['matrix']) == 16, 'QDCM dither matrix')
+        u8_arr('padQdcmDitherMatrix', [int(v) & 0xf for v in dit['matrix']])
+
+        lines.append('#ifdef __APPLE__')
+        lines.append('#define PAD_QDCM_RODATA __attribute__((section("__DATA_CONST,__const")))')
+        lines.append('#else')
+        lines.append('#define PAD_QDCM_RODATA')
+        lines.append('#endif')
+
+        def emit_igc(prefix, mode_obj):
+            igc = decode_qdcm(mode_obj['PostBlendIGC'])
+            for ch in ('R', 'G', 'B'):
+                arr = [int(v) & 0xfff for v in igc['lut' + ch]]
+                require(len(arr) == 257, f'QDCM {prefix} IGC {ch}')
+                lines.append(f'static const uint16_t {prefix}Igc{ch}[257] PAD_QDCM_RODATA = {{{",".join(map(str, arr))}}};')
+
+        def emit_gamut(sym, mode_obj):
+            gam = decode_qdcm(mode_obj['PostBlendGamut'])
+            fine = gam['mapFine']
+            require(len(fine) == 4913, f'QDCM {sym} gamut')
+            lines.append(f'static const uint16_t {sym}[4913][3] PAD_QDCM_RODATA = {{')
+            chunk = []
+            for entry in fine:
+                r, g, b = (int(x) & 0xfff for x in entry.split(','))
+                chunk.append(f'{{{r},{g},{b}}}')
+                if len(chunk) == 17:
+                    lines.append('    ' + ','.join(chunk) + ',')
+                    chunk = []
+            if chunk:
+                lines.append('    ' + ','.join(chunk) + ',')
+            lines.append('};')
+
+        emit_igc('padQdcmStd', std_mode)
+        emit_igc('padQdcmHdr', hdr_mode)
+        emit_gamut('padQdcmStdGamut', std_mode)
+        emit_gamut('padQdcmHdrGamut', hdr_mode)
+        lines.append('static constexpr bool padQdcmAvailable = true;')
+    else:
+        lines.append('static constexpr bool padQdcmAvailable = false;')
     out.write_text('\n'.join(lines)+'\n')
 
 

@@ -163,10 +163,41 @@ v368 在 30 Hz 并发回写时曾复位。诊断保留区记录了第 5 步，�
 
 `v405` 完整六项验收见 `docs/gpu-acceptance-criteria.md` 与 `out/v405-verify/`（两轮启动合计 `84,025` 次 UBWC 检查零错、`105,012` 个 GPU job `RecoverHangs=0`、`162,040` 帧 `underrun=(0,0,0)`、`WindowServer` 零报错、10/10 截图肉眼核验无伪影；同热环境 `v359` 原包 A/B 实测 `v405` SNL `12.27` vs `12.14 FPS` `+1.12%`、WLE `24.75–24.83` vs `23.98 FPS` `+3.2–3.6%`）。
 
+## v515–v517：DPU 剩余特性完整适配与实机验收
+
+在 `v515`–`v517` 上补齐了 SM8650 DPU 10.0 面向 `macOS 27.3 (26C62)` 的全部剩余未实现项（最终验证版本 **`v517`**，内核 `d19f0ff2...`，`boot.fat` `53b43499...`，见 `out/v517-verify/`）：
+
+1. **原机 QDCM 工厂校准与自动 Dither**（`scripts/prepare_pad_dpu.py`、`package/PadDpuLutDma.h`、`package/PadDpuColor.inc`、`package/KernelSupport.c`）：
+   - 解码本机 `out/android-qdcm-nt36532.json` 提取 `23926_StandardP3` 与 `23926-D65-HDR` 的 257 项 IGC、4913 项 17³ 3D Gamut（按 DSPP 轴序 `a0=G, a1=R, a2=B` 及 LUTBUS `(c0=G, c2=R, c1=B) << 4` 由 `buildGamutTable` 打包，放入 `__DATA_CONST,__const` 避免占满 `__PRELINK_TEXT` 空洞）以及 NT36532 原厂 4×4 LUMA Bayer 抖动矩阵；
+   - `hw.opd2404_dpu_igc` / `hw.opd2404_dpu_gamut` 扩展至 `0..4`（`3=QDCM StandardP3`, `4=QDCM D65-HDR`）；
+   - `hw.opd2404_dpu_dither` 默认设为 `4`（自动模式）：8-bit SDR 桌面保持关闭以确保 CWB 逐位一致，当扫描 10-bit `l10r` / `P010` / `FP16 RGhA` 或 HDR `ColorID >= 103` 时自动开启 LUMA 抖动（`dither=3, dd0=0x3`），退出后自动归零。
+2. **Display P3 / HDR ColorElements 与目标 EOTF 联动**（`package/PadDpuColor.inc`、`package/PadDpuScanout.inc`、`package/PadDpuVideo.inc`、`scripts/build_pad_display.py`）：
+   - 发布 `ColorElements 100..106`（含 `104` P3 10b PQ、`105` BT.2020 10b PQ、`106` BT.2020 10b HLG）、`SupportsPQEOTF=Yes`、`SupportsHLGEOTF=Yes` 与 `DefaultColorSpaceIsSRGB=No`（匹配真实 Display P3 色域原色），并将 SSPP `UCSC`/`FP16` 与 `PadDpuVideo` 目标传输函数由固定 `Sdr` 改为动态 `padDstTransfer()`，切换 `ColorID` 时联动使布局缓存失效并自动套用 HDR QDCM LUTDMA 校准。
+3. **硬件翻转（`IOMFBDisableFlip=No`）与 `26C62` 变换编码实证**（`package/PadDpuColor.h`、`package/PadDpuScanout.inc`、`package/PadDpuVblank.inc`）：
+   - 通过实机 WindowServer `CATransform3D` 探针测出 `26C62` `IOMobileFramebufferLegacy` `request + 0x268 + l*4` 的真实编码为：`0=Identity`、`5=H-flip (FLIP_LR)`、`4=V-flip (FLIP_UD)`、`2=180° (FLIP_LR|FLIP_UD)`，`1/3/6/7` 为 90°/270° 旋转/转置须拒绝；由 `pad_dpu::decodeIomfbTransform()` 统一解码，并增加 `padPipeFlipMask` 确保退回非翻转时清除 `SSPP_SRC_OP_MODE` 残留位；
+   - `v516` 实机测试发现 SM8650 DPU 10.0 在 `UBWC_4 + FLIP_LR + QSEED3 + SW_PIX_EXT` 同时启用时会在数帧后锁死 `CTL0_FLUSH`（`PADBTDPU pending=0x80460807`），因此 `v517` 对 `scaled/yuv + flip` 保留安全回退给 WindowServer 合成，非缩放 `H/V/180°` 全走 DPU 硬件翻转（实测 `0x80002001` / `0x80004001` / `0x80006001` / `0x80000001` 全部 `reject=0 uerr=0 UBWC data_errors=0`）。
+4. **外接 DP DPU 对等适配**（`package/PadExternalDisplay.cpp`、`package/PadDp.{h,cpp}`）：
+   - 发布 `ColorElements 200..205`（含 P3 10b PQ 与 BT.2020 10b HLG）、`SupportsPQEOTF=Yes`、`SupportsHLGEOTF=Yes`、`IOMFBDisableFlip=No`；`kickOnce()` 读取表面 `TransferFunction` 与 `0x268` 变换并通过 `opd2404_dp_dpu_flip_ex` 对 `DMA4/5` 双 LM 镜像翻转。
+
 ### 已知边界与待验证项
 
-- 本轮 `v393`–`v405` 未接入物理外接 DisplayPort 显示器（`dp stage=1 conn=0`；上次实机外屏验证在 `dp-release-v18`）。
-- `IOMFBDisableFlip` 保持 `kOSBooleanTrue`（`scripts/build_pad_display.py`），待核实 `26C5035r` `0x268 + l*4` 的 H/V 翻转位序。
-- 面板硬件支持 HDR，但当前仍以 8-bpc DSC SDR 模式向 macOS 发布。
+- 本轮 `v515`–`v517` 未接入物理外接 DisplayPort 显示器，外接 DP 的新特性已完成代码对等适配、内核编译与 `ioreg` 属性核验，物理热插拔实测需在接入外接显示器时进行。
+- `scaled/yuv + flip` 与 `90°/270°` 旋转按硬件边界由 `padExtractSwap` 拒绝并交由 WindowServer GPU 合成，避免 SM8650 `QSEED3 + FLIP_LR + UBWC` 管线锁死。
 - `0x12f4`（`SPLIT_DISPLAY_EN`）在 SM8650 `ACTIVE_CTL` 下读回为 `0`（与 ABL 引导一致）。
-- `PadDpuPower` 与 `PadCamera`/`PadIrisPlatform` 共享 DRV2 上的 `mmcx.lvl`/`mx.lvl`（Camera/Iris 自 `v359` 起已有 `C=5/I=5` 投票；DPU 仅请求 `3` = SVS）。
+- `PadDpuPower` 与 `PadCamera`/`PadIrisPlatform` 共享 DRV2 上的 `mmcx.lvl`/`mx.lvl`（Camera/Iris 已有 `C=5/I=5` 投票；DPU 仅请求 `3` = SVS）。
+
+## v518–v519：`UBWC_STATUS` 绝对清零（双根因定位与根治）
+
+自 `v468`（切换到 `opd2404-adreno740-pr39`）起，`v496`–`v517` 均出现非致命 `SSPP_UBWC_ERROR_STATUS` 计数（`v517` 3DMark 期间累计 `907` 次）。`v518`–`v519` 逐层定位并根治了隐藏在其中的两处独立根因：
+
+1. **`v518` 内核 `UBW4`/`UBWC` 重复注入导致 `padUbwcSurfaces[]` 永久泄漏**（`scripts/build_pad_a750_dma.py`、`package/PadA750CacheRanges.inc`、`package/PadDpuUbwc.h`、`package/PadDpuVblank.inc`）：
+   - `opd2404-adreno740-pr39/NativeAdrenoUserClient.cpp` 已上游化 `UBW4`/`UBWC`/`DPUQ` 钩子（调用强覆盖 `native_adreno_note_ubwc_*`），但 `build_pad_a750_dma.py` 仍保留旧 `m51-flex` 文本替换且锚点继续命中，导致每次 `SET_METADATA("UBW4")` 将引用计数叠到 `users=2`、随后 `SET_METADATA("UBWC")` 仅减为 `users=1` 并改写 `comp->metadata="UBWC"`，释放时永远无法清零，永久泄漏 1 个槽位；64 槽耗尽后触发 `crc=-2`/`prc=-2` 退回线性，且已泄漏的物理地址被复用到线性 `IOSurface` 时被 `directSlot()` 误判为原地 UBWC4。
+   - 保护旧注入仅在无上游钩子时生效，将表扩容至 `128` 槽，并在 `hw.opd2404_dpu_regs` 新增 `UBWC_TABLE` 实时计数（`direct/comp/peak/added/rejected/cleared`）。`v518` 实测泄漏与稳态错误完全消失（`rejected=0`、`added == cleared + live`），仅暴露第二处首帧错误。
+2. **`v519` XNU `pmap_batch_set_cache_attributes_internal()` 批量 `WCOMB` 漏刷 D-Cache**（`patches/xnu/opd2404-pmap-batch-wimg-flush.patch`、`patches/xnu/edge-series`）：
+   - XNU 单页路径 `pmap_set_cache_attributes_priv()` → `pmap_sync_wimg()` 在 `VM_WIMG_COPYBACK/INNERWBACK/WTHRU → VM_WIMG_WCOMB` 时执行 `FlushPoC_DcacheRegion`（`DC CIVAC`），但多页批量路径 `pmap_batch_set_cache_attributes_internal()`（`IOSurfaceCreate(kIOMapWriteCombineCache)` 使用）仅针对 `VM_WIMG_RT` 执行且在非 Apple 平台只用 `DC CVAC`；`v468` 修复 `NativeAdrenoPagesUncached()` 的 16 KiB `ppnum` 后，`NativeAdrenoVm::map()` 对 `owner_uncached_` 表面不再做首次清缓存，致使新建 WCOMB `IOSurface` 残留的旧脏缓存行在首帧 GPU/DPU 渲染后回写覆盖 UBWC4 数据。
+   - 在 `!APPLE_ARM64_ARCH_FAMILY` 下将 `pmap_batch_set_cache_attributes_internal()` 对齐 `pmap_sync_wimg()` 并在 Pass 3 调用 `FlushPoC_DcacheRegion()`（`DC CIVAC`）。
+
+`v519`（内核 `675cfa99...`，`boot.fat` `76473aba...`，证据 `out/v519-verify/ubwc_gauntlet_v519.log`）实机连续跑完开机桌面 + Cyberpunk 2077 `-benchmark` + 3DMark SNL #1 + WLE #1 + SNL #2（累计 **`46,872`** 次硬件 UBWC 检查、81 次表注册、76 次释放）：
+- **`UBWC_STATUS: checks=46872 data_errors=0 meta_errors=0 last_data=0 last_meta=0 pipes=0`**（开机、CP2077 及 3 轮 3DMark 全部逐秒采样均为 **0**）；
+- **`UBWC_TABLE: direct=3 comp=2 peak=13 added=81 rejected=0 cleared=76`**（`3 + 2 + 76 = 81`，零泄漏、零拒绝）；
+- `hw.opd2404_gpu_fault_reset=0`、`IRQ_DIAG underrun=(0,0,0)`、`SCAN_WAIT timeout=0`、`LIVE_VIG0 uerr=0`。

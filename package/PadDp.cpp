@@ -442,6 +442,7 @@ struct DpState {
 
     // SM8650 DPU INTF_0 second scanout pipeline state
     bool dpuActive = false;
+    bool dpuRestarting = false;
     bool dpuDual = false;
     uint32_t dpuWidth = 0, dpuHeight = 0, dpuIova = 0, dpuStride = 0;
     uint32_t dpuFlips = 0;
@@ -1984,6 +1985,8 @@ bool dpDpuStartLocked(const PadDpTiming &mode, uint32_t iova, uint32_t stride, b
     if (!ensureMapped() || !dpDpuEnsureMapped()) return false;
     if (!gDp.trained) return false;
 
+    // A stream that was running is cut here, or was stopped right before a mode change.
+    const bool cut = gDp.dpuActive || gDp.dpuRestarting;
     // Stop previous DPU INTF_0 session cleanly before reprogramming timing
     if (gDp.dpuActive) dpDpuStopLocked();
 
@@ -1994,19 +1997,24 @@ bool dpDpuStartLocked(const PadDpTiming &mode, uint32_t iova, uint32_t stride, b
         wr32(gDp.dpLink.va, kDpStateCtrl, 0u);
     }
 
-    // If requested mode requires a higher link rate, try retraining; restore prevRate on failure!
-    const uint64_t curCapKhz = (static_cast<uint64_t>(gDp.linkRateKhz) * gDp.linkLanes * 1000ULL) / 3150ULL;
+    // Retrain the link after a stream cut (docks/HDMI bridges lose lock with lanes=0/0 on mode changes
+    // per UniXNU-sheng PR #288) or when the requested mode requires a higher link rate.
+    const uint32_t prevRate = gDp.linkRateKhz;
+    const uint8_t prevLanes = gDp.linkLanes;
+    uint32_t targetRate = prevRate;
+    const uint64_t curCapKhz = (static_cast<uint64_t>(prevRate) * prevLanes * 1000ULL) / 3150ULL;
     if (mode.pixelClockKhz > curCapKhz) {
         const uint32_t dpcdMaxRate = bwCodeToLinkRate(gDp.dpcd[1]);
-        const uint32_t needRate = chooseLinkRateForMode(mode, gDp.linkLanes, dpcdMaxRate);
-        if (needRate > gDp.linkRateKhz && needRate <= dpcdMaxRate) {
-            const uint32_t prevRate = gDp.linkRateKhz;
-            const uint8_t prevLanes = gDp.linkLanes;
-            const bool reverse = (gDp.altOri == 1);
-            if (!dpTrainAt(needRate, prevLanes, reverse)) {
-                dpTrainAt(prevRate, prevLanes, reverse);
-                return false;
-            }
+        const uint32_t needRate = chooseLinkRateForMode(mode, prevLanes, dpcdMaxRate);
+        if (needRate > prevRate && needRate <= dpcdMaxRate) {
+            targetRate = needRate;
+        }
+    }
+    if (cut || targetRate != prevRate) {
+        const bool reverse = (gDp.altOri == 1);
+        if (!dpTrainAt(targetRate, prevLanes, reverse)) {
+            if (targetRate != prevRate) (void)dpTrainAt(prevRate, prevLanes, reverse);
+            return false;
         }
     }
 
@@ -2147,7 +2155,8 @@ bool dpDpuStartLocked(const PadDpTiming &mode, uint32_t iova, uint32_t stride, b
 
 bool dpDpuFlipLocked(uint32_t iova, uint32_t stride, uint32_t width, uint32_t height, bool solidBlack,
                      uint32_t fourcc = 0u, uint8_t transfer = 0u,
-                     bool ubwc = false, uint32_t pixelOffset = 0u, uint32_t flagPitch = 0u) {
+                     bool ubwc = false, uint32_t pixelOffset = 0u, uint32_t flagPitch = 0u,
+                     uint8_t dstTransfer = 0u, uint8_t flip = 0u) {
     if (!gDp.dpuActive || !gDp.mdss.va) return false;
     const uintptr_t m = gDp.mdss.va;
     const uint32_t w = width ? width : gDp.dpuWidth;
@@ -2159,9 +2168,12 @@ bool dpDpuFlipLocked(uint32_t iova, uint32_t stride, uint32_t width, uint32_t he
     if (!ubwc && fourcc && fourcc != 0x42475241u && fourcc != 0x26424741u)
         (void)pad_dpu::decodePixelFormat(fourcc, 0u, 0x000237ffu, 0x03020001u, pf);
     const auto tr = static_cast<pad_dpu::Transfer>(transfer);
-    const uint32_t fp16 = (!ubwc && pf.isFp16) ? pad_dpu::fp16OpMode(tr, pad_dpu::Transfer::Sdr) : 0u;
-    const uint32_t ucsc = (!ubwc && !pf.isFp16) ? pad_dpu::ucscOpMode(tr, pad_dpu::Transfer::Sdr) : 0u;
+    const auto dstTr = static_cast<pad_dpu::Transfer>(dstTransfer);
+    const uint32_t fp16 = (!ubwc && pf.isFp16) ? pad_dpu::fp16OpMode(tr, dstTr) : 0u;
+    const uint32_t ucsc = (!ubwc && !pf.isFp16) ? pad_dpu::ucscOpMode(tr, dstTr) : 0u;
     const uint32_t fetchCfg = ubwc ? (0x87u | (3u << 18)) : (rd32(m, kDpuVig0 + 0x048u) & ~(3u << 18));
+    const uint32_t flipBits = solidBlack ? 0u : (((flip & 1u) ? (1u << 13) : 0u) | ((flip & 2u) ? (1u << 14) : 0u));
+    const bool hFlip = !solidBlack && ((flip & 1u) != 0u);
 
     auto prog = [&](uint32_t d, unsigned pipeIdx, uint32_t sx, uint32_t sw) {
         wr32(m, d + 0x000u, (h << 16) | sw);
@@ -2174,7 +2186,7 @@ bool dpDpuFlipLocked(uint32_t iova, uint32_t stride, uint32_t width, uint32_t he
             wr32(m, d + 0x028u, flagPitch);
             wr32(m, d + 0x030u, 0x000237ffu | (2u << 30));
             wr32(m, d + 0x034u, 0x03010002u);
-            wr32(m, d + 0x038u, 0x80000001u);
+            wr32(m, d + 0x038u, 0x80000001u | flipBits);
             wr32(m, d + 0x044u, 0x40000000u);
         } else {
             wr32(m, d + 0x014u, iova);
@@ -2183,7 +2195,7 @@ bool dpDpuFlipLocked(uint32_t iova, uint32_t stride, uint32_t width, uint32_t he
             wr32(m, d + 0x028u, 0u);
             wr32(m, d + 0x030u, pf.srcFormat);
             wr32(m, d + 0x034u, pf.unpackPattern);
-            wr32(m, d + 0x038u, solidBlack ? 0x80400000u : 0x80000000u);
+            wr32(m, d + 0x038u, solidBlack ? 0x80400000u : (0x80000000u | flipBits));
             wr32(m, d + 0x044u, 0u);
         }
         wr32(m, d + 0x048u, fetchCfg);
@@ -2191,10 +2203,10 @@ bool dpDpuFlipLocked(uint32_t iova, uint32_t stride, uint32_t width, uint32_t he
         wr32(m, d + 0x700u, ucsc);
         opd2404_dpu_setup_pipe_qos(pipeIdx, ubwc && !solidBlack, false, true, true);
     };
-    prog(kDpuDma4, 8u, 0u, sliceW);
+    prog(kDpuDma4, 8u, (dual && hFlip) ? (w - sliceW) : 0u, sliceW);
     uint32_t flush = (1u << 13) | (1u << 10) | (1u << 17);
     if (dual) {
-        prog(kDpuDma5, 9u, sliceW, w - sliceW);
+        prog(kDpuDma5, 9u, hFlip ? 0u : sliceW, w - sliceW);
         flush |= (1u << 14) | (1u << 20);
     }
     wr32(m, kDpuCtl1 + 0x018u, flush);
@@ -2334,6 +2346,7 @@ void dpAudioShutdownLocked();
 
 void dpTeardownLocked() {
     dpAudioShutdownLocked();
+    gDp.dpuRestarting = false;
     dpDpuStopLocked();
     if (gDp.mapped) {
         // NEVER touch dpP0 without pixel0_clk or dpLink without link_clk (causes SM8650 NOC hang!)
@@ -3087,6 +3100,7 @@ bool opd2404_dp_dpu_start(const PadDpTiming *mode, uint32_t iova, uint32_t strid
     if (!mode || !gDp.lock) return false;
     IOLockLock(gDp.lock);
     const bool ok = dpDpuStartLocked(*mode, iova, stride, iova == 0u);
+    gDp.dpuRestarting = false;
     IOLockUnlock(gDp.lock);
     return ok;
 }
@@ -3101,11 +3115,13 @@ bool opd2404_dp_dpu_flip(uint32_t iova, uint32_t stride, uint32_t width, uint32_
 
 bool opd2404_dp_dpu_flip_ex(uint32_t iova, uint32_t stride, uint32_t width, uint32_t height,
                             bool solidBlack, uint32_t fourcc, uint8_t transfer,
-                            bool ubwc, uint32_t pixelOffset, uint32_t flagPitch) {
+                            bool ubwc, uint32_t pixelOffset, uint32_t flagPitch,
+                            uint8_t dstTransfer, uint8_t flip) {
     if (!gDp.lock) return false;
     IOLockLock(gDp.lock);
     const bool ok = dpDpuFlipLocked(iova, stride, width, height, solidBlack,
-                                    fourcc, transfer, ubwc, pixelOffset, flagPitch);
+                                    fourcc, transfer, ubwc, pixelOffset, flagPitch,
+                                    dstTransfer, flip);
     IOLockUnlock(gDp.lock);
     return ok;
 }
@@ -3113,8 +3129,14 @@ bool opd2404_dp_dpu_flip_ex(uint32_t iova, uint32_t stride, uint32_t width, uint
 void opd2404_dp_dpu_stop(void) {
     if (!gDp.lock) return;
     IOLockLock(gDp.lock);
+    const bool hpdHigh = (gDp.altSvid == 0xff01u && (gDp.altMux == 2u || gDp.altMux == 3u) && gDp.altHpd != 0);
+    gDp.dpuRestarting = gDp.dpuActive && !gDp.manualDisabled && hpdHigh;
     dpDpuStopLocked();
     IOLockUnlock(gDp.lock);
+}
+
+bool opd2404_dp_is_active(void) {
+    return gDp.trained && gDp.dpuActive;
 }
 
 uint32_t opd2404_dp_dpu_frame_count(void) {

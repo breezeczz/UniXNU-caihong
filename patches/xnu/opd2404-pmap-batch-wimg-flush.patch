@@ -1,0 +1,54 @@
+From: OPD2404 Board Port <opd2404@local>
+Subject: [PATCH] arm/pmap: flush PoC dcache on cacheable->WCOMB batch attribute transitions
+
+Single-page pmap_set_cache_attributes_priv() calls pmap_sync_wimg(), which
+executes pmap_sync_page_attributes_phys() (flush_dcache -> FlushPoC_DcacheRegion,
+DC CIVAC) whenever transitioning a page from a cacheable attribute
+(VM_WIMG_COPYBACK / VM_WIMG_INNERWBACK / VM_WIMG_WTHRU) to a non-cacheable
+attribute such as VM_WIMG_WCOMB.
+
+Multi-page pmap_batch_set_cache_attributes_internal() (used by IOSurfaceCreate
+with kIOMapWriteCombineCache and GPU BO cache-mode updates) omitted that
+condition and only flushed on transitions into VM_WIMG_RT, using
+CleanPoC_DcacheRegion_Force_nopreempt_nohid (DC CVAC on !APPLE_ARM64_ARCH_FAMILY).
+On non-IO-coherent ARM64 platforms (SM8650 DPU + non-coherent GPU SMMU), dirty
+cache lines from prior zero-fill/cached uses remain in CPU caches and later
+evict over GPU/DPU UBWC4 writes to the WCOMB surface, causing transient
+SSPP_UBWC_ERROR_STATUS data errors on first scanout of newly created WCOMB
+IOSurfaces.
+
+Align pmap_batch_set_cache_attributes_internal() with pmap_sync_wimg() on
+!APPLE_ARM64_ARCH_FAMILY and use FlushPoC_DcacheRegion() (DC CIVAC) in Pass 3.
+
+--- a/osfmk/arm/pmap/pmap.c
++++ b/osfmk/arm/pmap/pmap.c
+@@ -11121,7 +11121,16 @@ pmap_batch_set_cache_attributes_internal(
+ 				pmap_update_pp_attr_wimg_bits_locked(pai, cacheattr);
+ 			}
+ 
+-			if (wimg_bits_new == VM_WIMG_RT && wimg_bits_prev != VM_WIMG_RT) {
++			if ((wimg_bits_new == VM_WIMG_RT && wimg_bits_prev != VM_WIMG_RT)
++#if !defined(APPLE_ARM64_ARCH_FAMILY)
++			    || ((wimg_bits_prev != wimg_bits_new)
++			    && ((wimg_bits_prev == VM_WIMG_COPYBACK)
++			    || ((wimg_bits_prev == VM_WIMG_INNERWBACK)
++			    && (wimg_bits_new != VM_WIMG_COPYBACK))
++			    || ((wimg_bits_prev == VM_WIMG_WTHRU)
++			    && ((wimg_bits_new != VM_WIMG_COPYBACK) || (wimg_bits_new != VM_WIMG_INNERWBACK)))))
++#endif
++			    ) {
+ 				rt_cache_flush_pass_needed = true;
+ 			}
+ 
+@@ -11249,7 +11258,11 @@ pmap_batch_set_cache_attributes_internal(
+ 				panic("%s: page is not managed; addr: 0x%016llx", __func__, paddr);
+ 			}
+ 
++#if defined(APPLE_ARM64_ARCH_FAMILY)
+ 			CleanPoC_DcacheRegion_Force_nopreempt_nohid(phystokv(paddr), PAGE_SIZE);
++#else
++			FlushPoC_DcacheRegion(phystokv(paddr), PAGE_SIZE);
++#endif
+ 
+ 			page_index++;
+ 

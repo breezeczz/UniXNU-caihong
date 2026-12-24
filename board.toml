@@ -26,7 +26,7 @@ patch_series = ["arch:patches/xnu/series", "device:patches/xnu/soc-series", "os:
 archives = [
   "build-corecrypto-14.py",
   "build-corecrypto-14.py --namespace",
-  "component:ArmDTPlatform",
+  "build_pad_armdtplatform.py",
   "component:ArmCpu",
   "component:SoftwareAES",
   "build-software-aes-bindings.py",
@@ -39,7 +39,7 @@ archives = [
   "build_pad_display.py",
 ]
 # VirtioMmioBlock supplies VerifiedBlockPolicy.h here; no VirtIO transport is enabled.
-embedded_components = { VirtioMmioBlock = "build_pad_source_storage.py", ShengUfs = "build_pad_source_storage.py", RamBlock = "build_pad_source_storage.py", AppleKeyStoreState = "build_pad_display.py" }
+embedded_components = { ArmDTPlatform = "build_pad_armdtplatform.py", VirtioMmioBlock = "build_pad_source_storage.py", ShengUfs = "build_pad_source_storage.py", RamBlock = "build_pad_source_storage.py", AppleKeyStoreState = "build_pad_display.py" }
 
 [kernel.prelink]
 tool = "scripts/prelink_pad_kernel.py"

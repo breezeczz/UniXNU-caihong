@@ -253,8 +253,30 @@ extern "C" bool opd2404_rpmh_send(unsigned client, const uint32_t *addrs, const 
         merged[i] = opd2404_rpmh_merge_write(client, addrs[i], vals[i]);
 
     const uint32_t irqEn = rd32(rsc, kRscTcsOff);
-    if (irqEn == UINT32_MAX || (rd32(rsc, kRscTcsOff + layout.irq_status) & bit) ||
-        rd32(rsc, own + layout.status) != 1u) {
+    if (irqEn == UINT32_MAX) {
+        __atomic_fetch_add(&gSendStats[2], 1u, __ATOMIC_RELAXED);
+        return false;
+    }
+    bool tcsReady = false;
+    for (unsigned w = 0; w < 500u; ++w) {
+        const uint32_t st = rd32(rsc, own + layout.status);
+        const uint32_t is = rd32(rsc, kRscTcsOff + layout.irq_status);
+        if (st == 1u) {
+            if (is & bit) {
+                QcomRpmhWrite clrOps[16];
+                const unsigned cn = qcom_rpmh_finish(&layout, kOwnedTcs, clrOps, 16u);
+                for (unsigned ci = 0; ci < cn; ++ci) wr32(rsc, kRscTcsOff + clrOps[ci].offset, clrOps[ci].value);
+                wr32(rsc, own + layout.wait_for_cmpl, 0u);
+                __asm__ volatile("dsb sy" ::: "memory");
+            }
+            if (!(rd32(rsc, kRscTcsOff + layout.irq_status) & bit)) {
+                tcsReady = true;
+                break;
+            }
+        }
+        IODelay(10);
+    }
+    if (!tcsReady) {
         __atomic_fetch_add(&gSendStats[2], 1u, __ATOMIC_RELAXED);
         return false;
     }

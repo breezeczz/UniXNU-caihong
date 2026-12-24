@@ -1265,7 +1265,7 @@ static uint32_t pad_dpu_cur_dim = 0;
 volatile int opd2404_dpu_gc_override = 0;
 volatile int opd2404_dpu_wide_scanout = 1;
 static int pad_dpu_cur_hsic = 0;
-static int pad_dpu_cur_dither = 0;
+static int pad_dpu_cur_dither = 4;
 static int pad_dpu_cur_igc = 0;
 static int pad_dpu_cur_gamut = 0;
 
@@ -1440,14 +1440,14 @@ pad_dpu_dither_sysctl SYSCTL_HANDLER_ARGS
     int error = sysctl_handle_int(oidp, &val, 0, req);
     if (error || !req->newptr) return error;
     if (proc_suser(current_proc()) != 0) return EPERM;
-    if (val < 0 || val > 3) return EINVAL;
+    if (val < 0 || val > 4) return EINVAL;
     if (!opd2404_dpu_set_dither_run) return ENODEV;
     if (opd2404_dpu_set_dither_run((unsigned)val)) return EIO;
     pad_dpu_cur_dither = val;
     return 0;
 }
 SYSCTL_PROC(_hw, OID_AUTO, opd2404_dpu_dither, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
-    NULL, 0, pad_dpu_dither_sysctl, "I", "OPD2404 DSPP+PP dither mode (0=off, 1=spatial, 2=temporal, 3=luma)");
+    NULL, 0, pad_dpu_dither_sysctl, "I", "OPD2404 DSPP+PP dither mode (0=off, 1=spatial, 2=temporal, 3=luma, 4=auto)");
 
 static int
 pad_dpu_igc_sysctl SYSCTL_HANDLER_ARGS
@@ -1456,14 +1456,14 @@ pad_dpu_igc_sysctl SYSCTL_HANDLER_ARGS
     int error = sysctl_handle_int(oidp, &val, 0, req);
     if (error || !req->newptr) return error;
     if (proc_suser(current_proc()) != 0) return EPERM;
-    if (val < 0 || val > 2) return EINVAL;
+    if (val < 0 || val > 4) return EINVAL;
     if (!opd2404_dpu_set_igc_run) return ENODEV;
     if (opd2404_dpu_set_igc_run((unsigned)val)) return EIO;
     pad_dpu_cur_igc = val;
     return 0;
 }
 SYSCTL_PROC(_hw, OID_AUTO, opd2404_dpu_igc, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
-    NULL, 0, pad_dpu_igc_sysctl, "I", "OPD2404 DSPP IGC v4.0 LUTDMA mode (0=off, 1=identity, 2=gamma2)");
+    NULL, 0, pad_dpu_igc_sysctl, "I", "OPD2404 DSPP IGC v4.0 LUTDMA mode (0=off, 1=identity, 2=gamma2, 3=qdcm_std, 4=qdcm_hdr)");
 
 static int
 pad_dpu_gamut_sysctl SYSCTL_HANDLER_ARGS
@@ -1472,14 +1472,14 @@ pad_dpu_gamut_sysctl SYSCTL_HANDLER_ARGS
     int error = sysctl_handle_int(oidp, &val, 0, req);
     if (error || !req->newptr) return error;
     if (proc_suser(current_proc()) != 0) return EPERM;
-    if (val < 0 || val > 2) return EINVAL;
+    if (val < 0 || val > 4) return EINVAL;
     if (!opd2404_dpu_set_gamut_run) return ENODEV;
     if (opd2404_dpu_set_gamut_run((unsigned)val)) return EIO;
     pad_dpu_cur_gamut = val;
     return 0;
 }
 SYSCTL_PROC(_hw, OID_AUTO, opd2404_dpu_gamut, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
-    NULL, 0, pad_dpu_gamut_sysctl, "I", "OPD2404 DSPP 3D Gamut v4.3 LUTDMA mode (0=off, 1=identity 17^3, 2=warm 75% B 17^3)");
+    NULL, 0, pad_dpu_gamut_sysctl, "I", "OPD2404 DSPP 3D Gamut v4.3 LUTDMA mode (0=off, 1=identity, 2=warm, 3=qdcm_std, 4=qdcm_hdr)");
 
 static int
 pad_dpu_dim_sysctl SYSCTL_HANDLER_ARGS

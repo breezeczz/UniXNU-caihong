@@ -31,6 +31,7 @@ bool opd2404_adsp_qrtr_is_up(void) __attribute__((weak_import));
 int opd2404_adsp_qrtr_send(const void *data, uint32_t length) __attribute__((weak_import));
 void opd2404_adsp_glink_unknown_names(char *out, size_t room) __attribute__((weak_import));
 void opd2404_display_sleep_request(bool sleep) __attribute__((weak_import));
+uint64_t opd2404_display_last_input_abs(void) __attribute__((weak_import));
 void opd2404_fastrpc_start(void) __attribute__((weak_import));
 int opd2404_fastrpc_stage(void) __attribute__((weak_import));
 unsigned opd2404_fastrpc_report(char *out, size_t room) __attribute__((weak_import));
@@ -913,15 +914,32 @@ void pollHallGpio()
         gSens.hallDebounce = 0u;
         return;
     }
-    if (++gSens.hallDebounce < 3u) return;
+    // Require 500 ms (10 x 50 ms) sustained magnet presence before sleeping, or
+    // 1000 ms (20 x 50 ms) if active touch/keyboard input occurred in the last 1.5s,
+    // so stray folio/keyboard/pencil magnets never blank an actively used display.
+    // Opening/waking stays snappy at 150 ms (3 x 50 ms).
+    unsigned needSamples = (raw == 0u) ? 10u : 3u;
+    if (raw == 0u && opd2404_display_last_input_abs) {
+        const uint64_t lastIn = opd2404_display_last_input_abs();
+        const uint64_t nowAbs = mach_absolute_time();
+        if (lastIn && nowAbs >= lastIn) {
+            uint64_t ageNs = 0;
+            absolutetime_to_nanoseconds(nowAbs - lastIn, &ageNs);
+            if (ageNs < 1500000000ULL) needSamples = 20u;
+        }
+    }
+    if (++gSens.hallDebounce < needSamples) return;
     gSens.hallDebounce = 0u;
     gSens.hallStableRaw = raw;
     gSens.hallChanges++;
     // ROHM bu52053nvx is active-low open-drain (1=open, 0=magnet near/closed)
     const bool closed = (raw == 0u);
     gSens.hallClosed = closed ? 1u : 0u;
+    const int sleepEn = __atomic_load_n(&gSens.hallSleepEnabled, __ATOMIC_ACQUIRE);
+    IOLog("OPD2404 Hall: %s (chg=%u sleep_en=%d)\n",
+          closed ? "closed" : "open", gSens.hallChanges, sleepEn);
     publishClamshell(closed);
-    if (__atomic_load_n(&gSens.hallSleepEnabled, __ATOMIC_ACQUIRE) && opd2404_display_sleep_request) {
+    if (sleepEn && opd2404_display_sleep_request) {
         opd2404_display_sleep_request(closed);
     }
 }

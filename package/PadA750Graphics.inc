@@ -511,8 +511,21 @@ static IOReturn padPublishA750Graphics(unsigned &stage, uint32_t &irq)
     auto status = armcpu_spi_attach(kPadA750GpuSpi, false, padA750GpuInterrupt, &io, &irq, nullptr);
     if (status || (irq & 7) != 3)
         return status ? status : kIOReturnNotReady;
-    if (!accelerator->attach(platform))
+    IOService *attachParent = platform;
+    // System Information lists the GPU that is the first child of a service named "sgx"
+    // via model + gpu-core-count (without device_type="sgx", which would claim Apple vendor).
+    IOService *gpuNode = new IOService;
+    if (gpuNode && gpuNode->init()) {
+        gpuNode->setName("sgx");
+        if (gpuNode->attach(attachParent))
+            attachParent = gpuNode;
+    }
+    const bool gpuNodeUp = (attachParent == gpuNode);
+    OSSafeReleaseNULL(gpuNode);
+    if (!accelerator->attach(attachParent)) {
+        if (gpuNodeUp) attachParent->detach(platform);
         return kIOReturnNotAttached;
+    }
     stage = 4;
     native_adreno_set_restart(padRestartA750Gpu, nullptr);
     // Share the actual SCM result with the upstream per-process VM selector.
@@ -525,16 +538,19 @@ static IOReturn padPublishA750Graphics(unsigned &stage, uint32_t &irq)
     status = native_adreno_publish(vm, &padA750Submit, &padA750CpRing, &padA750RingClock,
         timing ? nullptr : &padA750Timer, &padA750GraphicsInfo, 39, 36);
     if (status) {
-        accelerator->detach(platform);
+        accelerator->detach(attachParent);
+        if (gpuNodeUp) attachParent->detach(platform);
         return status;
     }
     padA750GraphicsLive = true;
     if (padWriteA750Cp(&io, PAD_CP_RBBM_INT_CLEAR_CMD, PAD_CP_A750_GPU_IRQ_MASK) ||
         padWriteA750Cp(&io, PAD_CP_RBBM_INT_0_MASK, PAD_CP_A750_GPU_IRQ_MASK) || io.barrier(io.cookie)) {
-        accelerator->detach(platform);
+        accelerator->detach(attachParent);
+        if (gpuNodeUp) attachParent->detach(platform);
         return kIOReturnIOError;
     }
     accelerator->registerService();
+    if (gpuNodeUp) attachParent->registerService();
     padA750Accelerator = accelerator;
     __atomic_store_n(&padGpuIrqReady, 1u, __ATOMIC_RELEASE);
     stage = 5;

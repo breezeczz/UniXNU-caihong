@@ -23,6 +23,10 @@ uint32_t qcom_ucsi_start(uint8_t *) __attribute__((weak_import));
 uint32_t qcom_ucsi_receive(const uint8_t *, uint32_t, uint8_t *) __attribute__((weak_import));
 uint32_t qcom_ucsi_tick(uint8_t *) __attribute__((weak_import));
 bool qcom_ucsi_polling(void) __attribute__((weak_import));
+uint32_t qcom_ucsi_request_data_host(uint8_t *) __attribute__((weak_import));
+bool qcom_ucsi_connection(uint32_t *, uint32_t *) __attribute__((weak_import));
+bool opd2404_usb_active(void) __attribute__((weak_import));
+bool opd2404_dp_is_active(void) __attribute__((weak_import));
 bool opd2404_sc8547_init(void) __attribute__((weak_import));
 bool opd2404_sc8547_set_pdqc_config(void) __attribute__((weak_import));
 unsigned opd2404_sc8547_report(char *, size_t) __attribute__((weak_import));
@@ -115,6 +119,12 @@ struct Session {
     bool altmodeNeedAck;
     uint32_t altmodeAckPort;
     uint64_t nextUcsiTick;
+    // UniXNU-sheng PR #290: one-shot UCSI SET_UOR(DFP) for PD-Source UFP single-cable DP monitors.
+    bool dpUorEnabled;
+    bool dpUorArmed;
+    uint32_t dpUorSentGen;
+    uint32_t dpUorRetries;
+    uint64_t dpUorDeadline;
 };
 struct PowerTrace {
     unsigned cycles, up, rx, tx, published;
@@ -514,6 +524,15 @@ void state(void *ctx, QcomGlinkChannel *, int up) {
     s->altmodeNeedEnable = (up != 0);
     s->altmodeNeedAck = false;
     s->nextUcsiTick = 0;
+    s->dpUorArmed = false;
+    s->dpUorSentGen = 0;
+    s->dpUorRetries = 0;
+    s->dpUorDeadline = 0;
+    {
+        unsigned v = 1u;
+        PE_parse_boot_argn("dp-uor", &v, sizeof(v));
+        s->dpUorEnabled = (v != 0u);
+    }
     s->otgInitPending = (up != 0);
     s->otgRearmPending = false;
     s->otgApplied = -1;
@@ -899,6 +918,45 @@ int run(Session *s) {
                 uint32_t req[6] = {kAltmodeOwner, 1u, 0x15u, 0x11u, s->altmodeAckPort, 0u}; // ALTMODE_PAN_ACK
                 if (qcom_glink_send(&s->link, channel, req, sizeof(req)) == QcomGlinkOk) {
                     s->altmodeNeedAck = false;
+                }
+            }
+            if (s->dpUorEnabled && !s->altmodeNeedEnable && !s->ucsiTxLen &&
+                qcom_ucsi_connection && qcom_ucsi_request_data_host) {
+                uint32_t gen = 0, st = 0;
+                const bool haveConn = qcom_ucsi_connection(&gen, &st);
+                const bool connected = haveConn && (((st >> 19) & 1u) != 0u);
+                const uint32_t opmode = (st >> 16) & 7u;
+                const bool altmode = ((st >> 22) & 1u) != 0u;
+                const uint32_t partner = (st >> 29) & 7u;
+                const bool dpActive = (&opd2404_dp_is_active && opd2404_dp_is_active());
+                if (!connected || opmode != 3u || altmode || partner != 1u || dpActive) {
+                    s->dpUorArmed = false;
+                    s->dpUorRetries = 0;
+                } else if (gen != s->dpUorSentGen) {
+                    if (!s->dpUorArmed) {
+                        s->dpUorArmed = true;
+                        s->dpUorRetries = 0;
+                        clock_interval_to_deadline(1500, kMillisecondScale, &s->dpUorDeadline);
+                    } else if (now >= s->dpUorDeadline) {
+                        if (&opd2404_usb_active && opd2404_usb_active()) {
+                            s->dpUorSentGen = gen;
+                            s->dpUorArmed = false;
+                        } else {
+                            const uint32_t n = qcom_ucsi_request_data_host(s->ucsiTx);
+                            if (n && n <= sizeof(s->ucsiTx)) {
+                                s->dpUorSentGen = gen;
+                                s->dpUorArmed = false;
+                                if (qcom_glink_send(&s->link, channel, s->ucsiTx, n) != QcomGlinkOk) {
+                                    s->ucsiTxLen = n;
+                                }
+                            } else if (++s->dpUorRetries < 16u) {
+                                clock_interval_to_deadline(500, kMillisecondScale, &s->dpUorDeadline);
+                            } else {
+                                s->dpUorSentGen = gen;
+                                s->dpUorArmed = false;
+                            }
+                        }
+                    }
                 }
             }
         }

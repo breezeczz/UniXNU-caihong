@@ -4,6 +4,7 @@
 #include <IOKit/IODeviceMemory.h>
 #include <IOKit/IODeviceTreeSupport.h>
 #include <IOKit/IOLib.h>
+#include <IOKit/IOLocks.h>
 #include <IOKit/IOUserClient.h>
 #include <IOKit/IOWorkLoop.h>
 #include <IOKit/pwr_mgt/RootDomain.h>
@@ -369,18 +370,40 @@ bool opd2404_gop_asleep()
     return __atomic_load_n(&logicalDisplayAsleep, __ATOMIC_ACQUIRE);
 }
 
+static IOLock *sleepReqLock = nullptr;
+
+static IOLock *ensureSleepReqLock()
+{
+    IOLock *l = __atomic_load_n(&sleepReqLock, __ATOMIC_ACQUIRE);
+    if (l) return l;
+    IOLock *fresh = IOLockAlloc();
+    if (!fresh) return nullptr;
+    IOLock *empty = nullptr;
+    if (!__atomic_compare_exchange_n(&sleepReqLock, &empty, fresh, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
+        IOLockFree(fresh);
+        return empty;
+    }
+    return fresh;
+}
+
 extern "C" void opd2404_display_sleep_request(bool sleep)
 {
+    IOLock *lock = ensureSleepReqLock();
+    if (lock) IOLockLock(lock);
     auto *display = activeLegacyDisplay;
     auto *fn = __atomic_load_n(&gopPowerFn, __ATOMIC_ACQUIRE);
-    if (display && fn) {
-        (void)fn(display, sleep ? 0UL : 1UL);
+    const bool alreadyMatches = (sleep == opd2404_gop_asleep());
+    if (!alreadyMatches) {
+        if (display && fn) {
+            (void)fn(display, sleep ? 0UL : 1UL);
+        }
+        if (opd2404_dp_set_sink_power) {
+            (void)opd2404_dp_set_sink_power(!sleep);
+        }
     }
-    if (opd2404_dp_set_sink_power) {
-        (void)opd2404_dp_set_sink_power(!sleep);
-    }
+    if (lock) IOLockUnlock(lock);
     if (!sleep) {
-        if (opd2404_wake_key_send) {
+        if (!alreadyMatches && opd2404_wake_key_send) {
             (void)opd2404_wake_key_send(true);
             IOSleep(20);
             (void)opd2404_wake_key_send(false);

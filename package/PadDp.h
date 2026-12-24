@@ -51,7 +51,8 @@ bool opd2404_dp_dpu_start(const PadDpTiming *mode, uint32_t iova, uint32_t strid
 bool opd2404_dp_dpu_flip(uint32_t iova, uint32_t stride, uint32_t width, uint32_t height, bool solidBlack);
 bool opd2404_dp_dpu_flip_ex(uint32_t iova, uint32_t stride, uint32_t width, uint32_t height,
                             bool solidBlack, uint32_t fourcc, uint8_t transfer,
-                            bool ubwc, uint32_t pixelOffset, uint32_t flagPitch);
+                            bool ubwc, uint32_t pixelOffset, uint32_t flagPitch,
+                            uint8_t dstTransfer, uint8_t flip);
 void opd2404_dp_dpu_stop(void);
 uint32_t opd2404_dp_dpu_frame_count(void);
 bool opd2404_dp_dpu_flush_pending(void);

@@ -26,6 +26,10 @@ bool opd2404_dpu_power_init(void);
 // Returns true when GCC_DISP_AHB, MDSS_CORE_GDSC, and disp_cc_mdss_ahb_clk are live.
 bool opd2404_dpu_bus_live(void);
 
+// Lock-free atomic fast guards updated strictly before collapse / after bringup.
+bool opd2404_dpu_bus_live_fast(void);
+bool opd2404_dpu_dsi_live_fast(void);
+
 // Snapshot boot VBIF state and apply stock-FDT memtype, OT limits, write-gather,
 // and 8-level RT/CWB/LUT QoS remaps (when opd2404_dpu_qos_enable != 0).
 bool opd2404_dpu_vbif_init(void);

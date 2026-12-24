@@ -212,4 +212,18 @@ inline bool combineAffine(const AffineMatrix &a, const AffineMatrix &b, AffineMa
     }
     return validAffine(out);
 }
+// Decode Apple 26C62 IOMobileFramebufferLegacy layer transform (request + 0x268 + l*4)
+// into SM8650 SSPP flip bits (bit 0 = FLIP_LR, bit 1 = FLIP_UD).
+// Empirically verified via live WindowServer CATransform3D on OPD2404:
+//   0 = identity, 5 = H-flip scale(-1,1), 4 = V-flip scale(1,-1), 2 = 180 deg scale(-1,-1).
+//   1/3/6/7 (90/270 deg rotations / transposes) and unknown flags are rejected.
+inline bool decodeIomfbTransform(uint32_t raw, uint8_t &outFlip) {
+    switch (raw) {
+    case 0u: outFlip = 0u; return true;
+    case 5u: outFlip = 1u; return true; // FLIP_LR
+    case 4u: outFlip = 2u; return true; // FLIP_UD
+    case 2u: outFlip = 3u; return true; // FLIP_LR | FLIP_UD (180 deg)
+    default: outFlip = 0u; return false;
+    }
+}
 } // namespace pad_dpu

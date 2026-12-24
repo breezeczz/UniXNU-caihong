@@ -66,7 +66,39 @@ zzzzzzzzzzz-sheng-edge-matrix.patch (b0a6a49b8de73f1959e115b5e3a558006888bc62).
  }
  
  static pset_id_t
-@@ -6358,9 +6381,10 @@
+@@ -5487,13 +5510,31 @@
+ 	 * On quantum expiry, check the migration bitmask if this thread should be migrated off this core.
+ 	 * A migration is only recommended if there's also an idle core available that needn't be avoided.
+ 	 */
+ 	if (reason & AST_QUANTUM) {
+ 		if (bit_test(processor->processor_set->perfcontrol_cpu_migration_bitmask, processor->cpu_id)) {
+ 			uint64_t non_avoided_idle_primary_map = processor->processor_set->cpu_state_map[PROCESSOR_IDLE] & processor->processor_set->recommended_bitmask & ~processor->processor_set->perfcontrol_cpu_migration_bitmask;
+ 			if (non_avoided_idle_primary_map != 0) {
+ 				return true;
+ 			}
+ 		}
++#if defined(XNU_BOARD_OPD2404) && XNU_BOARD_OPD2404
++		if (processor->processor_set->pset_type == PSET_AMP_P &&
++		    thread->sched_pri < BASEPRI_RTQUEUES &&
++		    thread->base_pri >= BASEPRI_DEFAULT) {
++			processor_set_t pset = processor->processor_set;
++			uint64_t pset_idle = pset->cpu_state_map[PROCESSOR_IDLE] & pset->recommended_bitmask;
++			uint64_t pref_mask = pset->perfcontrol_cpu_preferred_bitmask;
++			if (pref_mask != 0 && !bit_test(pref_mask, processor->cpu_id) &&
++			    (pset_idle & pref_mask) != 0) {
++				return true;
++			}
++			if ((processor->cpu_id == 5 || processor->cpu_id == 6) &&
++			    (pset_idle & ~pset->perfcontrol_cpu_migration_bitmask &
++			    ((1ULL << 2) | (1ULL << 3) | (1ULL << 4))) != 0) {
++				return true;
++			}
++		}
++#endif
+ 	}
+ 
+ 	processor_set_t preferred_pset = pset_array[sched_edge_thread_preferred_pset(thread)];
+@@ -6358,9 +6399,10 @@
  	/* E -> E */
  	edge_config_defaults[PSET_AMP_E][PSET_AMP_E] = free_spill;
  	/* P -> E */
@@ -79,7 +111,7 @@ zzzzzzzzzzz-sheng-edge-matrix.patch (b0a6a49b8de73f1959e115b5e3a558006888bc62).
  #if HAS_MCORE
  	/* M -> M */
  	edge_config_defaults[PSET_AMP_M][PSET_AMP_M] = free_spill;
-@@ -6444,6 +6468,11 @@
+@@ -6444,6 +6486,11 @@
  				 * values when deciding to enforce performance islands for certain buckets.
  				 */
  #endif /* CONFIG_SCHED_PERF_ISLANDS */
@@ -106,7 +138,49 @@ zzzzzzzzzzz-sheng-edge-matrix.patch (b0a6a49b8de73f1959e115b5e3a558006888bc62).
  #define OS_ATOMIC_USE_LLSC  OS_ATOMIC_HAS_LLSC
 --- a/osfmk/kern/sched_prim.c
 +++ b/osfmk/kern/sched_prim.c
-@@ -5219,10 +5219,14 @@
+@@ -5143,8 +5143,27 @@
+ 					 * If the rotation bitmask to force a migration is set for this core and there's an idle core that
+ 					 * that needn't be avoided, don't continue running on the same core.
+ 					 */
+ 					if (!(bit_test(processor->processor_set->perfcontrol_cpu_migration_bitmask, processor->cpu_id) && non_avoided_idle_map != 0)) {
++#if defined(XNU_BOARD_OPD2404) && XNU_BOARD_OPD2404
++						bool upgrade_idle_pcore = false;
++						if (pset->pset_type == PSET_AMP_P &&
++						    thread->sched_pri < BASEPRI_RTQUEUES &&
++						    thread->base_pri >= BASEPRI_DEFAULT) {
++							uint64_t pref_mask = pset->perfcontrol_cpu_preferred_bitmask;
++							if (pref_mask != 0 && !bit_test(pref_mask, processor->cpu_id) &&
++							    (idle_map & pref_mask) != 0) {
++								upgrade_idle_pcore = true;
++							} else if ((processor->cpu_id == 5 || processor->cpu_id == 6) &&
++							    (non_avoided_idle_map & ((1ULL << 2) | (1ULL << 3) | (1ULL << 4))) != 0) {
++								upgrade_idle_pcore = true;
++							}
++						}
++						if (!upgrade_idle_pcore) {
++							return processor;
++						}
++#else
+ 						return processor;
++#endif
+ 					}
+ 				}
+ 				processor = PROCESSOR_NULL;
+@@ -5211,18 +5230,28 @@
+ 		 * Choose an idle processor, in pset traversal order
+ 		 */
+ 		uint64_t idle_map = (pset->cpu_state_map[PROCESSOR_IDLE] & pset->recommended_bitmask);
+ 		uint64_t preferred_idle_map = idle_map & pset->perfcontrol_cpu_preferred_bitmask;
++#if defined(XNU_BOARD_OPD2404) && XNU_BOARD_OPD2404
++		if (pset->pset_type == PSET_AMP_P && thread->base_pri < BASEPRI_DEFAULT &&
++		    (idle_map & ~pset->perfcontrol_cpu_preferred_bitmask & ~pset->perfcontrol_cpu_migration_bitmask) != 0) {
++			preferred_idle_map = 0;
++		}
++#endif
+ 
+ 		/* there shouldn't be a pending AST if the processor is idle */
+ 		assert((idle_map & pset->pending_AST_URGENT_cpu_mask) == 0);
+ 
  		/*
  		 * Look at the preferred cores first.
  		 */
@@ -121,7 +195,7 @@ zzzzzzzzzzz-sheng-edge-matrix.patch (b0a6a49b8de73f1959e115b5e3a558006888bc62).
  		if (cpuid >= 0) {
  			processor = processor_array[cpuid];
  			pset->cpu_preferred_last_chosen = cpuid;
-@@ -5234,10 +5238,14 @@
+@@ -5234,10 +5263,14 @@
  		 */
  		if (pset->perfcontrol_cpu_migration_bitmask != 0) {
  			uint64_t non_avoided_idle_map = idle_map & ~pset->perfcontrol_cpu_migration_bitmask;
@@ -136,20 +210,20 @@ zzzzzzzzzzz-sheng-edge-matrix.patch (b0a6a49b8de73f1959e115b5e3a558006888bc62).
  			if (cpuid >= 0) {
  				processor = processor_array[cpuid];
  				pset->cpu_preferred_last_chosen = cpuid;
-@@ -5248,7 +5256,12 @@
+@@ -5248,7 +5281,12 @@
  		/*
  		 * Fall back to any remaining idle cores if none of the preferred ones and non-avoided ones are available.
  		 */
 +#if defined(XNU_BOARD_OPD2404) && XNU_BOARD_OPD2404
 +		cpuid = (pset->pset_type == PSET_AMP_P && pset->perfcontrol_cpu_migration_bitmask == 0 &&
-+		    (idle_map & (1ULL << 7))) ? 7 : lsb_first(idle_map);
++		    thread->base_pri >= BASEPRI_DEFAULT && (idle_map & (1ULL << 7))) ? 7 : lsb_first(idle_map);
 +#else
  		cpuid = lsb_first(idle_map);
 +#endif
  		if (cpuid >= 0) {
  			processor = processor_array[cpuid];
  			return processor;
-@@ -5267,6 +5280,12 @@
+@@ -5267,6 +5305,12 @@
  			active_map &= ~os_atomic_load(&pset->pending_AST_PREEMPT_cpu_mask, relaxed);
  		}
  
@@ -162,7 +236,7 @@ zzzzzzzzzzz-sheng-edge-matrix.patch (b0a6a49b8de73f1959e115b5e3a558006888bc62).
  		active_map = bit_ror64(active_map, (pset->last_chosen + 1));
  		for (int rotid = lsb_first(active_map); rotid >= 0; rotid = lsb_next(active_map, rotid)) {
  			cpuid = ((rotid + pset->last_chosen + 1) & 63);
-@@ -5277,6 +5296,12 @@
+@@ -5277,6 +5321,12 @@
  				lowest_priority = cpri;
  				lp_processor = processor;
  			}
@@ -175,7 +249,7 @@ zzzzzzzzzzz-sheng-edge-matrix.patch (b0a6a49b8de73f1959e115b5e3a558006888bc62).
  
  			integer_t ccount = SCHED(processor_runq_count)(processor);
  			if (ccount < lowest_count) {
-@@ -5290,6 +5315,12 @@
+@@ -5290,6 +5340,12 @@
  		 * waking up an idle secondary.
  		 * The preempted thread will then find the idle secondary.
  		 */
@@ -188,7 +262,7 @@ zzzzzzzzzzz-sheng-edge-matrix.patch (b0a6a49b8de73f1959e115b5e3a558006888bc62).
  		if (thread->sched_pri > lowest_priority) {
  			pset->last_chosen = lp_processor->cpu_id;
  			return lp_processor;
-@@ -9984,3 +10015,37 @@
+@@ -9984,3 +10040,37 @@
  #endif /* !SCHED_TEST_HARNESS */
  
  #endif /* DEVELOPMENT || DEBUG */

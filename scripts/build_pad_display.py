@@ -108,14 +108,11 @@ def main():
     board_queue = DEVICE / "package/PadLegacySwapQueue.inc"
     display_source = (display_source[:queue_start] + board_queue.read_text().rstrip()
                       + display_source[queue_end:])
-    # The firmware GOP presents BGRX with the sRGB primaries published by
-    # GopFramebuffer. Report that same default to macOS when it selects a mode.
+    # Publish the real CSOT NT36532 Display P3 primaries, PQ/HLG HDR EOTF support,
+    # and wide-color default (DefaultColorSpaceIsSRGB=false) to macOS.
     for previous, selected in (
-        ('attributes->setObject("DefaultColorSpaceIsSRGB",kOSBooleanFalse)',
-         'attributes->setObject("DefaultColorSpaceIsSRGB",kOSBooleanTrue)'),
-        # EDID 1.4 feature bits: preferred timing and standard sRGB. The
-        # existing primaries, gamma, timing and checksum code apply to both.
-        ("edid[24]=0x02;", "edid[24]=0x06;"),
+        ('!attributes->setObject("SupportsPQEOTF",kOSBooleanFalse)',
+         '!attributes->setObject("SupportsPQEOTF",kOSBooleanTrue) || !attributes->setObject("SupportsHLGEOTF",kOSBooleanTrue)'),
         # The surface format supplies the stride. The BO registry supplies
         # the actual layout, including a separate WC allocation when needed.
         ("// 32-bit BGRA, plain ('BGRA') or in Apple's lossless-compressed spelling ('&BGA', one plane): the GPU that renders the surface here writes plain rows\n"
@@ -203,7 +200,7 @@ def main():
             OSSafeReleaseNULL(source);
             source = padMapSource(memory, false);
             if (!source || !source->getVirtualAddress() || source->getLength() < allocation) {
-                OSSafeReleaseNULL(source);native_legacy_transfer_observed(kIOReturnNoMemory,request,0);return;
+                OSSafeReleaseNULL(source);native_legacy_transfer_observed(kIOReturnNoMemory,request,0);finishTransfer(request,true);return;
             }
         }
         const uint64_t cpuFlushStart = nowUs();
@@ -216,7 +213,7 @@ def main():
                                         sourceStride, source->getLength(), half);
             __asm__ volatile("dsb sy\\n\\tisb\\n\\tmrs %0, cntpct_el0" : "=r"(end) :: "memory");
             OSSafeReleaseNULL(source);
-            if (!copied) { native_legacy_transfer_observed(kIOReturnBadArgument,request,0); return; }
+            if (!copied) { native_legacy_transfer_observed(kIOReturnBadArgument,request,0); finishTransfer(request,true); return; }
             native_legacy_copy_timing_observed(end-begin, padTailShown ? length : 3ull*padWidth*padHeight);
             countFormat(half ? 9 : 8);
             padSubmit(request);
@@ -346,6 +343,14 @@ def main():
             finishTransfer(request, true);
             return;
         }
+        // Never touch DPU MMIO or wait on GPU fences while display is blanked / MDSS collapsed.
+        if (padBlanked || !padDisplayBusLive()) {
+            if (fenceFor == request) padForgetSwapFence(request);
+            padUpdateLiveDiag(23u);
+            native_legacy_transfer_observed(kIOReturnSuccess, request, 0);
+            finishTransfer(request, true);
+            return;
+        }
         // A timer retry owns the same validated queue head and captured fence.
         // Wait before fetching surface geometry or acquiring scanout again.
         const bool retryFence = padReady && fenceFor == request && fenceSince;
@@ -361,7 +366,7 @@ def main():
              "        padWaitForGpu(request, fenceCaptured, fenceTarget);"),
             ("    void fenceTick() {transferred=false;kickSwapQueue();}",
              """    void fenceTick() {
-        if (padPending) return;
+        if (padPending || padBlanked || !padDisplayBusLive()) return;
         if (!fenceFor || !fenceSince || !isValidated(fenceFor) || pendingSwapRequest() != fenceFor) {
             padDeferredFence = nullptr;
             padReleaseReservations();
@@ -493,7 +498,7 @@ def main():
              "        OSNumber *count=OSNumber::withNumber(detach ? kPadLayers : 1ULL,32);\n"
              "        if(layers && count && layers->setObject(\"MaxNumLayers\",count))setProperty(\"IOMFBNumLayers\",layers);\n"
              "        if(detach) {\n"
-             "            setProperty(\"IOMFBDisableFlip\", kOSBooleanTrue);\n"
+             "            setProperty(\"IOMFBDisableFlip\", kOSBooleanFalse);\n"
              "            setProperty(\"IOMFBYUVSupportKey\", kOSBooleanTrue);\n"
              "            setProperty(\"IOMFBYUV420UnSupported\", kOSBooleanFalse);\n"
              "            setProperty(\"IOMFBYUVPackedUnSupported\", kOSBooleanTrue);\n"
@@ -990,23 +995,18 @@ def main():
                 obj = namespace["OUT"] / (stem + ".o")
                 namespace["compile_c"](shared_power / (stem + ".c"), obj)
                 provider_objects.append(obj)
-            # Restore AppleKeyStoreState with OPD2404 output-descriptor, config-31, and per-user handle patches.
-            keystore_probe = namespace["OUT"] / "KeyStoreProbe.o"
-            namespace["compile_cpp"](shared_power / "KeyStoreProbe.cpp", keystore_probe)
+            # Synced AppleKeyStoreState (PR #5-#9: pure-integer software keybag, passcode policy,
+            # macOS 27.3 sel 3/6/15/31/34/42/43/74/76/78/84/85/88/94/107/139/142 + DER SEQUENCE)
+            # with OPD2404 opd2404_aks_stats telemetry and sel 100/102/103/40 compat hooks.
+            ks_pkg = DEVICE / "package/keystore"
             ks_dir = TREE / "build/apple-key-store-state"
             ks_dir.mkdir(parents=True, exist_ok=True)
-            ks_src = (DEVICE / "sources/UniXNU/drivers/AppleKeyStoreState/NativeKeyStoreEvents.cpp").read_text()
-            ks_out_old = (
-                "    if (args->structureOutputDescriptor) {\n"
-                "        if (n > args->structureOutputDescriptor->getLength()) return kIOReturnNoSpace;\n"
-                "        args->structureOutputDescriptor->writeBytes(0, data, n);\n"
-                "        args->structureOutputDescriptorSize = (uint32_t)n;\n"
-                "        return kIOReturnSuccess;\n"
-                "    }"
-            )
-            ks_cfg_anchor = "        case kSelDeviceState:"
-            ks_dev_anchor = "            if (args->scalarInputCount > 1 || args->scalarOutputCount != 0) { rc = kIOReturnBadArgument; break; }"
-            ks_noop_old = "        case 0: case 4: case 5: case 9: case 12: case 13: case 26: case 27: case 55: case 101: case 102: case kSelCacheFlow:"
+            for hdr in ks_pkg.glob("*.h"):
+                (ks_dir / hdr.name).write_bytes(hdr.read_bytes())
+            keystore_probe = namespace["OUT"] / "KeyStoreProbe.o"
+            namespace["compile_cpp"](ks_pkg / "PadKeyStoreProbe.cpp", keystore_probe, ("-I", str(ks_dir)))
+            ks_src = (ks_pkg / "NativeKeyStoreEvents.cpp").read_text()
+            ks_noop_old = "        case 0: case 4: case 5: case 12: case 13: case 26: case 27: case 55: case 101: case 102: case kSelCacheFlow:"
             ks_gen_old = (
                 "        case kSelGeneration:\n"
                 "            if (args->scalarInputCount != 2 || !args->scalarOutput || args->scalarOutputCount != 1) { rc = kIOReturnBadArgument; break; }\n"
@@ -1014,19 +1014,48 @@ def main():
                 "            rc = kIOReturnSuccess;\n"
                 "            break;"
             )
+            ks_cfg_end = "            rc = writeOutput(args, der, n);\n            break;\n        }\n        case kSelGeneration:"
             ks_call_old = "        native_aks_call(selector, (int32_t)rc);"
-            if (ks_src.count(ks_out_old) != 1 or ks_src.count(ks_cfg_anchor) != 1 or
-                    ks_src.count(ks_dev_anchor) != 1 or ks_src.count(ks_noop_old) != 1 or
-                    ks_src.count(ks_gen_old) != 1 or ks_src.count(ks_call_old) != 1):
-                raise SystemExit("Review the upstream AppleKeyStoreState patch anchors")
+            if (ks_src.count(ks_noop_old) != 1 or ks_src.count(ks_gen_old) != 1 or
+                    ks_src.count(ks_cfg_end) != 1 or ks_src.count(ks_call_old) != 1):
+                raise SystemExit("Review the synced AppleKeyStoreState PR #5-#9 patch anchors")
             ks_src = '#include <stdint.h>\nextern "C" uint64_t opd2404_aks_stats[6];\n' + ks_src
-            ks_src = ks_src.replace(ks_out_old, (DEVICE / "package/PadKeyStoreOutput.inc").read_text().rstrip())
             ks_src = ks_src.replace(
                 ks_noop_old,
-                "        case 0: case 4: case 5: case 9: case 12: case 13: case 26: case 27: case 55: case 101: case kSelCacheFlow:",
+                "        case 0: case 4: case 5: case 12: case 13: case 26: case 27: case 55: case 101: case kSelCacheFlow:\n"
+                "            args->scalarOutputCount = 0;\n"
+                "            rc = kIOReturnSuccess;\n"
+                "            break;\n"
+                "        case 100:\n"
+                "            args->scalarOutputCount = 0;\n"
+                "            rc = kIOReturnSuccess;\n"
+                "            __atomic_fetch_add(&opd2404_aks_stats[1], 1ULL, __ATOMIC_RELAXED);\n"
+                "            break;\n"
+                "        case 102:\n"
+                "            __atomic_store_n(&opd2404_aks_stats[4], 1ULL, __ATOMIC_RELEASE);\n"
+                "            args->scalarOutputCount = 0;\n"
+                "            rc = kIOReturnSuccess;\n"
+                "            __atomic_fetch_add(&opd2404_aks_stats[1], 1ULL, __ATOMIC_RELAXED);\n"
+                "            break;\n"
+                "        case 103:\n"
+                "            if (args->scalarOutputCount < 1 || !args->scalarOutput) { rc = kIOReturnBadArgument; break; }\n"
+                "            args->scalarOutput[0] = __atomic_load_n(&opd2404_aks_stats[4], __ATOMIC_ACQUIRE);\n"
+                "            args->scalarOutputCount = 1;\n"
+                "            rc = kIOReturnSuccess;\n"
+                "            __atomic_fetch_add(&opd2404_aks_stats[1], 1ULL, __ATOMIC_RELAXED);\n"
+                "            break;\n"
+                "        case 0xffffffffu:",
+                1,
             )
-            ks_src = ks_src.replace(ks_cfg_anchor, (DEVICE / "package/PadKeyStoreConfiguration.inc").read_text() + "\n" + ks_cfg_anchor)
-            ks_src = ks_src.replace(ks_dev_anchor, ks_dev_anchor + "\n" + (DEVICE / "package/PadKeyStoreDeviceState.inc").read_text().rstrip())
+            ks_src = ks_src.replace(
+                ks_cfg_end,
+                "            rc = writeOutput(args, der, n);\n"
+                "            if (rc == kIOReturnSuccess) __atomic_fetch_add(&opd2404_aks_stats[5], 1ULL, __ATOMIC_RELAXED);\n"
+                "            break;\n"
+                "        }\n"
+                "        case kSelGeneration:",
+                1,
+            )
             ks_src = ks_src.replace(
                 ks_gen_old,
                 "        case kSelGeneration:\n"
@@ -1038,6 +1067,7 @@ def main():
                 "            if (args->scalarInputCount != 2) __atomic_fetch_add(&opd2404_aks_stats[1], 1ULL, __ATOMIC_RELAXED);\n"
                 "            rc = kIOReturnSuccess;\n"
                 "            break;",
+                1,
             )
             ks_src = ks_src.replace(
                 ks_call_old,
@@ -1047,6 +1077,7 @@ def main():
                 "            __atomic_store_n(&opd2404_aks_stats[3], static_cast<uint64_t>(selector), __ATOMIC_RELAXED);\n"
                 "        }\n"
                 "        native_aks_call(selector, (int32_t)rc);",
+                1,
             )
             ks_view = ks_dir / "NativeKeyStoreEvents.cpp"
             ks_view.write_text(ks_src)

@@ -7,11 +7,12 @@ struct PadColor {
     uint32_t originalPcc[4][34], originalGc[4], originalPa[4];
     uint32_t location;
     uint32_t colorId;
-    uint32_t ditherMode; // 0=off, 1=spatial, 2=temporal, 3=luma (default 0xff = untouched)
+    uint32_t ditherMode;   // 0=off, 1=spatial, 2=temporal, 3=luma, 4=auto
+    uint32_t ditherHwMode; // last programmed HW mode (0..3, 0xff = untouched)
     uint32_t hsicPacked;
-    uint32_t igcMode;    // 0=off, 1=identity, 2=gamma2
-    uint32_t gamutMode;  // 0=off, 1=identity 17^3, 2=warm 75% B 17^3
-    bool saved, gc, pcc, dirty;
+    uint32_t igcMode;      // 0=off, 1=identity, 2=gamma2, 3=qdcm_std, 4=qdcm_hdr
+    uint32_t gamutMode;    // 0=off, 1=identity, 2=warm, 3=qdcm_std, 4=qdcm_hdr
+    bool saved, gc, pcc, dirty, autoDitherActive, igcManual, gamutManual;
     IOMemoryMap *regDmaMap;
     volatile uint32_t *regDma;
     IOBufferMemoryDescriptor *lutMem;
@@ -29,9 +30,19 @@ bool padPrepareColor() {
         pad_dpu::linearGamma(padColor->table);
         padColor->base = padColor->swap = padColor->applied = pad_dpu::unityAffine;
         padColor->colorId = kDisplayColorID;
-        padColor->ditherMode = 0xffu;
+        padColor->ditherMode = 4u; // auto: LUMA dither on 10-bit/FP16/HDR, off on 8-bit SDR
+        padColor->ditherHwMode = 0xffu;
     }
     return true;
+}
+
+pad_dpu::Transfer padDstTransfer() const {
+    if (!padColor) return pad_dpu::Transfer::Sdr;
+    if (padColor->colorId == kDisplayColorID + 4u || padColor->colorId == kDisplayColorID + 5u)
+        return pad_dpu::Transfer::Pq;
+    if (padColor->colorId == kDisplayColorID + 6u)
+        return pad_dpu::Transfer::Hlg;
+    return pad_dpu::Transfer::Sdr;
 }
 
 void padStopColor() {
@@ -244,31 +255,32 @@ IOReturn padSetHsic(uint32_t packed) {
     return kIOReturnSuccess;
 }
 
-IOReturn padSetDither(uint32_t mode) {
-    if (mode > 3u) return kIOReturnBadArgument;
+IOReturn padApplyDitherHw(uint32_t hwMode) {
+    if (hwMode > 3u) return kIOReturnBadArgument;
     if (!padColor || !padDpu || !padQualified || !padDisplayBusLive()) return kIOReturnNotReady;
     if (!padColorIdle()) return kIOReturnTimeout;
+    const uint8_t *mtx = padQdcmAvailable ? padQdcmDitherMatrix : pad_dpu::kBayer4x4;
     for (unsigned i = 0; i < 4u; ++i) {
         const unsigned dd = padDspp(i) + 0x82cu;
         const unsigned pp = 0x6a000u + i * 0x1000u + 0xe0u;
-        if (mode == 0u) {
+        if (hwMode == 0u) {
             padWrite(dd, 0u);
             padWrite(pp, 0u);
         } else {
-            // Write 4x4 Bayer matrix to both DSPP_PA_DITHER v1.7 and PP_DITHER v2.0.
+            // Write 4x4 Bayer matrix (stock NT36532 QDCM matrix) to DSPP_PA_DITHER v1.7 & PP_DITHER v2.0.
             for (unsigned r = 0; r < 16u; r += 4u) {
-                const uint32_t row = (uint32_t(pad_dpu::kBayer4x4[r + 0u]) << 0) |
-                                     (uint32_t(pad_dpu::kBayer4x4[r + 1u]) << 4) |
-                                     (uint32_t(pad_dpu::kBayer4x4[r + 2u]) << 8) |
-                                     (uint32_t(pad_dpu::kBayer4x4[r + 3u]) << 12);
+                const uint32_t row = (uint32_t(mtx[r + 0u]) << 0) |
+                                     (uint32_t(mtx[r + 1u]) << 4) |
+                                     (uint32_t(mtx[r + 2u]) << 8) |
+                                     (uint32_t(mtx[r + 3u]) << 12);
                 padWrite(dd + 4u + r, row);
                 padWrite(pp + 8u + r, row);
             }
-            const uint32_t ddStrength = (mode == 2u) ? (2u << 4) : 0u;
+            const uint32_t ddStrength = (hwMode == 2u) ? (2u << 4) : 0u;
             padWrite(dd, 1u | 2u | ddStrength);
             // 8 bpc -> dither_depth_map[8] = 3 -> 0xff across 4 channels.
-            padWrite(pp + 4u, 0xffu | (mode == 2u ? (1u << 8) : 0u));
-            padWrite(pp, (mode == 3u) ? 0x11u : 1u);
+            padWrite(pp + 4u, 0xffu | (hwMode == 2u ? (1u << 8) : 0u));
+            padWrite(pp, (hwMode == 3u) ? 0x11u : 1u);
         }
     }
     __asm__ volatile("dsb sy" ::: "memory");
@@ -277,62 +289,117 @@ IOReturn padSetDither(uint32_t mode) {
     padWrite(0x16018, padColorFlush | 0x3c0u);
     __asm__ volatile("dsb sy" ::: "memory");
     if (!padColorIdle()) return kIOReturnTimeout;
-    padColor->ditherMode = mode;
-    padColorDiag.dither = mode;
+    padColor->ditherHwMode = hwMode;
+    padColorDiag.dither = hwMode;
     ++padColorDiag.flushed;
     return kIOReturnSuccess;
 }
 
-IOReturn padSetIgc(uint32_t mode) {
-    if (mode > 2u) return kIOReturnBadArgument;
+uint32_t padResolveDitherMode() const {
+    if (!padColor) return 0u;
+    if (padColor->ditherMode <= 3u) return padColor->ditherMode;
+    return (padColor->colorId >= kDisplayColorID + 3u || padColor->autoDitherActive) ? 3u : 0u;
+}
+
+void padUpdateAutoDither(bool wideOrHdrLayer) {
+    if (!padColor) return;
+    padColor->autoDitherActive = wideOrHdrLayer;
+    if (padColor->ditherMode != 4u) return;
+    const uint32_t want = padResolveDitherMode();
+    if (want == padColor->ditherHwMode) return;
+    if (want == 0u && padColor->ditherHwMode == 0xffu) return;
+    if (padDpu && padQualified && padDisplayBusLive() && !padBlanked)
+        (void)padApplyDitherHw(want);
+}
+
+IOReturn padSetDither(uint32_t mode) {
+    if (mode > 4u) return kIOReturnBadArgument;
+    if (!padColor || !padDpu || !padQualified || !padDisplayBusLive()) return kIOReturnNotReady;
+    padColor->ditherMode = mode;
+    const uint32_t hwMode = padResolveDitherMode();
+    return padApplyDitherHw(hwMode);
+}
+
+IOReturn padSetIgcInternal(uint32_t mode, bool manual) {
+    if (mode > 4u) return kIOReturnBadArgument;
+    if (mode >= 3u && !padQdcmAvailable) return kIOReturnUnsupported;
     if (!padColor || !padDpu || !padQualified) return kIOReturnNotReady;
-    if (mode == 0u && padColor->igcMode == 0u) return kIOReturnSuccess;
+    if (mode == 0u && padColor->igcMode == 0u) {
+        if (manual) padColor->igcManual = false;
+        return kIOReturnSuccess;
+    }
     if (!padColorEnsureLutDma()) return kIOReturnNoMemory;
     uint16_t lut[pad_dpu::lutdma::kIgcEntries]{};
+    const uint16_t *lutR = lut, *lutG = lut, *lutB = lut;
     if (mode == 1u) {
         for (unsigned i = 0; i < 257u; ++i)
             lut[i] = (i < 256u) ? static_cast<uint16_t>(i * 16u) : 4095u;
     } else if (mode == 2u) {
         for (unsigned i = 0; i < 257u; ++i)
             lut[i] = (i < 256u) ? static_cast<uint16_t>((i * i * 16u + 127u) / 255u) : 4095u;
+    } else if (mode == 3u) {
+        lutR = padQdcmStdIgcR; lutG = padQdcmStdIgcG; lutB = padQdcmStdIgcB;
+    } else if (mode == 4u) {
+        lutR = padQdcmHdrIgcR; lutG = padQdcmHdrIgcG; lutB = padQdcmHdrIgcB;
     }
     const uint32_t bytes = pad_dpu::lutdma::buildIgc(
-        padColor->lutBuf, pad_dpu::lutdma::kLastCmdOff, mode != 0u, lut, lut, lut);
+        padColor->lutBuf, pad_dpu::lutdma::kLastCmdOff, mode != 0u, lutR, lutG, lutB);
     const IOReturn rc = padColorSubmitLutDma(bytes, 1u << 2);
     if (rc == kIOReturnSuccess) {
         padColor->igcMode = mode;
+        if (manual) padColor->igcManual = (mode != 0u);
         padColorDiag.igc = mode;
     }
     return rc;
 }
 
-IOReturn padSetGamut(uint32_t mode) {
-    if (mode > 2u) return kIOReturnBadArgument;
+IOReturn padSetIgc(uint32_t mode) { return padSetIgcInternal(mode, true); }
+
+IOReturn padSetGamutInternal(uint32_t mode, bool manual) {
+    if (mode > 4u) return kIOReturnBadArgument;
+    if (mode >= 3u && !padQdcmAvailable) return kIOReturnUnsupported;
     if (!padColor || !padDpu || !padQualified) return kIOReturnNotReady;
-    if (mode == 0u && padColor->gamutMode == 0u) return kIOReturnSuccess;
+    if (mode == 0u && padColor->gamutMode == 0u) {
+        if (manual) padColor->gamutManual = false;
+        return kIOReturnSuccess;
+    }
     if (!padColorEnsureLutDma()) return kIOReturnNoMemory;
-    const uint32_t bytes = pad_dpu::lutdma::buildGamut(
-        padColor->lutBuf, pad_dpu::lutdma::kLastCmdOff, mode);
+    uint32_t bytes = 0u;
+    if (mode <= 2u) {
+        bytes = pad_dpu::lutdma::buildGamut(padColor->lutBuf, pad_dpu::lutdma::kLastCmdOff, mode);
+    } else if (mode == 3u) {
+        bytes = pad_dpu::lutdma::buildGamutTable(padColor->lutBuf, pad_dpu::lutdma::kLastCmdOff, padQdcmStdGamut);
+    } else {
+        bytes = pad_dpu::lutdma::buildGamutTable(padColor->lutBuf, pad_dpu::lutdma::kLastCmdOff, padQdcmHdrGamut);
+    }
     const IOReturn rc = padColorSubmitLutDma(bytes, 1u << 3);
     if (rc == kIOReturnSuccess) {
         padColor->gamutMode = mode;
+        if (manual) padColor->gamutManual = (mode != 0u);
         padColorDiag.gamut = mode;
     }
     return rc;
 }
 
+IOReturn padSetGamut(uint32_t mode) { return padSetGamutInternal(mode, true); }
+
 bool padPublishColorElements(OSArray *colors, OSArray *timingColors) {
-    // 26C5035r IOAVVideoColorimetry: 10=sRGB, 14=DCI-P3 (D65), 16=Default RGB.
-    // Keep kDisplayColorID (100, Default RGB 8b) first as default, add sRGB & Display P3.
-    struct Spec { uint64_t id; uint32_t depth, colorimetry; };
-    static constexpr Spec kSpecs[3] = {
-        {kDisplayColorID + 1u,  8u, 10u}, // sRGB 8-bit
-        {kDisplayColorID + 2u,  8u, 14u}, // Display P3 (D65) 8-bit
-        {kDisplayColorID + 3u, 10u, 14u}, // Display P3 (D65) 10-bit
+    // 26C62 IOAVVideoColorimetry: 9=BT.2020 (RGB), 10=sRGB, 14=DCI-P3 (D65), 16=Default RGB.
+    // 26C62 IOAVVideoColorEOTF: 0=SDR, 2=SMPTE ST 2084 (PQ), 3=BT.2100 HLG.
+    // Keep kDisplayColorID (100, Default RGB 8b) first as boot default, then publish
+    // sRGB, Display P3 8b/10b, Display P3 10b PQ, BT.2020 10b PQ, and BT.2020 10b HLG.
+    struct Spec { uint64_t id; uint32_t depth, dynRange, eotf, colorimetry; };
+    static constexpr Spec kSpecs[6] = {
+        {kDisplayColorID + 1u,  8u, 0u, 0u, 10u}, // sRGB 8-bit SDR
+        {kDisplayColorID + 2u,  8u, 0u, 0u, 14u}, // Display P3 (D65) 8-bit SDR
+        {kDisplayColorID + 3u, 10u, 0u, 0u, 14u}, // Display P3 (D65) 10-bit SDR/EDR
+        {kDisplayColorID + 4u, 10u, 0u, 2u, 14u}, // Display P3 (D65) 10-bit HDR10 PQ
+        {kDisplayColorID + 5u, 10u, 0u, 2u,  9u}, // BT.2020 (RGB) 10-bit HDR10 PQ
+        {kDisplayColorID + 6u, 10u, 0u, 3u,  9u}, // BT.2020 (RGB) 10-bit HLG
     };
-    for (unsigned i = 0; i < 3u; ++i) {
-        OSObject *el = native_legacy_ioav_color(2u, kSpecs[i].depth, 0u, 0u, 0u,
-                                                kSpecs[i].colorimetry, false,
+    for (unsigned i = 0; i < 6u; ++i) {
+        OSObject *el = native_legacy_ioav_color(2u, kSpecs[i].depth, 0u, kSpecs[i].dynRange,
+                                                kSpecs[i].eotf, kSpecs[i].colorimetry, false,
                                                 nullptr, nullptr, nullptr, nullptr);
         if (!el) return false;
         auto *p = reinterpret_cast<uint8_t *>(el);
@@ -348,11 +415,30 @@ bool padPublishColorElements(OSArray *colors, OSArray *timingColors) {
 }
 
 IOReturn padSelectColorId(uint32_t colorID) {
-    if (colorID < kDisplayColorID || colorID > kDisplayColorID + 3u)
+    if (colorID < kDisplayColorID || colorID > kDisplayColorID + 6u)
         return kIOReturnBadArgument;
+    const bool changed = !padColor || padColor->colorId != colorID;
     if (padColor) padColor->colorId = colorID;
     padColorDiag.colorId = colorID;
     setProperty("DPColorModeId", colorID, 32);
+    if (changed) padLayoutLatched = false;
+    if (padColor && padDpu && padQualified && padDisplayBusLive() && !padBlanked) {
+        if (padColor->ditherMode == 4u) {
+            const uint32_t want = padResolveDitherMode();
+            if (want != padColor->ditherHwMode && !(want == 0u && padColor->ditherHwMode == 0xffu))
+                (void)padApplyDitherHw(want);
+        }
+        const bool isHdr = (colorID >= kDisplayColorID + 4u);
+        if (padQdcmAvailable) {
+            if (isHdr) {
+                if (!padColor->igcManual && padColor->igcMode != 4u) (void)padSetIgcInternal(4u, false);
+                if (!padColor->gamutManual && padColor->gamutMode != 4u) (void)padSetGamutInternal(4u, false);
+            } else {
+                if (!padColor->igcManual && padColor->igcMode == 4u) (void)padSetIgcInternal(0u, false);
+                if (!padColor->gamutManual && padColor->gamutMode == 4u) (void)padSetGamutInternal(0u, false);
+            }
+        }
+    }
     return kIOReturnSuccess;
 }
 
@@ -367,9 +453,11 @@ bool padRestoreColor(bool handoff=false) {
     }
     if (!handoff) {
         if (s.hsicPacked) ok &= (padSetHsic(s.hsicPacked) == kIOReturnSuccess);
-        if (s.ditherMode <= 3u) ok &= (padSetDither(s.ditherMode) == kIOReturnSuccess);
-        if (s.igcMode) ok &= (padSetIgc(s.igcMode) == kIOReturnSuccess);
-        if (s.gamutMode) ok &= (padSetGamut(s.gamutMode) == kIOReturnSuccess);
+        const uint32_t dMode = padResolveDitherMode();
+        if (s.ditherMode <= 3u || dMode != 0u || s.ditherHwMode <= 3u)
+            ok &= (padApplyDitherHw(dMode) == kIOReturnSuccess);
+        if (s.igcMode) ok &= (padSetIgcInternal(s.igcMode, s.igcManual) == kIOReturnSuccess);
+        if (s.gamutMode) ok &= (padSetGamutInternal(s.gamutMode, s.gamutManual) == kIOReturnSuccess);
     }
     if (ok) s.dirty = false;
     return ok;

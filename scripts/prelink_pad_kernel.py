@@ -8,7 +8,12 @@ import types
 
 
 tree = Path(__file__).resolve().parents[1]
-kit = tree / "kits/XnuPrelink"
+device = Path(__file__).resolve().parents[1]
+if not (device / "board.toml").is_file():
+    import os
+    device = Path(os.environ.get("UNIXNU_DEVICE", str(device))).resolve()
+local_kit = device / "tools/xnuprelink"
+kit = local_kit if (local_kit / "fileset_segmented.py").is_file() else (tree / "kits/XnuPrelink")
 sys.path.insert(0, str(kit))
 path = kit / "fileset_segmented.py"
 source = path.read_text()

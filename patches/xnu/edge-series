@@ -33,3 +33,6 @@ opd2404-cpu-deep-idle.patch
 opd2404-platform-sleep.patch
 upstream-macos-owner-volume-group.patch
 upstream-macos-materialize-library-apple.patch
+opd2404-repair-roleaccount-staging.patch
+upstream-native-rodata-segment.patch
+opd2404-pmap-batch-wimg-flush.patch

@@ -272,8 +272,29 @@ bool sendCpuDdrVote(unsigned level) {
     if (!guard) { ++gDdr.votesFail; return false; }
 
     const uint32_t irqEn = rd32(gDdr.rscVa, kRscTcs);
-    if (irqEn == UINT32_MAX || (rd32(gDdr.rscVa, kRscTcs + layout.irq_status) & bit) ||
-        rd32(gDdr.rscVa, own + layout.status) != 1u) {
+    if (irqEn == UINT32_MAX) {
+        ++gDdr.votesFail;
+        return false;
+    }
+    bool tcsReady = false;
+    for (unsigned w = 0; w < 500u; ++w) {
+        const uint32_t st = rd32(gDdr.rscVa, own + layout.status);
+        const uint32_t is = rd32(gDdr.rscVa, kRscTcs + layout.irq_status);
+        if (st == 1u) {
+            if (is & bit) {
+                QcomRpmhWrite clrOps[16];
+                const unsigned cn = qcom_rpmh_finish(&layout, kOwnedTcs, clrOps, 16u);
+                for (unsigned ci = 0; ci < cn; ++ci) wr32(gDdr.rscVa, kRscTcs + clrOps[ci].offset, clrOps[ci].value);
+                wr32(gDdr.rscVa, own + layout.wait_for_cmpl, 0u);
+            }
+            if (!(rd32(gDdr.rscVa, kRscTcs + layout.irq_status) & bit)) {
+                tcsReady = true;
+                break;
+            }
+        }
+        IODelay(10);
+    }
+    if (!tcsReady) {
         ++gDdr.votesFail;
         return false;
     }
@@ -857,21 +878,28 @@ void governorThread(void *, wait_result_t) {
                     // P-core rotation 300+ times) while keeping safe LMh protection >= 91-95 C.
                     const int32_t domT = (domTempMc[d] > 0) ? domTempMc[d] : effTempMc;
                     if (d == 3) {
-                        if (domT >= 95000) capPct = 74u;
+                        if (domT >= 101000) capPct = 45u;
+                        else if (domT >= 97500) capPct = 60u;
+                        else if (domT >= 95000) capPct = 74u;
                         else if (domT >= 92000) capPct = 82u;
                         else if (domT >= 89000) capPct = uiDeadlineBoost ? 90u : 86u;
                         else if (domT >= 85000) capPct = uiDeadlineBoost ? 94u : 90u;
                     } else if (d == 2) {
-                        if (domT >= 95000) capPct = 58u;
+                        if (domT >= 100000) capPct = 40u;
+                        else if (domT >= 97000) capPct = 48u;
+                        else if (domT >= 95000) capPct = 58u;
                         else if (domT >= 92000) capPct = 70u;
                         else if (domT >= 89000) capPct = 80u;
                         else if (domT >= 86000) capPct = 88u;
                     } else if (d == 1) {
-                        if (domT >= 94000) capPct = 62u;
+                        if (domT >= 100000) capPct = 42u;
+                        else if (domT >= 97000) capPct = 52u;
+                        else if (domT >= 94000) capPct = 62u;
                         else if (domT >= 91000) capPct = 72u;
                         else if (domT >= 87000) capPct = 82u;
                     } else {
-                        if (domT >= 91000) capPct = 58u;
+                        if (domT >= 96000) capPct = 48u;
+                        else if (domT >= 91000) capPct = 58u;
                         else if (domT >= 87000) capPct = 68u;
                     }
                 } else {

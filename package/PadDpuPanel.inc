@@ -46,6 +46,7 @@ static bool padSameDcs(const PadDcsProgram &a, const PadDcsProgram &b) {
 }
 
 bool padSendDcs(const PadDcsProgram &program, uint32_t packetAddress=0) {
+    if (!padDisplayBusLive() || !opd2404_dpu_dsi_live_fast()) return false;
     // SM8650 DSI embedded packets. The DMA completion bit
     // is W1C. Preserve interrupt enables, leave unrelated W1C status alone.
     const bool fromMemory=packetAddress!=0;
@@ -168,9 +169,28 @@ bool padSendDcs(const PadDcsProgram &program, uint32_t packetAddress=0) {
     return ok;
 }
 
+// Program DSI0/1 active timing registers directly while DSI video engine is OFF
+// (DSI_TIMING_DB_MODE=0, matching dsi_ctrl_hw_cmn_video_mode_setup) so Frame 0
+// immediately uses the exact target Hz (e.g. 144 Hz) with zero 120/144 Hz mismatch.
+void padApplyDsiTimingDirect(const PadPanelTiming &m) {
+    if (!padDisplayBusLive() || !opd2404_dpu_dsi_live_fast()) return;
+    const unsigned line = m.line(), lines = m.lines(), first = m.hpw + m.hbp;
+    for (unsigned i = 0; i < 2; ++i) {
+        auto *r = padDsiHost[i];
+        if (!r) continue;
+        r[0x1e8 / 4] = 0u;
+        __asm__ volatile("dsb sy" ::: "memory");
+        r[0x24 / 4] = ((first + 500u) << 16) | first;
+        r[0x30 / 4] = m.hpw << 16;
+        r[0x2c / 4] = ((lines - 1u) << 16) | (line - 1u);
+    }
+    __asm__ volatile("dsb sy" ::: "memory");
+}
+
 // Only the horizontal blanking changes the 144 Hz transport clock count.
 // 1500 DSC pixels per link occupy 500 byte-clock periods at 8 bits/pixel.
 void padApplyPeriods(const PadPanelTiming &m) {
+    if (!padDisplayBusLive() || !opd2404_dpu_dsi_live_fast()) return;
     padLayoutQueued=padLayoutLatched=false;
     unsigned line = m.line(), lines = m.lines(), first = m.hpw + m.hbp;
     unsigned vstart = m.vpw + m.vbp, vend = vstart + padHeight;
@@ -296,7 +316,8 @@ void padUpdateRefresh(unsigned hz, bool notifyRefreshProperties = true) {
 
 void padVerifyAsyncHz() {
     if (!padAsyncConfirmTarget || !padAsyncConfirmFrames) return;
-    if (!padDsiHost[0] || !padDsiHost[1] || !padDpu || padBlanked || padDcsAsleep) {
+    if (!padDsiHost[0] || !padDsiHost[1] || !padDpu || padBlanked || padDcsAsleep ||
+        !padDisplayBusLive() || !opd2404_dpu_dsi_live_fast()) {
         padAsyncConfirmTarget = 0;
         padAsyncConfirmFrames = 0;
         return;
@@ -527,18 +548,41 @@ bool padPulsePanelReset() {
 bool padRestorePanel(bool reset) {
     const auto *mode = padTiming(padActivePanelHz);
     if (!mode || !padDsiHost[0] || !padDsiHost[1] || !padDisplayBusLive()) return false;
-    if (reset && !padPulsePanelReset()) return false;
-    for (unsigned i=0; i<2; ++i) {
-        if ((padDsiHost[i][1] & 3u) != 3u) padDsiHost[i][1] = padSavedHostCtrl[i];
-        if (!padRead(0x36000+i*0x1000)) padWrite(0x36000+i*0x1000, 1);
+    if (reset) {
+        // Stop INTF1/2 and DSI video engine cleanly into LP11 command mode BEFORE
+        // hard-resetting NT36532. Calling padSendDcs(padDcsOn) while video mode is
+        // still enabled schedules command DMA on VFP line 1 and permanently times out
+        // if INTF/DSI is stalled, leaving the panel black after padPulsePanelReset().
+        padWrite(0x36000u, 0u);
+        padWrite(0x37000u, 0u);
+        __asm__ volatile("dsb sy" ::: "memory");
+        opd2404_dpu_dsi_set_video(false);
+        if (!padPulsePanelReset()) return false;
+        if (padDsc && padDsc->verified && !padDscRestore()) return false;
+        if (!padSendDcs(padDcsOn)) return false;
+        if (padDsc && padDsc->verified && !padDscSendPps()) return false;
+        if (!padSameDcs(mode->select, padPanelModes[0].select) && !padSendDcs(mode->select)) return false;
+        if (padCabcMode && padSetCabc(padCabcMode) != kIOReturnSuccess) return false;
+        padApplyDsiTimingDirect(*mode);
+        opd2404_dpu_dsi_set_video(true);
+        padApplyPeriods(*mode);
+        padWrite(0x36000u, 1u);
+        __asm__ volatile("dsb sy" ::: "memory");
+        if (!(padRead(0x37000u) & 1u)) padWrite(0x37000u, 1u);
+        __asm__ volatile("dsb sy" ::: "memory");
+    } else {
+        for (unsigned i=0; i<2; ++i) {
+            if ((padDsiHost[i][1] & 3u) != 3u) padDsiHost[i][1] = padSavedHostCtrl[i];
+            if (!padRead(0x36000+i*0x1000)) padWrite(0x36000+i*0x1000, 1);
+        }
+        __asm__ volatile("dsb sy" ::: "memory");
+        if (padDsc && padDsc->verified && !padDscRestore()) return false;
+        if (!padSendDcs(padDcsOn)) return false;
+        if (padDsc && padDsc->verified && !padDscSendPps()) return false;
+        if (!padSameDcs(mode->select, padPanelModes[0].select) && !padSendDcs(mode->select)) return false;
+        if (padCabcMode && padSetCabc(padCabcMode) != kIOReturnSuccess) return false;
+        padApplyPeriods(*mode);
     }
-    __asm__ volatile("dsb sy" ::: "memory");
-    if (padDsc && padDsc->verified && !padDscRestore()) return false;
-    if (!padSendDcs(padDcsOn)) return false;
-    if (padDsc && padDsc->verified && !padDscSendPps()) return false;
-    if (!padSameDcs(mode->select, padPanelModes[0].select) && !padSendDcs(mode->select)) return false;
-    if (padCabcMode && padSetCabc(padCabcMode) != kIOReturnSuccess) return false;
-    padApplyPeriods(*mode);
     if (!padConfirmPeriods(*mode)) return false;
     ++padPanelDiag.reinit;
     padDcsAsleep = false;
@@ -549,6 +593,8 @@ bool padRestorePanel(bool reset) {
 }
 IOReturn padSetCabc(unsigned v) {
     if (v > 3u) return kIOReturnBadArgument;
+    if (padBlanked || padDcsAsleep || !padDisplayBusLive() || !opd2404_dpu_dsi_live_fast())
+        return kIOReturnNotReady;
     const PadDcsProgram *programs[] = {&padDcsCabcOff, &padDcsCabcUi, &padDcsCabcStillImage, &padDcsCabcVideo};
     if (!padSendDcs(*programs[v])) return kIOReturnIOError;
     padCabcMode = v;
@@ -597,7 +643,13 @@ bool padPanelStandby(bool sleep) {
         ++padPanelDiag.standby;
     } else {
         if (padDeepAsleep || padDsiAsleep || !opd2404_dpu_bus_live()) {
-            if (!padColdBringup(true)) return false;
+            if (!padColdBringup(true)) {
+                IOLog("OPD2404 DPU: padColdBringup attempt 1 failed (fail=%u pkt=%#x), retrying once\n",
+                      padPanelDiag.failure, padPanelDiag.failedPacket);
+                opd2404_dpu_dsi_power_off();
+                IOSleep(10);
+                if (!padColdBringup(true)) return false;
+            }
         } else {
             (void)opd2404_dpu_power_ref(OPD2404_DPU_CLIENT_INTERNAL, true);
             if (!padRestorePanel(false) && !padRestorePanel(true)) return false;
@@ -645,19 +697,66 @@ static void padCheckPanel(OSObject *owner, IOTimerEventSource *timer) {
         const bool stalled = d->padPending && d->padRecoveryStage>=3u;
         if (!d->padBadSamples && !stopped && !stalled) d->padResetAttempts=0;
         if ((d->padBadSamples >= 3 || d->padStalledSamples>=2 || stalled) && d->padResetAttempts < 2u) {
+            const unsigned reason = stalled ? 3u : (d->padStalledSamples >= 2 ? 2u : 1u);
             ++d->padResetAttempts;
             d->padBadSamples = 0;
             d->padStalledSamples = 0;
             ++padPanelDiag.esd;
-            if (d->padRestorePanel(true)) {
+            IOLog("OPD2404 DPU: panel recovery attempt=%u reason=%u hz=%u fl=%#x fc=%u/%u\n",
+                  d->padResetAttempts, reason, d->padActivePanelHz,
+                  d->padRead(0x16018u), d->padRead(0x360acu), d->padRead(0x370acu));
+            if (native_ufs_dpu_step) {
+                native_ufs_dpu_step(40u + reason, d->padActivePanelHz, d->padRead(0x360acu),
+                                    d->padRead(0x360b0u) & 0xffffu, d->padRead(0x16018u),
+                                    d->padRead(0x1014u), padPanelDiag.failedPacket);
+            }
+            bool recovered = d->padRestorePanel(true);
+            bool usedCold = false;
+            if (!recovered) {
+                IOLog("OPD2404 DPU: padRestorePanel failed (pkt=%#x fail=%u), escalating to padColdBringup\n",
+                      padPanelDiag.failedPacket, padPanelDiag.failure);
+                opd2404_dpu_dsi_power_off();
+                IOSleep(5);
+                recovered = d->padColdBringup(true);
+                usedCold = recovered;
+            }
+            if (recovered) {
+                __atomic_store_n(&opd2404_dpu_unrecovered_fail, 0u, __ATOMIC_RELEASE);
                 if (stalled) {
-                    d->padRecoveryStage = 4u;
-                    d->padWrite(0x16018, d->padLastFlushMask);
-                    __asm__ volatile("dsb sy" ::: "memory");
-                    d->padTimer->setTimeoutUS(200);
+                    if (usedCold && d->padPending) {
+                        // Cold bringup reset pipes to splash; retire the stalled swap so
+                        // WindowServer immediately presents a fresh frame onto clean pipes.
+                        const auto *req = d->padPending;
+                        d->padPending = nullptr;
+                        d->padWatchLatch(true);
+                        d->pendingSlot = d->shownSlot = -1;
+                        d->padPendingSlot1 = d->padShownSlot1 = -1;
+                        d->padDropExtraLayers();
+                        d->padCurActive[0] = d->padCurActive[1] = false;
+                        d->padNextActive[0] = d->padNextActive[1] = false;
+                        d->padSyncValidatedState();
+                        d->padRecoveryStage = 0u;
+                        __atomic_store_n(&opd2404_dpu_stuck_since_cnt, 0ULL, __ATOMIC_RELEASE);
+                        d->finishTransfer(req, true);
+                    } else {
+                        d->padRecoveryStage = 4u;
+                        d->padWrite(0x16018, d->padLastFlushMask);
+                        __asm__ volatile("dsb sy" ::: "memory");
+                        d->padTimer->setTimeoutUS(200);
+                    }
                 }
                 d->padArmVblank();
-            } else ++padPanelDiag.esdFailures;
+            } else {
+                ++padPanelDiag.esdFailures;
+                __atomic_store_n(&opd2404_dpu_unrecovered_fail, 1u, __ATOMIC_RELEASE);
+                IOLog("OPD2404 DPU: panel recovery FAILED (fail=%u pkt=%#x)\n",
+                      padPanelDiag.failure, padPanelDiag.failedPacket);
+                if (native_ufs_dpu_step) {
+                    native_ufs_dpu_step(49u, d->padActivePanelHz, d->padRead(0x360acu),
+                                        padPanelDiag.failure, d->padRead(0x16018u),
+                                        d->padRead(0x1014u), padPanelDiag.failedPacket);
+                }
+            }
         }
     } else {
         d->padStalledSamples=0;

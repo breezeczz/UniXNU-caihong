@@ -1,0 +1,129 @@
+Repair SIP rootless protection on /private/var/db/com.apple.xpc.roleaccountd.staging.
+
+When the APFS Data volume seed is built on Linux, Data-volume directories lack
+the APFS SF_RESTRICTED flag and com.apple.rootless xattr that Apple's sealed
+/System/Library/Templates/Data carries. Under enabled SIP, xpcroleaccountd
+calls _rootless_check_trusted_class("/private/var/db/com.apple.xpc.roleaccountd.staging",
+"RoleAccountStaging") and rejects every _RoleAccount=root XPC service with
+EPERM ("staging area is not restricted: [1: Operation not permitted]"), breaking
+Xcode's LicenseAgreementXPCService, XcodeSelectXPCService, RootDebuggingXPCService,
+AttachToXPCServiceRoot, and Instruments dtsecurity/dtarbiter.
+
+Hook native_owner_macos_repair_roleaccount_staging() right after
+native_owner_macos_materialize_library_apple() inside
+native_owner_macos_data_prepare() using vfs_context_kernel() (kernproc ucred)
+so it restores com.apple.rootless + SF_RESTRICTED on the staging root (and its
+exec/tmp subdirs if present) before launchd starts. Fast no-op once repaired;
+0 B __DATA, __DATA_CONST strings, opt-out via repair-roleaccount-staging=0.
+
+diff --git a/bsd/kern/kern_exec.c b/bsd/kern/kern_exec.c
+--- a/bsd/kern/kern_exec.c
++++ b/bsd/kern/kern_exec.c
+@@ -10600,8 +10600,99 @@
+ 	printf(mla_fmt, err, dirs);
+ 	kfree_data(c.w, sizeof(*c.w));
+ 	vnode_put(src);
+ }
+ 
++static const char ras_arg[]  MLA_RO = "repair-roleaccount-staging";
++static const char ras_src[]  MLA_RO = "/System/Library/Templates/Data/private/var/db/com.apple.xpc.roleaccountd.staging";
++static const char ras_dst[]  MLA_RO = "/System/Volumes/Data/private/var/db/com.apple.xpc.roleaccountd.staging";
++static const char ras_exec[] MLA_RO = "/System/Volumes/Data/private/var/db/com.apple.xpc.roleaccountd.staging/exec";
++static const char ras_tmp[]  MLA_RO = "/System/Volumes/Data/private/var/db/com.apple.xpc.roleaccountd.staging/tmp";
++static const char ras_cls[]  MLA_RO = "RoleAccountStaging";
++static const char ras_fmt[]  MLA_RO = "repair-roleaccount-staging: err=%d fixed=%u\n";
++
++static __attribute__((minsize)) void
++native_owner_macos_repair_roleaccount_staging(void)
++{
++	int enable = 1;
++	if (PE_parse_boot_argn(ras_arg, &enable, sizeof(enable)) && !enable) {
++		return;
++	}
++
++	struct mla_ctx c = { .ctx = vfs_context_kernel() };
++	UIO_STACKBUF(ubuf, 1);
++	c.uio = uio_createwithbuffer(1, 0, UIO_SYSSPACE, UIO_READ, ubuf, sizeof(ubuf));
++
++	char xbuf[64];
++	size_t xlen = sizeof(ras_cls) - 1;
++	memcpy(xbuf, ras_cls, xlen);
++
++	vnode_t src = NULLVP;
++	if (!mla_lkp(&c, ras_src, &src)) {
++		size_t tlen = 0;
++		if (!vn_getxattr(src, mla_rootless, NULL, &tlen, XATTR_NOSECURITY, c.ctx) &&
++		    tlen > 0 && tlen <= sizeof(xbuf)) {
++			mla_uio(&c, 0, UIO_READ, xbuf, tlen);
++			if (!vn_getxattr(src, mla_rootless, c.uio, &tlen, XATTR_NOSECURITY, c.ctx) && tlen > 0) {
++				xlen = tlen;
++			}
++		}
++		vnode_put(src);
++	}
++
++	int err = 0;
++	uint32_t fixed = 0;
++	for (int idx = 0; idx < 3; idx++) {
++		const char *path = (idx == 0) ? ras_dst : (idx == 1 ? ras_exec : ras_tmp);
++		vnode_t vp = NULLVP;
++		int lerr = mla_lkp(&c, path, &vp);
++		if (lerr == ENOENT && idx == 0) {
++			struct vnode_attr rva;
++			VATTR_INIT(&rva);
++			rva.va_uid = 0;
++			rva.va_gid = 0;
++			rva.va_mode = 0700;
++			lerr = mla_mkdir(&c, path, &rva);
++			if (!lerr) {
++				lerr = mla_lkp(&c, path, &vp);
++			}
++		}
++		if (lerr) {
++			if (idx == 0) {
++				err = lerr;
++			}
++			continue;
++		}
++		if (vnode_vtype(vp) == VDIR) {
++			struct vnode_attr dva;
++			size_t curlen = 0;
++			bool has_xattr = (!vn_getxattr(vp, mla_rootless, NULL, &curlen, XATTR_NOSECURITY, c.ctx) &&
++			    curlen == xlen);
++			bool has_flag = (!mla_getattr(&c, vp, &dva, 0700) &&
++			    (dva.va_flags & SF_RESTRICTED) != 0);
++			if (!has_xattr || !has_flag) {
++				int serr = 0;
++				if (!has_xattr) {
++					mla_uio(&c, 0, UIO_WRITE, xbuf, xlen);
++					serr = vn_setxattr(vp, mla_rootless, c.uio, XATTR_NOSECURITY, c.ctx);
++				}
++				if (!serr && !has_flag) {
++					serr = mla_setattr(&c, vp, NULL, NULL, SF_RESTRICTED);
++				}
++				(void)VNOP_FSYNC(vp, MNT_WAIT, c.ctx);
++				if (serr && !err) {
++					err = serr;
++				} else if (!serr) {
++					fixed++;
++				}
++			}
++		}
++		vnode_put(vp);
++	}
++	if (fixed || err) {
++		printf(ras_fmt, err, fixed);
++	}
++}
++
+ static int
+ native_owner_macos_data_prepare(proc_t p, user_addr_t scratch)
+ {
+@@ -10690,6 +10781,7 @@
+ 	if (!error) native_owner_macos_boot_shims(p, scratch);
+ 	if (!error) native_gpu_addon_release();
+ 	if (!error) native_owner_macos_materialize_library_apple();
++	if (!error) native_owner_macos_repair_roleaccount_staging();
+ done:
+ 	if (data_root) vnode_put(data_root);
+ 	native_owner_data_status = error;

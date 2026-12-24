@@ -178,6 +178,8 @@ volatile int gDpOwnsDma45 = 0;
 Opd2404DpuRmReleaseFn gRmReleaseFn = nullptr;
 bool gCollapsed = false;
 bool gDsiPowered = true;
+volatile uint32_t gDpuBusLiveFast = 1u;
+volatile uint32_t gDsiLiveFast = 1u;
 
 static inline uint32_t rd32(volatile uint32_t *base, uint32_t off) {
     return base[off / 4u];
@@ -578,6 +580,8 @@ static void gateDsiClocksLocked(volatile uint32_t *cc) {
 
 static bool collapseMdssLocked() {
     if (gCollapsed || !gGcc.va || !gDispCc.va || !gccDispAhbLive(gGcc.va)) return true;
+    __atomic_store_n(&gDsiLiveFast, 0u, __ATOMIC_RELEASE);
+    __atomic_store_n(&gDpuBusLiveFast, 0u, __ATOMIC_RELEASE);
     volatile uint32_t *cc = gDispCc.va;
     gateDsiClocksLocked(cc);
     (void)cbcrSet(cc, kCcMdpCbcr, false);
@@ -618,13 +622,29 @@ static bool collapseMdssLocked() {
 
 static bool liftMdssLocked() {
     if (!gGcc.va || !gDispCc.va) return false;
-    // Raise voltage/bandwidth to NOM before enabling MDSS GDSC & PLL0 @ 1542 MHz.
-    (void)voteRpmhLocked(static_cast<int>(kOppCount - 1u));
+    // Raise MMCX/MX voltage & MNOC bandwidth to NOM before uncollapsing MDSS_CORE_GDSC
+    // or locking PLL0 @ 1542 MHz. Uncollapsing MDSS with mmcx.lvl==0 faults the bus.
+    bool rpmhOk = false;
+    for (unsigned attempt = 0; attempt < 3u; ++attempt) {
+        if (voteRpmhLocked(static_cast<int>(kOppCount - 1u))) {
+            rpmhOk = true;
+            break;
+        }
+        IOSleep(5);
+    }
+    if (!rpmhOk) {
+        ++gSleepStats[3];
+        return false;
+    }
+    IODelay(50);
     (void)cbcrSet(gGcc.va, kGccDispAhb, true, true);
     (void)cbcrSet(gGcc.va, kGccDispXo, true, true);
     (void)cbcrSet(gGcc.va, kGccDispHfAxi, true, true);
-    IODelay(5);
-    if (!gccDispAhbLive(gGcc.va)) return false;
+    IODelay(20);
+    if (!gccDispAhbLive(gGcc.va)) {
+        ++gSleepStats[3];
+        return false;
+    }
 
     volatile uint32_t *cc = gDispCc.va;
     (void)cbcrSet(cc, kCcXoCbcr, true, true);
@@ -647,12 +667,15 @@ static bool liftMdssLocked() {
             ++gSleepStats[3];
             return false;
         }
-        IODelay(10);
+        IODelay(20);
         wr32(cc, kCcGdsc, rd32(cc, kCcGdsc) | (1u << 11));
         dsb();
     }
 
-    (void)cbcrSet(cc, kCcAhbCbcr, true);
+    if (!cbcrSet(cc, kCcAhbCbcr, true)) {
+        ++gSleepStats[3];
+        return false;
+    }
     const unsigned nom = kOppCount - 1u;
     pllDisable(cc, kCcPll0);
     pllConfigure(cc, kCcPll0, kOpps[nom].vcoKhz);
@@ -660,12 +683,15 @@ static bool liftMdssLocked() {
         ++gSleepStats[3];
         return false;
     }
-    (void)rcgSet(cc, kCcMdpRcg, (1u << 8) | 5u, false);
-    (void)rcgSet(cc, kCcVsyncRcg, 1u, false);
-    (void)rcgSet(cc, kCcEsc0Rcg, 0u, false);
-    (void)rcgSet(cc, kCcEsc1Rcg, 0u, false);
-    (void)cbcrSet(cc, kCcMdpCbcr, true);
-    (void)cbcrSet(cc, kCcVsyncCbcr, true);
+    if (!rcgSet(cc, kCcMdpRcg, (1u << 8) | 5u, false) ||
+        !rcgSet(cc, kCcVsyncRcg, 1u, false) ||
+        !rcgSet(cc, kCcEsc0Rcg, 0u, false) ||
+        !rcgSet(cc, kCcEsc1Rcg, 0u, false) ||
+        !cbcrSet(cc, kCcMdpCbcr, true) ||
+        !cbcrSet(cc, kCcVsyncCbcr, true)) {
+        ++gSleepStats[3];
+        return false;
+    }
     // Keep esc0/1 gated until opd2404_dpu_dsi_power_on (DSI_LINK_LP_CLK).
 
     gCollapsed = false;
@@ -673,6 +699,7 @@ static bool liftMdssLocked() {
     gLastOppKhz = readMdpKhzWithCc(gGcc.va, cc);
     gDownSinceNs = 0u;
     ++gSleepStats[1];
+    __atomic_store_n(&gDpuBusLiveFast, 1u, __ATOMIC_RELEASE);
     return true;
 }
 
@@ -859,8 +886,11 @@ extern "C" bool opd2404_dpu_power_init(void) {
                 snapBootVig0(gDpu.va);
                 if (gVbif.va) snapBootVbif(gVbif.va);
                 captureDsiBootLocked();
+                __atomic_store_n(&gDpuBusLiveFast, 1u, __ATOMIC_RELEASE);
             } else {
                 gCollapsed = true;
+                __atomic_store_n(&gDsiLiveFast, 0u, __ATOMIC_RELEASE);
+                __atomic_store_n(&gDpuBusLiveFast, 0u, __ATOMIC_RELEASE);
             }
         }
         if (gGcc.va && gDispCc.va && gDpu.va && gVbif.va)
@@ -873,6 +903,15 @@ extern "C" bool opd2404_dpu_power_init(void) {
 
 extern "C" bool opd2404_dpu_bus_live(void) {
     return busLiveUnlocked();
+}
+
+extern "C" bool opd2404_dpu_bus_live_fast(void) {
+    return __atomic_load_n(&gDpuBusLiveFast, __ATOMIC_ACQUIRE) != 0u;
+}
+
+extern "C" bool opd2404_dpu_dsi_live_fast(void) {
+    return __atomic_load_n(&gDpuBusLiveFast, __ATOMIC_ACQUIRE) != 0u &&
+           __atomic_load_n(&gDsiLiveFast, __ATOMIC_ACQUIRE) != 0u;
 }
 
 extern "C" void opd2404_dpu_invalidate_qos_cache(void) {
@@ -933,7 +972,7 @@ extern "C" void opd2404_dpu_setup_pipe_qos(unsigned pipeIdx, bool isUbwc, bool i
     if (pipeIdx >= 10u) return;
     if (!__atomic_load_n(&opd2404_dpu_qos_enable, __ATOMIC_ACQUIRE)) return;
     volatile uint32_t *dpu = __atomic_load_n(&gDpu.va, __ATOMIC_ACQUIRE);
-    if (!dpu || !busLiveUnlocked()) return;
+    if (!dpu || !opd2404_dpu_bus_live_fast() || !busLiveUnlocked()) return;
     const uint32_t key = 0x80000000u | (isUbwc ? 1u : 0u) | (isScaled ? 2u : 0u) |
                          (landscape ? 4u : 0u) | (cdpEnable ? 8u : 0u);
     if (__atomic_load_n(&gPipeQosKey[pipeIdx], __ATOMIC_RELAXED) == key) return;
@@ -964,7 +1003,7 @@ extern "C" void opd2404_dpu_setup_wb_qos(unsigned wbIdx, bool cdpEnable) {
     if (wbIdx >= 2u) return;
     if (!__atomic_load_n(&opd2404_dpu_qos_enable, __ATOMIC_ACQUIRE)) return;
     volatile uint32_t *dpu = __atomic_load_n(&gDpu.va, __ATOMIC_ACQUIRE);
-    if (!dpu || !busLiveUnlocked()) return;
+    if (!dpu || !opd2404_dpu_bus_live_fast() || !busLiveUnlocked()) return;
     const uint32_t b = kWbOff[wbIdx];
     const uint64_t creq = padCreqLut[6u];
     wr32(dpu, b + 0x084u, padDangerLut[6u]);
@@ -1110,35 +1149,50 @@ extern "C" bool opd2404_dpu_dsi_power_on(bool enableVideo) {
 
     pad_dpu::dsi::initAndEnableHosts(gDsiSnap, rdDsi, wrDsi, delayUs, enableVideo);
 
-    (void)rcgSet(cc, kCcEsc0Rcg, 0u, false);
-    (void)rcgSet(cc, kCcEsc1Rcg, 0u, false);
-    (void)cbcrSet(cc, kCcEsc0Cbcr, true);
-    (void)cbcrSet(cc, kCcEsc1Cbcr, true);
+    if (!rcgSet(cc, kCcEsc0Rcg, 0u, false) ||
+        !rcgSet(cc, kCcEsc1Rcg, 0u, false) ||
+        !cbcrSet(cc, kCcEsc0Cbcr, true) ||
+        !cbcrSet(cc, kCcEsc1Cbcr, true)) {
+        ++gDsiStats[2];
+        IOLockUnlock(gLock);
+        return false;
+    }
 
     uint32_t pllSt = 0u;
     ok = pad_dpu::dsi::enableSharedPll0(gDsiSnap, rdPhy, wrPhy, delayUs, &pllSt);
+    if (!ok) {
+        IODelay(500);
+        ok = pad_dpu::dsi::enableSharedPll0(gDsiSnap, rdPhy, wrPhy, delayUs, &pllSt);
+    }
     gDsiStats[3] = pllSt;
     if (!ok) {
         ++gDsiStats[2];
         IOLockUnlock(gLock);
         return false;
     }
+    IODelay(20);
 
     // DSI_PLL0 is locked and CLK_CFG1 global clocks are enabled: switch DISPCC link RCGs.
-    (void)rcgSet(cc, kCcPclk0Rcg, gBootPclkCfg[0], true);
-    (void)rcgSet(cc, kCcPclk1Rcg, gBootPclkCfg[1], true);
-    (void)rcgSet(cc, kCcByte0Rcg, gBootByteCfg[0], false);
-    (void)rcgSet(cc, kCcByte1Rcg, gBootByteCfg[1], false);
+    bool linkOk = rcgSet(cc, kCcPclk0Rcg, gBootPclkCfg[0], true) &&
+                  rcgSet(cc, kCcPclk1Rcg, gBootPclkCfg[1], true) &&
+                  rcgSet(cc, kCcByte0Rcg, gBootByteCfg[0], false) &&
+                  rcgSet(cc, kCcByte1Rcg, gBootByteCfg[1], false);
     wr32(cc, kCcByte0Div, gBootByteDiv[0]);
     wr32(cc, kCcByte1Div, gBootByteDiv[1]);
     dsb();
     // Enable master (0) HS link clocks before slave (1).
-    (void)cbcrSet(cc, kCcByte0Cbcr, true);
-    (void)cbcrSet(cc, kCcByte0IntfCbcr, true);
-    (void)cbcrSet(cc, kCcPclk0Cbcr, true);
-    (void)cbcrSet(cc, kCcByte1Cbcr, true);
-    (void)cbcrSet(cc, kCcByte1IntfCbcr, true);
-    (void)cbcrSet(cc, kCcPclk1Cbcr, true);
+    linkOk = linkOk &&
+             cbcrSet(cc, kCcByte0Cbcr, true) &&
+             cbcrSet(cc, kCcByte0IntfCbcr, true) &&
+             cbcrSet(cc, kCcPclk0Cbcr, true) &&
+             cbcrSet(cc, kCcByte1Cbcr, true) &&
+             cbcrSet(cc, kCcByte1IntfCbcr, true) &&
+             cbcrSet(cc, kCcPclk1Cbcr, true);
+    if (!linkOk) {
+        ++gDsiStats[2];
+        IOLockUnlock(gLock);
+        return false;
+    }
 
     pad_dpu::dsi::toggleResyncFifo(wrPhy, delayUs);
     pad_dpu::dsi::softResetHosts(rdDsi, wrDsi, delayUs);
@@ -1147,6 +1201,7 @@ extern "C" bool opd2404_dpu_dsi_power_on(bool enableVideo) {
     gDsiStats[6] = rdDsi(0u, 0x00cu);
     gDsiStats[7] = rdDsi(1u, 0x00cu);
     gDsiPowered = true;
+    __atomic_store_n(&gDsiLiveFast, 1u, __ATOMIC_RELEASE);
     ++gDsiStats[0];
     IOLockUnlock(gLock);
     return true;
@@ -1180,6 +1235,7 @@ extern "C" void opd2404_dpu_dsi_set_video(bool on) {
 extern "C" void opd2404_dpu_dsi_power_off(void) {
     if (!opd2404_dpu_power_init() || !gLock) return;
     IOLockLock(gLock);
+    __atomic_store_n(&gDsiLiveFast, 0u, __ATOMIC_RELEASE);
     if (busLiveUnlocked() && gDispCc.va && ensureDsiMapsLocked()) {
         // Capture live calibrated DSI/PHY state if not yet captured before turning off.
         if (!gDsiSnap.captured) captureDsiBootLocked();

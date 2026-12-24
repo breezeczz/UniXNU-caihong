@@ -1229,6 +1229,21 @@ extern "C" uint32_t qcom_ucsi_tick(uint8_t *out) {
 
 extern "C" bool qcom_ucsi_polling(void) { return gUcsi.polling != 0; }
 
+extern "C" uint32_t qcom_ucsi_request_data_host(uint8_t *out) {
+    const uint32_t bytes = ucsi_request_data_host(&gUcsi, out);
+    ucsiStats();
+    return bytes;
+}
+
+extern "C" int qcom_ucsi_data_host(void) { return ucsi_data_host(&gUcsi); }
+
+extern "C" bool qcom_ucsi_connection(uint32_t *generation, uint32_t *status) {
+    if (!gUcsi.status_valid || gUcsi.state == kUcsiFailed) return false;
+    if (generation) *generation = gUcsi.connection_generation;
+    if (status) *status = gUcsi.status;
+    return true;
+}
+
 extern "C" bool qcom_ucsi_power_source(void) {
     // UCSI GET_CONNECTOR_STATUS bit 19 = Connect Status, bit 20 = Power Direction (1 = Provider/Source).
     return gUcsi.status_valid != 0 && gUcsi.connected != 0 && ((gUcsi.status & (1u << 20)) != 0);

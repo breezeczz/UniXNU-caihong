@@ -254,9 +254,10 @@ extern "C" bool opd2404_consume_gpu_cleaned_import(uint64_t physical, size_t byt
     return matched;
 }
 
+extern "C" uint32_t opd2404_ubwc_table_stats[6] = {}; // [0]=liveDirect [1]=liveComp [2]=peak [3]=added [4]=rejected [5]=cleared
 namespace {
 IOLock *padUbwcLock;
-pad_dpu::UbwcEntry padUbwcSurfaces[64];
+pad_dpu::UbwcEntry padUbwcSurfaces[128];
 
 IOLock *padEnsureUbwcLock()
 {
@@ -288,6 +289,15 @@ bool padStoreUbwcEntry(uint64_t physical, IOMemoryDescriptor *compDesc, uint32_t
     IOLockLock(l);
     const auto status=pad_dpu::registerUbwc(padUbwcSurfaces,
         {physical,compDesc,totalBytes,pixelOffset,pixelPitch,flagPitch,1});
+    if (status == pad_dpu::Registration::Added) {
+        const uint32_t live = __atomic_add_fetch(&opd2404_ubwc_table_stats[compDesc ? 1 : 0], 1u, __ATOMIC_RELAXED)
+            + __atomic_load_n(&opd2404_ubwc_table_stats[compDesc ? 0 : 1], __ATOMIC_RELAXED);
+        __atomic_fetch_add(&opd2404_ubwc_table_stats[3], 1u, __ATOMIC_RELAXED);
+        if (live > __atomic_load_n(&opd2404_ubwc_table_stats[2], __ATOMIC_RELAXED))
+            __atomic_store_n(&opd2404_ubwc_table_stats[2], live, __ATOMIC_RELAXED);
+    } else if (status == pad_dpu::Registration::Rejected) {
+        __atomic_fetch_add(&opd2404_ubwc_table_stats[4], 1u, __ATOMIC_RELAXED);
+    }
     IOLockUnlock(l);
     if (compDesc && status!=pad_dpu::Registration::Added) {
         compDesc->complete();
@@ -315,7 +325,11 @@ extern "C" void opd2404_clear_ubwc_surface(uint64_t physical)
     IOLock *l = __atomic_load_n(&padUbwcLock, __ATOMIC_ACQUIRE);
     if (!l) return;
     IOLockLock(l);
-    pad_dpu::releaseDirect(padUbwcSurfaces,physical);
+    if (pad_dpu::releaseDirect(padUbwcSurfaces,physical)) {
+        if (__atomic_load_n(&opd2404_ubwc_table_stats[0], __ATOMIC_RELAXED))
+            __atomic_fetch_sub(&opd2404_ubwc_table_stats[0], 1u, __ATOMIC_RELAXED);
+        __atomic_fetch_add(&opd2404_ubwc_table_stats[5], 1u, __ATOMIC_RELAXED);
+    }
     IOLockUnlock(l);
 }
 
@@ -330,6 +344,9 @@ extern "C" void opd2404_clear_ubwc_by_companion(IOMemoryDescriptor *compDesc)
         if (entry.compDesc == compDesc) {
             found=true;
             entry = {};
+            if (__atomic_load_n(&opd2404_ubwc_table_stats[1], __ATOMIC_RELAXED))
+                __atomic_fetch_sub(&opd2404_ubwc_table_stats[1], 1u, __ATOMIC_RELAXED);
+            __atomic_fetch_add(&opd2404_ubwc_table_stats[5], 1u, __ATOMIC_RELAXED);
             break;
         }
     }
