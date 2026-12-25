@@ -166,8 +166,33 @@ new_dp_rx_find = """\tif (rxcb->peer_id < ATH12K_DP_PEER_ID_INVALID)
 \t\tpeer = ath12k_dp_link_peer_find_by_peerid(dp_pdev, rxcb->peer_id);"""
 if dp_rx_source.count(old_dp_rx_find) != 1:
     raise SystemExit("Review ath12k dp_rx.c peer_id == 0 lookup check")
+# OPD2404 / WCN7850: restore upstream Linux RXDMA ring sizes (4096/2048) instead of
+# the shrunk 512/128 values, which overflow under 160 MHz 2x2 high-throughput bursts
+# and trigger WCN7850 firmware RDDM (cmnos_thread_patch.c:1240).
+old_refill_ring = """	ret = ath12k_dp_srng_setup(ab,
+				   &dp->rx_refill_buf_ring.refill_buf_ring,
+				   HAL_RXDMA_BUF, 0, 0,
+				   DP_RXDMA_BUF_RING_SIZE);"""
+new_refill_ring = """	ret = ath12k_dp_srng_setup(ab,
+				   &dp->rx_refill_buf_ring.refill_buf_ring,
+				   HAL_RXDMA_BUF, 0, 0,
+				   4096);"""
+old_mac_ring = """			ret = ath12k_dp_srng_setup(ab,
+						   &dp->rx_mac_buf_ring[i],
+						   HAL_RXDMA_BUF, 1,
+						   i, DP_RX_MAC_BUF_RING_SIZE);"""
+new_mac_ring = """			ret = ath12k_dp_srng_setup(ab,
+						   &dp->rx_mac_buf_ring[i],
+						   HAL_RXDMA_BUF, 1,
+						   i, 2048);"""
+if dp_rx_source.count(old_refill_ring) != 1 or dp_rx_source.count(old_mac_ring) != 1:
+    raise SystemExit("Review ath12k dp_rx.c RXDMA ring setup sizes")
 board_dp_rx = output / "opd2404" / dp_rx_path.name
-board_dp_rx.write_text(dp_rx_source.replace(old_dp_rx_find, new_dp_rx_find, 1))
+board_dp_rx.write_text(
+    dp_rx_source.replace(old_dp_rx_find, new_dp_rx_find, 1)
+                .replace(old_refill_ring, new_refill_ring, 1)
+                .replace(old_mac_ring, new_mac_ring, 1)
+)
 
 # OPD2404 / WCN7850 5 GHz band preference on SSID-only join (nw_mainline.c):
 # Dual-band routers have 6-10 dB higher RSSI on 2.4 GHz than 5 GHz, causing raw RSSI
@@ -247,9 +272,17 @@ new_link_state_head = "static u32 opd2404_phy_flags, opd2404_phy_bw, opd2404_phy
 if wifi_c_source.count(old_link_state_head) != 1 or wifi_c_source.count(old_link_state_tail) != 1:
     raise SystemExit("Review nw_wifi.c link_state block")
 board_wifi_c = output / "opd2404" / wifi_c_path.name
+old_pool_cfg = "  nw_wifi_buffer_pool_configure(1024 * 1024);"
+new_pool_cfg = "  nw_wifi_buffer_pool_configure(16 * 1024 * 1024);"
+old_wmi_rddm = '  lx_log(3, "stuck: asking for the RAM dump: %d", mhi_force_rddm_mode(ath12k_pci_priv(ab)->mhi_ctrl));'
+new_wmi_rddm = '  lx_log(3, "stuck: wmi timeout observed (skipping forced RDDM)");'
+if wifi_c_source.count(old_pool_cfg) != 1 or wifi_c_source.count(old_wmi_rddm) != 1:
+    raise SystemExit("Review nw_wifi.c buffer pool or wmi_stuck block")
 board_wifi_c.write_text(
     wifi_c_source.replace(old_link_state_head, new_link_state_head, 1)
                  .replace(old_link_state_tail, new_link_state_tail, 1)
+                 .replace(old_pool_cfg, new_pool_cfg, 1)
+                 .replace(old_wmi_rddm, new_wmi_rddm, 1)
 )
 source = recipe.read_text()
 replacements = {

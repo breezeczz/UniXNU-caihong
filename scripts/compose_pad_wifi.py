@@ -24,6 +24,24 @@ def compose(device: Path, output: Path):
     arena = part("constexpr unsigned kArenaBlocks", "// Each line carries")
     arena = arena.replace("if (&native_ufs_extra_va == nullptr || !native_ufs_extra_va", "if (!native_ufs_extra_va")
     arena = arena.replace("    n = (n + 63)", "    if (!n || n > gArena.bytes) return nullptr;\n    n = (n + 63)")
+    lock_helpers = (
+        "static volatile int gArenaLock;\n"
+        "static inline void arenaLock() { while (__atomic_exchange_n(&gArenaLock, 1, __ATOMIC_ACQUIRE)) __asm__ volatile(\"yield\"); }\n"
+        "static inline void arenaUnlock() { __atomic_store_n(&gArenaLock, 0, __ATOMIC_RELEASE); }\n"
+    )
+    if arena.count("constexpr unsigned kArenaBlocks") != 1:
+        raise ValueError("Review arena header for gArenaLock")
+    if arena.count("gArena.used = gArena.peak = 4096;") != 1:
+        raise ValueError("Review arenaInit for gArenaLock reset")
+    if arena.count("void *arenaAlloc(size_t n, uint64_t *bus) {") != 1:
+        raise ValueError("Review arenaAlloc signature")
+    if arena.count("void arenaFree(void *p) {") != 1:
+        raise ValueError("Review arenaFree signature")
+    arena = lock_helpers + arena
+    arena = arena.replace("gArena.used = gArena.peak = 4096;", "gArenaLock = 0;\n    gArena.used = gArena.peak = 4096;", 1)
+    arena = arena.replace("void *arenaAlloc(size_t n, uint64_t *bus) {", "static void *arenaAllocLocked(size_t n, uint64_t *bus) {", 1)
+    arena = arena.replace("void arenaFree(void *p) {", "void *arenaAlloc(size_t n, uint64_t *bus) { arenaLock(); void *r = arenaAllocLocked(n, bus); arenaUnlock(); return r; }\nstatic void arenaFreeLocked(void *p) {", 1)
+    arena += "void arenaFree(void *p) { arenaLock(); arenaFreeLocked(p); arenaUnlock(); }\n"
     alloc = part("void pHalt() {", "// Data-backed firmware files")
     alloc = alloc.replace("uint64_t pDmaMap(void *p, size_t, int)", "uint64_t pDmaMap(void *p, size_t n, int)")
     alloc = alloc.replace("return gArena.iova + ((uint8_t *)p - gArena.va);",
