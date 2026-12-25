@@ -47,6 +47,8 @@ unsigned bhiOffset;
 volatile uint32_t gMsiCount, gMsiBits;
 bool gMsiLineAttached, gMsiStorm;
 int gMsiAttachRc = -1;
+uint32_t gMsiResumeCount = 0;
+uint32_t gLastObservedEe = 2u;
 unsigned runtimeStage, logGeneration, dpSnapGen;
 unsigned wakePending, wakeSignals, idlePolls, activePolls;
 unsigned linkedShortTimeouts, linkedLongTimeouts;
@@ -61,7 +63,7 @@ char startupMessage[144];
 char dpRxState[240], dpTxReasons[160], dpRingState[200], dpLinkState[128];
 char dpFailDump[640], dpStallDump[640];
 unsigned stallRecoveries, bootRetries;
-constexpr unsigned kBootMsgCap = 64;
+constexpr unsigned kBootMsgCap = 256;
 struct BootMessage { unsigned seq; char line[128]; };
 BootMessage bootMessages[kBootMsgCap]{};
 unsigned bootCount, nextMessage = 1;
@@ -91,8 +93,12 @@ void pLog(int level, const char *line) {
         strlcpy(startupMessage, line, sizeof(startupMessage));
         __atomic_add_fetch(&logGeneration, 1u, __ATOMIC_RELEASE);
     }
-    if (runtimeEvent || (startup && (joinProgress || !strncmp(line, "wifi: Data firmware", 19) ||
-        !strncmp(line, "chip_id", 7) || !strncmp(line, "qmi ", 4) || !strncmp(line, "firmware", 8)))) {
+    const bool srngDumpSpam = !strncmp(line, "dst srng id ", 12) ||
+        !strncmp(line, "src srng id ", 12) ||
+        !strncmp(line, "CE_id ", 6) ||
+        !strncmp(line, "group_id ", 9);
+    if (!srngDumpSpam && (runtimeEvent || (startup && (joinProgress || !strncmp(line, "wifi: Data firmware", 19) ||
+        !strncmp(line, "chip_id", 7) || !strncmp(line, "qmi ", 4) || !strncmp(line, "firmware", 8))))) {
         const unsigned seq = __atomic_add_fetch(&bootCount, 1u, __ATOMIC_RELAXED);
         auto &record = bootMessages[(seq - 1) % kBootMsgCap];
         __atomic_store_n(&record.seq, 0u, __ATOMIC_RELEASE);
@@ -184,12 +190,14 @@ void msiProgramAndAttach() {
 }
 
 void maybeActivateMsiMode() {
-    if (!gMsiAttached && gMsiLineAttached && !gMsiStorm &&
-        __atomic_load_n(&gMsiCount, __ATOMIC_ACQUIRE) >= 4u) {
+    const uint32_t msiNow = __atomic_load_n(&gMsiCount, __ATOMIC_ACQUIRE);
+    const bool missionMode = !bootRegs || bootRegs[(bhiOffset + 0x28) / 4] == 2u;
+    if (!gMsiAttached && gMsiLineAttached && !gMsiStorm && missionMode &&
+        msiNow - gMsiResumeCount >= 4u) {
         gMsiAttached = true;
         nw_wifi_irq_mode(1);
         native_wifi_logf(6, "wifi: DWC iMSI SPI %u active (count=%u bits=0x%x)",
-                         kMsiSpi, __atomic_load_n(&gMsiCount, __ATOMIC_RELAXED),
+                         kMsiSpi, msiNow,
                          __atomic_load_n(&gMsiBits, __ATOMIC_RELAXED));
     }
 }
@@ -449,8 +457,8 @@ extern "C" void opd2404_wifi_start() {
             }
             const uint64_t elapsed = pNow() - bootStartMs;
             const uint32_t curEe = bootRegs[(bhiOffset + 0x28) / 4];
-            // MHI EE 4 = RDDM (crash dump), EE >= 8 = dead/unmapped link (0xffffffff).
-            const bool fwDead = elapsed >= 5000 && (curEe == 4 || curEe >= 8);
+            // MHI EE 3 = RDDM (crash dump), EE >= 8 = dead/unmapped link (0xffffffff).
+            const bool fwDead = elapsed >= 5000 && (curEe == 3 || curEe >= 8);
             if (elapsed >= kBootTimeoutMs || fwDead) {
                 IOLog("OPD2404 ath12k: attempt %u bringup %s after %llu ms (driver=%u err=%d ee=%x bhi=%x)\n",
                       attempt, fwDead ? "firmware fault" : "timed out",
@@ -485,14 +493,46 @@ extern "C" void opd2404_wifi_start() {
     unsigned stallStage = 0;
     uint64_t stallDeadline = 0;
     int prevResult = 0;
+    gLastObservedEe = bootRegs[(bhiOffset + 0x28) / 4];
+    gMsiResumeCount = __atomic_load_n(&gMsiCount, __ATOMIC_ACQUIRE);
     msiProgramAndAttach();
+    auto checkRuntimeEe = [&]() {
+        const uint32_t curEe = bootRegs[(bhiOffset + 0x28) / 4];
+        if (curEe != 2u) {
+            if (gMsiAttached) {
+                gMsiAttached = false;
+                nw_wifi_irq_mode(0);
+                gMsiResumeCount = __atomic_load_n(&gMsiCount, __ATOMIC_ACQUIRE);
+                msiProgramAndAttach();
+            }
+            if (curEe != gLastObservedEe) {
+                IOLog("OPD2404 ath12k: runtime ee transition %x -> %x (bhi=%08x err=%08x dbg=%08x %08x %08x arena=%zuK/%u/%u)\n",
+                      gLastObservedEe, curEe,
+                      bootRegs[(bhiOffset + 0x2c) / 4],
+                      bootRegs[(bhiOffset + 0x30) / 4],
+                      bootRegs[(bhiOffset + 0x34) / 4],
+                      bootRegs[(bhiOffset + 0x38) / 4],
+                      bootRegs[(bhiOffset + 0x3c) / 4],
+                      gArena.used / 1024, gArena.count, gArena.failures);
+                gLastObservedEe = curEe;
+            }
+        } else if (gLastObservedEe != 2u) {
+            IOLog("OPD2404 ath12k: runtime mission mode restored (prev_ee=%x bhi=%08x)\n",
+                  gLastObservedEe, bootRegs[(bhiOffset + 0x2c) / 4]);
+            msiProgramAndAttach();
+            gLastObservedEe = 2u;
+            gMsiResumeCount = __atomic_load_n(&gMsiCount, __ATOMIC_ACQUIRE);
+        }
+    };
     for (;;) {
+        checkRuntimeEe();
         maybeActivateMsiMode();
         const int busy = nw_wifi_step();
         if (published) {
             const uint64_t nowSnap = pNow();
             if (nowSnap >= nextDpSnap) {
                 nextDpSnap = nowSnap + 500;
+                checkRuntimeEe();
                 snapshotDpState();
                 nw_wifi_status st{}; nw_wifi_status_get(&st);
                 if (st.result != 0 && st.result != prevResult && !dpFailDump[0]) {
